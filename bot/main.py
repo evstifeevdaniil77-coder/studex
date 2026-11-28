@@ -133,98 +133,21 @@ TJ_UNI_SHORT: list[tuple[str, str]] = [
     ("энергетикии Москва", "МЭИ Душанбе"),
 ]
 
-TJ_UNI_WEBSITES: dict[str, str] = {
-    "Донишгоҳи миллии Тоҷикистон": "https://tnu.tj",
-    "Донишгоҳи давлатии тиббии Тоҷикистон ба номи Абуалӣ ибни Сино": "https://tajmedun.tj",
-    "Донишгоҳи техникии Тоҷикистон ба номи академик М. С. Осимӣ": "https://ttu.tj",
-    "Донишгоҳи (славянии) Россия ва Тоҷикистон": "https://rtsu.tj",
-    "Донишгоҳи технологии Тоҷикистон": "https://tut.tj",
-    "Донишгоҳи давлатии омӯзгории Тоҷикистон ба номи Садриддин Айнӣ": "https://tgpu.tj",
-    "Донишгоҳи аграрии Тоҷикистон ба номи Шириншоҳ Шоҳтемур": "https://tajagroun.tj",
-    "Донишгоҳи давлатии молия ва иқтисоди Тоҷикистон": "https://tgfeu.tj",
-    "Донишгоҳи давлатии тиҷорати Тоҷикистон": "https://tguk.tj",
-    "Донишгоҳи байналмилалии сайёҳӣ ва соҳибкории Тоҷикистон": "https://iutet.tj",
-    "Донишгоҳи байналмилалии забонҳои хориҷии Тоҷикистон ба номи Сотим Улуғзода": "https://ddzt.tj",
-    "Академияи идоракунии давлатии назди Президенти Ҷумҳурии Тоҷикистон": "https://apa.tj",
-    "Донишгоҳи Осиёи Марказӣ": "https://ucentralasia.org",
-    "Донишгоҳи давлатии Хуҷанд ба номи академик Бобоҷон Ғафуров": "https://hgu.tj",
-    "Донишгоҳи давлатии ҳуқуқ, бизнес ва сиёсати Тоҷикистон": "https://tsulbp.tj",
-    "Донишгоҳи давлатии Бохтар ба номи Носири Хусрав": "https://nosirikhusrav.tj",
-    "Донишгоҳи давлатии Кӯлоб ба номи Абӯабдуллоҳи Рӯдакӣ": "https://kgu.tj",
-    "Донишгоҳи давлатии Данғара": "https://dsu.tj",
-    "Донишгоҳи давлатии Хоруғ ба номи Моёншо Назаршоев": "https://khogu.tj",
-    "Донишгоҳи давлатии тиббии Хатлон": "https://khatmedun.tj",
-    "Донишкадаи политехникии Донишгоҳи техникии Тоҷикистон ба номи академик М. С. Осимӣ дар шаҳри Хуҷанд": "https://kpitu.tj",
-    "Донишкадаи иқтисод ва савдои Донишгоҳи давлатии тиҷорати Тоҷикистон дар шаҳри Хуҷанд": "https://iet.tj",
-    "Донишкадаи кӯҳӣ-металлургии Тоҷикистон": "https://gmit.tj",
-    "Донишкадаи энергетикии Тоҷикистон": "https://tpei.tj",
-    "Донишкадаи давлатии фарҳанг ва санъати Тоҷикистон ба номи Мирзо Турсунзода": "https://ddfst.tj",
-    "Донишкадаи давлатии санъати тасвирӣ ва дизайни Тоҷикистон": "https://ddstdt.tj",
-    "Донишкадаи тарбияи ҷисмонии Тоҷикистон ба номи С. Раҳимов": "https://tajsport.tj",
-    "Филиали Донишгоҳи давлатии Москва ба номи М. В. Ломоносов дар шаҳри Душанбе": "https://msu.tj",
-    'Филиали Донишгоҳи миллии таҳқиқотии технологӣ "МИСиС" дар шаҳри Душанбе': "https://df.misis.ru",
-    'Филиали "Донишгоҳи миллии тадқиқотӣ"-и Донишкадаи энергетикии Москва дар шаҳри Душанбе': "https://dfmpei.tj",
-}
-
-ABROAD_UNI_PRICES_2026: dict[str, dict[str, str]] = {
-    "I63966007":  {"tuition": "$66,720/год", "living": "~$26,040/год (полная стоимость ~$92,760/год)", "grants": "Need-blind · Гранты до 100%"},
-    "I136199984": {"tuition": "$59,320/год", "living": "~$27,600/год (полная стоимость ~$86,920/год)", "grants": "Need-blind · Гранты до 100%"},
-    "I97018004":  {"tuition": "$67,730/год", "living": "~$26,400/год (полная стоимость ~$94,130/год)", "grants": "Need-based · Гранты до 100%"},
-    "I122411786": {"tuition": "$65,900/год", "living": "~$24,800/год (полная стоимость ~$90,700/год)", "grants": "Need-based · Гранты до 100%"},
-    "I20089843":  {"tuition": "$65,210/год", "living": "~$23,900/год (полная стоимость ~$89,110/год)", "grants": "Need-blind · Гранты до 100%"},
-    "I32971472":  {"tuition": "$69,900/год", "living": "~$24,500/год (полная стоимость ~$94,400/год)", "grants": "Need-blind · Гранты до 100%"},
-    "I78577930":  {"tuition": "$71,170/год", "living": "~$24,800/год (полная стоимость ~$95,970/год)", "grants": "Need-based гранты по CSS Profile"},
-    "I40120149":  {"tuition": "$48,600–$65,000/год", "living": "~$19,500/год", "grants": "Reach Oxford / Clarendon (до 100%)"},
-    "I241749":    {"tuition": "$47,500–$75,000/год", "living": "~$19,200/год", "grants": "Cambridge Trust Scholarships"},
-    "I47508984":  {"tuition": "$53,000/год", "living": "~$21,500/год", "grants": "President’s Undergraduate Scholarships"},
-    "I45129253":  {"tuition": "$43,500/год", "living": "~$21,000/год", "grants": "UCL Global Undergraduate Scholarship (100%)"},
-    "I185261750": {"tuition": "$46,200/год", "living": "~$16,800/год", "grants": "Lester B. Pearson Scholarship (100%)"},
-    "I35440088":  {"tuition": "$1,750/год", "living": "~$22,000/год", "grants": "Гос. субсидия Швейцарии + ESOP"},
-    "I62916508":  {"tuition": "$4,500–$6,800/год", "living": "~$14,500/год", "grants": "DAAD / Deutschlandstipendium"},
-    "I887968799": {"tuition": "$720/год", "living": "~$12,500/год", "grants": "Гос. вуз ФРГ (семестровый взнос) · DAAD"},
-    "I8204097":   {"tuition": "$350/год", "living": "~$14,500/год", "grants": "Гос. вуз ФРГ (бесплатное обучение) · DAAD"},
-    "I93860229":  {"tuition": "$4,200/год", "living": "~$11,500/год", "grants": "DSU Lombardy (100% грант + стипендия)"},
-    "I9360294":   {"tuition": "$3,600/год", "living": "~$10,500/год", "grants": "ER.GO (100% грант по доходу семьи)"},
-    "I21250087":  {"tuition": "$0 (чешск.) / $6,500/год (англ.)", "living": "~$8,500/год", "grants": "На чешском языке — бесплатное гос. обучение"},
-    "I19880235":  {"tuition": "$5,200/год", "living": "~$3,800/год", "grants": "Квота Правительства РФ (100% бюджет для РТ)"},
-    "I118501908": {"tuition": "$5,000/год", "living": "~$4,200/год", "grants": "Гранты НИУ ВШЭ до 100% + Квота РФ"},
-    "I153845743": {"tuition": "$4,800/год", "living": "~$3,200/год", "grants": "Квота Правительства РФ + Phystech"},
-    "I173089394": {"tuition": "$4,100/год", "living": "~$3,400/год", "grants": "Квота РФ + ITMO Open Scholarship"},
-    "I177537411": {"tuition": "$4,300/год", "living": "~$3,400/год", "grants": "Квота Россотрудничества (100% бюджет)"},
-    "I60559429":  {"tuition": "$0 по гранту (контракт $15,000/год)", "living": "~$3,200/год (кампус в Астане)", "grants": "Abay Kunanbayev / NU Grant (покрывает 100% у 95% студентов)"},
-    "I157485424": {"tuition": "Полный грант · $0/год", "living": "~$4,800/год (стипендия ~$300/мес)", "grants": "KAIST International Scholarship (100% грант)"},
-    "I139264467": {"tuition": "$5,200/год", "living": "~$7,200/год", "grants": "GKS (Global Korea Scholarship — 100%)"},
-    "I99065089":  {"tuition": "$4,200/год", "living": "~$4,500/год", "grants": "CSC / Beijing Government Scholarship"},
-    "I20231570":  {"tuition": "$4,200/год", "living": "~$4,600/год", "grants": "CSC Chinese Government Scholarship"},
-    "I74801974":  {"tuition": "$3,600/год", "living": "~$9,800/год", "grants": "MEXT Scholarship (100% грант)"},
-    "I165932596": {"tuition": "$29,500/год", "living": "~$13,500/год", "grants": "ASEAN / Science & Technology Scholarship"},
-}
-
-ABROAD_COUNTRY_COSTS: dict[str, tuple[str, str]] = {
-    "US": ("~$35,000–$65,000/год", "~$18,000–$25,000/год"),
-    "GB": ("~$24,000–$48,000/год", "~$15,000–$20,000/год"),
-    "CA": ("~$22,000–$45,000/год", "~$13,000–$18,000/год"),
-    "AU": ("~$25,000–$45,000/год", "~$16,000–$21,000/год"),
-    "SG": ("~$22,000–$38,000/год", "~$12,000–$16,000/год"),
-    "DE": ("$0–$3,000/год (гос. вузы)", "~$11,000–$14,000/год"),
-    "AT": ("~$1,600–$3,500/год", "~$11,000–$14,000/год"),
-    "CH": ("~$1,700–$4,500/год", "~$20,000–$25,000/год"),
-    "CZ": ("$0 (чешск.) / ~$3,500–$7,500/год", "~$7,500–$10,000/год"),
-    "IT": ("~$1,500–$4,500/год", "~$9,000–$12,500/год"),
-    "ES": ("~$2,000–$6,500/год", "~$9,500–$13,000/год"),
-    "FR": ("~$3,000–$6,000/год", "~$10,500–$14,000/год"),
-    "NL": ("~$10,000–$18,500/год", "~$12,000–$15,500/год"),
-    "PL": ("~$2,500–$5,500/год", "~$6,500–$9,000/год"),
-    "HU": ("~$3,500–$7,500/год", "~$6,500–$8,500/год"),
-    "TR": ("~$2,000–$8,000/год", "~$4,500–$7,000/год"),
-    "RU": ("~$3,000–$7,000/год", "~$3,000–$5,000/год"),
-    "KZ": ("~$2,000–$5,000/год", "~$2,800–$4,200/год"),
-    "CN": ("~$2,800–$6,000/год", "~$3,500–$5,500/год"),
-    "KR": ("~$4,500–$9,500/год", "~$6,000–$9,000/год"),
-    "JP": ("~$3,800–$8,500/год", "~$8,000–$11,500/год"),
-    "MY": ("~$3,500–$8,000/год", "~$4,000–$6,000/год"),
-    "AE": ("~$10,000–$22,000/год", "~$9,000–$14,000/год"),
-}
+# Единый JSON-справочник цен 2026–2027 гг. и сайтов вузов (общий с server.js)
+TUITION_2026_PATH = ROOT / "data" / "tuition_2026.json"
+TUITION_2026: dict = (
+    json.loads(TUITION_2026_PATH.read_text(encoding="utf-8"))
+    if TUITION_2026_PATH.exists()
+    else {}
+)
+TJ_UNI_WEBSITES: dict[str, str] = TUITION_2026.get("tj_websites", {})
+TJ_DEFAULTS: dict[str, dict[str, int]] = TUITION_2026.get(
+    "tj_defaults",
+    {"ВУЗ": {"minP": 2800, "maxP": 5500}, "Колледж": {"minP": 1200, "maxP": 2800}},
+)
+ABROAD_UNI_PRICES_2026: dict[str, dict] = TUITION_2026.get("abroad_universities", {})
+ABROAD_COUNTRY_COSTS_2026: dict[str, dict] = TUITION_2026.get("abroad_countries", {})
+ABROAD_DEFAULTS_2026: dict[str, dict] = TUITION_2026.get("abroad_defaults", {})
 
 dp = Dispatcher()
 
@@ -272,15 +195,32 @@ def get_tj_dormitory(uni_name: str, level: str | None) -> str:
     return "Уточняется в приёмной комиссии"
 
 
-def get_abroad_costs(openalex_id: str | None, base_usd: str | None, country_code: str | None, inst_type: str | None) -> tuple[str, str, str | None]:
-    """Возвращает (обучение Tuition, проживание и расходы, грантовая пометка)."""
-    c_tuition, c_living = ABROAD_COUNTRY_COSTS.get(
+def get_abroad_costs(
+    openalex_id: str | None, base_usd: str | None, country_code: str | None, inst_type: str | None
+) -> tuple[str, str, str | None, str | None]:
+    """Берёт данные из единого data/tuition_2026.json. Возвращает (обучение, проживание, гранты, ielts)."""
+    default_key = "College" if inst_type == "College" else "University"
+    c_cfg = ABROAD_COUNTRY_COSTS_2026.get(
         (country_code or "").upper(),
-        ("~$2,500–$6,500/год", "~$4,000–$7,500/год") if inst_type == "College" else ("~$3,000–$9,500/год", "~$5,000–$9,000/год"),
+        ABROAD_DEFAULTS_2026.get(
+            default_key,
+            {"minU": 3000, "maxU": 9500, "living": "~$5,000–$9,000/год", "note": "Средняя цена по стране (без учета грантов)"},
+        ),
     )
+    c_living = c_cfg.get("living", "~$5,000–$9,000/год")
+
     if openalex_id and openalex_id in ABROAD_UNI_PRICES_2026:
         ref = ABROAD_UNI_PRICES_2026[openalex_id]
-        return ref["tuition"], ref.get("living", c_living), ref.get("grants")
+        if ref.get("freeByGrant"):
+            t_str = f"$0 по гранту (контракт ${int(ref['tuition']):,}/год)"
+        elif "tuition" in ref:
+            val = int(ref["tuition"])
+            t_str = "Полный грант · $0/год" if val == 0 else f"${val:,}/год"
+        else:
+            lo_u, hi_u = int(ref["tuitionMin"]), int(ref["tuitionMax"])
+            t_str = f"$0–${hi_u:,}/год" if lo_u == 0 else f"${lo_u:,}–${hi_u:,}/год"
+        return t_str, ref.get("living", c_living), ref.get("grants"), ref.get("ielts")
+
     if base_usd is not None and str(base_usd).strip() != "":
         raw = str(base_usd).strip().replace(" ", "")
         try:
@@ -288,8 +228,12 @@ def get_abroad_costs(openalex_id: str | None, base_usd: str | None, country_code
             t_str = "Полный грант · $0/год" if val == 0 else f"${val:,}/год"
         except ValueError:
             t_str = f"${base_usd}/год"
-        return t_str, c_living, None
-    return f"{c_tuition} — средняя цена по стране (без учета грантов)", c_living, None
+        return t_str, c_living, None, None
+
+    lo_c, hi_c = int(c_cfg.get("minU", 3000)), int(c_cfg.get("maxU", 9500))
+    c_tuition = f"$0–${hi_c:,}/год" if lo_c == 0 else f"~${lo_c:,}–${hi_c:,}/год"
+    c_note = c_cfg.get("note", "Средняя цена по стране (без учета грантов)")
+    return f"{c_tuition} — {c_note.lower()}", c_living, None, None
 
 
 def build_start_keyboard() -> InlineKeyboardMarkup:
@@ -403,18 +347,22 @@ def build_saved_summary_chunks(telegram_id: int, intro: str = "") -> tuple[list[
         for a_idx, r in enumerate(abroad_items, start=1):
             name = r.get("w_name") or r["title"]
             loc = ", ".join(p for p in (r.get("w_country"), r.get("w_city")) if p) or r["institution"]
-            if r.get("min_ielts"):
-                req = f"IELTS {r['min_ielts']}+"
+            t_disp, living_disp, ref_grant, ref_ielts = get_abroad_costs(
+                r.get("item_id"), r.get("base_tuition_usd"), r.get("w_cc"), r.get("w_type")
+            )
+            eff_ielts = r.get("min_ielts") or ref_ielts
+            if eff_ielts:
+                req = f"IELTS {eff_ielts}+"
             elif r.get("min_toefl_ibt"):
                 req = f"TOEFL {r['min_toefl_ibt']}+"
             else:
                 req = "по анкете"
-            t_disp, _, ref_grant = get_abroad_costs(r.get("item_id"), r.get("base_tuition_usd"), r.get("w_cc"), r.get("w_type"))
             g_str = r.get("scholarships_grants") or ref_grant
             grant_note = f" · 🎓 {g_str}" if g_str else ""
             block = (
                 f"З-{a_idx:02d}. {name} ({loc})\n"
-                f"   📊 Порог: {req} · 💰 {t_disp}{grant_note}"
+                f"   📊 Порог: {req} · 💰 Обучение: {t_disp}{grant_note}\n"
+                f"   🏠 Проживание: {living_disp}"
             )
             blocks.append(block)
 
@@ -528,15 +476,16 @@ def build_program_detail_card(telegram_id: int, row_id: int, prio: int) -> tuple
         w_type = target.get("w_type") or "University"
         loc = ", ".join(p for p in (target.get("w_country"), target.get("w_city")) if p) or target["institution"]
         lang = target.get("w_lang") or "English / Национальный язык страны"
-        if target.get("min_ielts"):
-            reqs = f"IELTS от {target['min_ielts']}" + (f" / TOEFL iBT от {target['min_toefl_ibt']}" if target.get("min_toefl_ibt") else "")
+        t_disp, living_disp, ref_grant, ref_ielts = get_abroad_costs(
+            target.get("item_id"), target.get("base_tuition_usd"), target.get("w_cc"), w_type
+        )
+        eff_ielts = target.get("min_ielts") or ref_ielts
+        if eff_ielts:
+            reqs = f"IELTS от {eff_ielts}" + (f" / TOEFL iBT от {target['min_toefl_ibt']}" if target.get("min_toefl_ibt") else "")
         elif target.get("min_toefl_ibt"):
             reqs = f"TOEFL iBT от {target['min_toefl_ibt']}"
         else:
             reqs = "IELTS 5.5–6.5 / внутренний экзамен или программа Foundation"
-        t_disp, living_disp, ref_grant = get_abroad_costs(
-            target.get("item_id"), target.get("base_tuition_usd"), target.get("w_cc"), w_type
-        )
         grants = target.get("scholarships_grants") or ref_grant or "Гранты и скидки проверяются по анкете (GPA + язык)"
 
         text = (

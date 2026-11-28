@@ -213,9 +213,9 @@ syncSliderVars();
 
 // ---------- Статусы шансов ----------
 function statusInfo(chance) {
-  if (chance === 'high')    return { text: 'Проходите',         cls: 'st-pass', seg: 'is-pass', color: '#14532D' };
-  if (chance === 'working') return { text: 'Рискованно',        cls: 'st-risk', seg: 'is-risk', color: '#78350F' };
-  if (chance === 'risk')    return { text: 'Не хватает баллов', cls: 'st-low',  seg: 'is-low',  color: '#881337' };
+  if (chance === 'high')    return { text: 'Проходите',           cls: 'st-pass', seg: 'is-pass', color: '#166534' };
+  if (chance === 'working') return { text: 'Рискованно',          cls: 'st-risk', seg: 'is-risk', color: '#854D0E' };
+  if (chance === 'risk')    return { text: 'Не хватает баллов',   cls: 'st-low',  seg: 'is-low',  color: '#9F1239' };
   return { text: 'Проходной ожидается', cls: 'st-wait', seg: 'is-pending', color: '#334155' };
 }
 
@@ -1043,12 +1043,12 @@ $('#download-png-btn').addEventListener('click', () => {
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.strokeStyle = '#0284C7';
+  ctx.strokeStyle = '#2563EB';
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(50, 62, 16, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.fillStyle = '#0284C7';
+  ctx.fillStyle = '#2563EB';
   ctx.beginPath();
   ctx.moveTo(57, 55); ctx.lineTo(52, 65); ctx.lineTo(43, 69); ctx.lineTo(48, 59);
   ctx.closePath();
@@ -1068,7 +1068,7 @@ $('#download-png-btn').addEventListener('click', () => {
     ctx.lineWidth = 1.5;
     ctx.strokeRect(32, y, W - 64, 82);
 
-    ctx.fillStyle = item ? '#0284C7' : '#64748B';
+    ctx.fillStyle = item ? '#2563EB' : '#64748B';
     ctx.font = 'bold 21px sans-serif';
     ctx.fillText(num, 50, y + 44);
 

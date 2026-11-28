@@ -1,14 +1,16 @@
 /* Studex — Bento Grid + Liquid Glass Design System
-   Фон: #F1F5F9 + мягкие световые пятна (голубой / мятный)
-   Поверхность плиток: rgba(255, 255, 255, 0.72), backdrop-filter: blur(16px), border: 1px solid rgba(255, 255, 255, 0.85)
-   Основной текст: #0F172A · Второстепенный: #334155 · Акцент: #0284C7 */
+   Глобальный фон: linear-gradient(135deg, #F1F5F9 0%, #E0F2FE 50%, #ECFDF5 100%)
+   Плитки Bento: rgba(255, 255, 255, 0.72), blur(16px), border: 1px solid rgba(255, 255, 255, 0.9), radius 20px
+   Карточки вузов: rgba(255, 255, 255, 0.78) · Текст: #0F172A / #334155 · Акцент: #2563EB */
 
 :root {
   color-scheme: light;
   --bg: #F1F5F9;
+  --bg-gradient: linear-gradient(135deg, #F1F5F9 0%, #E0F2FE 50%, #ECFDF5 100%);
   --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-bg-strong: rgba(255, 255, 255, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-card-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg-strong: rgba(255, 255, 255, 0.90);
+  --glass-border: rgba(255, 255, 255, 0.90);
   --stroke-subtle: rgba(148, 163, 184, 0.28);
   --stroke-strong: rgba(100, 116, 139, 0.42);
 
@@ -16,26 +18,26 @@
   --muted: #334155;
   --placeholder: #64748B;
 
-  --accent: #0284C7;
-  --accent-hover: #0369A1;
-  --accent-soft: rgba(2, 132, 199, 0.11);
+  --accent: #2563EB;
+  --accent-hover: #1D4ED8;
+  --accent-soft: rgba(37, 99, 235, 0.11);
   --on-accent: #FFFFFF;
 
   --pass-bg: #DCFCE7;
-  --pass-ink: #14532D;
+  --pass-ink: #166534;
   --risk-bg: #FEF3C7;
-  --risk-ink: #78350F;
+  --risk-ink: #854D0E;
   --low-bg: #FFE4E6;
-  --low-ink: #881337;
-  --wait-bg: rgba(226, 232, 240, 0.85);
+  --low-ink: #9F1239;
+  --wait-bg: rgba(226, 232, 240, 0.88);
   --wait-ink: #334155;
 
-  --radius-bento: 22px;
+  --radius-bento: 20px;
   --radius-card: 20px;
   --radius-control: 13px;
   --radius-pill: 999px;
 
-  --shadow-glass: 0 10px 30px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-glass: 0 8px 32px rgba(15, 23, 42, 0.06);
   --shadow-dock: 0 14px 38px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
 
   --font-ui: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -56,7 +58,8 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--bg);
+  background: var(--bg-gradient);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-ui);
   font-weight: 400;
@@ -331,7 +334,7 @@ a:hover { color: var(--accent-hover); }
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
 }
 
 .cluster-summary-line {
@@ -389,8 +392,8 @@ input[type="range"] {
   --slider-track-radius: 999px;
   --slider-thumb-radius: 50%;
   --slider-track-color: #94A3B8;
-  --slider-fill-color: #0284C7;
-  --slider-thumb-color: #0284C7;
+  --slider-fill-color: #2563EB;
+  --slider-thumb-color: #2563EB;
   --slider-direction: to right;
   --attr-min: 0;
   --attr-max: 500;
@@ -524,7 +527,7 @@ input[type="range"]:focus-visible {
   background: var(--accent);
   color: var(--on-accent);
   border: 1px solid var(--accent);
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
 }
 .btn-primary:hover {
   background: var(--accent-hover);
@@ -621,6 +624,7 @@ input[type="range"]:focus-visible {
 }
 
 .uni-card {
+  background: var(--glass-card-bg);
   border-radius: var(--radius-card);
   padding: 18px;
   display: flex;
@@ -1089,7 +1093,7 @@ input[type="range"]:focus-visible {
 .dock-badge {
   padding: 2px 7px;
   border-radius: var(--radius-pill);
-  background: rgba(2, 132, 199, 0.16);
+  background: rgba(37, 99, 235, 0.14);
   color: var(--accent-hover);
   font-size: 0.74rem;
   font-weight: 800;

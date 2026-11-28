@@ -370,38 +370,14 @@ function apiStats(res, params) {
   });
 }
 
-// Справочник официальных сайтов и общежитий вузов РТ.
-const TJ_UNI_WEBSITES = {
-  'Донишгоҳи миллии Тоҷикистон': 'https://tnu.tj',
-  'Донишгоҳи давлатии тиббии Тоҷикистон ба номи Абуалӣ ибни Сино': 'https://tajmedun.tj',
-  'Донишгоҳи техникии Тоҷикистон ба номи академик М. С. Осимӣ': 'https://ttu.tj',
-  'Донишгоҳи (славянии) Россия ва Тоҷикистон': 'https://rtsu.tj',
-  'Донишгоҳи технологии Тоҷикистон': 'https://tut.tj',
-  'Донишгоҳи давлатии омӯзгории Тоҷикистон ба номи Садриддин Айнӣ': 'https://tgpu.tj',
-  'Донишгоҳи аграрии Тоҷикистон ба номи Шириншоҳ Шоҳтемур': 'https://tajagroun.tj',
-  'Донишгоҳи давлатии молия ва иқтисоди Тоҷикистон': 'https://tgfeu.tj',
-  'Донишгоҳи давлатии тиҷорати Тоҷикистон': 'https://tguk.tj',
-  'Донишгоҳи байналмилалии сайёҳӣ ва соҳибкории Тоҷикистон': 'https://iutet.tj',
-  'Донишгоҳи байналмилалии забонҳои хориҷии Тоҷикистон ба номи Сотим Улуғзода': 'https://ddzt.tj',
-  'Академияи идоракунии давлатии назди Президенти Ҷумҳурии Тоҷикистон': 'https://apa.tj',
-  'Донишгоҳи Осиёи Марказӣ': 'https://ucentralasia.org',
-  'Донишгоҳи давлатии Хуҷанд ба номи академик Бобоҷон Ғафуров': 'https://hgu.tj',
-  'Донишгоҳи давлатии ҳуқуқ, бизнес ва сиёсати Тоҷикистон': 'https://tsulbp.tj',
-  'Донишгоҳи давлатии Бохтар ба номи Носири Хусрав': 'https://nosirikhusrav.tj',
-  'Донишгоҳи давлатии Кӯлоб ба номи Абӯабдуллоҳи Рӯдакӣ': 'https://kgu.tj',
-  'Донишгоҳи давлатии Данғара': 'https://dsu.tj',
-  'Донишгоҳи давлатии Хоруғ ба номи Моёншо Назаршоев': 'https://khogu.tj',
-  'Донишгоҳи давлатии тиббии Хатлон': 'https://khatmedun.tj',
-  'Донишкадаи политехникии Донишгоҳи техникии Тоҷикистон ба номи академик М. С. Осимӣ дар шаҳри Хуҷанд': 'https://kpitu.tj',
-  'Донишкадаи иқтисод ва савдои Донишгоҳи давлатии тиҷорати Тоҷикистон дар шаҳри Хуҷанд': 'https://iet.tj',
-  'Донишкадаи кӯҳӣ-металлургии Тоҷикистон': 'https://gmit.tj',
-  'Донишкадаи энергетикии Тоҷикистон': 'https://tpei.tj',
-  'Донишкадаи давлатии фарҳанг ва санъати Тоҷикистон ба номи Мирзо Турсунзода': 'https://ddfst.tj',
-  'Донишкадаи давлатии санъати тасвирӣ ва дизайни Тоҷикистон': 'https://ddstdt.tj',
-  'Донишкадаи тарбияи ҷисмонии Тоҷикистон ба номи С. Раҳимов': 'https://tajsport.tj',
-  'Филиали Донишгоҳи давлатии Москва ба номи М. В. Ломоносов дар шаҳри Душанбе': 'https://msu.tj',
-  'Филиали Донишгоҳи миллии таҳқиқотии технологӣ "МИСиС" дар шаҳри Душанбе': 'https://df.misis.ru',
-  'Филиали "Донишгоҳи миллии тадқиқотӣ"-и Донишкадаи энергетикии Москва дар шаҳри Душанбе': 'https://dfmpei.tj',
+// Единый справочник цен 2026–2027 гг. и сайтов вузов (общий для server.js и bot/main.py).
+const TUITION_2026 = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'data', 'tuition_2026.json'), 'utf8')
+);
+const TJ_UNI_WEBSITES = TUITION_2026.tj_websites || {};
+const TJ_DEFAULTS = TUITION_2026.tj_defaults || {
+  'ВУЗ': { minP: 2800, maxP: 5500, avgP: 4000 },
+  'Колледж': { minP: 1200, maxP: 2800, avgP: 1900 },
 };
 
 function getTjDormitoryInfo(uniName, level) {
@@ -425,7 +401,7 @@ for (const u of db.prepare(
 
 function buildMmtTuitionInfo(r) {
   const ref = uniPriceMap.get(`${r.university}||${r.level}`) ||
-    (r.level === 'ВУЗ' ? { minP: 2800, maxP: 5500, avgP: 4000 } : { minP: 1200, maxP: 2800, avgP: 1900 });
+    (TJ_DEFAULTS[r.level] || TJ_DEFAULTS['ВУЗ']);
   const uniRange = ref.minP === ref.maxP
     ? `${ref.minP.toLocaleString('ru-RU')} сомони/год`
     : `${ref.minP.toLocaleString('ru-RU')}–${ref.maxP.toLocaleString('ru-RU')} сомони/год`;
@@ -544,124 +520,16 @@ function parseFirstNumber(raw) {
   return Number.isFinite(n) ? n : null;
 }
 
-// Реальные справочные цены 2026–2027 гг. для топовых мировых и популярных региональных вузов (USD/год).
-const ABROAD_UNI_PRICES_2026 = {
-  // США — Топ вузы (2026–2027)
-  I63966007:  { tuition: 66720, living: '~$26,040/год (полная стоимость ~$92,760/год)', grants: 'Need-blind · Гранты до 100%', ielts: '7.0' }, // MIT
-  I136199984: { tuition: 59320, living: '~$27,600/год (полная стоимость ~$86,920/год)', grants: 'Need-blind · Гранты до 100%', ielts: '7.0' }, // Harvard
-  I97018004:  { tuition: 67730, living: '~$26,400/год (полная стоимость ~$94,130/год)', grants: 'Need-based · Гранты до 100%', ielts: '7.0' }, // Stanford
-  I122411786: { tuition: 65900, living: '~$24,800/год (полная стоимость ~$90,700/год)', grants: 'Need-based · Гранты до 100%', ielts: '7.0' }, // Caltech
-  I20089843:  { tuition: 65210, living: '~$23,900/год (полная стоимость ~$89,110/год)', grants: 'Need-blind · Гранты до 100%', ielts: '7.0' }, // Princeton
-  I32971472:  { tuition: 69900, living: '~$24,500/год (полная стоимость ~$94,400/год)', grants: 'Need-blind · Гранты до 100%', ielts: '7.0' }, // Yale
-  I78577930:  { tuition: 71170, living: '~$24,800/год (полная стоимость ~$95,970/год)', grants: 'Need-based гранты по CSS Profile', ielts: '7.0' }, // Columbia
-  I79576946:  { tuition: 68680, living: '~$23,600/год (полная стоимость ~$92,280/год)', grants: 'Need-based финансовая помощь', ielts: '7.0' }, // UPenn
-  I205783295: { tuition: 68380, living: '~$23,200/год (полная стоимость ~$91,580/год)', grants: 'Need-based гранты Cornell', ielts: '7.0' }, // Cornell
-  I145311948: { tuition: 66670, living: '~$22,800/год (полная стоимость ~$89,470/год)', grants: 'Need-based гранты JHU', ielts: '7.0' }, // Johns Hopkins
-  I40347166:  { tuition: 69320, living: '~$23,400/год (полная стоимость ~$92,720/год)', grants: 'Merit & Need-based Scholarships', ielts: '7.0' }, // UChicago
-  I170897317: { tuition: 68750, living: '~$22,900/год (полная стоимость ~$91,650/год)', grants: 'Karsh International Scholarship (100%)', ielts: '7.0' }, // Duke
-  I111979921: { tuition: 68320, living: '~$23,500/год (полная стоимость ~$91,820/год)', grants: 'Need-based помощь иностранцам', ielts: '7.0' }, // Northwestern
-  I57206974:  { tuition: 64520, living: '~$26,800/год (полная стоимость ~$91,320/год)', grants: 'NYU Promise / Merit Aid', ielts: '7.0' }, // NYU
-  I95457486:  { tuition: 51030, living: '~$25,400/год (полная стоимость ~$76,430/год)', grants: 'Стипендии для иностранных студентов ограничены', ielts: '6.5' }, // UC Berkeley
-  I161318765: { tuition: 50320, living: '~$24,800/год (полная стоимость ~$75,120/год)', grants: 'Международный контракт (Out-of-state)', ielts: '7.0' }, // UCLA
-  I27837315:  { tuition: 60950, living: '~$18,900/год (полная стоимость ~$79,850/год)', grants: 'Международные merit-стипендии', ielts: '7.0' }, // Univ of Michigan
-
-  // Великобритания и Канада
-  I40120149:  { tuitionMin: 48600, tuitionMax: 65000, living: '~$19,500/год', grants: 'Reach Oxford / Clarendon (до 100%)', ielts: '7.5' }, // Oxford
-  I241749:    { tuitionMin: 47500, tuitionMax: 75000, living: '~$19,200/год', grants: 'Cambridge Trust Scholarships', ielts: '7.5' }, // Cambridge
-  I47508984:  { tuition: 53000, living: '~$21,500/год', grants: 'President’s Undergraduate Scholarships', ielts: '7.0' }, // Imperial
-  I45129253:  { tuition: 43500, living: '~$21,000/год', grants: 'UCL Global Undergraduate Scholarship (100%)', ielts: '6.5' }, // UCL
-  I98677209:  { tuition: 38500, living: '~$16,500/год', grants: 'Edinburgh Global Scholarships', ielts: '6.5' }, // Edinburgh
-  I28407311:  { tuition: 36500, living: '~$15,500/год', grants: 'Global Futures Scholarship', ielts: '6.5' }, // Manchester
-  I185261750: { tuition: 46200, living: '~$16,800/год', grants: 'Lester B. Pearson Scholarship (100%)', ielts: '6.5' }, // Toronto
-  I141945490: { tuition: 36800, living: '~$15,500/год', grants: 'UBC International Major Entrance Scholarship', ielts: '6.5' }, // UBC
-  I5023651:   { tuition: 34500, living: '~$14,800/год', grants: 'McGill Entrance Scholarships', ielts: '6.5' }, // McGill
-
-  // Европа (Швейцария, Германия, Италия, Чехия, Польша, Венгрия, Нидерланды, Франция, Швеция)
-  I35440088:  { tuition: 1750,  living: '~$22,000/год', grants: 'Гос. субсидия Швейцарии + ESOP', ielts: '7.0' }, // ETH Zurich
-  I62916508:  { tuitionMin: 4500, tuitionMax: 6800, living: '~$14,500/год', grants: 'DAAD / освобождение от сбора по стипендии', ielts: '6.5' }, // TU Munich
-  I887968799: { tuition: 720,   living: '~$12,500/год', grants: 'Гос. вуз ФРГ (только семестровый взнос) · DAAD', ielts: '6.5' }, // RWTH Aachen
-  I8204097:   { tuition: 350,   living: '~$14,500/год', grants: 'Гос. вуз ФРГ (бесплатное обучение) · DAAD', ielts: '6.5' }, // LMU Munich
-  I93860229:  { tuition: 4200,  living: '~$11,500/год', grants: 'DSU Lombardy (100% грант + стипендия €7,000)', ielts: '6.0' }, // Politecnico di Milano
-  I9360294:   { tuition: 3600,  living: '~$10,500/год', grants: 'ER.GO (100% грант по доходу семьи)', ielts: '6.0' }, // Bologna
-  I21250087:  { tuitionMin: 0, tuitionMax: 6500, living: '~$8,500/год', grants: 'На чешском языке — $0/год (гос. бюджет)', ielts: '6.0' }, // Charles Univ
-  I98358874:  { tuition: 18500, living: '~$13,500/год', grants: 'Justus & Louise van Effen Excellence Scholarship', ielts: '6.5' }, // TU Delft
-  I99464096:  { tuitionMin: 2000, tuitionMax: 8200, living: '~$11,500/год', grants: 'Субсидированный тариф Бельгии', ielts: '6.5' }, // KU Leuven
-  I39804081:  { tuitionMin: 3100, tuitionMax: 4200, living: '~$13,000/год', grants: 'Eiffel / Campus France Scholarships', ielts: '6.0' }, // Sorbonne
-  I28166907:  { tuition: 19500, living: '~$12,500/год', grants: 'KI Global Master’s Scholarships', ielts: '6.5' }, // Karolinska
-  I4654613:   { tuition: 3600,  living: '~$7,200/год',  grants: 'NAWA / Banach Scholarship (Full Grant)', ielts: '6.0' }, // Univ of Warsaw
-  I132735039: { tuition: 6500,  living: '~$6,800/год',  grants: 'Stipendium Hungaricum (100% грант + общежитие)', ielts: '5.5' }, // Debrecen
-  I106118109: { tuition: 5000,  living: '~$7,200/год',  grants: 'Stipendium Hungaricum (100% грант + общежитие)', ielts: '5.5' }, // ELTE
-
-  // Россия, Казахстан и Турция
-  I19880235:  { tuition: 5200,  living: '~$3,800/год (с общежитием МГУ ~$2,400)', grants: 'Квота Правительства РФ (100% бюджет для РТ)', ielts: '5.5' }, // МГУ Ломоносова
-  I118501908: { tuition: 5000,  living: '~$4,200/год',  grants: 'Гранты НИУ ВШЭ до 100% + Квота РФ', ielts: '6.0' }, // НИУ ВШЭ
-  I153845743: { tuition: 4800,  living: '~$3,200/год',  grants: 'Квота Правительства РФ + олимпиада Phystech', ielts: '5.5' }, // МФТИ
-  I173089394: { tuition: 4100,  living: '~$3,400/год',  grants: 'Квота РФ + ITMO Open Scholarship (100%)', ielts: '5.5' }, // ИТМО
-  I177537411: { tuition: 4300,  living: '~$3,400/год',  grants: 'Квота Россотрудничества (100% бюджет)', ielts: '5.5' }, // МГТУ Баумана
-  I17877952:  { tuition: 6800,  living: '~$3,800/год',  grants: 'Квота Правительства РФ по медицине', ielts: '5.5' }, // Сеченовский
-  I184139950: { tuition: 7200,  living: '~$4,500/год',  grants: 'Гос. квота МИД / Россотрудничества', ielts: '6.0' }, // МГИМО
-  I60559429:  { tuition: 15000, freeByGrant: true, living: '~$3,200/год (кампус в Астане)', grants: 'Abay Kunanbayev / NU Grant (покрывает 100% обучения у 95% студентов)', ielts: '6.0' }, // Назарбаев Университет
-  I185571130: { tuition: 3500,  living: '~$2,800/год',  grants: 'Стипендии МНВО РК для граждан СНГ', ielts: '5.5' }, // КазНУ Аль-Фараби
-  I204275683: { tuition: 3000,  living: '~$2,800/год',  grants: 'Гос. гранты РК и скидки за GPA', ielts: '5.0' }, // Satbayev
-  I201799495: { tuition: 1800,  living: '~$5,200/год',  grants: 'Türkiye Bursları (100% грант + проживание + перелёт)' }, // METU
-  I48912391:  { tuition: 1600,  living: '~$6,000/год',  grants: 'Türkiye Bursları (100% грант + проживание)' }, // ITU
-  I4405392:   { tuition: 2000,  living: '~$6,200/год',  grants: 'Türkiye Bursları (100% грант + проживание)' }, // Boğaziçi
-
-  // Азия (Корея, Китай, Япония, Сингапур, Малайзия)
-  I157485424: { tuition: 0,     living: '~$4,800/год (стипендия ~$300/мес покрывает кампус)', grants: 'KAIST International Scholarship (100% грант при GPA 2.7+)', ielts: '6.5' }, // KAIST
-  I139264467: { tuition: 5200,  living: '~$7,200/год',  grants: 'GKS (Global Korea Scholarship — 100% грант)', ielts: '6.0' }, // Seoul National
-  I99065089:  { tuition: 4200,  living: '~$4,500/год',  grants: 'CSC / Beijing Government Scholarship (до 100%)', ielts: '6.5' }, // Tsinghua
-  I20231570:  { tuition: 4200,  living: '~$4,600/год',  grants: 'CSC Chinese Government Scholarship (100%)', ielts: '6.5' }, // Peking
-  I74801974:  { tuition: 3600,  living: '~$9,800/год',  grants: 'MEXT Scholarship (100% грант + стипендия)', ielts: '6.5' }, // Univ of Tokyo
-  I22299242:  { tuition: 3600,  living: '~$8,800/год',  grants: 'MEXT / Kyoto iUP Scholarship (до 100%)', ielts: '6.5' }, // Kyoto Univ
-  I165932596: { tuition: 29500, living: '~$13,500/год', grants: 'ASEAN / Science & Technology Scholarship + Tuition Grant', ielts: '6.5' }, // NUS
-  I130343225: { tuition: 4200,  living: '~$4,500/год',  grants: 'MIS Malaysia Scholarship', ielts: '5.5' }, // UPM Malaysia
-  I4210143550:{ tuition: 9500,  living: '~$5,200/год',  grants: 'Taylor’s Excellence Award (до 30%)', ielts: '5.5' }, // Taylor's
-  I181397559: { tuition: 6500,  living: '~$4,800/год',  grants: 'APU Merit Scholarship (до 30%)', ielts: '5.0' }, // APU Malaysia
-};
-
-// Честные средние вилки 2026–2027 гг. по странам для остальных вузов OpenAlex (без учёта грантов).
-const ABROAD_COUNTRY_COSTS_2026 = {
-  US: { minU: 35000, maxU: 65000, living: '~$18,000–$25,000/год', note: 'Средняя цена по стране (без учета грантов)' },
-  GB: { minU: 24000, maxU: 48000, living: '~$15,000–$20,000/год', note: 'Средняя цена по стране (без учета грантов)' },
-  CA: { minU: 22000, maxU: 45000, living: '~$13,000–$18,000/год', note: 'Средняя цена по стране (без учета грантов)' },
-  AU: { minU: 25000, maxU: 45000, living: '~$16,000–$21,000/год', note: 'Средняя цена по стране (без учета грантов)' },
-  SG: { minU: 22000, maxU: 38000, living: '~$12,000–$16,000/год', note: 'Средняя цена по стране (без учета грантов)' },
-  DE: { minU: 0,     maxU: 3000,  living: '~$11,000–$14,000/год', note: 'Гос. вузы ФРГ · средняя цена по стране (без учета грантов)' },
-  AT: { minU: 1600,  maxU: 3500,  living: '~$11,000–$14,000/год', note: 'Средняя цена по стране (без учета грантов)' },
-  CH: { minU: 1700,  maxU: 4500,  living: '~$20,000–$25,000/год', note: 'Средняя цена по стране (без учета грантов)' },
-  NO: { minU: 0,     maxU: 15000, living: '~$13,000–$16,000/год', note: 'Средняя цена по стране (без учета грантов)' },
-  CZ: { minU: 0,     maxU: 7500,  living: '~$7,500–$10,000/год',  note: 'На чешском $0 · на англ. средняя цена по стране' },
-  IT: { minU: 1500,  maxU: 4500,  living: '~$9,000–$12,500/год',  note: 'Средняя цена по стране (без учета грантов DSU)' },
-  ES: { minU: 2000,  maxU: 6500,  living: '~$9,500–$13,000/год',  note: 'Средняя цена по стране (без учета грантов)' },
-  FR: { minU: 3000,  maxU: 6000,  living: '~$10,500–$14,000/год', note: 'Средняя цена по стране (без учета грантов)' },
-  NL: { minU: 10000, maxU: 18500, living: '~$12,000–$15,500/год', note: 'Средняя цена по стране (без учета грантов)' },
-  BE: { minU: 2000,  maxU: 8500,  living: '~$10,500–$13,500/год', note: 'Средняя цена по стране (без учета грантов)' },
-  SE: { minU: 11000, maxU: 18000, living: '~$11,000–$14,000/год', note: 'Средняя цена по стране (без учета грантов)' },
-  FI: { minU: 9000,  maxU: 16000, living: '~$10,000–$13,000/год', note: 'Средняя цена по стране (без учета грантов)' },
-  DK: { minU: 10000, maxU: 17000, living: '~$12,000–$15,500/год', note: 'Средняя цена по стране (без учета грантов)' },
-  PL: { minU: 2500,  maxU: 5500,  living: '~$6,500–$9,000/год',   note: 'Средняя цена по стране (без учета грантов)' },
-  HU: { minU: 3500,  maxU: 7500,  living: '~$6,500–$8,500/год',   note: 'Средняя цена по стране (без учета грантов)' },
-  TR: { minU: 2000,  maxU: 8000,  living: '~$4,500–$7,000/год',   note: 'Средняя цена по стране (без учета грантов)' },
-  RU: { minU: 3000,  maxU: 7000,  living: '~$3,000–$5,000/год',   note: 'Средняя цена по стране (без учета квот РФ)' },
-  KZ: { minU: 2000,  maxU: 5000,  living: '~$2,800–$4,200/год',   note: 'Средняя цена по стране (без учета грантов)' },
-  BY: { minU: 2200,  maxU: 4500,  living: '~$2,800–$4,000/год',   note: 'Средняя цена по стране (без учета грантов)' },
-  UZ: { minU: 1500,  maxU: 3800,  living: '~$2,500–$3,800/год',   note: 'Средняя цена по стране (без учета грантов)' },
-  KG: { minU: 1200,  maxU: 3000,  living: '~$2,400–$3,500/год',   note: 'Средняя цена по стране (без учета грантов)' },
-  CN: { minU: 2800,  maxU: 6000,  living: '~$3,500–$5,500/год',   note: 'Средняя цена по стране (без учета грантов CSC)' },
-  KR: { minU: 4500,  maxU: 9500,  living: '~$6,000–$9,000/год',   note: 'Средняя цена по стране (без учета грантов GKS)' },
-  JP: { minU: 3800,  maxU: 8500,  living: '~$8,000–$11,500/год',  note: 'Средняя цена по стране (без учета грантов MEXT)' },
-  MY: { minU: 3500,  maxU: 8000,  living: '~$4,000–$6,000/год',   note: 'Средняя цена по стране (без учета грантов)' },
-  AE: { minU: 10000, maxU: 22000, living: '~$9,000–$14,000/год',  note: 'Средняя цена по стране (без учета грантов)' },
-  IN: { minU: 2000,  maxU: 5500,  living: '~$2,500–$4,000/год',   note: 'Средняя цена по стране (без учета грантов)' },
-  BR: { minU: 0,     maxU: 4500,  living: '~$5,000–$7,500/год',   note: 'Гос. вузы $0 · средняя цена по стране' },
-};
+// Единый справочник 2026–2027 гг. из data/tuition_2026.json.
+const ABROAD_UNI_PRICES_2026 = TUITION_2026.abroad_universities || {};
+const ABROAD_COUNTRY_COSTS_2026 = TUITION_2026.abroad_countries || {};
+const ABROAD_DEFAULTS_2026 = TUITION_2026.abroad_defaults || {};
 
 function getAbroadTuitionInfo(r) {
   const countryRef = ABROAD_COUNTRY_COSTS_2026[r.country_code] ||
     (r.institution_type === 'College'
-      ? { minU: 2500, maxU: 6500, living: '~$4,000–$7,500/год', note: 'Средняя цена по стране (без учета грантов)' }
-      : { minU: 3000, maxU: 9500, living: '~$5,000–$9,000/год', note: 'Средняя цена по стране (без учета грантов)' });
+      ? (ABROAD_DEFAULTS_2026.College || { minU: 2500, maxU: 6500, living: '~$4,000–$7,500/год', note: 'Средняя цена по стране (без учета грантов)' })
+      : (ABROAD_DEFAULTS_2026.University || { minU: 3000, maxU: 9500, living: '~$5,000–$9,000/год', note: 'Средняя цена по стране (без учета грантов)' }));
 
   const ref2026 = ABROAD_UNI_PRICES_2026[r.openalex_id];
   if (ref2026) {
@@ -1445,10 +1313,14 @@ async function apiSyncSavedTelegram(req, res) {
       const w = q.abroadById.get(r.item_id);
       const name = w?.name || r.title;
       const loc = w ? [w.country, w.city].filter(Boolean).join(', ') : r.institution;
-      const reqStr = w?.min_ielts ? `IELTS ${w.min_ielts}+` : (w?.min_toefl_ibt ? `TOEFL ${w.min_toefl_ibt}+` : 'по анкете');
-      const tDisp = w ? getAbroadTuitionInfo(w).display : (r.price_info || '$3,000–$9,000/год (ориентир)');
-      const grantNote = w?.scholarships_grants ? ` · 🎓 ${w.scholarships_grants}` : '';
-      blocks.push(`З-${num}. ${name} (${loc})\n   📊 Порог: ${reqStr} · 💰 ${tDisp}${grantNote}`);
+      const tObj = w ? getAbroadTuitionInfo(w) : null;
+      const reqIelts = w?.min_ielts || tObj?.refIelts;
+      const reqStr = reqIelts ? `IELTS ${reqIelts}+` : (w?.min_toefl_ibt ? `TOEFL ${w.min_toefl_ibt}+` : 'по анкете');
+      const tDisp = tObj ? tObj.display : (r.price_info || '~$3,000–$9,500/год');
+      const livStr = tObj?.livingDisplay ? `\n   🏠 Проживание: ${tObj.livingDisplay}` : '';
+      const grantStr = w?.scholarships_grants || tObj?.grantsNote;
+      const grantNote = grantStr ? ` · 🎓 ${grantStr}` : '';
+      blocks.push(`З-${num}. ${name} (${loc})\n   📊 Порог: ${reqStr} · 💰 Обучение: ${tDisp}${grantNote}${livStr}`);
       const shortName = name.length > 20 ? name.slice(0, 20) + '…' : name;
       infoButtons.push({
         text: `ℹ️ З-${prio}. ${shortName}`.slice(0, 42),
@@ -1652,7 +1524,10 @@ function serveStatic(res, pathname) {
   if (!file.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Не найдено'); }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+    res.writeHead(200, {
+      'Content-Type': MIME[path.extname(file)] || 'application/octet-stream',
+      'Cache-Control': 'no-cache, no-store, must-revalidate',
+    });
     res.end(buf);
   });
 }
