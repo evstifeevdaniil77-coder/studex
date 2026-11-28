@@ -500,7 +500,7 @@ def build_program_detail_card(telegram_id: int, row_id: int, prio: int) -> tuple
         kb_rows.append(url_btns)
 
     kb_rows.append([InlineKeyboardButton(text="🗑 Удалить из шпаргалки", callback_data=f"del_from_card:{row_id}")])
-    kb_rows.append([InlineKeyboardButton(text="← Назад к списку шпаргалки", callback_data="back_to_saved")])
+    kb_rows.append([InlineKeyboardButton(text="← Назад к списку", callback_data="back_to_saved")])
     return text, InlineKeyboardMarkup(inline_keyboard=kb_rows)
 
 
