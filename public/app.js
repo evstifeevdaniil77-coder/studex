@@ -246,10 +246,10 @@ if (pickSearchInput) {
 
 // ---------- Статусы шансов ----------
 function statusInfo(chance) {
-  if (chance === 'high')    return { text: 'Проходите',           cls: 'st-pass', seg: 'is-pass', color: '#166534' };
-  if (chance === 'working') return { text: 'Рискованно',          cls: 'st-risk', seg: 'is-risk', color: '#854D0E' };
-  if (chance === 'risk')    return { text: 'Не хватает баллов',   cls: 'st-low',  seg: 'is-low',  color: '#9F1239' };
-  return { text: 'Проходной ожидается', cls: 'st-wait', seg: 'is-pending', color: '#334155' };
+  if (chance === 'high')    return { text: 'Проходите',           cls: 'st-pass', seg: 'is-pass', color: '#047857' };
+  if (chance === 'working') return { text: 'Рискованно',          cls: 'st-risk', seg: 'is-risk', color: '#B45309' };
+  if (chance === 'risk')    return { text: 'Не хватает баллов',   cls: 'st-low',  seg: 'is-low',  color: '#B91C1C' };
+  return { text: 'Проходной ожидается', cls: 'st-wait', seg: 'is-pending', color: '#4B5563' };
 }
 
 function abroadBadgeClass(status) {
@@ -1073,38 +1073,36 @@ $('#download-png-btn').addEventListener('click', () => {
   canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  ctx.fillStyle = '#F1F5F9';
+  ctx.fillStyle = '#F9FAFB';
   ctx.fillRect(0, 0, W, H);
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.strokeStyle = '#2563EB';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(50, 62, 16, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.fillStyle = '#2563EB';
+  ctx.strokeStyle = '#18181B';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(34, 46, 32, 32);
+  ctx.fillStyle = '#047857';
   ctx.beginPath();
   ctx.moveTo(57, 55); ctx.lineTo(52, 65); ctx.lineTo(43, 69); ctx.lineTo(48, 59);
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = '#0F172A';
-  ctx.font = 'bold 28px sans-serif';
+  ctx.fillStyle = '#111827';
+  ctx.font = 'bold 28px Inter, sans-serif';
   ctx.fillText('Studex · Шпаргалка ММТ (12 мест)', 78, 62);
 
   let y = 118;
   for (let i = 0; i < MAX_SLOTS; i++) {
     const num = String(i + 1).padStart(2, '0');
     const item = state.sheet[i];
-    ctx.fillStyle = item ? '#FFFFFF' : '#F8FAFC';
+    ctx.fillStyle = item ? '#FFFFFF' : '#F9FAFB';
     ctx.fillRect(32, y, W - 64, 82);
-    ctx.strokeStyle = item ? '#CBD5E1' : '#E2E8F0';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = item ? '#D1D5DB' : '#E5E7EB';
+    ctx.lineWidth = 1;
     ctx.strokeRect(32, y, W - 64, 82);
 
-    ctx.fillStyle = item ? '#2563EB' : '#64748B';
-    ctx.font = 'bold 21px sans-serif';
+    ctx.fillStyle = item ? '#047857' : '#6B7280';
+    ctx.font = 'bold 20px monospace';
     ctx.fillText(num, 50, y + 44);
 
     if (item) {
@@ -1471,8 +1469,8 @@ function initTelegramWebApp() {
   try {
     tg.ready();
     tg.expand();
-    if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#F1F5F9');
-    if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#F1F5F9');
+    if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#F9FAFB');
+    if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#F9FAFB');
     if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
       state.tgUser = {
         id: tg.initDataUnsafe.user.id,
