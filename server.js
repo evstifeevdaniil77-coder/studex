@@ -264,10 +264,15 @@ const q = {
       institution = excluded.institution,
       price_info = excluded.price_info`),
   deleteSaved: db.prepare('DELETE FROM user_saved_programs WHERE telegram_id = ? AND item_type = ? AND item_id = ?'),
-  mmtContact: db.prepare(`SELECT s.code, s.cluster, s.tuition_type, s.price_tjs, i.address, i.phone
+  mmtContact: db.prepare(`SELECT s.code, s.cluster, s.level, s.specialty, s.university,
+                                 s.tuition_type, s.price_tjs, s.min_score_prev, i.address, i.phone
                             FROM specialties s
                             LEFT JOIN institutions i ON i.name = s.university
                            WHERE CAST(s.combo_id AS TEXT) = ?`),
+  abroadById: db.prepare(`SELECT openalex_id, name, institution_type, country_code, country, city,
+                                 min_ielts, min_toefl_ibt, base_tuition_usd, scholarships_grants
+                            FROM world_institutions
+                           WHERE openalex_id = ?`),
   insertDraft: db.prepare('INSERT INTO shpar_drafts (token, items_json) VALUES (?, ?)'),
 };
 
@@ -1147,6 +1152,39 @@ function apiDeleteSaved(res, params) {
   sendJson(res, 200, { ok: true, items: q.getSaved.all(tgId) });
 }
 
+function shortTjUni(uni) {
+  const map = [
+    ['Донишгоҳи миллии Тоҷикистон', 'ТНУ'],
+    ['Донишгоҳи давлатии тиббии Тоҷикистон', 'ТГМУ'],
+    ['Донишгоҳи давлатии тиббии Хатлон', 'ХГМУ'],
+    ['Донишгоҳи техникии Тоҷикистон', 'ТТУ'],
+    ['Донишгоҳи (славянии) Россия ва Тоҷикистон', 'РТСУ'],
+    ['Донишгоҳи технологии Тоҷикистон', 'ТУТ'],
+    ['Донишгоҳи давлатии омӯзгории Тоҷикистон', 'ТГПУ'],
+    ['Донишгоҳи аграрии Тоҷикистон', 'ТАУ'],
+    ['Донишгоҳи давлатии молия ва иқтисоди Тоҷикистон', 'ТГФЭУ'],
+    ['Донишгоҳи давлатии тиҷорати Тоҷикистон', 'ТГУК'],
+    ['Донишгоҳи байналмилалии сайёҳӣ ва соҳибкории Тоҷикистон', 'МУТПТ'],
+    ['Донишгоҳи байналмилалии забонҳои хориҷии Тоҷикистон', 'ТГИЯ'],
+    ['Академияи идоракунии давлатии', 'АГУ'],
+    ['Донишгоҳи Осиёи Марказӣ', 'УЦА'],
+    ['Донишгоҳи давлатии Хуҷанд', 'ХГУ'],
+    ['Донишгоҳи давлатии ҳуқуқ, бизнес ва сиёсати Тоҷикистон', 'ТГУПБП'],
+    ['Донишгоҳи давлатии Бохтар', 'БГУ'],
+    ['Донишгоҳи давлатии Кӯлоб', 'КГУ'],
+    ['Донишгоҳи давлатии Данғара', 'ДГУ'],
+    ['Донишгоҳи давлатии Хоруғ', 'ХорГУ'],
+    ['Донишкадаи политехникии', 'ХПИТТУ'],
+    ['Ломоносов', 'МГУ Душанбе'],
+    ['МИСиС', 'МИСиС'],
+    ['энергетикии Москва', 'МЭИ Душанбе'],
+  ];
+  for (const [needle, abbr] of map) {
+    if (uni.toLowerCase().includes(needle.toLowerCase())) return abbr;
+  }
+  return uni.split(/\s+/).slice(0, 2).join(' ').slice(0, 14);
+}
+
 async function apiSyncSavedTelegram(req, res) {
   if (limitShpar(getClientIp(req))) {
     return sendJson(res, 429, { error: 'Слишком много запросов (лимит 10 в минуту). Подождите минуту.' });
@@ -1184,38 +1222,84 @@ async function apiSyncSavedTelegram(req, res) {
 
   const mmtRows = saved.filter((r) => r.item_type === 'mmt').slice(0, 12);
   const abroadRows = saved.filter((r) => r.item_type === 'abroad');
-  const lines = ['ТВОЯ ШПАРГАЛКА STUDEX:', ''];
+  const blocks = ['✅ Твоя шпаргалка Studex успешно сохранена в боте!'];
+  const infoButtons = [];
 
   if (mmtRows.length) {
-    lines.push(`МОИ КОДЫ ММТ (${mmtRows.length}/12):`);
+    blocks.push(`📋 БЛАНК ММТ — ТАДЖИКИСТАН (${mmtRows.length}/12):`);
     mmtRows.forEach((r, idx) => {
-      const num = String(idx + 1).padStart(2, '0');
+      const prio = idx + 1;
+      const num = String(prio).padStart(2, '0');
       const info = q.mmtContact.get(r.item_id);
-      const code = info?.code ? `Код ${info.code} (ID ${r.item_id})` : `ID ${r.item_id}`;
-      const price = info
-        ? (info.tuition_type === 'budget' ? 'Бюджет · 0 TJS' : (info.price_tjs ? `${info.price_tjs} TJS/год` : r.price_info))
-        : r.price_info;
-      lines.push(`${num}. ${code} — ${r.title}`);
-      lines.push(`    ${r.institution}${price ? ' · ' + price : ''}`);
-      if (info && (info.address || info.phone)) {
-        lines.push(`    Приёмная комиссия: ${[info.address, info.phone].filter(Boolean).join(' | ')}`);
-      }
+      const uni = info?.university || r.institution;
+      const spec = info?.specialty || r.title;
+      const code = info?.code || r.item_id;
+      const scoreStr = info && info.min_score_prev !== null ? `${info.min_score_prev} б.` : 'ожидается НТЦ';
+      const tInfo = info
+        ? buildMmtTuitionInfo({ university: uni, level: info.level || 'ВУЗ', tuition_type: info.tuition_type, price_tjs: info.price_tjs })
+        : { display: r.price_info || 'ориентир по вузу' };
+      blocks.push(`${num}. Код ${code} (ID ${r.item_id}) — ${spec}\n   🏛 ${uni}\n   📊 Проходной: ${scoreStr} · 💰 ${tInfo.display}`);
+      const shortSpec = spec.length > 13 ? spec.slice(0, 13) + '…' : spec;
+      infoButtons.push({
+        text: `ℹ️ ${prio}. ${shortTjUni(uni)} — ${shortSpec}`.slice(0, 42),
+        callback_data: `info_saved:${r.id}:${prio}`,
+      });
     });
-    lines.push('');
   }
 
   if (abroadRows.length) {
-    lines.push(`МОИ ЗАРУБЕЖНЫЕ ВУЗЫ (${abroadRows.length}):`);
+    blocks.push(`🌍 ЗАРУБЕЖНЫЕ ВУЗЫ (${abroadRows.length}):`);
     abroadRows.forEach((r, idx) => {
-      const num = String(idx + 1).padStart(2, '0');
-      lines.push(`${num}. ${r.title} (${r.institution})${r.price_info ? ' · ' + r.price_info : ''}`);
+      const prio = idx + 1;
+      const num = String(prio).padStart(2, '0');
+      const w = q.abroadById.get(r.item_id);
+      const name = w?.name || r.title;
+      const loc = w ? [w.country, w.city].filter(Boolean).join(', ') : r.institution;
+      const reqStr = w?.min_ielts ? `IELTS ${w.min_ielts}+` : (w?.min_toefl_ibt ? `TOEFL ${w.min_toefl_ibt}+` : 'по анкете');
+      const tDisp = w ? getAbroadTuitionInfo(w).display : (r.price_info || '$3,000–$9,000/год (ориентир)');
+      const grantNote = w?.scholarships_grants ? ` · 🎓 ${w.scholarships_grants}` : '';
+      blocks.push(`З-${num}. ${name} (${loc})\n   📊 Порог: ${reqStr} · 💰 ${tDisp}${grantNote}`);
+      const shortName = name.length > 20 ? name.slice(0, 20) + '…' : name;
+      infoButtons.push({
+        text: `ℹ️ З-${prio}. ${shortName}`.slice(0, 42),
+        callback_data: `info_saved:${r.id}:${prio}`,
+      });
     });
-    lines.push('');
   }
 
-  lines.push('Команда /saved в боте покажет оба раздела и позволит управлять списком.');
+  blocks.push('👇 Нажми на кнопку вуза ниже, чтобы открыть полную карточку (адрес, предметы, общежитие и цены):');
 
-  const sent = await sendTelegramMessage(tgId, lines.join('\n'));
+  const chunks = [];
+  let cur = '';
+  for (const b of blocks) {
+    const next = cur ? `${cur}\n\n${b}` : b;
+    if (next.length > 3900 && cur) {
+      chunks.push(cur);
+      cur = b;
+    } else {
+      cur = next;
+    }
+  }
+  if (cur) chunks.push(cur);
+
+  const inline_keyboard = [];
+  const capped = infoButtons.slice(0, 24);
+  for (let i = 0; i < capped.length; i += 2) {
+    inline_keyboard.push(capped.slice(i, i + 2));
+  }
+  const actRow = [];
+  if (mmtRows.length) actRow.push({ text: '📄 Бланк ММТ с контактами', callback_data: 'export_mmt' });
+  actRow.push({ text: '🗑 Удалить позиции', callback_data: 'manage_saved' });
+  inline_keyboard.push(actRow);
+  if (WEBAPP_URL.startsWith('https://')) {
+    inline_keyboard.push([{ text: '🌐 Открыть Studex', web_app: { url: WEBAPP_URL } }]);
+  }
+
+  let sent = null;
+  for (let i = 0; i < chunks.length; i += 1) {
+    const isLast = i === chunks.length - 1;
+    sent = await sendTelegramMessage(tgId, chunks[i], isLast ? { inline_keyboard } : null);
+  }
   sendJson(res, 200, { ok: true, count: saved.length, mmtCount: mmtRows.length, abroadCount: abroadRows.length, telegramSent: Boolean(sent) });
 }
 
