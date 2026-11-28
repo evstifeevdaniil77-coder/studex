@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <title>Studex — Навигатор поступления (ММТ и Зарубеж)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=6">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=5">
+  <link rel="stylesheet" href="/style.css?v=6">
 </head>
 <body>
 
@@ -41,70 +41,50 @@
 
   <main class="app-main">
 
-    <!-- ===================== ЭКРАН 1: ПОДБОР ММТ (BENTO GRID) ===================== -->
+    <!-- ===================== ЭКРАН 1: ПОДБОР ММТ (КОМПАКТНАЯ BENTO-ПАНЕЛЬ ФИЛЬТРОВ) ===================== -->
     <section class="screen" id="screen-pick" aria-label="Подбор специальностей ММТ">
-      <div class="bento-grid" aria-label="Фильтры подбора ММТ">
+      <div class="bento-tile quick-filter-bar glass-surface" aria-label="Быстрые фильтры ММТ">
+        <div class="quick-filter-grid">
+          <div class="field-col">
+            <label for="pick-cluster-select" class="tile-label">Кластер (1–5)</label>
+            <select id="pick-cluster-select" class="glass-input">
+              <option value="1">1 · Естественный и технический (IT, инженерия)</option>
+              <option value="2">2 · Экономика и география (бизнес, финансы)</option>
+              <option value="3">3 · Филология, педагогика и искусство</option>
+              <option value="4">4 · Обществоведение и право</option>
+              <option value="5">5 · Медицина, биология и спорт</option>
+            </select>
+          </div>
 
-        <!-- Крупная Bento-плитка: Кластер (1–5) + ввод/ползунок баллов ММТ -->
-        <div class="bento-tile bento-hero glass-surface">
-          <div class="bento-head-row">
-            <span class="tile-label">Кластер ММТ (1–5)</span>
+          <div class="field-col">
+            <label for="pick-score" class="tile-label">Мои баллы ММТ</label>
+            <input type="number" id="pick-score" class="glass-input" inputmode="decimal" min="0" max="1000" step="any" placeholder="Например: 210">
+          </div>
+
+          <div class="field-col">
+            <label for="pick-city" class="tile-label">Город</label>
+            <select id="pick-city" class="glass-input">
+              <option value="">Любой город РТ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="quick-filter-meta">
+          <span class="cluster-inline-subjects" id="ci-subjects">Предметы: Математика, физика, химия</span>
+          <div class="quick-filter-actions">
             <button type="button" class="text-link-btn" id="ci-more-btn">Предметы кластеров →</button>
-          </div>
-
-          <div class="cluster-squares" id="cluster-squares" role="radiogroup" aria-label="Выбор кластера">
-            <button type="button" class="sq-btn" role="radio" aria-checked="true" data-cluster="1">1</button>
-            <button type="button" class="sq-btn" role="radio" aria-checked="false" data-cluster="2">2</button>
-            <button type="button" class="sq-btn" role="radio" aria-checked="false" data-cluster="3">3</button>
-            <button type="button" class="sq-btn" role="radio" aria-checked="false" data-cluster="4">4</button>
-            <button type="button" class="sq-btn" role="radio" aria-checked="false" data-cluster="5">5</button>
-          </div>
-
-          <div class="cluster-summary-line">
-            <strong id="ci-name">01 · Естественный и технический</strong>
-            <span id="ci-subjects">Математика, физика, химия</span>
-          </div>
-
-          <div class="score-bento-row">
-            <div class="score-label-row">
-              <label for="pick-score" class="tile-label">Твой балл ММТ</label>
-              <span class="score-live-pill" id="pick-score-pill">Не указан (все программы)</span>
-            </div>
-            <div class="score-controls-inline">
-              <input type="range" id="pick-score-slider" min="0" max="500" step="5" value="0" aria-label="Ползунок балла ММТ">
-              <input type="number" id="pick-score" class="glass-input score-num-input" inputmode="decimal" min="0" max="1000" step="any" placeholder="Балл">
-            </div>
+            <button type="button" class="mini-glass-btn" id="open-filters-btn">
+              Ещё фильтры · <span id="more-filters-badge">ВУЗ · Все</span>
+            </button>
           </div>
         </div>
-
-        <!-- Компактная Bento-плитка 2: Город -->
-        <div class="bento-tile bento-side glass-surface">
-          <label for="pick-city" class="tile-label">Город обучения</label>
-          <select id="pick-city" class="glass-input">
-            <option value="">Любой город РТ</option>
-          </select>
-          <span class="tile-hint">Душанбе, Худжанд, Бохтар, Куляб и др.</span>
-        </div>
-
-        <!-- Компактная Bento-плитка 3: Ещё фильтры (Уровень, Бюджет/год, Шансы) -->
-        <div class="bento-tile bento-side glass-surface bento-more-tile">
-          <div class="bento-head-row">
-            <span class="tile-label">Параметры</span>
-            <span class="active-filters-badge" id="more-filters-badge">ВУЗ · Все</span>
-          </div>
-          <button type="button" class="btn-glass-secondary" id="open-filters-btn">
-            Ещё фильтры
-          </button>
-          <span class="tile-hint">ВУЗ / Колледж, бюджет в год, фильтр шансов</span>
-        </div>
-
       </div>
 
       <!-- Результаты подбора из БД -->
       <section class="pick-results-section" id="pick-results-section">
         <div class="results-header">
           <span class="results-count" id="pick-count">Загрузка…</span>
-          <span class="tap-hint">Нажми на карточку — подробности о вузе</span>
+          <span class="tap-hint">Нажми на карточку — все детали о вузе</span>
         </div>
         <ul class="prog-list" id="pick-list"></ul>
         <button type="button" class="btn-glass-secondary show-more-btn" id="pick-more-btn" hidden>Показать ещё</button>
@@ -390,6 +370,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=5" defer></script>
+<script src="/app.js?v=6" defer></script>
 </body>
 </html>

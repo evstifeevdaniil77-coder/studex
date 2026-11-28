@@ -167,49 +167,14 @@ installLightDismissFallback(filtersDialog);
 installLightDismissFallback(uniDetailDialog);
 installLightDismissFallback(agencyDialog);
 
-// ---------- Синхронизация нативного ползунка балла ММТ ----------
-const scoreSlider = $('#pick-score-slider');
+// ---------- Ввод балла ММТ ----------
 const scoreInput = $('#pick-score');
-
-function syncSliderVars() {
-  if (!scoreSlider) return;
-  scoreSlider.style.setProperty('--attr-min', scoreSlider.min || 0);
-  scoreSlider.style.setProperty('--attr-max', scoreSlider.max || 500);
-  scoreSlider.style.setProperty('--control-value', scoreSlider.value || 0);
-}
-
-function updateScorePill() {
-  const raw = scoreInput.value.trim().replace(',', '.');
-  const num = Number(raw);
-  const pill = $('#pick-score-pill');
-  if (raw !== '' && Number.isFinite(num) && num > 0) {
-    pill.textContent = fmt.format(num) + ' баллов';
-    scoreSlider.setAttribute('aria-valuetext', fmt.format(num) + ' баллов ММТ');
-  } else {
-    pill.textContent = 'Не указан (все программы)';
-    scoreSlider.setAttribute('aria-valuetext', 'Балл не указан');
-  }
-}
-
-scoreSlider.addEventListener('input', () => {
-  const v = Number(scoreSlider.value);
-  scoreInput.value = v > 0 ? String(v) : '';
-  syncSliderVars();
-  updateScorePill();
-  clearTimeout(window._st);
-  window._st = setTimeout(fetchPrograms, 180);
-});
+const clusterSelect = $('#pick-cluster-select');
 
 scoreInput.addEventListener('input', () => {
-  const num = Number(scoreInput.value.trim().replace(',', '.'));
-  scoreSlider.value = Number.isFinite(num) && num > 0 ? String(Math.min(500, Math.max(0, num))) : '0';
-  syncSliderVars();
-  updateScorePill();
   clearTimeout(window._st);
-  window._st = setTimeout(fetchPrograms, 240);
+  window._st = setTimeout(fetchPrograms, 220);
 });
-
-syncSliderVars();
 
 // ---------- Статусы шансов ----------
 function statusInfo(chance) {
@@ -289,12 +254,12 @@ $('#open-clusters-btn').addEventListener('click', () => showScreen('clusters'));
 $('#ci-more-btn').addEventListener('click', () => showScreen('clusters'));
 $('#clusters-back-btn').addEventListener('click', () => showScreen(state.prevScreen || 'pick'));
 
-// ---------- Bento-блок Кластеров + Ещё фильтры ----------
+// ---------- Компактная панель фильтров Кластера + Ещё фильтры ----------
 function updateClusterSummary() {
   const c = CLUSTERS[state.cluster];
-  const cnt = state.clusterCounts[state.cluster];
-  $('#ci-name').textContent = `${c.code} · ${c.name}` + (cnt ? ` (${cnt} прогр.)` : '');
-  $('#ci-subjects').textContent = state.level === 'Колледж' ? c.compB : c.compA;
+  if (clusterSelect) clusterSelect.value = String(state.cluster);
+  const subjEl = $('#ci-subjects');
+  if (subjEl) subjEl.textContent = 'Предметы: ' + (state.level === 'Колледж' ? c.compB : c.compA);
 }
 
 function updateMoreFiltersBadge() {
@@ -308,12 +273,9 @@ function updateMoreFiltersBadge() {
   $('#more-filters-badge').textContent = parts.join(' · ');
 }
 
-for (const btn of document.querySelectorAll('#cluster-squares .sq-btn')) {
-  btn.addEventListener('click', () => {
-    state.cluster = Number(btn.dataset.cluster);
-    for (const b of document.querySelectorAll('#cluster-squares .sq-btn')) {
-      b.setAttribute('aria-checked', String(b === btn));
-    }
+if (clusterSelect) {
+  clusterSelect.addEventListener('change', () => {
+    state.cluster = Number(clusterSelect.value);
     updateClusterSummary();
     fetchPrograms();
   });
@@ -430,44 +392,38 @@ function renderPickList() {
     return;
   }
 
+  const hasUserScore = scoreInput.value.trim() !== '';
+
   for (const r of items.slice(0, state.pickShown)) {
     const li = el('li', {
-      class: 'uni-card glass-surface',
+      class: 'uni-card',
       tabindex: '0',
       role: 'button',
       'aria-label': `${r.specialty}, ${r.university}. Нажмите, чтобы открыть карточку вуза`,
     });
 
-    // 1) Название специальности и вуза
-    const header = el('div', { class: 'card-el-header' });
-    header.append(
-      el('h2', { class: 'prog-name' }, r.specialty),
-      el('p', { class: 'prog-uni' }, r.university),
-    );
+    // 1) Название специальности (17px, 700, #0F172A, макс. 2 строки)
+    const specEl = el('h2', { class: 'prog-name' }, r.specialty);
 
-    // 2) Бейдж шанса + проходной балл
+    // 2) Название вуза и город (14px, #334155, 1–2 строки)
+    const uniText = r.city ? `${r.university} · ${r.city}` : r.university;
+    const uniEl = el('p', { class: 'prog-uni' }, uniText);
+
+    // 3) Один лаконичный бейдж статуса/балла без повторов
     const st = statusInfo(r.chance);
-    const passScore = r.min_score_prev !== null
-      ? `Проходной: ${fmt.format(r.min_score_prev)} б.`
-      : `Код ${r.code} · баллы НТЦ ожидаются`;
-    const chanceRow = el('div', { class: 'card-el-chance' });
-    chanceRow.append(
-      el('span', { class: 'st-badge ' + st.cls }, st.text),
-      el('span', { class: 'passing-score-text' }, passScore),
-    );
+    const badgeText = r.min_score_prev !== null
+      ? (hasUserScore ? `${st.text} · Проходной: ${fmt.format(r.min_score_prev)}` : `Проходной: ${fmt.format(r.min_score_prev)}`)
+      : 'Баллы уточняются';
+    const badgeEl = el('span', { class: 'st-badge ' + st.cls }, badgeText);
 
-    // 3) Стоимость обучения в год + 4) Кнопка «+ В шпаргалку»
+    // 4) Нижняя панель карточки (flex, space-between): слева крупная цена, справа синяя кнопка
     const isBudget = r.tuition_type === 'budget';
     const priceDisplay = r.price_display || (isBudget
       ? 'Бюджет · 0 сомони/год'
-      : (r.price_tjs ? `${fmt.format(r.price_tjs)} сомони/год` : `${r.uni_contract_range || '2 800–5 500 сомони/год'} (ориентир за год)`));
+      : (r.price_tjs ? `${fmt.format(r.price_tjs)} сомони/год` : `${r.uni_contract_range || '2 800–5 500 сомони/год'}`));
 
     const bottom = el('div', { class: 'card-el-bottom' });
-    const priceBox = el('div', { class: 'card-tuition-box' });
-    priceBox.append(
-      el('span', { class: 'card-tuition-label' }, isBudget ? 'Бюджетное место' : 'Стоимость контракта'),
-      el('span', { class: 'card-tuition-val' + (isBudget ? ' is-free' : '') }, priceDisplay),
-    );
+    const priceEl = el('span', { class: 'card-tuition-val' + (isBudget ? ' is-free' : '') }, priceDisplay);
 
     const added = inSheet(r.combo_id);
     const slotBtn = el('button', {
@@ -481,8 +437,8 @@ function renderPickList() {
       toggleSlot(r, slotBtn);
     });
 
-    bottom.append(priceBox, slotBtn);
-    li.append(header, chanceRow, bottom);
+    bottom.append(priceEl, slotBtn);
+    li.append(specEl, uniEl, badgeEl, bottom);
 
     li.addEventListener('click', () => openMmtDetail(r));
     li.addEventListener('keydown', (ev) => {
@@ -716,55 +672,41 @@ async function fetchWorld(page) {
       return;
     }
 
+    const hasAbInput = certScore !== '' || gpa !== '' || budget !== '';
+
     for (const u of data.results) {
       const li = el('li', {
-        class: 'uni-card glass-surface',
+        class: 'uni-card',
         tabindex: '0',
         role: 'button',
         'aria-label': `${u.name}, ${u.country}. Нажмите, чтобы открыть карточку вуза`,
       });
 
-      const adm = u.admission_chance || { status: 'unknown', badge: 'Оценка по баллам', label: 'По анкете' };
+      const adm = u.admission_chance || { status: 'unknown', badge: 'Баллы уточняются' };
       const tInfo = u.tuition_info || {
         exact_usd: null,
-        is_estimate: !u.base_tuition_usd,
         tuition_display: u.base_tuition_usd ? `$${u.base_tuition_usd}/год` : '~$3,000–$9,500/год',
-        tuition_note: u.base_tuition_usd ? (u.scholarships_grants || 'Проверенный прайс') : 'Средняя цена по стране (без учета грантов)',
-        living_display: '~$5,000–$9,000/год',
       };
 
-      // 1) Название вуза и локация/направление
-      const header = el('div', { class: 'card-el-header' });
-      const locLine = [u.country, u.city, ABROAD_DIRECTIONS[state.abroadDirection]].filter(Boolean).join(' · ');
-      header.append(
-        el('h2', { class: 'prog-name' }, u.name),
-        el('p', { class: 'prog-uni' }, locLine),
-      );
+      // 1) Название вуза (17px, 700, #0F172A, макс. 2 строки)
+      const nameEl = el('h2', { class: 'prog-name' }, u.name);
 
-      // 2) Бейдж шанса и порог баллов
+      // 2) Страна и город (14px, #334155, 1–2 строки)
+      const locEl = el('p', { class: 'prog-uni' }, [u.country, u.city].filter(Boolean).join(' · '));
+
+      // 3) Один лаконичный бейдж статуса/порога без повторов
       const reqScore = u.min_ielts
-        ? `Порог: IELTS ${u.min_ielts}+`
-        : (u.min_toefl_ibt ? `Порог: TOEFL ${u.min_toefl_ibt}+` : 'Порог: уточняется');
-      const chanceRow = el('div', { class: 'card-el-chance' });
-      chanceRow.append(
-        el('span', { class: 'st-badge ' + abroadBadgeClass(adm.status) }, adm.badge),
-        el('span', { class: 'passing-score-text' }, reqScore),
-      );
+        ? `IELTS ${u.min_ielts}+`
+        : (u.min_toefl_ibt ? `TOEFL ${u.min_toefl_ibt}+` : null);
+      const badgeText = hasAbInput && adm.status !== 'unknown'
+        ? (reqScore ? `${adm.badge} · ${reqScore}` : adm.badge)
+        : (reqScore ? `Проходной: ${reqScore}` : 'Баллы уточняются');
+      const badgeEl = el('span', { class: 'st-badge ' + abroadBadgeClass(adm.status) }, badgeText);
 
-      // 3) Стоимость обучения (Tuition) + Проживание и расходы + 4) Кнопка «+ В шпаргалку»
+      // 4) Нижняя панель карточки (flex, space-between): слева крупная цена, справа синяя кнопка
       const isFree = tInfo.exact_usd === 0;
       const bottom = el('div', { class: 'card-el-bottom' });
-      const priceBox = el('div', { class: 'card-tuition-box' });
-      priceBox.append(
-        el('span', { class: 'card-tuition-label' }, 'Обучение (Tuition)'),
-        el('span', { class: 'card-tuition-val' + (isFree ? ' is-free' : '') }, tInfo.tuition_display || tInfo.display),
-      );
-      if (tInfo.tuition_note) {
-        priceBox.append(el('span', { class: 'card-tuition-sub' }, tInfo.tuition_note));
-      }
-      if (tInfo.living_display) {
-        priceBox.append(el('span', { class: 'card-tuition-living' }, `Проживание и расходы: ${tInfo.living_display}`));
-      }
+      const priceEl = el('span', { class: 'card-tuition-val' + (isFree ? ' is-free' : '') }, tInfo.tuition_display || tInfo.display);
 
       const saved = inAbroadSaved(u.openalex_id);
       const saveBtn = el('button', {
@@ -778,8 +720,8 @@ async function fetchWorld(page) {
         toggleAbroadSaved(u);
       });
 
-      bottom.append(priceBox, saveBtn);
-      li.append(header, chanceRow, bottom);
+      bottom.append(priceEl, saveBtn);
+      li.append(nameEl, locEl, badgeEl, bottom);
 
       li.addEventListener('click', () => openAbroadDetail(u));
       li.addEventListener('keydown', (ev) => {
