@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <title>Studex — Навигатор поступления (ММТ и Зарубеж)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=8">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=9">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=8">
+  <link rel="stylesheet" href="/style.css?v=9">
 </head>
 <body>
+
+<div class="scroll-sentinel" id="scroll-sentinel" aria-hidden="true"></div>
 
 <div class="app-shell">
 
@@ -244,7 +246,9 @@
   </footer>
 </div>
 
-<!-- ===================== ПАРЯЩАЯ СТЕКЛЯННАЯ КАПСУЛА НАВИГАЦИИ (3 ВКЛАДКИ) ===================== -->
+<!-- ===================== КНОПКА «НАВЕРХ» И ПАРЯЩАЯ КАПСУЛА НАВИГАЦИИ ===================== -->
+<button type="button" class="back-to-top" id="back-to-top" aria-label="Наверх страницы">↑</button>
+
 <nav class="glass-dock" aria-label="Основная навигация">
   <button type="button" class="dock-tab is-active" id="dock-pick" data-nav="pick" aria-current="page">
     <span class="dock-label">Подбор</span>
@@ -253,8 +257,7 @@
     <span class="dock-label">За рубежом</span>
   </button>
   <button type="button" class="dock-tab" id="dock-sheet" data-nav="sheet">
-    <span class="dock-label">Шпаргалка</span>
-    <span class="dock-badge" id="dock-sheet-badge">0/12</span>
+    <span class="dock-label" id="dock-sheet-label">Шпаргалка (0)</span>
   </button>
 </nav>
 
@@ -374,6 +377,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=8" defer></script>
+<script src="/app.js?v=9" defer></script>
 </body>
 </html>

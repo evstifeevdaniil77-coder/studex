@@ -56,6 +56,17 @@ html {
   font-size: 16px;
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
+  container-type: scroll-state;
+}
+
+.scroll-sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  visibility: hidden;
 }
 
 body {
@@ -1028,6 +1039,54 @@ input[type="range"]:focus-visible {
 .card-title { font-size: 1.15rem; }
 .card-desc { font-size: 0.92rem; color: var(--muted); }
 
+/* ---------- Кнопка «Наверх» (bottom: 88px; right: 16px, не перекрывает нижнюю капсулу) ---------- */
+.back-to-top {
+  position: fixed;
+  bottom: 88px;
+  right: 16px;
+  z-index: 44;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), 0 8px 22px rgba(15, 23, 42, 0.12);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 12px;
+  transition: visibility 0.22s, opacity 0.22s ease, translate 0.22s ease, background 0.15s ease;
+}
+.back-to-top:hover {
+  background: #FFFFFF;
+  color: var(--accent);
+}
+
+.scrolled .back-to-top {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+}
+
+@supports (container-type: scroll-state) {
+  @container scroll-state(scrollable: top) {
+    .back-to-top {
+      visibility: visible;
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+
 /* ---------- Парящая стеклянная капсула навигации (3 вкладки) ---------- */
 .glass-dock {
   position: fixed;
@@ -1044,7 +1103,7 @@ input[type="range"]:focus-visible {
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), 0 8px 24px rgba(15, 23, 42, 0.05);
   display: grid;
-  grid-template-columns: 1fr 1fr 1.2fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
 }
 

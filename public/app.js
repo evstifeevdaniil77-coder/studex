@@ -263,8 +263,10 @@ function abroadBadgeClass(status) {
 function updateCounters() {
   const mmtN = state.sheet.length;
   const abN = state.abroadSaved.length;
+  const totalSaved = mmtN + abN;
 
-  $('#dock-sheet-badge').textContent = abN > 0 ? `${mmtN}/12 +${abN}` : `${mmtN}/12`;
+  const dockLabel = $('#dock-sheet-label');
+  if (dockLabel) dockLabel.textContent = `Шпаргалка (${totalSaved})`;
   $('#sheet-mmt-count').textContent = String(mmtN);
   $('#sheet-abroad-count').textContent = String(abN);
 
@@ -321,6 +323,24 @@ $('#dock-sheet').addEventListener('click', () => showScreen('sheet'));
 $('#open-clusters-btn').addEventListener('click', () => showScreen('clusters'));
 $('#ci-more-btn').addEventListener('click', () => showScreen('clusters'));
 $('#clusters-back-btn').addEventListener('click', () => showScreen(state.prevScreen || 'pick'));
+
+const backToTopBtn = $('#back-to-top');
+if (backToTopBtn) {
+  backToTopBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+if (!CSS.supports('container-type', 'scroll-state')) {
+  const sentinel = $('#scroll-sentinel');
+  if (sentinel && 'IntersectionObserver' in window) {
+    const obs = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        document.documentElement.classList.toggle('scrolled', !entry.isIntersecting);
+      }
+    });
+    obs.observe(sentinel);
+  }
+}
 
 // ---------- Компактная панель фильтров Кластера + Ещё фильтры ----------
 function updateClusterSummary() {
