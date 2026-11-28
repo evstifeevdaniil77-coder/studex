@@ -9,6 +9,7 @@ const ABROAD_STORAGE_KEY = 'mmt_12mest_abroad_v1';
 const CLUSTERS = {
   1: {
     code: '01',
+    short: 'IT и техника',
     name: 'Естественный и технический',
     desc: 'IT, программирование, инженерия, энергетика, строительство, математика и физика.',
     compA: 'Математика (проф.), физика, химия + таджикский язык (баз.) — после 11 кл.',
@@ -16,6 +17,7 @@ const CLUSTERS = {
   },
   2: {
     code: '02',
+    short: 'Экономика и бизнес',
     name: 'Экономика и география',
     desc: 'Финансы, банковское дело, бухгалтерия, менеджмент, туризм, налоги и таможня.',
     compA: 'Математика (проф.), география, иностранный язык + таджикский язык (баз.) — после 11 кл.',
@@ -23,6 +25,7 @@ const CLUSTERS = {
   },
   3: {
     code: '03',
+    short: 'Языки и педагогика',
     name: 'Филология, педагогика и искусство',
     desc: 'Языки, преподавание, журналистика, дизайн, культура, музыка и хореография.',
     compA: 'Таджикский язык и литература (проф.), история / иностранный язык — после 11 кл.',
@@ -30,6 +33,7 @@ const CLUSTERS = {
   },
   4: {
     code: '04',
+    short: 'Право и общество',
     name: 'Обществоведение и право',
     desc: 'Юриспруденция, международные отношения, госуправление, история и психология.',
     compA: 'История (проф.), основы государства и права, иностранный язык — после 11 кл.',
@@ -37,6 +41,7 @@ const CLUSTERS = {
   },
   5: {
     code: '05',
+    short: 'Медицина и биология',
     name: 'Медицина, биология и спорт',
     desc: 'Лечебное дело, стоматология, фармация, биология, ветеринария, агрономия и спорт.',
     compA: 'Химия (проф.), биология (проф.), физика + таджикский язык (баз.) — после 11 кл.',
@@ -66,7 +71,7 @@ const LANG_LABELS = {
   'ӯзбекӣ': 'узб.',
 };
 
-// Словарь коротких меток вузов и колледжей Таджикистана (+ алиасы для быстрого поиска).
+// Словарь коротких меток вузов Таджикистана (+ алиасы для поиска).
 const TJ_UNI_SHORT_RULES = [
   { match: 'Донишгоҳи миллии Тоҷикистон', short: 'ТНУ', aliases: 'дмт национальный' },
   { match: 'Донишгоҳи техникии Тоҷикистон', short: 'ТТУ', aliases: 'дтт политех осими' },
@@ -101,9 +106,29 @@ const TJ_UNI_SHORT_RULES = [
   { match: 'Донишкадаи омӯзгории Тоҷикистон дар шаҳри Панҷакент', short: 'ТИП Пенджикент', aliases: 'пединститут пенджикент' },
   { match: 'Донишкадаи технологияҳои рақамӣ ва зеҳни сунъии', short: 'ИЦТиИИ', aliases: 'искусственного интеллекта' },
   { match: 'Донишкадаи иқтисоди ҷаҳон ва дипломатияи', short: 'ИМЭиД', aliases: 'мировой экономики дипломатии' },
-  { match: 'Ломоносов', short: 'Филиал МГУ', aliases: 'мгу ломоносова москва' },
-  { match: 'МИСиС', short: 'Филиал МИСиС', aliases: 'мисис' },
-  { match: 'энергетикии Москва', short: 'Филиал МЭИ', aliases: 'мэи энергетический москва' },
+  { match: 'Ломоносов', short: 'МГУ', aliases: 'мгу филиал ломоносова москва' },
+  { match: 'МИСиС', short: 'МИСиС', aliases: 'мисис филиал' },
+  { match: 'энергетикии Москва', short: 'МЭИ', aliases: 'мэи филиал энергетический москва' },
+];
+
+const ABROAD_SHORT_RULES = [
+  { match: 'Massachusetts Institute of Technology', short: 'MIT' },
+  { match: 'Harvard University', short: 'Harvard' },
+  { match: 'Stanford University', short: 'Stanford' },
+  { match: 'University of Oxford', short: 'Oxford' },
+  { match: 'University of Cambridge', short: 'Cambridge' },
+  { match: 'California Institute of Technology', short: 'Caltech' },
+  { match: 'ETH Zurich', short: 'ETH Zurich' },
+  { match: 'Lomonosov Moscow State', short: 'МГУ' },
+  { match: 'Higher School of Economics', short: 'ВШЭ' },
+  { match: 'Nazarbayev University', short: 'NU' },
+  { match: 'Tsinghua University', short: 'Tsinghua' },
+  { match: 'Peking University', short: 'Peking' },
+  { match: 'University of Toronto', short: 'U of T' },
+  { match: 'Technical University of Munich', short: 'TUM' },
+  { match: 'National University of Singapore', short: 'NUS' },
+  { match: 'KAIST', short: 'KAIST' },
+  { match: 'Seoul National University', short: 'SNU' },
 ];
 
 function getShortTjUni(uniName) {
@@ -116,27 +141,48 @@ function getShortTjUni(uniName) {
   if (low.startsWith('коллеҷи омӯзгор')) return { short: 'Педколледж', aliases: 'педагогический колледж' };
   if (low.startsWith('коллеҷи техник')) return { short: 'Техколледж', aliases: 'технический колледж' };
   if (low.startsWith('коллеҷи технолог')) return { short: 'Техноколледж', aliases: 'технологический колледж' };
-  if (low.startsWith('коллеҷи политехник')) return { short: 'Политех колледж', aliases: 'политехнический колледж' };
-  if (low.startsWith('коллеҷи информатика')) return { short: 'IT-колледж', aliases: 'информатики компьютерной' };
-  if (low.startsWith('коллеҷи кишоварз') || low.startsWith('коллеҷи агро')) return { short: 'Агроколледж', aliases: 'сельхоз колледж' };
-  if (low.startsWith('коллеҷи молия') || low.startsWith('коллеҷи иқтисод')) return { short: 'Экономколледж', aliases: 'финансовый экономический колледж' };
-  if (low.startsWith('коллеҷи санъат') || low.startsWith('коллеҷи фарҳанг')) return { short: 'Колледж искусств', aliases: 'культуры художественный' };
+  if (low.startsWith('коллеҷи информатика')) return { short: 'IT-колледж', aliases: 'информатики' };
   if (low.startsWith('коллеҷи ')) return { short: 'Колледж', aliases: 'колледж' };
   const words = uniName.split(/\s+/);
   return { short: words.slice(0, 2).join(' '), aliases: '' };
 }
 
+function getShortAbroadUni(name) {
+  if (!name) return 'Uni';
+  const low = name.toLowerCase();
+  for (const rule of ABROAD_SHORT_RULES) {
+    if (low.includes(rule.match.toLowerCase())) return rule.short;
+  }
+  const clean = name.replace(/^University of\s+/i, '').replace(/\s+University$/i, '');
+  const parts = clean.split(/\s+/);
+  return parts.slice(0, 2).join(' ').slice(0, 14);
+}
+
+// 8 аккуратных координат на десктопной орбите вокруг центральной линзы (x, y от центра)
+const DESKTOP_ORBIT_SLOTS = [
+  { x: -248, y: -158, dur: '5.1s', delay: '0s' },
+  { x:    0, y: -214, dur: '4.7s', delay: '-1.2s' },
+  { x:  248, y: -158, dur: '5.4s', delay: '-0.6s' },
+  { x: -292, y:    8, dur: '4.9s', delay: '-2.1s' },
+  { x:  292, y:    8, dur: '5.2s', delay: '-1.6s' },
+  { x: -242, y:  168, dur: '4.8s', delay: '-0.9s' },
+  { x:    0, y:  212, dur: '5.5s', delay: '-2.4s' },
+  { x:  242, y:  168, dur: '5.0s', delay: '-1.4s' },
+];
+
 const state = {
-  screen: 'pick',          // 'pick' | 'abroad' | 'sheet' | 'clusters'
+  screen: 'pick',
   prevScreen: 'pick',
   cluster: 1,
+  score: 215,
   abroadDirection: 1,
   abroadDirSyncedCluster: 1,
   level: 'ВУЗ',
-  chanceFilter: 'all',     // 'all' | 'pass' | 'risk'
-  sheetTab: 'mmt',         // 'mmt' | 'abroad'
+  chanceFilter: 'all',
+  sheetTab: 'mmt',
   messenger: 'Telegram',
   pickData: null,
+  orbitAbroad: [],
   pickShown: PAGE_SIZE,
   sheet: loadSheet(),
   abroadSaved: loadAbroadSaved(),
@@ -148,6 +194,7 @@ const state = {
   clusterCounts: {},
   tgUser: null,
   botUsername: '',
+  motionPaused: false,
 };
 
 const $ = (s) => document.querySelector(s);
@@ -174,67 +221,141 @@ function loadSheet() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     return Array.isArray(raw) ? raw.slice(0, MAX_SLOTS) : [];
-  } catch {
-    return [];
-  }
+  } catch { return []; }
 }
-
 function saveSheet() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.sheet)); } catch { /* ignore */ }
 }
-
 function loadAbroadSaved() {
   try {
     const raw = JSON.parse(localStorage.getItem(ABROAD_STORAGE_KEY) || '[]');
     return Array.isArray(raw) ? raw : [];
-  } catch {
-    return [];
-  }
+  } catch { return []; }
 }
-
 function saveAbroadSaved() {
   try { localStorage.setItem(ABROAD_STORAGE_KEY, JSON.stringify(state.abroadSaved)); } catch { /* ignore */ }
 }
 
-function inSheet(comboId) {
-  return state.sheet.some((x) => x.combo_id === comboId);
+function inSheet(comboId) { return state.sheet.some((x) => x.combo_id === comboId); }
+function inAbroadSaved(openalexId) { return state.abroadSaved.some((x) => x.openalex_id === openalexId); }
+
+// ---------- Top-layer dialog animations + fallback для Safari/Firefox ----------
+let supportsDisplayTransition;
+function canTransitionDisplay() {
+  if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+  if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+    return false;
+  }
+  const probe = document.createElement('div');
+  probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+  document.body.appendChild(probe);
+  getComputedStyle(probe).display;
+  probe.style.display = 'none';
+  supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+  probe.remove();
+  return supportsDisplayTransition;
 }
 
-function inAbroadSaved(openalexId) {
-  return state.abroadSaved.some((x) => x.openalex_id === openalexId);
+function supportsTopLayerExit() {
+  return window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay();
 }
 
-// ---------- Fallback light-dismiss для <dialog closedby="any"> ----------
-function installLightDismissFallback(dialog) {
-  if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
-  dialog.addEventListener('click', (event) => {
-    if (event.target !== dialog) return;
-    const rect = dialog.getBoundingClientRect();
-    const inside = (
-      rect.top <= event.clientY &&
-      event.clientY <= rect.top + rect.height &&
-      rect.left <= event.clientX &&
-      event.clientX <= rect.left + rect.width
-    );
-    if (!inside) dialog.close();
+async function closeTopLayer(dialog) {
+  if (!dialog || !dialog.open) return;
+  if (!supportsTopLayerExit()) {
+    dialog.setAttribute('data-closing', '');
+    const animations = dialog.getAnimations({ subtree: true });
+    if (animations.length > 0) {
+      await Promise.race([
+        Promise.allSettled(animations.map((a) => a.finished)),
+        new Promise((r) => setTimeout(r, 600)),
+      ]);
+    }
+    if (!dialog.hasAttribute('data-closing')) return;
+    dialog.removeAttribute('data-closing');
+  }
+  dialog.close();
+}
+
+function setupGlassDialog(dialog) {
+  if (!dialog) return;
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeTopLayer(dialog);
+  });
+  // Light-dismiss fallback для браузеров без closedby="any"
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      const inside = (
+        rect.top <= event.clientY &&
+        event.clientY <= rect.top + rect.height &&
+        rect.left <= event.clientX &&
+        event.clientX <= rect.left + rect.width
+      );
+      if (!inside) closeTopLayer(dialog);
+    });
+  }
+}
+
+const searchOverlayDialog = $('#search-overlay-dialog');
+const uniDetailDialog = $('#uni-detail-dialog');
+const agencyDialog = $('#agency-dialog');
+setupGlassDialog(searchOverlayDialog);
+setupGlassDialog(uniDetailDialog);
+setupGlassDialog(agencyDialog);
+
+// ---------- Пауза / возобновление парения сфер (WCAG 2.2.2) ----------
+const toggleMotionBtn = $('#toggle-motion-btn');
+const motionIcon = $('#motion-icon');
+if (toggleMotionBtn) {
+  toggleMotionBtn.addEventListener('click', () => {
+    state.motionPaused = !state.motionPaused;
+    document.body.classList.toggle('motion-paused', state.motionPaused);
+    motionIcon.textContent = state.motionPaused ? '▶' : '⏸';
+    toggleMotionBtn.setAttribute('aria-label', state.motionPaused ? 'Возобновить парение сфер' : 'Приостановить парение сфер');
   });
 }
 
-const filtersDialog = $('#filters-dialog');
-const uniDetailDialog = $('#uni-detail-dialog');
-const agencyDialog = $('#agency-dialog');
-installLightDismissFallback(filtersDialog);
-installLightDismissFallback(uniDetailDialog);
-installLightDismissFallback(agencyDialog);
-
-// ---------- Ввод балла ММТ и живого поиска ----------
+// ---------- Центральная линза: баллы 0–300 + круговой индикатор + ползунок ----------
 const scoreInput = $('#pick-score');
-const clusterSelect = $('#pick-cluster-select');
+const scoreSlider = $('#lens-score-slider');
+const ringProgress = $('#lens-ring-progress');
 const pickSearchInput = $('#pick-search');
 
-scoreInput.addEventListener('input', () => {
+const RING_CIRCUMFERENCE = 2 * Math.PI * 110; // ~691.15
+
+function updateLensVisual(val) {
+  const clamped = Math.max(0, Math.min(300, Number(val) || 0));
+  state.score = clamped;
+  const pct = clamped / 300;
+  if (ringProgress) {
+    ringProgress.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+    ringProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - pct));
+    ringProgress.style.stroke = clamped >= 190 ? '#10B981' : (clamped >= 120 ? '#3B82F6' : '#94A3B8');
+  }
+}
+
+function handleScoreChange(rawVal, source) {
+  const num = Math.max(0, Math.min(300, Math.round(Number(rawVal) || 0)));
+  if (source !== 'input') scoreInput.value = String(num);
+  if (source !== 'slider') scoreSlider.value = String(num);
+  updateLensVisual(num);
   clearTimeout(window._st);
-  window._st = setTimeout(fetchPrograms, 220);
+  window._st = setTimeout(fetchPrograms, 180);
+}
+
+scoreSlider.addEventListener('input', () => handleScoreChange(scoreSlider.value, 'slider'));
+scoreInput.addEventListener('input', () => {
+  if (scoreInput.value === '') return;
+  handleScoreChange(scoreInput.value, 'input');
+});
+scoreInput.addEventListener('focus', () => scoreInput.select());
+scoreInput.addEventListener('blur', () => {
+  if (scoreInput.value.trim() === '') {
+    scoreInput.value = String(state.score);
+  }
 });
 
 if (pickSearchInput) {
@@ -246,10 +367,10 @@ if (pickSearchInput) {
 
 // ---------- Статусы шансов ----------
 function statusInfo(chance) {
-  if (chance === 'high')    return { text: 'Проходите',           cls: 'st-pass', seg: 'is-pass', color: '#047857' };
-  if (chance === 'working') return { text: 'Рискованно',          cls: 'st-risk', seg: 'is-risk', color: '#B45309' };
-  if (chance === 'risk')    return { text: 'Не хватает баллов',   cls: 'st-low',  seg: 'is-low',  color: '#B91C1C' };
-  return { text: 'Проходной ожидается', cls: 'st-wait', seg: 'is-pending', color: '#4B5563' };
+  if (chance === 'high')    return { text: 'Проходите',         cls: 'st-pass', seg: 'is-pass', color: '#047857' };
+  if (chance === 'working') return { text: 'Рискованно',        cls: 'st-risk', seg: 'is-risk', color: '#B45309' };
+  if (chance === 'risk')    return { text: 'На риск',           cls: 'st-low',  seg: 'is-low',  color: '#B91C1C' };
+  return { text: 'Балл ожидается', cls: 'st-wait', seg: 'is-pending', color: '#475569' };
 }
 
 function abroadBadgeClass(status) {
@@ -259,7 +380,7 @@ function abroadBadgeClass(status) {
   return 'st-wait';
 }
 
-// ---------- Обновление счётчиков парящей капсулы и полоски 12 мест ----------
+// ---------- Единый счётчик шпаргалки: Шпаргалка (N) ----------
 function updateCounters() {
   const mmtN = state.sheet.length;
   const abN = state.abroadSaved.length;
@@ -282,7 +403,7 @@ function updateCounters() {
   });
 }
 
-// ---------- Навигация (3 вкладки капсулы + справочник кластеров) ----------
+// ---------- Навигация (Подбор | За рубежом | Шпаргалка) ----------
 function showScreen(name) {
   if (state.screen !== 'clusters') state.prevScreen = state.screen;
   state.screen = name;
@@ -291,7 +412,7 @@ function showScreen(name) {
     $('#screen-' + id).hidden = id !== name;
   }
 
-  for (const btn of document.querySelectorAll('.glass-dock .dock-tab')) {
+  for (const btn of document.querySelectorAll('.spatial-dock .dock-tab')) {
     const active = btn.dataset.nav === name || (name === 'clusters' && btn.dataset.nav === 'pick');
     btn.classList.toggle('is-active', active);
     if (active) btn.setAttribute('aria-current', 'page');
@@ -321,77 +442,61 @@ $('#dock-pick').addEventListener('click', () => showScreen('pick'));
 $('#dock-abroad').addEventListener('click', () => showScreen('abroad'));
 $('#dock-sheet').addEventListener('click', () => showScreen('sheet'));
 $('#open-clusters-btn').addEventListener('click', () => showScreen('clusters'));
-$('#ci-more-btn').addEventListener('click', () => showScreen('clusters'));
 $('#clusters-back-btn').addEventListener('click', () => showScreen(state.prevScreen || 'pick'));
 
-const backToTopBtn = $('#back-to-top');
-if (backToTopBtn) {
-  backToTopBtn.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-}
-if (!CSS.supports('container-type', 'scroll-state')) {
-  const sentinel = $('#scroll-sentinel');
-  if (sentinel && 'IntersectionObserver' in window) {
-    const obs = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        document.documentElement.classList.toggle('scrolled', !entry.isIntersecting);
-      }
-    });
-    obs.observe(sentinel);
+$('#open-search-btn').addEventListener('click', () => {
+  searchOverlayDialog.showModal();
+  setTimeout(() => pickSearchInput?.focus(), 60);
+});
+
+$('#open-city-quick-btn').addEventListener('click', () => {
+  searchOverlayDialog.showModal();
+  setTimeout(() => $('#pick-city')?.focus(), 60);
+});
+
+// ---------- 5 стеклянных пилюль-кластеров ----------
+function updateClusterUI() {
+  const c = CLUSTERS[state.cluster] || CLUSTERS[1];
+  $('#lens-cluster-tag').textContent = `Кластер ${state.cluster} · ${c.short}`;
+  for (const b of document.querySelectorAll('#cluster-pills .cluster-pill')) {
+    const active = Number(b.dataset.cluster) === state.cluster;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-checked', String(active));
   }
 }
 
-// ---------- Компактная панель фильтров Кластера + Ещё фильтры ----------
-function updateClusterSummary() {
-  const c = CLUSTERS[state.cluster];
-  if (clusterSelect) clusterSelect.value = String(state.cluster);
-  const subjEl = $('#ci-subjects');
-  if (subjEl) subjEl.textContent = 'Предметы: ' + (state.level === 'Колледж' ? c.compB : c.compA);
-}
-
-function updateMoreFiltersBadge() {
-  const parts = [state.level];
-  const b = $('#pick-budget').value.trim();
-  if (b === '0') parts.push('Только бюджет');
-  else if (b !== '') parts.push(`до ${fmt.format(Number(b))} с.`);
-  if (state.chanceFilter === 'pass') parts.push('Проходите');
-  else if (state.chanceFilter === 'risk') parts.push('Без низких');
-  else parts.push('Все');
-  $('#more-filters-badge').textContent = parts.join(' · ');
-}
-
-if (clusterSelect) {
-  clusterSelect.addEventListener('change', () => {
-    state.cluster = Number(clusterSelect.value);
-    updateClusterSummary();
+for (const btn of document.querySelectorAll('#cluster-pills .cluster-pill')) {
+  btn.addEventListener('click', () => {
+    state.cluster = Number(btn.dataset.cluster);
+    updateClusterUI();
     fetchPrograms();
+    fetchOrbitAbroad();
   });
 }
 
-$('#open-filters-btn').addEventListener('click', () => filtersDialog.showModal());
-
-for (const btn of document.querySelectorAll('#pick-level-toggle .toggle-btn')) {
+for (const btn of document.querySelectorAll('#pick-level-toggle .seg-btn')) {
   btn.addEventListener('click', () => {
     state.level = btn.dataset.level;
-    for (const b of document.querySelectorAll('#pick-level-toggle .toggle-btn')) {
+    for (const b of document.querySelectorAll('#pick-level-toggle .seg-btn')) {
       b.setAttribute('aria-checked', String(b === btn));
     }
-    updateClusterSummary();
-    updateMoreFiltersBadge();
     fetchPrograms();
   });
 }
 
-$('#pick-city').addEventListener('change', () => fetchPrograms());
+$('#pick-city').addEventListener('change', () => {
+  const city = $('#pick-city').value;
+  $('#orbit-city-label').textContent = city || 'Все города';
+  fetchPrograms();
+});
+
 $('#pick-budget').addEventListener('input', () => {
-  updateMoreFiltersBadge();
   clearTimeout(window._bt);
   window._bt = setTimeout(fetchPrograms, 240);
 });
+
 $('#pick-chance-filter').addEventListener('change', () => {
   state.chanceFilter = $('#pick-chance-filter').value;
-  updateMoreFiltersBadge();
   state.pickShown = PAGE_SIZE;
   if (state.pickData) renderPickList();
 });
@@ -399,26 +504,38 @@ $('#pick-chance-filter').addEventListener('change', () => {
 $('#reset-filters-btn').addEventListener('click', () => {
   state.level = 'ВУЗ';
   state.chanceFilter = 'all';
+  $('#pick-city').value = '';
+  $('#orbit-city-label').textContent = 'Все города';
   $('#pick-budget').value = '';
   $('#pick-chance-filter').value = 'all';
-  for (const b of document.querySelectorAll('#pick-level-toggle .toggle-btn')) {
+  if (pickSearchInput) pickSearchInput.value = '';
+  for (const b of document.querySelectorAll('#pick-level-toggle .seg-btn')) {
     b.setAttribute('aria-checked', String(b.dataset.level === 'ВУЗ'));
   }
-  updateClusterSummary();
-  updateMoreFiltersBadge();
   fetchPrograms();
 });
 
-// ---------- Загрузка и рендер карточек ММТ (ровно 4 элемента на карточке) ----------
+// ---------- Загрузка программ ММТ + зарубежных грантов для Орбиты шансов ----------
+async function fetchOrbitAbroad() {
+  try {
+    const r = await fetch(`/api/abroad/search?direction=${state.cluster}&limit=6&show_all=1`);
+    const data = await r.json();
+    if (r.ok && Array.isArray(data.results)) {
+      state.orbitAbroad = data.results;
+      renderOrbit();
+    }
+  } catch { /* ignore */ }
+}
+
 async function fetchPrograms() {
   const myId = ++state.pickFetchId;
   const params = new URLSearchParams({
     cluster: String(state.cluster),
     level: state.level,
+    score: String(state.score),
   });
   const city = $('#pick-city').value;
   const budgetRaw = $('#pick-budget').value.trim();
-  const scoreRaw = scoreInput.value.trim().replace(',', '.');
 
   if (city) params.set('city', city);
   if (budgetRaw !== '') {
@@ -426,28 +543,161 @@ async function fetchPrograms() {
     if (bNum === 0) params.set('budget_only', '1');
     else if (Number.isFinite(bNum) && bNum > 0) params.set('max_price', String(bNum));
   }
-  if (scoreRaw) params.set('score', scoreRaw);
 
-  $('#pick-count').textContent = 'Загрузка…';
+  $('#orbit-status-line').textContent = 'Обновляем орбиту…';
 
   try {
     const r = await fetch('/api/specialties?' + params);
     const data = await r.json();
     if (myId !== state.pickFetchId) return;
     if (!r.ok) {
-      $('#pick-count').textContent = data.error || 'Ошибка загрузки';
-      $('#pick-list').replaceChildren();
+      $('#orbit-status-line').textContent = data.error || 'Ошибка загрузки';
       return;
     }
     state.pickData = data;
     state.pickShown = PAGE_SIZE;
+    renderOrbit();
     renderPickList();
   } catch {
     if (myId !== state.pickFetchId) return;
-    $('#pick-count').textContent = 'Нет связи с сервером';
+    $('#orbit-status-line').textContent = 'Нет связи с сервером';
   }
 }
 
+// Формируем 8 сбалансированных сфер вокруг центральной линзы:
+// - Изумрудные (orb-budget): бюджет с высоким шансом
+// - Сапфировые (orb-contract): договор/контракт
+// - Серебристые (orb-silver): зарубежные гранты или варианты «на риск»
+function buildOrbitItems() {
+  const rows = state.pickData?.results || [];
+  const usedUnis = new Set();
+  const picked = [];
+
+  const takeUnique = (pool, maxCount, kind) => {
+    let added = 0;
+    for (const r of pool) {
+      if (added >= maxCount) break;
+      const short = getShortTjUni(r.university).short;
+      if (usedUnis.has(short) && pool.length > maxCount + 2) continue;
+      usedUnis.add(short);
+      picked.push({ type: 'mmt', kind, short, data: r });
+      added++;
+    }
+  };
+
+  // 1) Изумрудные: Бюджет (проходите или проходной ожидается при балле >= 150)
+  const budgetPool = rows.filter((r) =>
+    r.tuition_type === 'budget' && (r.chance === 'high' || (r.chance === 'pending' && state.score >= 150))
+  );
+  // 2) Сапфировые: Договор (контракт)
+  const contractPool = rows.filter((r) =>
+    r.tuition_type !== 'budget' && r.chance !== 'risk'
+  );
+  // 3) На риск (если балл невысокий или нужно добрать)
+  const riskPool = rows.filter((r) => r.chance === 'risk' || r.chance === 'working');
+
+  takeUnique(budgetPool, 3, 'budget');
+  takeUnique(contractPool, 3, 'contract');
+
+  // Добавляем 2 топовых зарубежных вуза с грантами (серебристые сферы)
+  const abroadPool = state.orbitAbroad.slice(0, 2);
+  for (const u of abroadPool) {
+    picked.push({
+      type: 'abroad',
+      kind: 'silver',
+      short: getShortAbroadUni(u.name),
+      data: u,
+    });
+  }
+
+  // Если сфер меньше 8 — добираем оставшимися программами
+  if (picked.length < 8) {
+    takeUnique(riskPool, 8 - picked.length, 'silver');
+  }
+  if (picked.length < 8) {
+    takeUnique(rows, 8 - picked.length, 'contract');
+  }
+
+  return picked.slice(0, 8);
+}
+
+function renderOrbit() {
+  const topCloud = $('#orb-cloud-top');
+  const bottomCloud = $('#orb-cloud-bottom');
+  if (!topCloud || !bottomCloud) return;
+  topCloud.replaceChildren();
+  bottomCloud.replaceChildren();
+
+  const items = buildOrbitItems();
+  const totalMmt = state.pickData?.results?.length || 0;
+  $('#orbit-status-line').textContent = totalMmt
+    ? `${fmt.format(totalMmt)} программ в кластере`
+    : 'Нет программ по фильтру';
+
+  items.forEach((item, idx) => {
+    const slot = DESKTOP_ORBIT_SLOTS[idx % DESKTOP_ORBIT_SLOTS.length];
+    const wrap = el('div', { class: 'uni-orb-wrap' });
+    wrap.style.setProperty('--ox', slot.x + 'px');
+    wrap.style.setProperty('--oy', slot.y + 'px');
+    wrap.style.setProperty('--float-dur', slot.dur);
+    wrap.style.setProperty('--float-delay', slot.delay);
+
+    let orbCls = 'orb-contract';
+    let badgeTxt = 'Договор';
+    let subTxt = '';
+    let isSaved = false;
+    let ariaLabel = '';
+
+    if (item.type === 'abroad') {
+      orbCls = 'orb-silver';
+      badgeTxt = `${item.data.country} · Грант`;
+      subTxt = item.data.tuition_info?.tuition_display || 'За рубежом';
+      isSaved = inAbroadSaved(item.data.openalex_id);
+      ariaLabel = `${item.data.name}, ${item.data.country}. Открыть детали`;
+    } else {
+      const r = item.data;
+      isSaved = inSheet(r.combo_id);
+      subTxt = r.specialty;
+      if (item.kind === 'budget') {
+        orbCls = 'orb-budget';
+        badgeTxt = 'Бюджет';
+      } else if (item.kind === 'silver') {
+        orbCls = 'orb-silver';
+        badgeTxt = r.chance === 'risk' ? 'На риск' : 'Резерв';
+      } else {
+        orbCls = 'orb-contract';
+        badgeTxt = 'Договор';
+      }
+      ariaLabel = `${item.short}, ${r.specialty}, ${badgeTxt}. Открыть детали`;
+    }
+
+    const btn = el('button', {
+      type: 'button',
+      class: `uni-orb ${orbCls}`,
+      'aria-label': ariaLabel,
+    });
+
+    if (isSaved) {
+      btn.append(el('span', { class: 'orb-saved-dot', title: 'В шпаргалке' }));
+    }
+    btn.append(
+      el('span', { class: 'orb-uni' }, item.short),
+      el('span', { class: 'orb-badge' }, badgeTxt),
+      el('span', { class: 'orb-spec' }, subTxt),
+    );
+
+    btn.addEventListener('click', () => {
+      if (item.type === 'abroad') openAbroadDetail(item.data);
+      else openMmtDetail(item.data);
+    });
+
+    wrap.append(btn);
+    if (idx < 4) topCloud.append(wrap);
+    else bottomCloud.append(wrap);
+  });
+}
+
+// ---------- Полный список 808 программ (в оверлее «Список / Поиск») ----------
 function getFilteredPickResults() {
   if (!state.pickData) return [];
   const q = (pickSearchInput ? pickSearchInput.value : '').trim().toLowerCase();
@@ -474,51 +724,49 @@ function renderPickButtons() {
 function renderPickList() {
   const list = $('#pick-list');
   const moreBtn = $('#pick-more-btn');
+  if (!list) return;
   list.replaceChildren();
 
   const items = getFilteredPickResults();
   const total = items.length;
-  $('#pick-count').textContent = `Найдено программ: ${fmt.format(total)}`;
+  $('#pick-count').textContent = `Кластер ${state.cluster} · найдено: ${fmt.format(total)}`;
 
   if (total === 0) {
-    list.append(el('li', { class: 'uni-card' }, 'По выбранным фильтрам программ не найдено. Попробуй изменить поисковый запрос, город или балл.'));
+    list.append(el('li', { class: 'glass-row-item' }, 'Программ не найдено. Попробуй изменить поисковый запрос или город.'));
     moreBtn.hidden = true;
     return;
   }
 
-  const hasUserScore = scoreInput.value.trim() !== '';
-
   for (const r of items.slice(0, state.pickShown)) {
     const li = el('li', {
-      class: 'uni-card',
+      class: 'glass-row-item',
       tabindex: '0',
       role: 'button',
-      'aria-label': `${r.specialty}, ${r.university}. Нажмите, чтобы открыть карточку вуза`,
+      'aria-label': `${r.specialty}, ${r.university}`,
     });
 
-    // 1) Короткая метка вуза и города вверху карточки (например: ДАТ · Душанбе, ТНУ · Душанбе)
     const shortUni = getShortTjUni(r.university).short;
-    const shortLabel = r.city ? `${shortUni} · ${r.city}` : shortUni;
-    const uniEl = el('div', { class: 'prog-uni-short', title: r.university }, shortLabel);
-
-    // 2) Название специальности (17px, 700, #0F172A, строго 2 строки)
-    const specEl = el('h2', { class: 'prog-name' }, r.specialty);
-
-    // 3) Один лаконичный бейдж статуса/балла без повторов
-    const st = statusInfo(r.chance);
-    const badgeText = r.min_score_prev !== null
-      ? (hasUserScore ? `${st.text} · Проходной: ${fmt.format(r.min_score_prev)}` : `Проходной: ${fmt.format(r.min_score_prev)}`)
-      : 'Баллы уточняются';
-    const badgeEl = el('span', { class: 'st-badge ' + st.cls }, badgeText);
-
-    // 4) Нижняя панель карточки (flex, space-between): слева крупная цена, справа синяя кнопка
     const isBudget = r.tuition_type === 'budget';
     const priceDisplay = r.price_display || (isBudget
       ? 'Бюджет · 0 сомони/год'
       : (r.price_tjs ? `${fmt.format(r.price_tjs)} сомони/год` : `${r.uni_contract_range || '2 800–5 500 сомони/год'}`));
 
-    const bottom = el('div', { class: 'card-el-bottom' });
-    const priceEl = el('span', { class: 'card-tuition-val' + (isBudget ? ' is-free' : '') }, priceDisplay);
+    const st = statusInfo(r.chance);
+    const badgeText = r.min_score_prev !== null
+      ? `${st.text} · ${fmt.format(r.min_score_prev)} б.`
+      : 'Баллы уточняются';
+
+    const main = el('div', { class: 'row-main' });
+    const meta = el('div', { class: 'row-meta' });
+    meta.append(
+      el('span', { class: 'st-badge ' + st.cls }, badgeText),
+      el('span', { class: 'row-price' + (isBudget ? ' is-free' : '') }, priceDisplay),
+    );
+    main.append(
+      el('span', { class: 'row-kicker' }, r.city ? `${shortUni} · ${r.city}` : shortUni),
+      el('h3', { class: 'row-title' }, r.specialty),
+      meta,
+    );
 
     const added = inSheet(r.combo_id);
     const slotBtn = el('button', {
@@ -532,14 +780,16 @@ function renderPickList() {
       toggleSlot(r, slotBtn);
     });
 
-    bottom.append(priceEl, slotBtn);
-    li.append(uniEl, specEl, badgeEl, bottom);
-
-    li.addEventListener('click', () => openMmtDetail(r));
+    li.append(main, slotBtn);
+    li.addEventListener('click', () => {
+      if (searchOverlayDialog.open) searchOverlayDialog.close();
+      openMmtDetail(r);
+    });
     li.addEventListener('keydown', (ev) => {
       if (ev.key === 'Enter' || ev.key === ' ') {
         if (ev.target === slotBtn) return;
         ev.preventDefault();
+        if (searchOverlayDialog.open) searchOverlayDialog.close();
         openMmtDetail(r);
       }
     });
@@ -630,12 +880,13 @@ function toggleSlot(row, btn) {
   saveSheet();
   updateCounters();
   renderPickButtons();
+  renderOrbit();
   if (state.screen === 'sheet') renderSheet();
 }
 
 function toggleAbroadSaved(u) {
   const idx = state.abroadSaved.findIndex((x) => x.openalex_id === u.openalex_id);
-  const tDisp = u.tuition_info?.display || (u.base_tuition_usd ? `$${u.base_tuition_usd}/год` : '');
+  const tDisp = u.tuition_info?.tuition_display || u.tuition_info?.display || (u.base_tuition_usd ? `$${u.base_tuition_usd}/год` : '');
   const priceInfo = [tDisp, u.min_ielts ? `IELTS ${u.min_ielts}` : ''].filter(Boolean).join(' · ');
 
   if (idx >= 0) {
@@ -668,6 +919,7 @@ function toggleAbroadSaved(u) {
   saveAbroadSaved();
   updateCounters();
   renderAbroadSaveButtons();
+  renderOrbit();
   if (state.screen === 'sheet') renderSheet();
 }
 
@@ -679,17 +931,19 @@ function renderAbroadSaveButtons() {
   }
 }
 
-// ---------- Экран 2: За рубежом (Bento + 4 элемента на карточке) ----------
+// ---------- Экран 2: За рубежом ----------
 function updateAbroadDirectionUI() {
   const dir = state.abroadDirection;
-  for (const b of document.querySelectorAll('#ab-direction-squares .sq-btn')) {
-    b.setAttribute('aria-checked', String(Number(b.dataset.direction) === dir));
+  for (const b of document.querySelectorAll('#ab-direction-squares .cluster-pill')) {
+    const active = Number(b.dataset.direction) === dir;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-checked', String(active));
   }
   const desc = $('#ab-direction-desc');
   if (desc) desc.textContent = `0${dir} · ${ABROAD_DIRECTIONS[dir] || ''}`;
 }
 
-for (const btn of document.querySelectorAll('#ab-direction-squares .sq-btn')) {
+for (const btn of document.querySelectorAll('#ab-direction-squares .cluster-pill')) {
   btn.addEventListener('click', () => {
     state.abroadDirection = Number(btn.dataset.direction);
     updateAbroadDirectionUI();
@@ -755,15 +1009,14 @@ async function fetchWorld(page) {
 
     const list = $('#abroad-list');
     list.replaceChildren();
-    const hiddenNote = data.hiddenCount ? ` (скрыто по баллам/бюджету: ${fmt.format(data.hiddenCount)})` : '';
-    $('#ab-count').textContent = `Вузов: ${fmt.format(data.total)}${hiddenNote}`;
+    $('#ab-count').textContent = `Вузов: ${fmt.format(data.total)}`;
     $('#ab-pager').hidden = data.total <= 12;
     $('#ab-page-num').textContent = `${data.page}/${data.totalPages}`;
     $('#ab-prev').disabled = data.page <= 1;
     $('#ab-next').disabled = data.page >= data.totalPages;
 
     if (data.total === 0) {
-      list.append(el('li', { class: 'uni-card glass-surface' }, 'По этим параметрам вузов не найдено. Попробуй изменить фильтр или включить «Показать все вузы».'));
+      list.append(el('li', { class: 'glass-row-item' }, 'По этим параметрам вузов не найдено. Попробуй включить «Показать все вузы».'));
       return;
     }
 
@@ -771,10 +1024,10 @@ async function fetchWorld(page) {
 
     for (const u of data.results) {
       const li = el('li', {
-        class: 'uni-card',
+        class: 'glass-row-item',
         tabindex: '0',
         role: 'button',
-        'aria-label': `${u.name}, ${u.country}. Нажмите, чтобы открыть карточку вуза`,
+        'aria-label': `${u.name}, ${u.country}`,
       });
 
       const adm = u.admission_chance || { status: 'unknown', badge: 'Баллы уточняются' };
@@ -783,23 +1036,24 @@ async function fetchWorld(page) {
         tuition_display: u.base_tuition_usd ? `$${u.base_tuition_usd}/год` : '~$3,000–$9,500/год',
       };
 
-      // 1) Короткая метка страны и города вверху карточки + 2) Название вуза (строго 2 строки)
-      const locEl = el('div', { class: 'prog-uni-short' }, [u.country, u.city].filter(Boolean).join(' · '));
-      const nameEl = el('h2', { class: 'prog-name' }, u.name);
-
-      // 3) Один лаконичный бейдж статуса/порога без повторов
       const reqScore = u.min_ielts
         ? `IELTS ${u.min_ielts}+`
         : (u.min_toefl_ibt ? `TOEFL ${u.min_toefl_ibt}+` : null);
       const badgeText = hasAbInput && adm.status !== 'unknown'
         ? (reqScore ? `${adm.badge} · ${reqScore}` : adm.badge)
-        : (reqScore ? `Проходной: ${reqScore}` : 'Баллы уточняются');
-      const badgeEl = el('span', { class: 'st-badge ' + abroadBadgeClass(adm.status) }, badgeText);
+        : (reqScore ? `Порог: ${reqScore}` : 'Гранты / Контракт');
 
-      // 4) Нижняя панель карточки (flex, space-between): слева крупная цена, справа синяя кнопка
-      const isFree = tInfo.exact_usd === 0;
-      const bottom = el('div', { class: 'card-el-bottom' });
-      const priceEl = el('span', { class: 'card-tuition-val' + (isFree ? ' is-free' : '') }, tInfo.tuition_display || tInfo.display);
+      const main = el('div', { class: 'row-main' });
+      const meta = el('div', { class: 'row-meta' });
+      meta.append(
+        el('span', { class: 'st-badge ' + abroadBadgeClass(adm.status) }, badgeText),
+        el('span', { class: 'row-price' + (tInfo.exact_usd === 0 ? ' is-free' : '') }, tInfo.tuition_display || tInfo.display),
+      );
+      main.append(
+        el('span', { class: 'row-kicker' }, [u.country, u.city].filter(Boolean).join(' · ')),
+        el('h3', { class: 'row-title' }, u.name),
+        meta,
+      );
 
       const saved = inAbroadSaved(u.openalex_id);
       const saveBtn = el('button', {
@@ -813,9 +1067,7 @@ async function fetchWorld(page) {
         toggleAbroadSaved(u);
       });
 
-      bottom.append(priceEl, saveBtn);
-      li.append(locEl, nameEl, badgeEl, bottom);
-
+      li.append(main, saveBtn);
       li.addEventListener('click', () => openAbroadDetail(u));
       li.addEventListener('keydown', (ev) => {
         if (ev.key === 'Enter' || ev.key === ' ') {
@@ -833,7 +1085,7 @@ async function fetchWorld(page) {
   }
 }
 
-// ---------- Экран 3: Шпаргалка (оба отсека: ММТ 12 мест + Зарубеж) ----------
+// ---------- Экран 3: Шпаргалка ----------
 function selectSheetTab(tab) {
   state.sheetTab = tab;
   $('#sheet-tab-mmt').setAttribute('aria-selected', String(tab === 'mmt'));
@@ -853,7 +1105,6 @@ function renderSheet() {
   $('#sheet-status').hidden = true;
   selectSheetTab(state.sheetTab);
 
-  // Отсек ММТ (01–12)
   const olMmt = $('#sheet-rows');
   olMmt.replaceChildren();
   for (let i = 0; i < MAX_SLOTS; i++) {
@@ -863,7 +1114,7 @@ function renderSheet() {
     if (!item) {
       const li = el('li', { class: 'sheet-row is-empty' });
       li.append(el('span', { class: 'sheet-num' }, num));
-      const addBtn = el('button', { type: 'button', class: 'sheet-add-btn' }, '+ Выбрать программу в подборе');
+      const addBtn = el('button', { type: 'button', class: 'sheet-add-btn' }, '+ Выбрать программу на Орбите');
       addBtn.addEventListener('click', () => showScreen('pick'));
       li.append(addBtn);
       olMmt.append(li);
@@ -889,6 +1140,7 @@ function renderSheet() {
       if (removed) syncRemoveSaved('mmt', String(removed.combo_id));
       saveSheet();
       renderPickButtons();
+      renderOrbit();
       renderSheet();
     });
 
@@ -896,7 +1148,6 @@ function renderSheet() {
     olMmt.append(li);
   }
 
-  // Отсек Зарубежные вузы (без лимита 12)
   const olAb = $('#sheet-abroad-rows');
   olAb.replaceChildren();
   if (!state.abroadSaved.length) {
@@ -913,7 +1164,7 @@ function renderSheet() {
 
       const body = el('div', { class: 'sheet-body' });
       const loc = [u.country, u.city].filter(Boolean).join(', ');
-      const tDisp = u.tuition_info?.display || (u.base_tuition_usd ? `$${u.base_tuition_usd}/год` : 'Ориентир по стране');
+      const tDisp = u.tuition_info?.tuition_display || u.tuition_info?.display || (u.base_tuition_usd ? `$${u.base_tuition_usd}/год` : 'Ориентир по стране');
       body.append(
         el('span', { class: 'sheet-prog' }, u.name),
         el('span', { class: 'sheet-sub' }, `${loc} · ${tDisp}`),
@@ -926,6 +1177,7 @@ function renderSheet() {
         if (rem) syncRemoveSaved('abroad', rem.openalex_id);
         saveAbroadSaved();
         renderAbroadSaveButtons();
+        renderOrbit();
         renderSheet();
       });
 
@@ -945,6 +1197,7 @@ $('#sheet-clear-btn').addEventListener('click', () => {
     saveAbroadSaved();
     renderAbroadSaveButtons();
   }
+  renderOrbit();
   renderSheet();
 });
 
@@ -971,7 +1224,7 @@ function collectAllSavedItems() {
       item_id: u.openalex_id,
       title: u.name,
       institution: [u.country, u.city].filter(Boolean).join(', '),
-      price_info: [u.tuition_info?.display || (u.base_tuition_usd ? `$${u.base_tuition_usd}/год` : ''), u.min_ielts ? `IELTS ${u.min_ielts}` : ''].filter(Boolean).join(' · '),
+      price_info: [u.tuition_info?.tuition_display || u.tuition_info?.display || (u.base_tuition_usd ? `$${u.base_tuition_usd}/год` : ''), u.min_ielts ? `IELTS ${u.min_ielts}` : ''].filter(Boolean).join(' · '),
     })),
   ];
 }
@@ -1024,7 +1277,7 @@ async function syncAllToTelegramBot(btn, statusEl) {
     statusEl.replaceChildren(
       el('p', {}, `Шпаргалка готова (${data.count} поз.). Нажми «Start» в боте, чтобы получить сводку и подробные карточки каждого вуза:`),
       el('a', {
-        class: 'btn-primary',
+        class: 'btn-glass-primary',
         href: data.deep_link,
         target: '_blank',
         rel: 'noopener noreferrer',
@@ -1065,7 +1318,6 @@ $('#sheet-agency-btn').addEventListener('click', () => {
   openAgencyDialog(names.slice(0, 200));
 });
 
-// Экспорт бланка 01–12 в PNG (светлый чистый стиль)
 $('#download-png-btn').addEventListener('click', () => {
   const W = 780, H = 1320;
   const canvas = document.createElement('canvas');
@@ -1073,35 +1325,24 @@ $('#download-png-btn').addEventListener('click', () => {
   canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  ctx.fillStyle = '#F9FAFB';
+  ctx.fillStyle = '#F1F5F9';
   ctx.fillRect(0, 0, W, H);
 
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.strokeStyle = '#18181B';
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(34, 46, 32, 32);
-  ctx.fillStyle = '#047857';
-  ctx.beginPath();
-  ctx.moveTo(57, 55); ctx.lineTo(52, 65); ctx.lineTo(43, 69); ctx.lineTo(48, 59);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#111827';
+  ctx.fillStyle = '#0F172A';
   ctx.font = 'bold 28px Inter, sans-serif';
-  ctx.fillText('Studex · Шпаргалка ММТ (12 мест)', 78, 62);
+  ctx.fillText('Studex · Шпаргалка ММТ (12 мест)', 36, 62);
 
   let y = 118;
   for (let i = 0; i < MAX_SLOTS; i++) {
     const num = String(i + 1).padStart(2, '0');
     const item = state.sheet[i];
-    ctx.fillStyle = item ? '#FFFFFF' : '#F9FAFB';
+    ctx.fillStyle = item ? '#FFFFFF' : '#E2E8F0';
     ctx.fillRect(32, y, W - 64, 82);
-    ctx.strokeStyle = item ? '#D1D5DB' : '#E5E7EB';
+    ctx.strokeStyle = '#CBD5E1';
     ctx.lineWidth = 1;
     ctx.strokeRect(32, y, W - 64, 82);
 
-    ctx.fillStyle = item ? '#047857' : '#6B7280';
+    ctx.fillStyle = item ? '#047857' : '#64748B';
     ctx.font = 'bold 20px monospace';
     ctx.fillText(num, 50, y + 44);
 
@@ -1129,7 +1370,7 @@ $('#download-png-btn').addEventListener('click', () => {
 
   ctx.fillStyle = '#334155';
   ctx.font = '15px sans-serif';
-  ctx.fillText('Studex · Навигатор поступления · ntc.tj', 32, H - 24);
+  ctx.fillText('Studex · Орбита шансов · ntc.tj', 32, H - 24);
 
   const link = document.createElement('a');
   link.download = 'studex-mmt.png';
@@ -1138,7 +1379,7 @@ $('#download-png-btn').addEventListener('click', () => {
   showSheetMsg('Картинка studex-mmt.png сохранена');
 });
 
-// ---------- Шторка «О вузе и программе» (по клику на карточку, без ухода в Google) ----------
+// ---------- Детальная стеклянная шторка «О вузе и программе» ----------
 function makeDetailRow(label, value) {
   const p = el('p', { class: 'ud-row' });
   p.append(el('strong', {}, label + ': '), document.createTextNode(value));
@@ -1159,50 +1400,44 @@ function openMmtDetail(r) {
   const body = $('#ud-body');
   body.replaceChildren();
 
-  // 1. Стоимость обучения и проходной балл
   const sPrice = el('div', { class: 'ud-section' });
   const scoreTxt = r.min_score_prev !== null ? `${fmt.format(r.min_score_prev)} баллов` : 'ожидается публикация НТЦ';
   sPrice.append(
-    el('div', { class: 'ud-sec-title' }, 'Стоимость обучения и баллы'),
+    el('div', { class: 'ud-sec-title' }, 'Стоимость обучения и проходной балл'),
     makeDetailRow(isBudget ? 'Основа обучения' : 'Стоимость контракта', priceDisplay),
   );
   if (r.uni_contract_range) {
-    sPrice.append(makeDetailRow('Средняя вилка по вузу', `${r.uni_contract_range} (ориентир за год)`));
+    sPrice.append(makeDetailRow('Вилка по вузу', `${r.uni_contract_range} (за год)`));
   }
   sPrice.append(makeDetailRow('Проходной балл', scoreTxt + (r.vacant_seats !== null ? ` · План: ${r.vacant_seats} мест` : '')));
   body.append(sPrice);
 
-  // 2. Общежитие и форма обучения
   const sForm = el('div', { class: 'ud-section' });
   sForm.append(
-    el('div', { class: 'ud-sec-title' }, 'Общежитие и форма обучения'),
+    el('div', { class: 'ud-sec-title' }, 'Общежитие и формат обучения'),
     makeDetailRow('Форма и договор', `${formatStudyForm(r.study_form)} · ${isBudget ? 'Бюджет (бесплатно)' : 'Договор (контракт)'}`),
     makeDetailRow('Язык обучения', formatLang(r.language)),
     makeDetailRow('Общежитие', r.dormitory || ((r.level || 'ВУЗ') === 'ВУЗ' ? 'Есть студенческое общежитие (для иногородних)' : 'Уточняется в приёмной комиссии')),
   );
   body.append(sForm);
 
-  // 3. Экзаменационные предметы ММТ
   const sExams = el('div', { class: 'ud-section' });
   sExams.append(
-    el('div', { class: 'ud-sec-title' }, `Экзаменационные предметы ММТ · Кластер ${r.cluster}`),
-    makeDetailRow('Профильные и базовые (11 кл.)', cl.compA),
-    makeDetailRow('После 9 класса (Компонент Б)', cl.compB),
+    el('div', { class: 'ud-sec-title' }, `Предметы ММТ · Кластер ${r.cluster}`),
+    makeDetailRow('11 класс (Компонент А)', cl.compA),
+    makeDetailRow('9 класс (Компонент Б)', cl.compB),
   );
   body.append(sExams);
 
-  // 4. Город, адрес корпуса, карта и официальный сайт
   const sLoc = el('div', { class: 'ud-section' });
   const cityTxt = r.city || r.inst_region || 'Таджикистан';
   const addrTxt = r.inst_address || `${cityTxt}, ${r.university}`;
   sLoc.append(
-    el('div', { class: 'ud-sec-title' }, 'Город, адрес корпуса и контакты'),
+    el('div', { class: 'ud-sec-title' }, 'Город, адрес и контакты'),
     makeDetailRow('Город', cityTxt),
     makeDetailRow('Адрес корпуса', addrTxt),
   );
-  if (r.inst_phone) {
-    sLoc.append(makeDetailRow('Приёмная комиссия', r.inst_phone));
-  }
+  if (r.inst_phone) sLoc.append(makeDetailRow('Приёмная комиссия', r.inst_phone));
 
   const links = el('div', { class: 'ud-links-row' });
   if (r.official_url) {
@@ -1211,7 +1446,7 @@ function openMmtDetail(r) {
       href: r.official_url,
       target: '_blank',
       rel: 'noopener noreferrer',
-    }, 'Официальный сайт вуза ↗'));
+    }, 'Официальный сайт ↗'));
   }
   const mapQuery = encodeURIComponent(r.inst_address || `${cityTxt} ${r.university}`);
   links.append(
@@ -1220,7 +1455,7 @@ function openMmtDetail(r) {
       href: 'https://2gis.tj/search/' + mapQuery,
       target: '_blank',
       rel: 'noopener noreferrer',
-    }, 'Открыть на карте (2GIS) ↗'),
+    }, '2GIS ↗'),
     el('a', {
       class: 'ud-link-btn',
       href: 'https://www.google.com/maps/search/?api=1&query=' + mapQuery,
@@ -1233,7 +1468,7 @@ function openMmtDetail(r) {
 
   const foot = $('#ud-foot');
   foot.replaceChildren();
-  const slotBtn = el('button', { type: 'button', class: 'btn-primary' },
+  const slotBtn = el('button', { type: 'button', class: 'btn-glass-primary' },
     inSheet(r.combo_id) ? '✓ В шпаргалке (убрать)' : '+ В шпаргалку');
   slotBtn.addEventListener('click', () => {
     toggleSlot(r, slotBtn);
@@ -1245,11 +1480,11 @@ function openMmtDetail(r) {
 }
 
 function openAbroadDetail(u) {
-  const dir = state.abroadDirection || 1;
+  const dir = state.abroadDirection || state.cluster || 1;
   const dirName = ABROAD_DIRECTIONS[dir] || ABROAD_DIRECTIONS[1];
   const tInfo = u.tuition_info || {
     tuition_display: u.base_tuition_usd ? `$${u.base_tuition_usd}/год` : '~$3,000–$9,500/год',
-    tuition_note: u.base_tuition_usd ? '' : 'Средняя цена по стране (без учета грантов)',
+    tuition_note: u.base_tuition_usd ? '' : 'Средняя цена по стране (без учёта грантов)',
     living_display: '~$5,000–$9,000/год',
   };
   const grant = u.grant_chance || { label: 'Гранты и скидки проверяются по анкете' };
@@ -1265,41 +1500,40 @@ function openAbroadDetail(u) {
   const tuitionText = (tInfo.tuition_display || tInfo.display) +
     (tInfo.is_estimate && tInfo.tuition_note ? ` — ${tInfo.tuition_note}` : '');
   sPrice.append(
-    el('div', { class: 'ud-sec-title' }, 'Финансовая картина (2026–2027)'),
+    el('div', { class: 'ud-sec-title' }, 'Стоимость обучения и гранты (2026–2027)'),
     makeDetailRow('Обучение (Tuition)', tuitionText),
-    makeDetailRow('Проживание и расходы (ориентир)', tInfo.living_display || '~$5,000–$9,000/год'),
+    makeDetailRow('Проживание (ориентир)', tInfo.living_display || '~$5,000–$9,000/год'),
     makeDetailRow('Гранты и стипендии', u.scholarships_grants || tInfo.tuition_note || grant.label),
   );
   body.append(sPrice);
 
   const sForm = el('div', { class: 'ud-section' });
   sForm.append(
-    el('div', { class: 'ud-sec-title' }, 'Общежитие и форма обучения'),
+    el('div', { class: 'ud-sec-title' }, 'Общежитие и обучение'),
     makeDetailRow('Форма обучения', 'Очная (Full-time) · Контракт / Грант'),
-    makeDetailRow('Язык программ', u.instruction_language || 'English / Национальный язык страны'),
-    makeDetailRow('Общежитие', 'Доступна студенческая резиденция (кампус) для иностранных студентов'),
+    makeDetailRow('Язык программ', u.instruction_language || 'English / Национальный язык'),
+    makeDetailRow('Общежитие', 'Студенческая резиденция (кампус) для иностранных студентов'),
   );
   body.append(sForm);
 
   const sReqs = el('div', { class: 'ud-section' });
   const langReq = u.min_ielts
     ? `IELTS от ${u.min_ielts}` + (u.min_toefl_ibt ? ` / TOEFL iBT от ${u.min_toefl_ibt}` : '')
-    : (u.min_toefl_ibt ? `TOEFL iBT от ${u.min_toefl_ibt}` : 'IELTS 5.5–6.5 / внутренний экзамен или Foundation');
+    : (u.min_toefl_ibt ? `TOEFL iBT от ${u.min_toefl_ibt}` : 'IELTS 5.5–6.5 / Foundation');
   sReqs.append(
     el('div', { class: 'ud-sec-title' }, 'Требования и направление'),
     makeDetailRow('Направление', `0${dir} · ${dirName}`),
     makeDetailRow('Языковой порог', langReq),
-    makeDetailRow('Документы', 'Аттестат 11 кл. / диплом (GPA), мотивационное письмо, загранпаспорт'),
+    makeDetailRow('Документы', 'Аттестат 11 кл. (GPA), мотивационное письмо, загранпаспорт'),
   );
   body.append(sReqs);
 
   const sLoc = el('div', { class: 'ud-section' });
   const locText = [u.city, u.country].filter(Boolean).join(', ');
   sLoc.append(
-    el('div', { class: 'ud-sec-title' }, 'Город, кампус и официальный сайт'),
-    makeDetailRow('Город и страна', locText),
+    el('div', { class: 'ud-sec-title' }, 'Кампус и официальный сайт'),
+    makeDetailRow('Локация', locText),
   );
-
   const links = el('div', { class: 'ud-links-row' });
   if (u.official_url) {
     links.append(el('a', {
@@ -1307,17 +1541,14 @@ function openAbroadDetail(u) {
       href: u.official_url,
       target: '_blank',
       rel: 'noopener noreferrer',
-    }, 'Официальный сайт вуза ↗'));
+    }, 'Официальный сайт ↗'));
   }
-  const mapQuery = encodeURIComponent(`${u.name} ${locText}`);
-  links.append(
-    el('a', {
-      class: 'ud-link-btn',
-      href: 'https://www.google.com/maps/search/?api=1&query=' + mapQuery,
-      target: '_blank',
-      rel: 'noopener noreferrer',
-    }, 'Открыть на карте (Google Maps) ↗'),
-  );
+  links.append(el('a', {
+    class: 'ud-link-btn',
+    href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${u.name} ${locText}`),
+    target: '_blank',
+    rel: 'noopener noreferrer',
+  }, 'Google Maps ↗'));
   sLoc.append(links);
   body.append(sLoc);
 
@@ -1330,7 +1561,7 @@ function openAbroadDetail(u) {
     saveBtn.textContent = inAbroadSaved(u.openalex_id) ? '✓ В шпаргалке' : '+ В шпаргалку';
   });
 
-  const leadBtn = el('button', { type: 'button', class: 'btn-primary' }, 'Подобрать грант');
+  const leadBtn = el('button', { type: 'button', class: 'btn-glass-primary' }, 'Подобрать грант');
   leadBtn.addEventListener('click', () => {
     uniDetailDialog.close();
     openAgencyDialog(`${u.name} (${u.country})`);
@@ -1401,25 +1632,6 @@ $('#agency-form').addEventListener('submit', async (e) => {
     msg.textContent = `Заявка принята! Консультант свяжется с тобой в ${state.messenger}.`;
     msg.classList.remove('is-err');
     msg.hidden = false;
-
-    const mBox = $('#agency-matches');
-    mBox.replaceChildren();
-    if (Array.isArray(data.matches) && data.matches.length) {
-      mBox.append(el('p', { class: 'tile-label', style: 'margin: 12px 0 8px' }, 'Подходящие вузы региона (OpenAlex):'));
-      const ul = el('ul', { class: 'sheet-rows' });
-      for (const u of data.matches) {
-        const li = el('li', { class: 'sheet-row' });
-        const b = el('div', { class: 'sheet-body' });
-        b.append(
-          el('span', { class: 'sheet-prog' }, u.name),
-          el('span', { class: 'sheet-sub' }, `${u.country}${u.city ? ' · ' + u.city : ''} · ${u.institution_type}`),
-        );
-        li.append(b);
-        ul.append(li);
-      }
-      mBox.append(ul);
-      mBox.hidden = false;
-    }
   } catch (err) {
     msg.textContent = err.message || 'Ошибка отправки заявки';
     msg.classList.add('is-err');
@@ -1436,25 +1648,23 @@ function renderClustersDetail() {
   wrap.replaceChildren();
   for (const [idStr, c] of Object.entries(CLUSTERS)) {
     const id = Number(idStr);
-    const card = el('article', { class: 'bento-tile glass-surface' });
+    const card = el('article', { class: 'glass-panel' });
     const cnt = state.clusterCounts[id];
     card.append(
-      el('div', { class: 'card-kicker' }, `Кластер ${c.code}` + (cnt ? ` · ${cnt} программ` : '')),
-      el('h2', { class: 'card-title' }, c.name),
-      el('p', { class: 'card-desc' }, c.desc),
+      el('div', { class: 'ud-kicker' }, `КЛАСТЕР ${c.code}` + (cnt ? ` · ${cnt} ПРОГРАММ` : '')),
+      el('h2', { class: 'ud-title' }, c.name),
+      el('p', { class: 'ud-subtitle' }, c.desc),
     );
     const bA = el('div', { class: 'comp-block' });
     bA.append(el('strong', {}, 'Компонент А (11 класс)'), el('span', {}, c.compA));
     const bB = el('div', { class: 'comp-block' });
     bB.append(el('strong', {}, 'Компонент Б (9 класс)'), el('span', {}, c.compB));
-    const choose = el('button', { type: 'button', class: 'btn-glass-secondary' }, `Выбрать кластер ${id}`);
+    const choose = el('button', { type: 'button', class: 'btn-glass-secondary', style: 'margin-top: 8px;' }, `Выбрать кластер ${id}`);
     choose.addEventListener('click', () => {
       state.cluster = id;
-      for (const b of document.querySelectorAll('#cluster-squares .sq-btn')) {
-        b.setAttribute('aria-checked', String(Number(b.dataset.cluster) === id));
-      }
-      updateClusterSummary();
+      updateClusterUI();
       fetchPrograms();
+      fetchOrbitAbroad();
       showScreen('pick');
     });
     card.append(bA, bB, choose);
@@ -1469,8 +1679,8 @@ function initTelegramWebApp() {
   try {
     tg.ready();
     tg.expand();
-    if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#F9FAFB');
-    if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#F9FAFB');
+    if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#E2E8F0');
+    if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#E2E8F0');
     if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
       state.tgUser = {
         id: tg.initDataUnsafe.user.id,
@@ -1480,11 +1690,11 @@ function initTelegramWebApp() {
   } catch { /* вне Telegram */ }
 }
 
-// ---------- Инициализация справочников ----------
+// ---------- Инициализация ----------
 async function init() {
   initTelegramWebApp();
-  updateClusterSummary();
-  updateMoreFiltersBadge();
+  updateLensVisual(state.score);
+  updateClusterUI();
   renderClustersDetail();
   updateCounters();
 
@@ -1493,9 +1703,7 @@ async function init() {
     const r = await fetch(statsUrl);
     const s = await r.json();
     state.botUsername = s.botUsername || '';
-    $('#db-counter').textContent = `${fmt.format(s.specialties)} ММТ`;
     for (const c of (s.clusters || [])) state.clusterCounts[c.id] = c.n;
-    updateClusterSummary();
     renderClustersDetail();
 
     for (const city of (s.cities || [])) $('#pick-city').append(el('option', { value: city }, city));
@@ -1507,10 +1715,10 @@ async function init() {
       $('#sheet-ad-text').textContent = 'Информация · ' + s.ads.courses;
       $('#sheet-ad-box').hidden = false;
     }
-  } catch {
-    $('#db-counter').textContent = 'Офлайн';
-  }
+  } catch { /* offline */ }
+
   fetchPrograms();
+  fetchOrbitAbroad();
 }
 
 init();
