@@ -8,21 +8,21 @@
   color-scheme: light;
   --bg: #FAF7F2;
   --surface: #FFFDF9;
-  --surface-subtle: #F4EFE6;
-  --border-color: #E8E1D5;
-  --border-strong: #D6CCBC;
-  --ink: #1F2937;
-  --muted: #6B645C;
+  --surface-subtle: #F3EDE2;
+  --border-color: #DFD6C7;
+  --border-strong: #CBBFA9;
+  --ink: #111827;
+  --muted: #374151;
   --accent: #B45309;
   --accent-hover: #92400E;
   --on-accent: #FFFFFF;
 
-  --sage-bg: #EBF5EE;
-  --sage-ink: #1E5631;
-  --sand-bg: #FDF3E1;
-  --sand-ink: #9A5B13;
-  --terra-bg: #FBEAE5;
-  --terra-ink: #9B2C2C;
+  --sage-bg: #E6F4EA;
+  --sage-ink: #14532D;
+  --sand-bg: #FEF0D6;
+  --sand-ink: #78350F;
+  --terra-bg: #FDE8E4;
+  --terra-ink: #991B1B;
 
   --radius-card: 18px;
   --radius-btn: 12px;
@@ -136,7 +136,7 @@ a:hover { color: var(--accent-hover); }
   font-weight: 700;
   font-size: 1.45rem;
   letter-spacing: -0.015em;
-  color: #1F2937;
+  color: #111827;
 }
 
 .brand-sub {
@@ -425,21 +425,23 @@ a:hover { color: var(--accent-hover); }
 }
 
 .card-kicker {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.78rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--accent);
+  letter-spacing: 0.035em;
+  color: #92400E;
 }
 
 .card-title {
-  font-size: 1.12rem;
-  line-height: 1.28;
+  font-size: 1.16rem;
+  line-height: 1.3;
+  color: var(--ink);
 }
 
 .card-desc {
-  font-size: 0.9rem;
+  font-size: 0.94rem;
   color: var(--muted);
+  line-height: 1.45;
 }
 
 .text-link-btn {
@@ -515,7 +517,7 @@ a:hover { color: var(--accent-hover); }
   font-weight: 500;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
-.line-field input::placeholder { color: #9C948A; font-weight: 400; }
+.line-field input::placeholder { color: #6B7280; font-weight: 400; }
 .line-field input:focus,
 .line-field select:focus {
   background: var(--surface);
@@ -621,22 +623,93 @@ a:hover { color: var(--accent-hover); }
 }
 
 .prog-code {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--muted);
+}
+
+.prog-head-click {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+}
+.prog-head-click:hover .prog-name {
+  color: var(--accent);
 }
 
 .prog-name {
   font-family: var(--font-serif);
   font-weight: 700;
-  font-size: 1.08rem;
-  color: var(--ink);
-  line-height: 1.28;
+  font-size: 1.16rem;
+  color: #111827;
+  line-height: 1.3;
+  transition: color 0.15s ease;
 }
 
 .prog-uni {
-  font-size: 0.88rem;
-  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #374151;
+  line-height: 1.4;
+}
+
+/* Выделенный блок «Стоимость обучения (Контракт / Бюджет)» в каждой карточке */
+.tuition-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--sand-bg);
+  border: 1px solid #F3D9A4;
+}
+.tuition-banner.is-budget {
+  background: var(--sage-bg);
+  border-color: #B7DFC2;
+}
+.tuition-banner-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #374151;
+}
+.tuition-banner-val {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #111827;
+}
+.tuition-banner.is-budget .tuition-banner-val {
+  color: var(--sage-ink);
+}
+
+.btn-uni-more {
+  align-self: flex-start;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-color);
+  color: #111827;
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.btn-uni-more:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--sand-bg);
 }
 
 .prog-meta {
@@ -691,26 +764,26 @@ a:hover { color: var(--accent-hover); }
 }
 
 .metric-label {
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: var(--muted);
+  color: #374151;
 }
 
 .metric-val {
-  font-size: 0.84rem;
+  font-size: 0.92rem;
   font-weight: 600;
-  color: var(--ink);
-  line-height: 1.3;
+  color: #111827;
+  line-height: 1.35;
   word-break: break-word;
 }
 .metric-val.is-grant { color: var(--sage-ink); }
 
 .card-reason {
-  font-size: 0.82rem;
-  color: var(--muted);
-  line-height: 1.4;
+  font-size: 0.88rem;
+  color: #374151;
+  line-height: 1.45;
 }
 
 .grant-pill {
@@ -1175,6 +1248,122 @@ dialog.cs-modal {
   gap: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--border-color);
+}
+
+/* ---------- Шторка «Подробнее о вузе и программе» ---------- */
+dialog.uni-sheet {
+  width: min(560px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 24px);
+  padding: 20px;
+  overflow-x: hidden;
+}
+
+.ud-title {
+  font-size: 1.28rem;
+  color: #111827;
+  line-height: 1.28;
+}
+
+.ud-subtitle {
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: #374151;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.ud-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 60dvh;
+  padding-right: 2px;
+}
+
+.ud-section {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ud-sec-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #92400E;
+}
+
+.ud-row {
+  font-size: 0.94rem;
+  color: #111827;
+  line-height: 1.45;
+}
+.ud-row strong {
+  color: #111827;
+  font-weight: 700;
+}
+.ud-muted {
+  font-size: 0.88rem;
+  color: #374151;
+  line-height: 1.4;
+}
+
+.ud-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ud-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: #111827;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.ud-link-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--sand-bg);
+}
+.ud-link-btn.is-official {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+.ud-link-btn.is-official:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: #FFFFFF;
+}
+
+.ud-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+.ud-foot > button,
+.ud-foot > a {
+  flex: 1 1 180px;
 }
 
 /* ---------- Подвал ---------- */

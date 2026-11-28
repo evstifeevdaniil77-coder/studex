@@ -376,8 +376,32 @@ function renderPickButtons() {
   for (const btn of document.querySelectorAll('.btn-slot[data-id]')) {
     const added = inSheet(Number(btn.dataset.id));
     btn.classList.toggle('is-in', added);
-    btn.textContent = added ? '✓ В БЛАНКЕ' : '+ В БЛАНК';
+    btn.textContent = added ? '✓ В БЛАНКЕ' : '+ В ШПАРГАЛКУ';
   }
+}
+
+const STUDY_FORM_LABELS = {
+  'рӯзона': 'Очная (рӯзона)',
+  'ғоибона': 'Заочная (ғоибона)',
+  'фосилавӣ': 'Дистанционная (фосилавӣ)',
+  'шабона': 'Вечерняя (шабона)',
+};
+
+const LANG_LABELS = {
+  'тоҷикӣ': 'тадж.',
+  'русӣ': 'рус.',
+  'англисӣ': 'англ.',
+  'ӯзбекӣ': 'узб.',
+};
+
+function formatStudyForm(raw) {
+  if (!raw) return 'Очная';
+  return STUDY_FORM_LABELS[raw.trim()] || raw;
+}
+
+function formatLang(raw) {
+  if (!raw) return 'уточняется';
+  return raw.split(',').map((s) => LANG_LABELS[s.trim()] || s.trim()).join(', ');
 }
 
 function renderPickList() {
@@ -405,41 +429,62 @@ function renderPickList() {
       el('span', { class: 'st-badge ' + st.cls }, st.text),
     );
 
-    const priceText = r.tuition_type === 'budget'
-      ? 'Бюджет · 0 TJS'
-      : (r.price_tjs ? fmt.format(r.price_tjs) + ' TJS / год' : 'Цена не указана');
+    const headBtn = el('button', {
+      type: 'button',
+      class: 'prog-head-click',
+      'aria-label': 'Подробнее о программе ' + r.specialty,
+    });
+    headBtn.append(
+      el('span', { class: 'prog-name' }, r.specialty),
+      el('span', { class: 'prog-uni' }, r.university),
+    );
+    headBtn.addEventListener('click', () => openMmtDetail(r));
+
+    const isBudget = r.tuition_type === 'budget';
+    const priceDisplay = r.price_display || (isBudget
+      ? 'Бюджет · 0 сомони/год'
+      : (r.price_tjs ? fmt.format(r.price_tjs) + ' сомони/год' : 'Уточняется (ориентир за год)'));
+
+    const tuitionBanner = el('div', { class: 'tuition-banner' + (isBudget ? ' is-budget' : '') });
+    tuitionBanner.append(
+      el('span', { class: 'tuition-banner-label' }, isBudget ? 'Обучение (Бюджет)' : 'Стоимость обучения (Контракт)'),
+      el('span', { class: 'tuition-banner-val' }, priceDisplay),
+    );
+
     const scoreTxt = r.min_score_prev !== null ? fmt.format(r.min_score_prev) + ' б.' : 'Ожидается';
 
     const grid = el('div', { class: 'card-metrics-grid' });
     const c1 = el('div', { class: 'metric-cell' });
     c1.append(
-      el('span', { class: 'metric-label' }, 'Оплата · Места'),
-      el('span', { class: 'metric-val' + (r.tuition_type === 'budget' ? ' is-grant' : '') },
-        priceText + (r.vacant_seats !== null ? ' · ' + r.vacant_seats + ' мест' : '')),
+      el('span', { class: 'metric-label' }, 'Места · Проходной'),
+      el('span', { class: 'metric-val' },
+        (r.vacant_seats !== null ? r.vacant_seats + ' мест' : 'Места по плану') + ' · ' + scoreTxt),
     );
     const c2 = el('div', { class: 'metric-cell' });
     c2.append(
-      el('span', { class: 'metric-label' }, 'Проходной · Форма'),
-      el('span', { class: 'metric-val' }, scoreTxt + (r.study_form ? ' · ' + r.study_form : '')),
+      el('span', { class: 'metric-label' }, 'Форма · Язык'),
+      el('span', { class: 'metric-val' }, formatStudyForm(r.study_form) + ' · ' + formatLang(r.language)),
     );
     grid.append(c1, c2);
 
     const foot = el('div', { class: 'prog-foot' });
-    foot.append(el('span', { class: 'prog-code' }, 'ID ' + r.combo_id));
+    const moreInfoBtn = el('button', { type: 'button', class: 'btn-uni-more' }, 'Подробнее о вузе →');
+    moreInfoBtn.addEventListener('click', () => openMmtDetail(r));
+    foot.append(moreInfoBtn);
 
     const added = inSheet(r.combo_id);
     const btn = el('button', {
       type: 'button',
       class: 'btn-slot' + (added ? ' is-in' : ''),
       'data-id': String(r.combo_id),
-    }, added ? '✓ В бланке' : '+ В шпаргалку');
+    }, added ? '✓ В БЛАНКЕ' : '+ В ШПАРГАЛКУ');
     btn.addEventListener('click', () => toggleSlot(r, btn));
     foot.append(btn);
 
     li.append(
       top,
-      el('p', { class: 'prog-name' }, r.specialty),
-      el('p', { class: 'prog-uni' }, r.university),
+      headBtn,
+      tuitionBanner,
       grid,
       foot,
     );
@@ -803,6 +848,10 @@ async function fetchWorld(page) {
       const li = el('li', { class: 'brutal-card' });
       const adm = u.admission_chance || { status: 'unknown', badge: 'Требования уточняются', label: 'Уточняется' };
       const grant = u.grant_chance || { label: 'Грант: проверка по анкете', summary: 'По запросу', highlight: false };
+      const tInfo = u.tuition_info || {
+        is_estimate: !u.base_tuition_usd,
+        display: u.base_tuition_usd ? '$' + u.base_tuition_usd + '/год' : '$3,000–$9,000/год (ориентир за год)',
+      };
 
       // 1) Верхняя строка: мета + название + бейдж Светофора
       const top = el('div', { class: 'prog-card-top' });
@@ -810,9 +859,25 @@ async function fetchWorld(page) {
         el('div', { class: 'card-kicker' }, u.institution_type + ' · ' + u.country + (u.city ? ' · ' + u.city : '')),
         el('span', { class: 'st-badge ' + abroadBadgeClass(adm.status) }, adm.badge),
       );
-      li.append(top, el('h2', { class: 'prog-name' }, u.name));
 
-      // 2) Средний блок: 2 показателя в ряд (Шанс поступления | Грант / Стоимость)
+      const headBtn = el('button', {
+        type: 'button',
+        class: 'prog-head-click',
+        'aria-label': 'Подробнее о вузе ' + u.name,
+      });
+      headBtn.append(el('span', { class: 'prog-name' }, u.name));
+      headBtn.addEventListener('click', () => openAbroadDetail(u));
+
+      const isFreeGrant = tInfo.exact_usd === 0;
+      const tuitionBanner = el('div', { class: 'tuition-banner' + (isFreeGrant ? ' is-budget' : '') });
+      tuitionBanner.append(
+        el('span', { class: 'tuition-banner-label' }, isFreeGrant ? 'Обучение (Грант)' : 'Стоимость обучения (Контракт)'),
+        el('span', { class: 'tuition-banner-val' }, tInfo.display),
+      );
+
+      li.append(top, headBtn, tuitionBanner);
+
+      // 2) Средний блок: 2 показателя в ряд (Шанс поступления | Стипендия / Грант)
       const grid = el('div', { class: 'card-metrics-grid' });
       const m1 = el('div', { class: 'metric-cell' });
       m1.append(
@@ -821,21 +886,17 @@ async function fetchWorld(page) {
       );
       const m2 = el('div', { class: 'metric-cell' });
       m2.append(
-        el('span', { class: 'metric-label' }, 'Грант / Стоимость'),
-        el('span', { class: 'metric-val' + (grant.highlight ? ' is-grant' : '') }, grant.summary || grant.label),
+        el('span', { class: 'metric-label' }, 'Гранты и скидки'),
+        el('span', { class: 'metric-val' + (grant.highlight ? ' is-grant' : '') }, grant.label),
       );
       grid.append(m1, m2);
       li.append(grid);
 
-      // Плашка гранта + короткое объяснение в 1 строку
-      li.append(el('div', { class: 'grant-pill' + (grant.highlight ? '' : ' is-muted') }, grant.label));
       if (u.reason) li.append(el('p', { class: 'card-reason' }, u.reason));
 
-      if (u.official_url) {
-        const linkP = el('p', { class: 'card-desc' });
-        linkP.append(el('a', { href: u.official_url, target: '_blank', rel: 'noopener noreferrer' }, 'Официальный сайт →'));
-        li.append(linkP);
-      }
+      const moreInfoBtn = el('button', { type: 'button', class: 'btn-uni-more' }, 'Подробнее о вузе →');
+      moreInfoBtn.addEventListener('click', () => openAbroadDetail(u));
+      li.append(moreInfoBtn);
 
       // 3) Нижняя строка: + В шпаргалку | Подобрать грант
       const actions = el('div', { class: 'card-actions-row' });
@@ -844,7 +905,7 @@ async function fetchWorld(page) {
         type: 'button',
         class: 'btn-save-abroad' + (saved ? ' is-in' : ''),
         'data-abroad-id': u.openalex_id,
-      }, saved ? '✓ В списке' : '+ В шпаргалку');
+      }, saved ? '✓ В СПИСКЕ' : '+ В ШПАРГАЛКУ');
       saveBtn.addEventListener('click', () => toggleAbroadSaved(u));
 
       const btn = el('button', { type: 'button', class: 'btn-primary' }, 'Подобрать грант');
@@ -1039,6 +1100,230 @@ if (!('closedBy' in HTMLDialogElement.prototype)) {
   let csDownOut = false;
   csModal.addEventListener('pointerdown', (e) => { csDownOut = outside(e, csModal); });
   csModal.addEventListener('pointerup', (e) => { if (csDownOut && outside(e, csModal)) csModal.close(); });
+}
+
+// ---------- Шторка «Подробнее о вузе и программе» (без ухода в Google) ----------
+const uniDetailDialog = $('#uni-detail-dialog');
+
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  const outside = (e, d) => {
+    const r = d.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  let udDownOut = false;
+  uniDetailDialog.addEventListener('pointerdown', (e) => { udDownOut = outside(e, uniDetailDialog); });
+  uniDetailDialog.addEventListener('pointerup', (e) => { if (udDownOut && outside(e, uniDetailDialog)) uniDetailDialog.close(); });
+}
+
+function makeDetailRow(label, value) {
+  const p = el('p', { class: 'ud-row' });
+  p.append(el('strong', {}, label + ': '), document.createTextNode(value));
+  return p;
+}
+
+function openMmtDetail(r) {
+  const cl = CLUSTERS[r.cluster] || CLUSTERS[1];
+  const isBudget = r.tuition_type === 'budget';
+  const priceDisplay = r.price_display || (isBudget
+    ? 'Бюджет · 0 сомони/год'
+    : (r.price_tjs ? fmt.format(r.price_tjs) + ' сомони/год' : 'Ориентир по вузу'));
+
+  $('#ud-kicker').textContent = `${r.level} · КЛАСТЕР 0${r.cluster} · ID ${r.combo_id} · КОД ${r.code}`;
+  $('#ud-title').textContent = r.specialty;
+  $('#ud-subtitle').textContent = r.university;
+
+  const body = $('#ud-body');
+  body.replaceChildren();
+
+  // 1. Стоимость и места
+  const sPrice = el('div', { class: 'ud-section' });
+  sPrice.append(
+    el('div', { class: 'ud-sec-title' }, 'Стоимость обучения и места'),
+    makeDetailRow(isBudget ? 'Тип обучения' : 'Контракт за год', priceDisplay),
+  );
+  if (r.uni_contract_range) {
+    sPrice.append(makeDetailRow('Диапазон контракта в этом заведении', r.uni_contract_range + ' (ориентир за год)'));
+  }
+  if (r.vacant_seats !== null) {
+    sPrice.append(makeDetailRow('План набора / места', r.vacant_seats + ' мест'));
+  }
+  body.append(sPrice);
+
+  // 2. Форма обучения, язык и общежитие
+  const sForm = el('div', { class: 'ud-section' });
+  sForm.append(
+    el('div', { class: 'ud-sec-title' }, 'Форма обучения и общежитие'),
+    makeDetailRow('Форма и основа', formatStudyForm(r.study_form) + ' · ' + (isBudget ? 'Бюджет (бесплатно)' : 'Договор (контракт)')),
+    makeDetailRow('Язык обучения', formatLang(r.language)),
+    makeDetailRow('Общежитие', r.dormitory || (r.level === 'ВУЗ' ? 'Есть студенческое общежитие' : 'Уточняется в приёмной комиссии')),
+  );
+  body.append(sForm);
+
+  // 3. Экзаменационные предметы ММТ (11 и 9 класс)
+  const sExams = el('div', { class: 'ud-section' });
+  sExams.append(
+    el('div', { class: 'ud-sec-title' }, `Экзамены ММТ · Кластер ${r.cluster} (${cl.name})`),
+    makeDetailRow('11 класс (Компонент А)', cl.compA),
+    makeDetailRow('9 класс (Компонент Б)', cl.compB),
+  );
+  body.append(sExams);
+
+  // 4. Адрес главного корпуса, телефон, карты и сайт вуза
+  const sLoc = el('div', { class: 'ud-section' });
+  const cityTxt = r.city || r.inst_region || 'Таджикистан';
+  const addrTxt = r.inst_address || (cityTxt + ', ' + r.university);
+  sLoc.append(
+    el('div', { class: 'ud-sec-title' }, 'Адрес корпуса и контакты'),
+    makeDetailRow('Город / регион', cityTxt + (r.inst_region && r.inst_region !== r.city ? ' (' + r.inst_region + ')' : '')),
+    makeDetailRow('Главный корпус', addrTxt),
+  );
+  if (r.inst_phone) {
+    sLoc.append(makeDetailRow('Приёмная комиссия', r.inst_phone));
+  }
+
+  const links = el('div', { class: 'ud-links-row' });
+  if (r.official_url) {
+    links.append(el('a', {
+      class: 'ud-link-btn is-official',
+      href: r.official_url,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    }, 'Официальный сайт вуза ↗'));
+  }
+  const mapQuery = encodeURIComponent((r.inst_address ? r.inst_address + ' ' : cityTxt + ' ') + r.university);
+  links.append(
+    el('a', {
+      class: 'ud-link-btn',
+      href: 'https://2gis.tj/search/' + encodeURIComponent(r.inst_address || r.university),
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    }, 'Найти в 2GIS ↗'),
+    el('a', {
+      class: 'ud-link-btn',
+      href: 'https://www.google.com/maps/search/?api=1&query=' + mapQuery,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    }, 'Google Maps ↗'),
+  );
+  if (r.inst_phone) {
+    const firstPhone = r.inst_phone.split(',')[0].replace(/[^\d+]/g, '');
+    if (firstPhone.length >= 6) {
+      const telHref = firstPhone.startsWith('+') ? firstPhone : '+992' + firstPhone;
+      links.append(el('a', { class: 'ud-link-btn', href: 'tel:' + telHref }, 'Позвонить в комиссию'));
+    }
+  }
+  sLoc.append(links);
+  body.append(sLoc);
+
+  // Нижняя кнопка добавления в бланк ММТ
+  const foot = $('#ud-foot');
+  foot.replaceChildren();
+  const added = inSheet(r.combo_id);
+  const slotBtn = el('button', {
+    type: 'button',
+    class: 'btn-primary',
+  }, added ? '✓ УЖЕ В ШПАРГАЛКЕ (УБРАТЬ)' : '+ ДОБАВИТЬ В ШПАРГАЛКУ ММТ');
+  slotBtn.addEventListener('click', () => {
+    toggleSlot(r, slotBtn);
+    const nowIn = inSheet(r.combo_id);
+    slotBtn.textContent = nowIn ? '✓ УЖЕ В ШПАРГАЛКЕ (УБРАТЬ)' : '+ ДОБАВИТЬ В ШПАРГАЛКУ ММТ';
+  });
+  foot.append(slotBtn);
+
+  uniDetailDialog.showModal();
+}
+
+function openAbroadDetail(u) {
+  const dir = state.abroadDirection || 1;
+  const dirName = ABROAD_DIRECTIONS[dir] || ABROAD_DIRECTIONS[1];
+  const tInfo = u.tuition_info || {
+    display: u.base_tuition_usd ? '$' + u.base_tuition_usd + '/год' : '$3,000–$9,000/год (ориентир за год)',
+  };
+  const grant = u.grant_chance || { label: 'Грант: проверка по анкете' };
+
+  $('#ud-kicker').textContent = `${u.institution_type.toUpperCase()} · ${u.country.toUpperCase()}`;
+  $('#ud-title').textContent = u.name;
+  $('#ud-subtitle').textContent = [u.country, u.city].filter(Boolean).join(', ');
+
+  const body = $('#ud-body');
+  body.replaceChildren();
+
+  // 1. Стоимость и гранты
+  const sPrice = el('div', { class: 'ud-section' });
+  sPrice.append(
+    el('div', { class: 'ud-sec-title' }, 'Стоимость обучения и стипендии'),
+    makeDetailRow('Стоимость обучения (Контракт)', tInfo.display),
+    makeDetailRow('Гранты и скидки', u.scholarships_grants || grant.label),
+  );
+  body.append(sPrice);
+
+  // 2. Форма обучения, язык и общежитие
+  const sForm = el('div', { class: 'ud-section' });
+  sForm.append(
+    el('div', { class: 'ud-sec-title' }, 'Форма обучения и проживание'),
+    makeDetailRow('Форма обучения', 'Очная (Full-time) · Контракт / Грант'),
+    makeDetailRow('Язык программ', u.instruction_language || 'English / Национальный язык страны'),
+    makeDetailRow('Общежитие / кампус', 'Доступна студенческая резиденция (кампус) для иностранных студентов'),
+  );
+  body.append(sForm);
+
+  // 3. Вступительные требования и направление
+  const sReqs = el('div', { class: 'ud-section' });
+  const langReq = u.min_ielts
+    ? `IELTS от ${u.min_ielts}` + (u.min_toefl_ibt ? ` / TOEFL iBT от ${u.min_toefl_ibt}` : '')
+    : (u.min_toefl_ibt ? `TOEFL iBT от ${u.min_toefl_ibt}` : 'IELTS 5.5–6.5 / внутренний тест или Foundation');
+  sReqs.append(
+    el('div', { class: 'ud-sec-title' }, 'Требования к поступлению'),
+    makeDetailRow('Выбранное направление', `0${dir} · ${dirName}`),
+    makeDetailRow('Языковой сертификат', langReq),
+    makeDetailRow('Документы (11 кл. / колледж)', 'Аттестат (GPA), мотивационное письмо, загранпаспорт'),
+  );
+  body.append(sReqs);
+
+  // 4. Локация, карты и официальный сайт
+  const sLoc = el('div', { class: 'ud-section' });
+  const locText = [u.city, u.country].filter(Boolean).join(', ');
+  sLoc.append(
+    el('div', { class: 'ud-sec-title' }, 'Город, кампус и официальный сайт'),
+    makeDetailRow('Расположение', locText),
+  );
+  const links = el('div', { class: 'ud-links-row' });
+  if (u.official_url) {
+    links.append(el('a', {
+      class: 'ud-link-btn is-official',
+      href: u.official_url,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    }, 'Официальный сайт вуза ↗'));
+  }
+  const mapQuery = encodeURIComponent(u.name + ' ' + locText);
+  links.append(
+    el('a', {
+      class: 'ud-link-btn',
+      href: 'https://www.google.com/maps/search/?api=1&query=' + mapQuery,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    }, 'Кампус в Google Maps ↗'),
+  );
+  sLoc.append(links);
+  body.append(sLoc);
+
+  const foot = $('#ud-foot');
+  foot.replaceChildren();
+  const saved = inAbroadSaved(u.openalex_id);
+  const saveBtn = el('button', { type: 'button', class: 'btn-secondary' }, saved ? '✓ В ШПАРГАЛКЕ' : '+ В ШПАРГАЛКУ');
+  saveBtn.addEventListener('click', () => {
+    toggleAbroadSaved(u);
+    saveBtn.textContent = inAbroadSaved(u.openalex_id) ? '✓ В ШПАРГАЛКЕ' : '+ В ШПАРГАЛКУ';
+  });
+  const leadBtn = el('button', { type: 'button', class: 'btn-primary' }, 'ПОДОБРАТЬ ГРАНТ');
+  leadBtn.addEventListener('click', () => {
+    uniDetailDialog.close();
+    openAgencyDialog(u.name + ' (' + u.country + ')');
+  });
+  foot.append(saveBtn, leadBtn);
+
+  uniDetailDialog.showModal();
 }
 
 // ---------- Модальное окно заявки агентству ----------

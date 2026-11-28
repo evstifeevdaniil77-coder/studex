@@ -365,6 +365,90 @@ function apiStats(res, params) {
   });
 }
 
+// Справочник официальных сайтов и общежитий вузов РТ.
+const TJ_UNI_WEBSITES = {
+  'Донишгоҳи миллии Тоҷикистон': 'https://tnu.tj',
+  'Донишгоҳи давлатии тиббии Тоҷикистон ба номи Абуалӣ ибни Сино': 'https://tajmedun.tj',
+  'Донишгоҳи техникии Тоҷикистон ба номи академик М. С. Осимӣ': 'https://ttu.tj',
+  'Донишгоҳи (славянии) Россия ва Тоҷикистон': 'https://rtsu.tj',
+  'Донишгоҳи технологии Тоҷикистон': 'https://tut.tj',
+  'Донишгоҳи давлатии омӯзгории Тоҷикистон ба номи Садриддин Айнӣ': 'https://tgpu.tj',
+  'Донишгоҳи аграрии Тоҷикистон ба номи Шириншоҳ Шоҳтемур': 'https://tajagroun.tj',
+  'Донишгоҳи давлатии молия ва иқтисоди Тоҷикистон': 'https://tgfeu.tj',
+  'Донишгоҳи давлатии тиҷорати Тоҷикистон': 'https://tguk.tj',
+  'Донишгоҳи байналмилалии сайёҳӣ ва соҳибкории Тоҷикистон': 'https://iutet.tj',
+  'Донишгоҳи байналмилалии забонҳои хориҷии Тоҷикистон ба номи Сотим Улуғзода': 'https://ddzt.tj',
+  'Академияи идоракунии давлатии назди Президенти Ҷумҳурии Тоҷикистон': 'https://apa.tj',
+  'Донишгоҳи Осиёи Марказӣ': 'https://ucentralasia.org',
+  'Донишгоҳи давлатии Хуҷанд ба номи академик Бобоҷон Ғафуров': 'https://hgu.tj',
+  'Донишгоҳи давлатии ҳуқуқ, бизнес ва сиёсати Тоҷикистон': 'https://tsulbp.tj',
+  'Донишгоҳи давлатии Бохтар ба номи Носири Хусрав': 'https://nosirikhusrav.tj',
+  'Донишгоҳи давлатии Кӯлоб ба номи Абӯабдуллоҳи Рӯдакӣ': 'https://kgu.tj',
+  'Донишгоҳи давлатии Данғара': 'https://dsu.tj',
+  'Донишгоҳи давлатии Хоруғ ба номи Моёншо Назаршоев': 'https://khogu.tj',
+  'Донишгоҳи давлатии тиббии Хатлон': 'https://khatmedun.tj',
+  'Донишкадаи политехникии Донишгоҳи техникии Тоҷикистон ба номи академик М. С. Осимӣ дар шаҳри Хуҷанд': 'https://kpitu.tj',
+  'Донишкадаи иқтисод ва савдои Донишгоҳи давлатии тиҷорати Тоҷикистон дар шаҳри Хуҷанд': 'https://iet.tj',
+  'Донишкадаи кӯҳӣ-металлургии Тоҷикистон': 'https://gmit.tj',
+  'Донишкадаи энергетикии Тоҷикистон': 'https://tpei.tj',
+  'Донишкадаи давлатии фарҳанг ва санъати Тоҷикистон ба номи Мирзо Турсунзода': 'https://ddfst.tj',
+  'Донишкадаи давлатии санъати тасвирӣ ва дизайни Тоҷикистон': 'https://ddstdt.tj',
+  'Донишкадаи тарбияи ҷисмонии Тоҷикистон ба номи С. Раҳимов': 'https://tajsport.tj',
+  'Филиали Донишгоҳи давлатии Москва ба номи М. В. Ломоносов дар шаҳри Душанбе': 'https://msu.tj',
+  'Филиали Донишгоҳи миллии таҳқиқотии технологӣ "МИСиС" дар шаҳри Душанбе': 'https://df.misis.ru',
+  'Филиали "Донишгоҳи миллии тадқиқотӣ"-и Донишкадаи энергетикии Москва дар шаҳри Душанбе': 'https://dfmpei.tj',
+};
+
+function getTjDormitoryInfo(uniName, level) {
+  if (/Осиёи Марказӣ/i.test(uniName)) return 'Кампус с проживанием на территории вуза';
+  if (/ғайридавлатӣ/i.test(uniName)) return 'По запросу в приёмной комиссии';
+  if (level === 'ВУЗ') return 'Есть студенческое общежитие (для иногородних)';
+  if (/ҷумҳуриявӣ|давлатӣ/i.test(uniName)) return 'Есть общежитие (места распределяет комиссия)';
+  return 'Уточняется в приёмной комиссии';
+}
+
+// Справочные диапазоны контракта по каждому вузу/колледжу РТ (из реальных данных специальностей).
+const uniPriceMap = new Map();
+for (const u of db.prepare(
+  `SELECT university, level, MIN(price_tjs) AS minP, MAX(price_tjs) AS maxP, ROUND(AVG(price_tjs)) AS avgP
+     FROM specialties
+    WHERE tuition_type = 'contract' AND price_tjs IS NOT NULL AND price_tjs > 0
+    GROUP BY university, level`
+).all()) {
+  uniPriceMap.set(`${u.university}||${u.level}`, { minP: u.minP, maxP: u.maxP, avgP: u.avgP });
+}
+
+function buildMmtTuitionInfo(r) {
+  const ref = uniPriceMap.get(`${r.university}||${r.level}`) ||
+    (r.level === 'ВУЗ' ? { minP: 2800, maxP: 5500, avgP: 4000 } : { minP: 1200, maxP: 2800, avgP: 1900 });
+  const uniRange = ref.minP === ref.maxP
+    ? `${ref.minP.toLocaleString('ru-RU')} сомони/год`
+    : `${ref.minP.toLocaleString('ru-RU')}–${ref.maxP.toLocaleString('ru-RU')} сомони/год`;
+
+  if (r.tuition_type === 'budget') {
+    return {
+      effectivePrice: 0,
+      isEstimate: false,
+      display: 'Бюджет · 0 сомони/год',
+      uniContractRange: uniRange,
+    };
+  }
+  if (r.price_tjs !== null && r.price_tjs > 0) {
+    return {
+      effectivePrice: r.price_tjs,
+      isEstimate: false,
+      display: `${r.price_tjs.toLocaleString('ru-RU')} сомони/год`,
+      uniContractRange: uniRange,
+    };
+  }
+  return {
+    effectivePrice: ref.minP,
+    isEstimate: true,
+    display: `${uniRange} (ориентир за год)`,
+    uniContractRange: uniRange,
+  };
+}
+
 const CHANCE_ORDER = { high: 0, working: 1, risk: 2, pending: 3 };
 
 function apiSearch(res, params) {
@@ -400,9 +484,6 @@ function apiSearch(res, params) {
   }
   if (budgetOnly) {
     where.push("s.tuition_type = 'budget'");
-  } else if (maxPrice !== null && maxPrice >= 0) {
-    where.push("(s.tuition_type = 'budget' OR s.price_tjs <= ?)");
-    args.push(maxPrice);
   }
 
   const rows = db.prepare(
@@ -416,21 +497,35 @@ function apiSearch(res, params) {
 
   const results = [];
   for (const r of rows) {
+    const tInfo = buildMmtTuitionInfo(r);
+    if (!budgetOnly && maxPrice !== null && maxPrice >= 0 && tInfo.effectivePrice > maxPrice) {
+      continue;
+    }
     const chance = chanceFor(score, r);
-    if (chance) results.push({ ...r, chance });
+    if (chance) {
+      results.push({
+        ...r,
+        chance,
+        effective_price_tjs: tInfo.effectivePrice,
+        price_is_estimate: tInfo.isEstimate,
+        price_display: tInfo.display,
+        uni_contract_range: tInfo.uniContractRange,
+        official_url: TJ_UNI_WEBSITES[r.university] || null,
+        dormitory: getTjDormitoryInfo(r.university, r.level),
+      });
+    }
   }
   // Сначала «Светофор» (если баллы есть), затем программы без баллов.
   // Внутри группы: бюджет, затем контракт от дешёвого к дорогому, затем больше мест.
   results.sort((a, b) =>
     CHANCE_ORDER[a.chance] - CHANCE_ORDER[b.chance] ||
     (a.tuition_type === 'budget' ? 0 : 1) - (b.tuition_type === 'budget' ? 0 : 1) ||
-    (a.tuition_type === 'budget' ? 0 : (a.price_tjs ?? Infinity)) -
-      (b.tuition_type === 'budget' ? 0 : (b.price_tjs ?? Infinity)) ||
+    a.effective_price_tjs - b.effective_price_tjs ||
     (b.vacant_seats ?? 0) - (a.vacant_seats ?? 0) ||
     a.specialty.localeCompare(b.specialty, 'ru'));
 
   sendJson(res, 200, {
-    total: rows.length,
+    total: results.length,
     scoresPublished: rows.some((r) => r.min_score_prev !== null),
     results,
   });
@@ -444,10 +539,39 @@ function parseFirstNumber(raw) {
   return Number.isFinite(n) ? n : null;
 }
 
+// Справочные диапазоны стоимости контракта за рубежом (USD/год), если точная цена не указана.
+const ABROAD_COUNTRY_TUITION = {
+  DE: [500, 3000], AT: [1500, 3500], NO: [0, 1500], CZ: [2000, 6000],
+  RU: [1800, 4500], KZ: [1500, 4000], KG: [1000, 2800], BY: [2000, 4200], UZ: [1500, 3500],
+  TR: [1500, 5500], CN: [2200, 5500], MY: [3000, 7500], PL: [2500, 5500], HU: [3500, 7500],
+  IT: [1500, 4500], ES: [2000, 6500], FR: [3000, 6000], IN: [1800, 5000],
+  KR: [4000, 9500], JP: [4500, 10000], AE: [8000, 18000],
+  NL: [9000, 16000], SE: [10000, 16000], FI: [8000, 15000], CH: [1800, 4500],
+  US: [18000, 45000], GB: [16000, 38000], CA: [15000, 34000], AU: [18000, 38000], SG: [15000, 32000],
+};
+
+function getAbroadTuitionInfo(r) {
+  const exact = parseFirstNumber(r.base_tuition_usd);
+  if (exact !== null) {
+    const display = exact === 0
+      ? 'Полный грант · $0/год'
+      : `$${exact.toLocaleString('en-US')}/год`;
+    return { exactUsd: exact, minUsd: exact, maxUsd: exact, isEstimate: false, display };
+  }
+  const [minU, maxU] = ABROAD_COUNTRY_TUITION[r.country_code] ||
+    (r.institution_type === 'College' ? [2000, 5500] : [3000, 9000]);
+  const display = minU === 0
+    ? `$0–$${maxU.toLocaleString('en-US')}/год (ориентир за год)`
+    : `$${minU.toLocaleString('en-US')}–$${maxU.toLocaleString('en-US')}/год (ориентир за год)`;
+  return { exactUsd: null, minUsd: minU, maxUsd: maxU, isEstimate: true, display };
+}
+
 function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudget }) {
   const reqIelts = parseFirstNumber(r.min_ielts);
   const reqToefl = parseFirstNumber(r.min_toefl_ibt);
-  const tuition = parseFirstNumber(r.base_tuition_usd);
+  const tInfo = getAbroadTuitionInfo(r);
+  const tuition = tInfo.exactUsd;
+  const effTuition = tInfo.minUsd;
   const hasFullGrant = /full|100%|stipendium|burslar|csc|kaist|dsu|er\.go|чешск/i.test(r.scholarships_grants || '') || tuition === 0;
   const hasDiscount = Boolean(r.scholarships_grants) && !hasFullGrant;
   const toeflOnly = reqIelts === null && reqToefl !== null;
@@ -458,18 +582,42 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
   const hasBudget = userBudget !== null && userBudget >= 0;
   const hasAnyInput = hasScore || hasGpa || hasBudget;
 
-  const tuitionShort = tuition === 0
-    ? 'Полный грант ($0/год)'
-    : (tuition !== null ? `$${tuition.toLocaleString('en-US')}/год` : 'Цена по запросу');
+  const tuitionShort = tInfo.display;
   const grantSummary = hasFullGrant
     ? (r.scholarships_grants ? `${r.scholarships_grants}` + (tuition ? ` или ${tuitionShort}` : '') : tuitionShort)
     : (hasDiscount ? `${tuitionShort} · ${r.scholarships_grants}` : tuitionShort);
+  const tuition_info = {
+    exact_usd: tInfo.exactUsd,
+    min_usd: tInfo.minUsd,
+    max_usd: tInfo.maxUsd,
+    is_estimate: tInfo.isEstimate,
+    display: tInfo.display,
+  };
 
-  // 1) Общая база OpenAlex без проверенных порогов — честный unknown
+  // 1) Общая база OpenAlex без проверенных порогов IELTS — но с ориентиром по цене и фильтром по бюджету
   if (!isVerified) {
+    if (hasBudget && effTuition > userBudget * 1.2) {
+      return {
+        group: 'low',
+        sortDiff: 99,
+        tuition_info,
+        admission_chance: {
+          status: 'low',
+          badge: 'Выше указанного бюджета',
+          label: 'Требуется больший бюджет или грант',
+        },
+        grant_chance: {
+          label: 'Грант: проверка по анкете',
+          summary: tuitionShort,
+          highlight: false,
+        },
+        reason: `Средняя стоимость обучения в стране (${tuitionShort}) выше указанного бюджета.`,
+      };
+    }
     return {
       group: 'unknown',
       sortDiff: 99,
+      tuition_info,
       admission_chance: {
         status: 'unknown',
         badge: hasAnyInput ? 'Требования уточняются' : 'Впишите IELTS и GPA для оценки шансов',
@@ -477,10 +625,10 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
       },
       grant_chance: {
         label: 'Грант: проверка по анкете',
-        summary: 'Грант: проверка по анкете',
+        summary: tuitionShort,
         highlight: false,
       },
-      reason: 'Вуз из базы OpenAlex: точные требования IELTS и цены уточняем по запросу.',
+      reason: 'Вуз из базы OpenAlex: точные требования IELTS и гранты уточняем по запросу.',
     };
   }
 
@@ -490,6 +638,7 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
     return {
       group: 'verified_idle',
       sortDiff: 0,
+      tuition_info,
       admission_chance: {
         status: 'unknown',
         badge: 'Впишите IELTS и GPA для оценки шансов',
@@ -517,6 +666,7 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
     return {
       group: 'unknown',
       sortDiff: 50,
+      tuition_info,
       admission_chance: {
         status: 'unknown',
         badge: `Только TOEFL ${r.min_toefl_ibt}+`,
@@ -535,9 +685,9 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
   const gpaBorder = hasGpa && userGpa >= 3.5 && userGpa < 4.0;
   const gpaLow = hasGpa && userGpa < 3.5;
 
-  const budgetOk = !hasBudget || tuition === null || tuition <= userBudget || hasFullGrant;
-  const budgetNear = hasBudget && tuition !== null && !hasFullGrant && tuition > userBudget && tuition <= userBudget * 1.2;
-  const budgetWayOver = hasBudget && tuition !== null && !hasFullGrant && tuition > userBudget * 1.2;
+  const budgetOk = !hasBudget || effTuition <= userBudget || hasFullGrant;
+  const budgetNear = hasBudget && !hasFullGrant && effTuition > userBudget && effTuition <= userBudget * 1.2;
+  const budgetWayOver = hasBudget && !hasFullGrant && effTuition > userBudget * 1.2;
 
   const reqShort = reqIelts !== null ? `IELTS ${r.min_ielts}+` : (reqToefl !== null ? `TOEFL ${r.min_toefl_ibt}+` : 'по анкете');
 
@@ -550,6 +700,7 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
     return {
       group: 'high',
       sortDiff: diff !== null ? diff : 0,
+      tuition_info,
       admission_chance: {
         status: 'high',
         badge: hasFullGrant ? 'Высокий шанс · Грант доступен' : 'Высокий шанс',
@@ -577,6 +728,7 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
     return {
       group: 'medium',
       sortDiff: diff !== null ? Math.abs(diff) : 0.3,
+      tuition_info,
       admission_chance: { status: 'medium', badge, label },
       grant_chance: {
         label: hasFullGrant ? `Возможен грант (${r.scholarships_grants})` : (hasDiscount ? 'Скидка за оценки: 10%–30%' : 'Частичные скидки по анкете'),
@@ -594,6 +746,7 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
   return {
     group: 'low',
     sortDiff: diff !== null ? Math.abs(diff) : 10,
+    tuition_info,
     admission_chance: {
       status: 'low',
       badge: 'Низкий шанс / Не хватает баллов',
@@ -712,7 +865,13 @@ function apiAbroadSearch(res, params) {
 
     const results = rows.map((r) => {
       const ev = evaluateAbroadInstitution(r, ctx);
-      return { ...r, admission_chance: ev.admission_chance, grant_chance: ev.grant_chance, reason: ev.reason };
+      return {
+        ...r,
+        tuition_info: ev.tuition_info,
+        admission_chance: ev.admission_chance,
+        grant_chance: ev.grant_chance,
+        reason: ev.reason,
+      };
     });
     return sendJson(res, 200, {
       total, hiddenCount: 0, page, limit, direction: null,
@@ -740,6 +899,7 @@ function apiAbroadSearch(res, params) {
       _diff: ev.sortDiff,
       _dirRank: dirRank,
       _verified: (r.min_ielts !== null || r.min_toefl_ibt !== null) ? 1 : 0,
+      tuition_info: ev.tuition_info,
       admission_chance: ev.admission_chance,
       grant_chance: ev.grant_chance,
       reason: ev.reason,

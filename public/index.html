@@ -262,6 +262,20 @@
   </div>
 </aside>
 
+<!-- Шторка «Подробнее о вузе и программе» (без ухода в Google) -->
+<dialog id="uni-detail-dialog" class="brutal-dialog uni-sheet" closedby="any" aria-labelledby="ud-title">
+  <div class="dialog-head">
+    <span class="card-kicker" id="ud-kicker">ВУЗ · ПРОГРАММА</span>
+    <form method="dialog">
+      <button type="submit" class="mini-nav-btn" autofocus aria-label="Закрыть карточку вуза">✕</button>
+    </form>
+  </div>
+  <h2 id="ud-title" class="ud-title"></h2>
+  <p id="ud-subtitle" class="ud-subtitle"></p>
+  <div id="ud-body" class="ud-body"></div>
+  <div id="ud-foot" class="ud-foot"></div>
+</dialog>
+
 <!-- Модальное окно «Шпаргалка» с двумя отсеками -->
 <dialog id="cheatsheet-dialog" class="brutal-dialog cs-modal" closedby="any" aria-labelledby="cs-modal-title">
   <div class="dialog-head">
