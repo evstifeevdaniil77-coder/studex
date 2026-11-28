@@ -727,7 +727,10 @@ async function fetchWorld(page) {
       const adm = u.admission_chance || { status: 'unknown', badge: 'Оценка по баллам', label: 'По анкете' };
       const tInfo = u.tuition_info || {
         exact_usd: null,
-        display: u.base_tuition_usd ? `$${u.base_tuition_usd}/год` : '$3,000–$9,000/год (ориентир за год)',
+        is_estimate: !u.base_tuition_usd,
+        tuition_display: u.base_tuition_usd ? `$${u.base_tuition_usd}/год` : '~$3,000–$9,500/год',
+        tuition_note: u.base_tuition_usd ? (u.scholarships_grants || 'Проверенный прайс') : 'Средняя цена по стране (без учета грантов)',
+        living_display: '~$5,000–$9,000/год',
       };
 
       // 1) Название вуза и локация/направление
@@ -748,14 +751,20 @@ async function fetchWorld(page) {
         el('span', { class: 'passing-score-text' }, reqScore),
       );
 
-      // 3) Стоимость обучения в год + 4) Кнопка «+ В шпаргалку»
+      // 3) Стоимость обучения (Tuition) + Проживание и расходы + 4) Кнопка «+ В шпаргалку»
       const isFree = tInfo.exact_usd === 0;
       const bottom = el('div', { class: 'card-el-bottom' });
       const priceBox = el('div', { class: 'card-tuition-box' });
       priceBox.append(
-        el('span', { class: 'card-tuition-label' }, isFree ? 'Грантовое обучение' : 'Стоимость обучения'),
-        el('span', { class: 'card-tuition-val' + (isFree ? ' is-free' : '') }, tInfo.display),
+        el('span', { class: 'card-tuition-label' }, 'Обучение (Tuition)'),
+        el('span', { class: 'card-tuition-val' + (isFree ? ' is-free' : '') }, tInfo.tuition_display || tInfo.display),
       );
+      if (tInfo.tuition_note) {
+        priceBox.append(el('span', { class: 'card-tuition-sub' }, tInfo.tuition_note));
+      }
+      if (tInfo.living_display) {
+        priceBox.append(el('span', { class: 'card-tuition-living' }, `Проживание и расходы: ${tInfo.living_display}`));
+      }
 
       const saved = inAbroadSaved(u.openalex_id);
       const saveBtn = el('button', {
@@ -1206,7 +1215,9 @@ function openAbroadDetail(u) {
   const dir = state.abroadDirection || 1;
   const dirName = ABROAD_DIRECTIONS[dir] || ABROAD_DIRECTIONS[1];
   const tInfo = u.tuition_info || {
-    display: u.base_tuition_usd ? `$${u.base_tuition_usd}/год` : '$3,000–$9,000/год (ориентир за год)',
+    tuition_display: u.base_tuition_usd ? `$${u.base_tuition_usd}/год` : '~$3,000–$9,500/год',
+    tuition_note: u.base_tuition_usd ? '' : 'Средняя цена по стране (без учета грантов)',
+    living_display: '~$5,000–$9,000/год',
   };
   const grant = u.grant_chance || { label: 'Гранты и скидки проверяются по анкете' };
 
@@ -1218,10 +1229,13 @@ function openAbroadDetail(u) {
   body.replaceChildren();
 
   const sPrice = el('div', { class: 'ud-section' });
+  const tuitionText = (tInfo.tuition_display || tInfo.display) +
+    (tInfo.is_estimate && tInfo.tuition_note ? ` — ${tInfo.tuition_note}` : '');
   sPrice.append(
-    el('div', { class: 'ud-sec-title' }, 'Стоимость обучения и стипендии'),
-    makeDetailRow('Стоимость контракта', tInfo.display),
-    makeDetailRow('Гранты и скидки', u.scholarships_grants || grant.label),
+    el('div', { class: 'ud-sec-title' }, 'Финансовая картина (2026–2027)'),
+    makeDetailRow('Обучение (Tuition)', tuitionText),
+    makeDetailRow('Проживание и расходы (ориентир)', tInfo.living_display || '~$5,000–$9,000/год'),
+    makeDetailRow('Гранты и стипендии', u.scholarships_grants || tInfo.tuition_note || grant.label),
   );
   body.append(sPrice);
 

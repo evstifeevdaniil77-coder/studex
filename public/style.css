@@ -700,8 +700,9 @@ input[type="range"]:focus-visible {
 .card-tuition-box {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
+  flex: 1 1 210px;
 }
 
 .card-tuition-label {
@@ -716,9 +717,24 @@ input[type="range"]:focus-visible {
   font-size: 1rem;
   font-weight: 800;
   color: var(--ink);
+  line-height: 1.25;
 }
 .card-tuition-val.is-free {
   color: var(--pass-ink);
+}
+
+.card-tuition-sub {
+  font-size: 0.79rem;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.32;
+}
+.card-tuition-living {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.32;
+  margin-top: 2px;
 }
 
 .btn-slot,
