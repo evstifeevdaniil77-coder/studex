@@ -546,11 +546,29 @@ input[type="range"]:focus-visible {
   flex: none;
 }
 
-/* ---------- Компактная белая Bento-полоска быстрых фильтров над списком ---------- */
+/* ---------- Компактная белая Bento-полоска быстрых фильтров + живой поиск ---------- */
 .quick-filter-bar {
   background: rgba(255, 255, 255, 0.94);
   padding: 16px 18px;
   gap: 12px;
+}
+
+.quick-search-row {
+  display: flex;
+}
+
+.quick-search-input {
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: 0.96rem;
+  font-weight: 500;
+  background: #F8FAFC;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+}
+.quick-search-input:focus {
+  background: #FFFFFF;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
 .quick-filter-grid {
@@ -638,7 +656,18 @@ input[type="range"]:focus-visible {
   box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
 }
 
-/* 1) Название специальности (17px, 700, #0F172A, line-height 1.35, макс. 2 строки) */
+/* 1) Короткая метка вуза и города вверху карточки (например: ДАТ · Душанбе, ТНУ · Душанбе) */
+.prog-uni-short {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #334155;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 2) Название специальности (17px, 700, #0F172A, line-height 1.35, строго 2 строки) */
 .prog-name {
   font-size: 17px;
   font-weight: 700;
@@ -648,19 +677,7 @@ input[type="range"]:focus-visible {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-/* 2) Название вуза и город (14px, #334155, 1–2 строки) */
-.prog-uni {
-  font-size: 14px;
-  font-weight: 500;
-  color: #334155;
-  line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  margin-top: -6px;
+  min-height: calc(17px * 1.35 * 2);
 }
 
 /* 3) Один лаконичный бейдж статуса/балла без повторов */

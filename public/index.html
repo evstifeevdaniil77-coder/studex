@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <title>Studex — Навигатор поступления (ММТ и Зарубеж)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=6">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=7">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=6">
+  <link rel="stylesheet" href="/style.css?v=7">
 </head>
 <body>
 
@@ -41,9 +41,13 @@
 
   <main class="app-main">
 
-    <!-- ===================== ЭКРАН 1: ПОДБОР ММТ (КОМПАКТНАЯ BENTO-ПАНЕЛЬ ФИЛЬТРОВ) ===================== -->
+    <!-- ===================== ЭКРАН 1: ПОДБОР ММТ (КОМПАКТНАЯ BENTO-ПАНЕЛЬ ФИЛЬТРОВ + ЖИВОЙ ПОИСК) ===================== -->
     <section class="screen" id="screen-pick" aria-label="Подбор специальностей ММТ">
       <div class="bento-tile quick-filter-bar glass-surface" aria-label="Быстрые фильтры ММТ">
+        <div class="quick-search-row">
+          <input type="search" id="pick-search" class="glass-input quick-search-input" aria-label="Поиск по специальности, вузу или городу" placeholder="Поиск: специальность, вуз (ТНУ, ТТУ, ДАТ) или город...">
+        </div>
+
         <div class="quick-filter-grid">
           <div class="field-col">
             <label for="pick-cluster-select" class="tile-label">Кластер (1–5)</label>
@@ -370,6 +374,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=6" defer></script>
+<script src="/app.js?v=7" defer></script>
 </body>
 </html>

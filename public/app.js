@@ -66,6 +66,66 @@ const LANG_LABELS = {
   'ӯзбекӣ': 'узб.',
 };
 
+// Словарь коротких меток вузов и колледжей Таджикистана (+ алиасы для быстрого поиска).
+const TJ_UNI_SHORT_RULES = [
+  { match: 'Донишгоҳи миллии Тоҷикистон', short: 'ТНУ', aliases: 'дмт национальный' },
+  { match: 'Донишгоҳи техникии Тоҷикистон', short: 'ТТУ', aliases: 'дтт политех осими' },
+  { match: 'Донишгоҳи аграрии Тоҷикистон', short: 'ДАТ', aliases: 'тау аграрный сельхоз' },
+  { match: 'Донишгоҳи давлатии тиббии Тоҷикистон', short: 'ТГМУ', aliases: 'ддтт мед медунивер сино' },
+  { match: 'Донишгоҳи давлатии тиббии Хатлон', short: 'ХГМУ', aliases: 'мед хатлон дангара' },
+  { match: 'Донишгоҳи (славянии) Россия ва Тоҷикистон', short: 'РТСУ', aliases: 'славянский' },
+  { match: 'Донишгоҳи технологии Тоҷикистон', short: 'ТУТ', aliases: 'дтт технологический' },
+  { match: 'Донишгоҳи давлатии омӯзгории Тоҷикистон', short: 'ТГПУ', aliases: 'ддот пед педагогический айни' },
+  { match: 'Донишгоҳи давлатии молия ва иқтисоди Тоҷикистон', short: 'ТГФЭУ', aliases: 'ддмит финэк финансы' },
+  { match: 'Донишгоҳи давлатии тиҷорати Тоҷикистон', short: 'ТГУК', aliases: 'ддтт коммерции торговый' },
+  { match: 'Донишгоҳи байналмилалии сайёҳӣ ва соҳибкории Тоҷикистон', short: 'МУТПТ', aliases: 'дбсст туризм предпринимательства' },
+  { match: 'Донишгоҳи байналмилалии забонҳои хориҷии Тоҷикистон', short: 'ТГИЯ', aliases: 'дбзхт инъяз языковой улугзода' },
+  { match: 'Академияи идоракунии давлатии', short: 'АГУ', aliases: 'аид госуправления президента' },
+  { match: 'Донишгоҳи Осиёи Марказӣ', short: 'УЦА', aliases: 'дом uca центральной азии' },
+  { match: 'Донишгоҳи давлатии Хуҷанд', short: 'ХГУ', aliases: 'ддх худжандский гафуров' },
+  { match: 'Донишгоҳи давлатии ҳуқуқ, бизнес ва сиёсати Тоҷикистон', short: 'ТГУПБП', aliases: 'ддхбст право бизнес политика' },
+  { match: 'Донишгоҳи давлатии Бохтар', short: 'БГУ', aliases: 'ддб бохтарский хусрав' },
+  { match: 'Донишгоҳи давлатии Кӯлоб', short: 'КГУ', aliases: 'ддк кулябский рудаки' },
+  { match: 'Донишгоҳи давлатии Данғара', short: 'ДГУ', aliases: 'ддд дангаринский' },
+  { match: 'Донишгоҳи давлатии Хоруғ', short: 'ХорГУ', aliases: 'ддхо хорогский назаршоев' },
+  { match: 'Донишгоҳи инноватсия ва технологияҳои рақамии Тоҷикистон', short: 'УИЦТ', aliases: 'инноваций цифровых технологий' },
+  { match: 'Донишкадаи политехникии Донишгоҳи техникии Тоҷикистон', short: 'ХПИ ТТУ', aliases: 'политех худжанд' },
+  { match: 'Донишкадаи иқтисод ва савдои Донишгоҳи давлатии тиҷорати', short: 'ИЭТ ТГУК', aliases: 'экономики торговли худжанд' },
+  { match: 'Донишкадаи кӯҳӣ-металлургии Тоҷикистон', short: 'ГМИТ', aliases: 'горно металлургический бустон' },
+  { match: 'Донишкадаи энергетикии Тоҷикистон', short: 'ТЭИ', aliases: 'энергетический кушониён' },
+  { match: 'Донишкадаи давлатии фарҳанг ва санъати Тоҷикистон', short: 'ТГИКИ', aliases: 'культуры искусств турсунзода' },
+  { match: 'Донишкадаи давлатии санъати тасвирӣ ва дизайни Тоҷикистон', short: 'ГИИДТ', aliases: 'дизайна изобразительного искусства' },
+  { match: 'Донишкадаи тарбияи ҷисмонии Тоҷикистон', short: 'ИФК', aliases: 'физкультуры спорт' },
+  { match: 'Донишкадаи исломии Тоҷикистон', short: 'ИИТ', aliases: 'исламский институт' },
+  { match: 'Донишкадаи омӯзгории Тоҷикистон дар ноҳияи Рашт', short: 'ТИП Рашт', aliases: 'пединститут рашт' },
+  { match: 'Донишкадаи омӯзгории Тоҷикистон дар шаҳри Панҷакент', short: 'ТИП Пенджикент', aliases: 'пединститут пенджикент' },
+  { match: 'Донишкадаи технологияҳои рақамӣ ва зеҳни сунъии', short: 'ИЦТиИИ', aliases: 'искусственного интеллекта' },
+  { match: 'Донишкадаи иқтисоди ҷаҳон ва дипломатияи', short: 'ИМЭиД', aliases: 'мировой экономики дипломатии' },
+  { match: 'Ломоносов', short: 'Филиал МГУ', aliases: 'мгу ломоносова москва' },
+  { match: 'МИСиС', short: 'Филиал МИСиС', aliases: 'мисис' },
+  { match: 'энергетикии Москва', short: 'Филиал МЭИ', aliases: 'мэи энергетический москва' },
+];
+
+function getShortTjUni(uniName) {
+  if (!uniName) return { short: 'ВУЗ', aliases: '' };
+  const low = uniName.toLowerCase();
+  for (const rule of TJ_UNI_SHORT_RULES) {
+    if (low.includes(rule.match.toLowerCase())) return rule;
+  }
+  if (low.startsWith('коллеҷи тибб')) return { short: 'Медколледж', aliases: 'медицинский колледж' };
+  if (low.startsWith('коллеҷи омӯзгор')) return { short: 'Педколледж', aliases: 'педагогический колледж' };
+  if (low.startsWith('коллеҷи техник')) return { short: 'Техколледж', aliases: 'технический колледж' };
+  if (low.startsWith('коллеҷи технолог')) return { short: 'Техноколледж', aliases: 'технологический колледж' };
+  if (low.startsWith('коллеҷи политехник')) return { short: 'Политех колледж', aliases: 'политехнический колледж' };
+  if (low.startsWith('коллеҷи информатика')) return { short: 'IT-колледж', aliases: 'информатики компьютерной' };
+  if (low.startsWith('коллеҷи кишоварз') || low.startsWith('коллеҷи агро')) return { short: 'Агроколледж', aliases: 'сельхоз колледж' };
+  if (low.startsWith('коллеҷи молия') || low.startsWith('коллеҷи иқтисод')) return { short: 'Экономколледж', aliases: 'финансовый экономический колледж' };
+  if (low.startsWith('коллеҷи санъат') || low.startsWith('коллеҷи фарҳанг')) return { short: 'Колледж искусств', aliases: 'культуры художественный' };
+  if (low.startsWith('коллеҷи ')) return { short: 'Колледж', aliases: 'колледж' };
+  const words = uniName.split(/\s+/);
+  return { short: words.slice(0, 2).join(' '), aliases: '' };
+}
+
 const state = {
   screen: 'pick',          // 'pick' | 'abroad' | 'sheet' | 'clusters'
   prevScreen: 'pick',
@@ -167,14 +227,22 @@ installLightDismissFallback(filtersDialog);
 installLightDismissFallback(uniDetailDialog);
 installLightDismissFallback(agencyDialog);
 
-// ---------- Ввод балла ММТ ----------
+// ---------- Ввод балла ММТ и живого поиска ----------
 const scoreInput = $('#pick-score');
 const clusterSelect = $('#pick-cluster-select');
+const pickSearchInput = $('#pick-search');
 
 scoreInput.addEventListener('input', () => {
   clearTimeout(window._st);
   window._st = setTimeout(fetchPrograms, 220);
 });
+
+if (pickSearchInput) {
+  pickSearchInput.addEventListener('input', () => {
+    state.pickShown = PAGE_SIZE;
+    if (state.pickData) renderPickList();
+  });
+}
 
 // ---------- Статусы шансов ----------
 function statusInfo(chance) {
@@ -362,10 +430,16 @@ async function fetchPrograms() {
 
 function getFilteredPickResults() {
   if (!state.pickData) return [];
+  const q = (pickSearchInput ? pickSearchInput.value : '').trim().toLowerCase();
+  const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+
   return state.pickData.results.filter((r) => {
-    if (state.chanceFilter === 'pass') return r.chance === 'high' || r.chance === 'pending';
-    if (state.chanceFilter === 'risk') return r.chance !== 'risk';
-    return true;
+    if (state.chanceFilter === 'pass' && r.chance !== 'high' && r.chance !== 'pending') return false;
+    if (state.chanceFilter === 'risk' && r.chance === 'risk') return false;
+    if (!tokens.length) return true;
+    const badge = getShortTjUni(r.university);
+    const hay = `${r.specialty} ${r.university} ${badge.short} ${badge.aliases} ${r.city || ''} ${r.code || ''}`.toLowerCase();
+    return tokens.every((tk) => hay.includes(tk));
   });
 }
 
@@ -387,7 +461,7 @@ function renderPickList() {
   $('#pick-count').textContent = `Найдено программ: ${fmt.format(total)}`;
 
   if (total === 0) {
-    list.append(el('li', { class: 'uni-card glass-surface' }, 'По выбранным фильтрам программ не найдено. Попробуй изменить город, бюджет или балл.'));
+    list.append(el('li', { class: 'uni-card' }, 'По выбранным фильтрам программ не найдено. Попробуй изменить поисковый запрос, город или балл.'));
     moreBtn.hidden = true;
     return;
   }
@@ -402,12 +476,13 @@ function renderPickList() {
       'aria-label': `${r.specialty}, ${r.university}. Нажмите, чтобы открыть карточку вуза`,
     });
 
-    // 1) Название специальности (17px, 700, #0F172A, макс. 2 строки)
-    const specEl = el('h2', { class: 'prog-name' }, r.specialty);
+    // 1) Короткая метка вуза и города вверху карточки (например: ДАТ · Душанбе, ТНУ · Душанбе)
+    const shortUni = getShortTjUni(r.university).short;
+    const shortLabel = r.city ? `${shortUni} · ${r.city}` : shortUni;
+    const uniEl = el('div', { class: 'prog-uni-short', title: r.university }, shortLabel);
 
-    // 2) Название вуза и город (14px, #334155, 1–2 строки)
-    const uniText = r.city ? `${r.university} · ${r.city}` : r.university;
-    const uniEl = el('p', { class: 'prog-uni' }, uniText);
+    // 2) Название специальности (17px, 700, #0F172A, строго 2 строки)
+    const specEl = el('h2', { class: 'prog-name' }, r.specialty);
 
     // 3) Один лаконичный бейдж статуса/балла без повторов
     const st = statusInfo(r.chance);
@@ -438,7 +513,7 @@ function renderPickList() {
     });
 
     bottom.append(priceEl, slotBtn);
-    li.append(specEl, uniEl, badgeEl, bottom);
+    li.append(uniEl, specEl, badgeEl, bottom);
 
     li.addEventListener('click', () => openMmtDetail(r));
     li.addEventListener('keydown', (ev) => {
@@ -688,11 +763,9 @@ async function fetchWorld(page) {
         tuition_display: u.base_tuition_usd ? `$${u.base_tuition_usd}/год` : '~$3,000–$9,500/год',
       };
 
-      // 1) Название вуза (17px, 700, #0F172A, макс. 2 строки)
+      // 1) Короткая метка страны и города вверху карточки + 2) Название вуза (строго 2 строки)
+      const locEl = el('div', { class: 'prog-uni-short' }, [u.country, u.city].filter(Boolean).join(' · '));
       const nameEl = el('h2', { class: 'prog-name' }, u.name);
-
-      // 2) Страна и город (14px, #334155, 1–2 строки)
-      const locEl = el('p', { class: 'prog-uni' }, [u.country, u.city].filter(Boolean).join(' · '));
 
       // 3) Один лаконичный бейдж статуса/порога без повторов
       const reqScore = u.min_ielts
@@ -721,7 +794,7 @@ async function fetchWorld(page) {
       });
 
       bottom.append(priceEl, saveBtn);
-      li.append(nameEl, locEl, badgeEl, bottom);
+      li.append(locEl, nameEl, badgeEl, bottom);
 
       li.addEventListener('click', () => openAbroadDetail(u));
       li.addEventListener('keydown', (ev) => {
