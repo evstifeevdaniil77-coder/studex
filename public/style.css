@@ -1,16 +1,16 @@
-/* Studex — Bento Grid + Liquid Glass Design System
-   Глобальный фон: linear-gradient(135deg, #F1F5F9 0%, #E0F2FE 50%, #ECFDF5 100%)
-   Плитки Bento: rgba(255, 255, 255, 0.72), blur(16px), border: 1px solid rgba(255, 255, 255, 0.9), radius 20px
-   Карточки вузов: rgba(255, 255, 255, 0.78) · Текст: #0F172A / #334155 · Акцент: #2563EB */
+/* Studex — Bento Grid + Легкое матовое стекло (Production Launch)
+   Фон: #F1F5F9 с мягким голубовато-мятным градиентом
+   Плитки Bento: rgba(255, 255, 255, 0.85), blur(12px), тонкая белая рамка и мягкая тень
+   Основной текст: #0F172A · Второстепенный: #334155 · Акцент: #2563EB */
 
 :root {
   color-scheme: light;
   --bg: #F1F5F9;
-  --bg-gradient: linear-gradient(135deg, #F1F5F9 0%, #E0F2FE 50%, #ECFDF5 100%);
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-card-bg: rgba(255, 255, 255, 0.78);
-  --glass-bg-strong: rgba(255, 255, 255, 0.90);
-  --glass-border: rgba(255, 255, 255, 0.90);
+  --bg-gradient: linear-gradient(155deg, #F1F5F9 0%, #E6F4FE 48%, #ECFDF5 100%);
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-card-bg: rgba(255, 255, 255, 0.92);
+  --glass-bg-strong: #FFFFFF;
+  --glass-border: rgba(255, 255, 255, 0.95);
   --stroke-subtle: rgba(148, 163, 184, 0.28);
   --stroke-strong: rgba(100, 116, 139, 0.42);
 
@@ -37,8 +37,8 @@
   --radius-control: 13px;
   --radius-pill: 999px;
 
-  --shadow-glass: 0 8px 32px rgba(15, 23, 42, 0.06);
-  --shadow-dock: 0 14px 38px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --shadow-glass: 0 6px 24px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-dock: 0 12px 32px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
 
   --font-ui: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
@@ -59,7 +59,6 @@ body {
   margin: 0;
   min-height: 100dvh;
   background: var(--bg-gradient);
-  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-ui);
   font-weight: 400;
@@ -72,52 +71,13 @@ body {
   position: relative;
 }
 
-/* ---------- Размытые световые пятна (Liquid Glass фон) ---------- */
-.ambient-bg {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-
-.ambient-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-}
-
-.orb-sky {
-  width: 440px;
-  height: 440px;
-  top: -120px;
-  left: -90px;
-  background: rgba(56, 189, 248, 0.28);
-}
-
-.orb-mint {
-  width: 420px;
-  height: 420px;
-  top: 18%;
-  right: -120px;
-  background: rgba(52, 211, 153, 0.22);
-}
-
-.orb-ice {
-  width: 380px;
-  height: 380px;
-  bottom: -90px;
-  left: 20%;
-  background: rgba(99, 102, 241, 0.13);
-}
-
-/* ---------- Базовая поверхность Liquid Glass ---------- */
+/* ---------- Базовая поверхность легкого матового стекла ---------- */
 .glass-surface {
   background: var(--glass-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-glass), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  box-shadow: var(--shadow-glass);
 }
 
 .app-shell {
@@ -625,6 +585,8 @@ input[type="range"]:focus-visible {
 
 .uni-card {
   background: var(--glass-card-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border-radius: var(--radius-card);
   padding: 18px;
   display: flex;
@@ -632,12 +594,11 @@ input[type="range"]:focus-visible {
   gap: 12px;
   cursor: pointer;
   outline: 1px solid rgba(15, 23, 42, 0.06);
-  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+  transition: background 0.14s ease, box-shadow 0.14s ease;
 }
 .uni-card:hover {
   background: var(--glass-bg-strong);
-  transform: translateY(-1px);
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.09);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
 }
 
 /* Элемент 1: Название специальности и вуза */
@@ -862,9 +823,7 @@ input[type="range"]:focus-visible {
 }
 
 .sheet-row {
-  background: var(--glass-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--glass-card-bg);
   border: 1px solid var(--glass-border);
   outline: 1px solid rgba(15, 23, 42, 0.05);
   border-radius: 16px;
