@@ -170,6 +170,13 @@ const DESKTOP_ORBIT_SLOTS = [
   { x:  242, y:  168, dur: '5.0s', delay: '-1.4s' },
 ];
 
+const REGION_LABELS = {
+  all:   'Все страны',
+  us_eu: 'США и Европа',
+  cis:   'Россия и СНГ',
+  asia:  'Китай и Азия',
+};
+
 const state = {
   screen: 'pick',
   prevScreen: 'pick',
@@ -177,6 +184,11 @@ const state = {
   score: 215,
   abroadDirection: 1,
   abroadDirSyncedCluster: 1,
+  abroadRegion: 'all',
+  abroadBudget: 15000,
+  abroadOrbitPool: [],
+  abroadOrbitTotal: 0,
+  abroadOrbitFetchId: 0,
   level: 'ВУЗ',
   chanceFilter: 'all',
   sheetTab: 'mmt',
@@ -300,9 +312,11 @@ function setupGlassDialog(dialog) {
 }
 
 const searchOverlayDialog = $('#search-overlay-dialog');
+const abroadSearchDialog = $('#abroad-search-dialog');
 const uniDetailDialog = $('#uni-detail-dialog');
 const agencyDialog = $('#agency-dialog');
 setupGlassDialog(searchOverlayDialog);
+setupGlassDialog(abroadSearchDialog);
 setupGlassDialog(uniDetailDialog);
 setupGlassDialog(agencyDialog);
 
@@ -428,8 +442,10 @@ function showScreen(name) {
       dirChanged = true;
     }
     updateAbroadDirectionUI();
+    updateAbroadLensVisual(state.abroadBudget);
     if (!state.worldLoaded || dirChanged) {
       state.worldLoaded = true;
+      fetchAbroadOrbit();
       fetchWorld(1);
     }
   }
@@ -445,8 +461,17 @@ $('#open-clusters-btn').addEventListener('click', () => showScreen('clusters'));
 $('#clusters-back-btn').addEventListener('click', () => showScreen(state.prevScreen || 'pick'));
 
 $('#open-search-btn').addEventListener('click', () => {
-  searchOverlayDialog.showModal();
-  setTimeout(() => pickSearchInput?.focus(), 60);
+  if (state.screen === 'abroad') {
+    if (!state.worldLoaded) {
+      state.worldLoaded = true;
+      fetchWorld(1);
+    }
+    abroadSearchDialog.showModal();
+    setTimeout(() => $('#ab-search')?.focus(), 60);
+  } else {
+    searchOverlayDialog.showModal();
+    setTimeout(() => pickSearchInput?.focus(), 60);
+  }
 });
 
 $('#open-city-quick-btn').addEventListener('click', () => {
@@ -920,6 +945,7 @@ function toggleAbroadSaved(u) {
   updateCounters();
   renderAbroadSaveButtons();
   renderOrbit();
+  renderAbroadOrbit();
   if (state.screen === 'sheet') renderSheet();
 }
 
@@ -931,7 +957,189 @@ function renderAbroadSaveButtons() {
   }
 }
 
-// ---------- Экран 2: За рубежом ----------
+// ---------- Экран 2: Орбита шансов — За рубежом (3D-линза бюджета + сферы вузов) ----------
+const abroadBudgetSlider = $('#abroad-budget-slider');
+const abroadBudgetDisplay = $('#abroad-budget-display');
+const abroadBudgetUnit = $('#abroad-budget-unit');
+const abroadRingProgress = $('#abroad-ring-progress');
+
+function updateAbroadLensVisual(val) {
+  const num = Math.max(0, Math.min(70000, Number(val) || 0));
+  state.abroadBudget = num;
+  if (abroadBudgetDisplay) {
+    abroadBudgetDisplay.textContent = num === 0 ? '$0' : '$' + fmt.format(num);
+  }
+  if (abroadBudgetUnit) {
+    abroadBudgetUnit.textContent = num === 0 ? 'только гранты / год' : 'бюджет / год (USD)';
+  }
+  if (abroadRingProgress) {
+    const pct = num / 70000;
+    abroadRingProgress.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+    abroadRingProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - Math.max(0.06, pct)));
+    abroadRingProgress.style.stroke = num === 0 ? '#10B981' : (num <= 20000 ? '#3B82F6' : '#0EA5E9');
+  }
+  const tag = $('#abroad-lens-tag');
+  if (tag) tag.textContent = `${REGION_LABELS[state.abroadRegion] || 'Все страны'} · 2026–2027`;
+}
+
+if (abroadBudgetSlider) {
+  abroadBudgetSlider.addEventListener('input', () => {
+    updateAbroadLensVisual(abroadBudgetSlider.value);
+    renderAbroadOrbit();
+  });
+}
+
+for (const btn of document.querySelectorAll('#abroad-region-pills .cluster-pill')) {
+  btn.addEventListener('click', () => {
+    state.abroadRegion = btn.dataset.region || 'all';
+    for (const b of document.querySelectorAll('#abroad-region-pills .cluster-pill')) {
+      const active = b === btn;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-checked', String(active));
+    }
+    updateAbroadLensVisual(state.abroadBudget);
+    fetchAbroadOrbit();
+  });
+}
+
+function estimateUniCostUsd(u) {
+  const tInfo = u.tuition_info || {};
+  if (typeof tInfo.exact_usd === 'number') return tInfo.exact_usd;
+  if (typeof u.base_tuition_usd === 'number') return u.base_tuition_usd;
+  const disp = String(tInfo.tuition_display || tInfo.display || '');
+  const m = disp.match(/\$(\d[\d,]*)/);
+  if (m) return Number(m[1].replace(/,/g, '')) || 12000;
+  return 12000;
+}
+
+function hasFullGrantOffer(u) {
+  const txt = `${u.scholarships_grants || ''} ${u.tuition_info?.tuition_note || ''}`.toLowerCase();
+  return /100%|полн|full|need-blind|госгрант|стипенд|бесплатн|stipendium|csc|mext|daad|бюджет/.test(txt);
+}
+
+async function fetchAbroadOrbit() {
+  const myId = ++state.abroadOrbitFetchId;
+  const statusEl = $('#abroad-orbit-status');
+  if (statusEl) statusEl.textContent = 'Обновляем орбиту…';
+
+  const params = new URLSearchParams({
+    limit: '30',
+    show_all: '1',
+  });
+  if (state.abroadRegion !== 'all') params.set('region_group', state.abroadRegion);
+
+  try {
+    const r = await fetch('/api/abroad/search?' + params);
+    const data = await r.json();
+    if (myId !== state.abroadOrbitFetchId) return;
+    state.abroadOrbitPool = Array.isArray(data.results) ? data.results : [];
+    state.abroadOrbitTotal = Number(data.total) || state.abroadOrbitPool.length;
+    renderAbroadOrbit();
+  } catch {
+    if (myId !== state.abroadOrbitFetchId) return;
+    if (statusEl) statusEl.textContent = 'Нет связи с сервером';
+  }
+}
+
+function renderAbroadOrbit() {
+  const topCloud = $('#abroad-orb-top');
+  const bottomCloud = $('#abroad-orb-bottom');
+  if (!topCloud || !bottomCloud) return;
+  topCloud.replaceChildren();
+  bottomCloud.replaceChildren();
+
+  const pool = state.abroadOrbitPool;
+  const budget = state.abroadBudget;
+  const statusEl = $('#abroad-orbit-status');
+
+  if (!pool.length) {
+    if (statusEl) statusEl.textContent = 'Нет вузов в регионе';
+    return;
+  }
+
+  // Классифицируем каждый вуз относительно выбранного бюджета
+  const scored = pool.map((u) => {
+    const cost = estimateUniCostUsd(u);
+    const grant = hasFullGrantOffer(u);
+    let tier = 'silver';
+    if (cost === 0 || (budget === 0 && grant) || (budget > 0 && cost <= budget)) {
+      tier = 'budget'; // изумрудная: в бюджете или полный грант
+    } else if ((budget === 0 && cost <= 12000) || (budget > 0 && cost <= Math.max(budget + 10000, budget * 1.35))) {
+      tier = 'contract'; // сапфировая: близко по цене
+    } else {
+      tier = 'silver'; // серебристая: выше бюджета
+    }
+    return { u, cost, grant, tier };
+  });
+
+  // Собираем 8 разнообразных сфер: сначала в бюджете/гранты, затем близкие, затем выше бюджета
+  const inBudget = scored.filter((x) => x.tier === 'budget');
+  const nearBudget = scored.filter((x) => x.tier === 'contract');
+  const overBudget = scored.filter((x) => x.tier === 'silver');
+
+  const picked = [];
+  const used = new Set();
+  const pushFrom = (arr, limit) => {
+    let n = 0;
+    for (const item of arr) {
+      if (n >= limit || picked.length >= 8) break;
+      if (used.has(item.u.openalex_id)) continue;
+      used.add(item.u.openalex_id);
+      picked.push(item);
+      n++;
+    }
+  };
+
+  pushFrom(inBudget, 4);
+  pushFrom(nearBudget, 2);
+  pushFrom(overBudget, 2);
+  if (picked.length < 8) pushFrom(scored, 8 - picked.length);
+
+  if (statusEl) {
+    statusEl.textContent = `${fmt.format(state.abroadOrbitTotal)} вузов · доступно ${inBudget.length}+`;
+  }
+
+  picked.forEach((entry, idx) => {
+    const { u, cost, grant, tier } = entry;
+    const slot = DESKTOP_ORBIT_SLOTS[idx % DESKTOP_ORBIT_SLOTS.length];
+    const wrap = el('div', { class: 'uni-orb-wrap' });
+    wrap.style.setProperty('--ox', slot.x + 'px');
+    wrap.style.setProperty('--oy', slot.y + 'px');
+    wrap.style.setProperty('--float-dur', slot.dur);
+    wrap.style.setProperty('--float-delay', slot.delay);
+
+    const orbCls = tier === 'budget' ? 'orb-budget' : (tier === 'contract' ? 'orb-contract' : 'orb-silver');
+    const shortName = getShortAbroadUni(u.name);
+    const priceShort = cost === 0
+      ? 'Грант $0'
+      : (u.tuition_info?.tuition_display
+        ? u.tuition_info.tuition_display.replace(/\/год/i, '').trim()
+        : `$${fmt.format(cost)}`);
+    const badgeTxt = (budget === 0 && grant) ? 'Грант 100%' : priceShort;
+
+    const btn = el('button', {
+      type: 'button',
+      class: `uni-orb ${orbCls}`,
+      'aria-label': `${u.name}, ${u.country}, ${priceShort}. Открыть детали`,
+    });
+
+    if (inAbroadSaved(u.openalex_id)) {
+      btn.append(el('span', { class: 'orb-saved-dot', title: 'В шпаргалке' }));
+    }
+    btn.append(
+      el('span', { class: 'orb-uni' }, shortName),
+      el('span', { class: 'orb-badge' }, badgeTxt),
+      el('span', { class: 'orb-spec' }, u.country || ''),
+    );
+
+    btn.addEventListener('click', () => openAbroadDetail(u));
+    wrap.append(btn);
+    if (idx < 4) topCloud.append(wrap);
+    else bottomCloud.append(wrap);
+  });
+}
+
+// ---------- Оверлей поиска: За рубежом (все 1815+ вузов) ----------
 function updateAbroadDirectionUI() {
   const dir = state.abroadDirection;
   for (const b of document.querySelectorAll('#ab-direction-squares .cluster-pill')) {
@@ -939,8 +1147,6 @@ function updateAbroadDirectionUI() {
     b.classList.toggle('is-active', active);
     b.setAttribute('aria-checked', String(active));
   }
-  const desc = $('#ab-direction-desc');
-  if (desc) desc.textContent = `0${dir} · ${ABROAD_DIRECTIONS[dir] || ''}`;
 }
 
 for (const btn of document.querySelectorAll('#ab-direction-squares .cluster-pill')) {
@@ -960,14 +1166,12 @@ function scheduleWorld(delay = 0) {
 
 $('#ab-cert-type').addEventListener('change', () => {
   const v = $('#ab-cert-type').value;
-  $('#ab-score-wrap').hidden = v === 'NONE';
   const inp = $('#ab-cert-score');
+  inp.hidden = v === 'NONE';
   if (v === 'IELTS') {
-    $('#ab-score-label').textContent = 'Балл IELTS';
-    inp.max = '9'; inp.step = '0.5'; inp.placeholder = '6.5';
+    inp.max = '9'; inp.step = '0.5'; inp.placeholder = 'Балл IELTS (6.5)';
   } else if (v === 'TOEFL') {
-    $('#ab-score-label').textContent = 'TOEFL iBT';
-    inp.max = '120'; inp.step = '1'; inp.placeholder = '90';
+    inp.max = '120'; inp.step = '1'; inp.placeholder = 'TOEFL iBT (90)';
   }
   scheduleWorld(0);
 });
@@ -1068,11 +1272,15 @@ async function fetchWorld(page) {
       });
 
       li.append(main, saveBtn);
-      li.addEventListener('click', () => openAbroadDetail(u));
+      li.addEventListener('click', () => {
+        if (abroadSearchDialog.open) abroadSearchDialog.close();
+        openAbroadDetail(u);
+      });
       li.addEventListener('keydown', (ev) => {
         if (ev.key === 'Enter' || ev.key === ' ') {
           if (ev.target === saveBtn) return;
           ev.preventDefault();
+          if (abroadSearchDialog.open) abroadSearchDialog.close();
           openAbroadDetail(u);
         }
       });
@@ -1694,6 +1902,7 @@ function initTelegramWebApp() {
 async function init() {
   initTelegramWebApp();
   updateLensVisual(state.score);
+  updateAbroadLensVisual(state.abroadBudget);
   updateClusterUI();
   renderClustersDetail();
   updateCounters();

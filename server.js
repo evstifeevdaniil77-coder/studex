@@ -878,10 +878,17 @@ function matchAbroadDirection(r, direction) {
   return 0;
 }
 
+const REGION_GROUP_CODES = {
+  us_eu: ['US', 'CA', 'GB', 'DE', 'FR', 'CH', 'NL', 'IT', 'ES', 'SE', 'PL', 'HU', 'AT', 'BE', 'CZ', 'FI', 'NO', 'DK', 'IE', 'PT'],
+  cis:   ['RU', 'KZ', 'BY', 'UZ', 'KG', 'AZ', 'AM', 'GE', 'TJ'],
+  asia:  ['CN', 'JP', 'KR', 'SG', 'MY', 'HK', 'TW', 'TR', 'AE', 'QA', 'IN', 'TH'],
+};
+
 function apiAbroadSearch(res, params) {
   const limit = Math.min(50, Math.max(1, Number(params.get('limit')) || 20));
   const page = Math.max(1, Number(params.get('page')) || 1);
   const country = (params.get('country') || '').trim();
+  const regionGroup = (params.get('region_group') || '').trim();
   const type = (params.get('type') || '').trim();
   const search = (params.get('query') || params.get('q') || '').trim();
   const rawDir = toNumber(params.get('direction'));
@@ -895,6 +902,11 @@ function apiAbroadSearch(res, params) {
   const where = [];
   const args = [];
   if (country) { where.push('country = ?'); args.push(country); logEvent('country_search', country); }
+  else if (REGION_GROUP_CODES[regionGroup]) {
+    const codes = REGION_GROUP_CODES[regionGroup];
+    where.push(`country_code IN (${codes.map(() => '?').join(',')})`);
+    args.push(...codes);
+  }
   if (type === 'University' || type === 'College') { where.push('institution_type = ?'); args.push(type); }
   if (search) {
     where.push('(name LIKE ? COLLATE NOCASE OR city LIKE ? COLLATE NOCASE)');
