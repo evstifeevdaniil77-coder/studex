@@ -229,10 +229,14 @@ function pluralizeRu(n, one, few, many) {
   return many;
 }
 
-function formatVariantsFoundText(n) {
-  if (n === 1) return `Нашёлся 1 вариант, куда реально поступить`;
-  const noun = pluralizeRu(n, 'вариант', 'варианта', 'вариантов');
-  return `Нашлось ${fmt.format(n)} ${noun}, куда реально поступить`;
+function formatSpecialtiesCount(n) {
+  const noun = pluralizeRu(n, 'специальность', 'специальности', 'специальностей');
+  return `Подходит ${fmt.format(n)} ${noun}`;
+}
+
+function formatUnisCount(n) {
+  const noun = pluralizeRu(n, 'вуз', 'вуза', 'вузов');
+  return `Подходит ${fmt.format(n)} ${noun}`;
 }
 
 function mmtPrice(r) {
@@ -605,20 +609,13 @@ function buildHeroMatchCard({ tag, title, advice, scoreFact, seatsFact, cityFact
 }
 
 function makeMmtHeroAdvice(r) {
-  const isBudget = r.tuition_type === 'budget';
   if (r.min_score_prev !== null && r.min_score_prev !== undefined) {
     const diff = Math.round(state.score - r.min_score_prev);
-    if (diff >= 15) {
-      return `С твоими ${state.score} баллами у тебя отличный запас (+${diff} б. к прошлогоднему порогу ${fmt.format(r.min_score_prev)}). Смело ставь в верхние строчки бланка ММТ.`;
-    }
-    if (diff >= 0) {
-      return `Ты проходишь по порогу прошлого года (${fmt.format(r.min_score_prev)} б.). Хороший рабочий вариант для основной части твоей шпаргалки.`;
-    }
-    return `До прошлогоднего проходного (${fmt.format(r.min_score_prev)} б.) не хватает ${Math.abs(diff)} б. — можно оставить как амбициозный вариант и подстраховаться другими вузами.`;
+    const sign = diff >= 0 ? `+${diff}` : `${diff}`;
+    const word = pluralizeRu(Math.abs(diff), 'балл', 'балла', 'баллов');
+    return `Проходной балл: ${fmt.format(r.min_score_prev)} · Твой запас: ${sign} ${word}`;
   }
-  return isBudget
-    ? `Востребованная бюджетная программа в ${cityRu(r.city) || 'Таджикистане'}: добавь в шпаргалку, чтобы сравнить условия и общежитие.`
-    : `Обучение по договору с понятным планом приёма: отличный вариант для надёжной подстраховки в бланке ММТ.`;
+  return `Проходной балл: уточняется · Твой балл: ${state.score}`;
 }
 
 function mmtFacts(r) {
@@ -653,12 +650,12 @@ function renderPickList() {
 
   const items = filteredPick();
   $('#pick-count').textContent = items.length
-    ? formatVariantsFoundText(items.length)
-    : 'Подходящих вариантов пока не нашлось';
+    ? formatSpecialtiesCount(items.length)
+    : 'Подходит 0 специальностей';
 
   if (!items.length) {
     const li = el('li');
-    li.append(el('p', { class: 'uni-card empty-card' }, 'С такими баллами пока пусто — попробуй сдвинуть ползунок или глянуть соседний город.'));
+    li.append(el('p', { class: 'uni-card empty-card' }, 'Нет специальностей по этим параметрам. Измени баллы или выбери другой город.'));
     list.append(li);
     more.hidden = true;
     return;
@@ -839,14 +836,14 @@ async function fetchWorld(page, append = false) {
       list.replaceChildren();
       if (heroSlot) heroSlot.replaceChildren();
     }
-    const hidden = data.hiddenCount ? ` · ещё ${fmt.format(data.hiddenCount)} вне фильтра` : '';
+    const hidden = data.hiddenCount ? ` · вне фильтра: ${fmt.format(data.hiddenCount)}` : '';
     $('#ab-count').textContent = data.total
-      ? `${formatVariantsFoundText(data.total)}${hidden}`
-      : 'Подходящих вариантов пока не нашлось';
+      ? `${formatUnisCount(data.total)}${hidden}`
+      : 'Подходит 0 вузов';
 
     if (!data.total) {
       const li = el('li');
-      li.append(el('p', { class: 'uni-card empty-card' }, 'С такими баллами пока пусто — попробуй сдвинуть ползунок или глянуть соседний регион.'));
+      li.append(el('p', { class: 'uni-card empty-card' }, 'Нет вузов по этим параметрам. Измени бюджет или выбери другой регион.'));
       list.append(li);
     }
 
@@ -857,9 +854,10 @@ async function fetchWorld(page, append = false) {
       const bestU = results[0];
       const bestCost = abroadCostUsd(bestU);
       const bestShort = getShortAbroadUni(bestU.name);
-      const adviceTxt = bestU.reason || (hasGrant(bestU)
-        ? 'Сильный университет с грантовыми программами и стипендиями для иностранных абитуриентов — советуем сохранить в шпаргалку.'
-        : 'Проходит под твои параметры сертификата и годового бюджета.');
+      const reqStr = bestU.min_ielts
+        ? `IELTS ${bestU.min_ielts}+`
+        : (bestU.min_toefl_ibt ? `TOEFL ${bestU.min_toefl_ibt}+` : 'Foundation / без IELTS');
+      const adviceTxt = `Порог: ${reqStr} · Стоимость: ${abroadPrice(bestU)}`;
       heroSlot.append(buildHeroMatchCard({
         tag: `${bestShort} · ${bestU.country || ''}`,
         title: bestU.name,

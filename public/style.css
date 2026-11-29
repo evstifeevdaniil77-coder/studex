@@ -1,12 +1,7 @@
 /* =========================================================================
-   Studex — Самобытная визуальная система в духе таджикской художественной
-   традиции (сюзане, керамика, тёплая типографика).
-   Палитра:
-   - Кремовый холст: #F6EFE3
-   - Тёплые плотные карточки: #FFFDF9 + 1px solid rgba(36, 50, 83, 0.12)
-   - Красно-марена (основной акцент): #A8412C
-   - Тёмный индиго (текст, логотип, активные плитки): #243253
-   - Охра (мелкие детали, квадратный бегунок слайдера, точки орнамента): #C9962B
+   Studex — Строгая журнальная вёрстка (Editorial Grid)
+   Индиго (#243253), марена (#A8412C), кремовый (#F6EFE3), охра (#C9962B).
+   Без сгенерированных SVG-орнаментов, без пустот и длинных шаблонных текстов.
    ========================================================================= */
 
 :root {
@@ -24,8 +19,8 @@
 
   --indigo: #243253;
   --indigo-soft: rgba(36, 50, 83, 0.07);
-  --indigo-border: rgba(36, 50, 83, 0.12);
-  --indigo-border-strong: rgba(36, 50, 83, 0.28);
+  --indigo-border: rgba(36, 50, 83, 0.14);
+  --indigo-border-strong: rgba(36, 50, 83, 0.32);
 
   --ochre: #C9962B;
   --ochre-soft: rgba(201, 150, 43, 0.14);
@@ -47,7 +42,7 @@ body {
   min-height: 100dvh;
   font-family: var(--font-ui);
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--ink);
   background-color: var(--bg);
   font-variant-numeric: tabular-nums;
@@ -75,13 +70,13 @@ button { cursor: pointer; }
   outline-offset: 2px;
 }
 
-/* ===================== СТЕКЛО (ТОЛЬКО НА 4 ЭЛЕМЕНТАХ) ===================== */
+/* ===================== СТЕКЛО (4 ЭЛЕМЕНТА) ===================== */
 .liquid-glass {
-  background: rgba(255, 253, 249, 0.72);
+  background: rgba(255, 253, 249, 0.78);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 12px 32px rgba(36, 50, 83, 0.06);
+  border: 1px solid rgba(36, 50, 83, 0.16);
+  box-shadow: 0 8px 24px rgba(36, 50, 83, 0.05);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -94,58 +89,35 @@ button { cursor: pointer; }
   z-index: 1;
   max-width: 1080px;
   margin: 0 auto;
-  padding: max(12px, env(safe-area-inset-top, 0px)) 16px calc(96px + env(safe-area-inset-bottom, 0px));
+  padding: max(10px, env(safe-area-inset-top, 0px)) 16px calc(72px + env(safe-area-inset-bottom, 0px));
 }
 
 .screen {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 
-/* ===================== ТАДЖИКСКИЙ ОРНАМЕНТ СЮЗАНЕ (В ЧИСТОМ SVG) ===================== */
-/* 1) Широкая декоративная полоса прямо под шапкой сайта на всю ширину (height: 28px; opacity: 1) */
-.suzani-banner {
+/* Строгая архитектурная линия: двойная тонкая рамка в духе книжного переплёта */
+.editorial-rule {
   width: 100%;
-  height: 28px;
-  opacity: 1;
-  margin-bottom: 18px;
-  border-top: 1px solid var(--indigo-border);
-  border-bottom: 1px solid var(--indigo-border);
-  background-color: var(--surface);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28' fill='none'%3E%3Cpath d='M14 3L16.4 8.6L22 7.5L18.5 12.2L23 14L18.5 15.8L22 20.5L16.4 19.4L14 25L11.6 19.4L6 20.5L9.5 15.8L5 14L9.5 12.2L6 7.5L11.6 8.6L14 3Z' fill='%23A8412C'/%3E%3Ccircle cx='14' cy='14' r='3.2' fill='%23FFFDF9'/%3E%3Ccircle cx='14' cy='14' r='1.5' fill='%23C9962B'/%3E%3Cpath d='M28 14C31 8 36 6 42 14C36 22 31 20 28 14Z' stroke='%23C9962B' stroke-width='1.5' fill='none'/%3E%3Cpath d='M56 14C53 8 48 6 42 14C48 22 53 20 56 14Z' stroke='%23C9962B' stroke-width='1.5' fill='none'/%3E%3Cpath d='M42 5L46 14L42 23L38 14L42 5Z' stroke='%23A8412C' stroke-width='1.2' fill='%23FFFDF9'/%3E%3Ccircle cx='42' cy='14' r='1.8' fill='%23243253'/%3E%3Ccircle cx='28' cy='6' r='1.3' fill='%23243253'/%3E%3Ccircle cx='28' cy='22' r='1.3' fill='%23243253'/%3E%3Ccircle cx='0' cy='14' r='1.3' fill='%23C9962B'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-position: center;
-  background-size: 56px 28px;
+  height: 4px;
+  border-top: 2px solid #243253;
+  border-bottom: 1px solid rgba(36, 50, 83, 0.25);
+  margin-bottom: 14px;
 }
 
-/* 2) Крупный декоративный фрагмент сюзане (140x140px) в правом верхнем углу первой главной карточки */
-.suzani-corner-fragment {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 140px;
-  height: 140px;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.24;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140' fill='none'%3E%3Cg transform='translate(88, 12)'%3E%3Cpath d='M40 0L46 16L62 10L53 25L69 31L53 37L62 52L46 46L40 62L34 46L18 52L27 37L11 31L27 25L18 10L34 16L40 0Z' fill='%23A8412C'/%3E%3Ccircle cx='40' cy='31' r='10' fill='%23FFFDF9' stroke='%23C9962B' stroke-width='2'/%3E%3Ccircle cx='40' cy='31' r='4' fill='%23243253'/%3E%3C/g%3E%3Cpath d='M25 18C45 18 62 32 68 54C46 50 30 36 25 18Z' stroke='%23C9962B' stroke-width='2' fill='none'/%3E%3Cpath d='M122 115C122 95 108 78 86 72C90 94 104 110 122 115Z' stroke='%23C9962B' stroke-width='2' fill='none'/%3E%3Cpath d='M68 68L78 58L88 68L78 78L68 68Z' stroke='%23A8412C' stroke-width='1.8' fill='none'/%3E%3Ccircle cx='78' cy='68' r='2.5' fill='%23243253'/%3E%3Ccircle cx='52' cy='22' r='2.2' fill='%23243253'/%3E%3Ccircle cx='118' cy='88' r='2.2' fill='%23243253'/%3E%3Ccircle cx='96' cy='96' r='2' fill='%23C9962B'/%3E%3Ccircle cx='44' cy='44' r='2' fill='%23C9962B'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: top right;
-  background-size: 140px 140px;
-}
-
-/* ===================== ВЕРХНЯЯ СТЕКЛЯННАЯ ШАПКА ===================== */
+/* ===================== ВЕРХНЯЯ ШАПКА ===================== */
 .app-header {
   position: sticky;
-  top: 10px;
+  top: 8px;
   z-index: 30;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 15px;
+  gap: 8px;
+  padding: 10px 14px;
   margin-bottom: 10px;
-  border-radius: 12px;
+  border-radius: 8px;
 }
 
 .header-top-row {
@@ -158,7 +130,7 @@ button { cursor: pointer; }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   border: 0;
   background: transparent;
   padding: 0;
@@ -168,22 +140,26 @@ button { cursor: pointer; }
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
   background: var(--indigo);
+  color: #FFFDF9;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
 .brand-text-wrap {
   display: flex;
   flex-direction: column;
-  line-height: 1.12;
+  line-height: 1.1;
 }
 
 .brand-name {
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--indigo);
@@ -199,7 +175,7 @@ button { cursor: pointer; }
   display: grid;
   grid-template-columns: 1fr 1fr 1.15fr;
   gap: 4px;
-  padding: 4px;
+  padding: 3px;
   border-radius: 6px;
   background: var(--indigo-soft);
 }
@@ -209,9 +185,9 @@ button { cursor: pointer; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  min-block-size: 38px;
-  padding: 5px 8px;
+  gap: 2px;
+  min-block-size: 36px;
+  padding: 4px 8px;
   border: 1px solid transparent;
   border-radius: 4px;
   background: transparent;
@@ -229,7 +205,7 @@ button { cursor: pointer; }
 
 .dock-meter {
   display: block;
-  width: 66%;
+  width: 64%;
   height: 3px;
   border-radius: 2px;
   background: rgba(36, 50, 83, 0.16);
@@ -251,10 +227,10 @@ button { cursor: pointer; }
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 4px;
-  border: 1px solid var(--indigo-border);
+  border: 1.5px solid var(--indigo);
   background: var(--surface);
   color: var(--indigo);
   font-weight: 700;
@@ -269,84 +245,61 @@ button { cursor: pointer; }
 
 .search-row { width: 100%; }
 
-/* ===================== АСИММЕТРИЧНАЯ КОМПОЗИЦИЯ ПЕРВОГО ЭКРАНА ===================== */
+/* ===================== ПЛОТНЫЙ ЖУРНАЛЬНЫЙ ПЕРВЫЙ ЭКРАН (БЕЗ ПУСТОТ) ===================== */
 .first-screen-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: 12px;
   align-items: start;
 }
 
 .first-screen-intro {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 4px 2px;
-}
-
-.intro-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  padding: 3px 9px;
-  border-radius: 4px;
-  background: var(--madder-soft);
-  border: 1px solid var(--madder-border);
-  color: var(--madder);
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  gap: 6px;
+  padding: 2px 0;
 }
 
 .hero-display-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(26px, 3.3vw, 36px);
+  font-size: clamp(24px, 2.8vw, 32px);
   font-weight: 700;
-  line-height: 1.16;
+  line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--indigo);
 }
 
 .hero-display-lead {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 14px;
+  line-height: 1.45;
   color: var(--ink-2);
-  max-width: 44ch;
 }
 
 @media (min-width: 768px) {
   .first-screen-grid {
-    grid-template-columns: 5fr 7fr;
-    gap: 28px;
+    grid-template-columns: 4.5fr 7.5fr;
+    gap: 20px;
+    align-items: stretch;
   }
 
   .first-screen-intro {
-    padding-top: 12px;
-  }
-
-  /* Справа стеклянная карточка с баллами сдвинута вниз на 24px */
-  .first-screen-grid > .control-panel {
-    margin-top: 24px;
+    justify-content: center;
+    padding-right: 12px;
+    border-right: 1px solid rgba(36, 50, 83, 0.16);
   }
 }
 
-/* ===================== ГЛАВНАЯ СТЕКЛЯННАЯ КАРТОЧКА-ПУЛЬТ ===================== */
+/* ===================== ПРАВАЯ КАРТОЧКА С БАЛЛАМИ (padding: 20px) ===================== */
 .control-panel {
   position: relative;
   overflow: visible;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 22px;
-  border-radius: 12px;
-}
-
-.control-panel > *:not(.suzani-corner-fragment) {
-  position: relative;
-  z-index: 1;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 8px;
 }
 
 .solid-panel {
@@ -359,7 +312,7 @@ button { cursor: pointer; }
 .panel-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1.2;
   color: var(--indigo);
@@ -367,7 +320,7 @@ button { cursor: pointer; }
 
 .panel-sub {
   margin: 0;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--ink-2);
 }
 
@@ -378,17 +331,17 @@ button { cursor: pointer; }
   gap: 10px;
 }
 
-/* ===================== ТОНКИЙ СЛАЙДЕР (4px) И КВАДРАТНЫЙ БЕГУНОК ОХРЫ (18x18px, 3px) ===================== */
+/* ===================== КОМПАКТНЫЙ СЛАЙДЕР (4px) И КВАДРАТНЫЙ БЕГУНОК ОХРЫ ===================== */
 .score-block {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
 }
 
 .slider-inline-row {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
 
 .slider-col {
@@ -396,18 +349,18 @@ button { cursor: pointer; }
   min-inline-size: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
 }
 
 .score-input {
-  width: 3.6ch;
+  width: 3.5ch;
   min-inline-size: 0;
   border: 0;
-  border-bottom: 2px solid var(--ochre);
+  border-bottom: 2px solid var(--indigo);
   background: transparent;
-  padding: 0 0 2px;
+  padding: 0 0 1px;
   font-family: var(--font-ui);
-  font-size: 38px;
+  font-size: 34px;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -427,8 +380,8 @@ button { cursor: pointer; }
 
 .score-output {
   width: auto;
-  min-width: 4.8ch;
-  font-size: 32px;
+  min-width: 4.6ch;
+  font-size: 30px;
 }
 
 .range {
@@ -436,7 +389,7 @@ button { cursor: pointer; }
   appearance: none;
   width: 100%;
   height: 4px;
-  margin: 8px 0 4px;
+  margin: 6px 0 2px;
   border-radius: 2px;
   background: linear-gradient(
     90deg,
@@ -457,7 +410,7 @@ button { cursor: pointer; }
   border-radius: 3px;
   background: var(--ochre);
   border: 1.5px solid var(--surface);
-  box-shadow: 0 1px 4px rgba(36, 50, 83, 0.25);
+  box-shadow: 0 1px 3px rgba(36, 50, 83, 0.25);
 }
 
 .range::-moz-range-thumb {
@@ -466,22 +419,22 @@ button { cursor: pointer; }
   border-radius: 3px;
   background: var(--ochre);
   border: 1.5px solid var(--surface);
-  box-shadow: 0 1px 4px rgba(36, 50, 83, 0.25);
+  box-shadow: 0 1px 3px rgba(36, 50, 83, 0.25);
 }
 
 .range-scale {
   display: flex;
   justify-content: space-between;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--muted);
 }
 
-/* ===================== ПЛИТКИ ПРОФИЛЕЙ 1–5 (border-radius: 12px, БЕЗ ПОДЪЁМА И УВЕЛИЧЕНИЯ) ===================== */
+/* ===================== ПЛИТКИ КЛАСТЕРОВ 1–5 (КРУПНАЯ ЦИФРА PLAYFAIR DISPLAY БЕЗ ИКОНОК) ===================== */
 .cluster-row {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  gap: 6px;
 }
 
 .cluster-btn {
@@ -489,24 +442,20 @@ button { cursor: pointer; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-block-size: 78px;
-  padding: 9px 4px;
+  gap: 3px;
+  min-block-size: 64px;
+  padding: 7px 4px;
   border-radius: 12px;
   border: 1px solid var(--indigo-border);
   background: var(--surface);
   color: var(--indigo);
 }
 
-.ornament-icon {
-  color: var(--madder);
-  flex-shrink: 0;
-}
-
 .tile-num {
-  font-size: 17px;
-  font-weight: 800;
-  line-height: 1.05;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .cluster-btn small {
@@ -517,15 +466,10 @@ button { cursor: pointer; }
   text-align: center;
 }
 
-/* Выбранная плитка: просто меняет фон на тёмный индиго #243253, текст на белый #FFFFFF, значок на охру #C9962B */
 .cluster-btn[aria-checked="true"] {
   background: var(--indigo);
   border-color: var(--indigo);
   color: #FFFFFF;
-}
-
-.cluster-btn[aria-checked="true"] .ornament-icon {
-  color: var(--ochre);
 }
 
 .cluster-btn[aria-checked="true"] small {
@@ -534,22 +478,22 @@ button { cursor: pointer; }
 
 .cluster-subjects {
   margin: 0;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--ink-2);
 }
 
-/* ===================== ПОЛЯ ВВОДА И КАСТОМНЫЕ ВЫПАДАЮЩИЕ СПИСКИ (z-index: 50) ===================== */
+/* ===================== ПОЛЯ И ВЫПАДАЮЩИЕ СПИСКИ (1.5px solid #243253, z-index: 50) ===================== */
 .field {
   width: 100%;
   min-block-size: 42px;
   padding: 0 13px;
   border-radius: 4px;
-  border: 1px solid var(--indigo-border);
+  border: 1.5px solid #243253;
   background: var(--surface);
   color: var(--ink);
-  font-size: 14.5px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .field:focus-visible {
@@ -563,20 +507,20 @@ button { cursor: pointer; }
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.01em;
-  color: var(--ink-2);
+  color: var(--indigo);
 }
 
 .field-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   min-inline-size: 0;
 }
 
 .field-pair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 10px;
 }
 
 .cselect {
@@ -594,14 +538,14 @@ button { cursor: pointer; }
 
 .cselect-trigger {
   width: 100%;
-  min-block-size: 42px;
+  min-block-size: 44px;
   padding: 0 13px;
   border-radius: 4px;
-  border: 1px solid var(--indigo-border);
+  border: 1.5px solid #243253;
   background: var(--surface);
-  color: var(--ink);
+  color: var(--indigo);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -610,22 +554,22 @@ button { cursor: pointer; }
 }
 
 .cselect.is-open .cselect-trigger {
-  border-color: var(--indigo);
+  border-color: var(--madder);
 }
 
 .cselect-arrow {
-  color: var(--ink-2);
+  color: var(--indigo);
   flex-shrink: 0;
 }
 
 .cselect.is-open .cselect-arrow {
   transform: rotate(180deg);
-  color: var(--indigo);
+  color: var(--madder);
 }
 
 .cselect-menu {
   position: absolute;
-  top: calc(100% + 5px);
+  top: calc(100% + 4px);
   left: 0;
   right: 0;
   z-index: 50;
@@ -635,6 +579,7 @@ button { cursor: pointer; }
   max-height: 250px;
   overflow-y: auto;
   border-radius: 6px;
+  border: 1.5px solid #243253;
 }
 
 .cselect-group-title {
@@ -690,8 +635,8 @@ button { cursor: pointer; }
 }
 
 .seg-opt {
-  min-block-size: 36px;
-  padding: 5px 10px;
+  min-block-size: 34px;
+  padding: 4px 10px;
   border: 1px solid transparent;
   border-radius: 4px;
   background: transparent;
@@ -718,12 +663,12 @@ button { cursor: pointer; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 42px;
+  min-block-size: 40px;
   padding: 0 8px;
   border-radius: 4px;
   border: 1px solid var(--indigo-border);
   background: var(--surface);
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -738,11 +683,11 @@ button { cursor: pointer; }
 
 .nocert-banner {
   margin: 0;
-  padding: 11px 14px;
+  padding: 9px 12px;
   border-radius: 4px;
   border: 1px solid var(--madder-border);
   background: var(--surface);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--madder);
 }
@@ -754,13 +699,13 @@ button { cursor: pointer; }
 }
 
 .pill {
-  min-block-size: 34px;
-  padding: 5px 11px;
+  min-block-size: 32px;
+  padding: 4px 10px;
   border-radius: 4px;
   border: 1px solid var(--indigo-border);
   border-bottom: 2px solid var(--indigo-border);
   background: var(--surface);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--ink-2);
 }
@@ -772,23 +717,23 @@ button { cursor: pointer; }
   color: #FFFFFF;
 }
 
-/* ===================== ШИРОКАЯ СТЕКЛЯННАЯ КАРТОЧКА «ЛУЧШИЙ ВАРИАНТ ДЛЯ ТЕБЯ» ===================== */
+/* ===================== ШИРОКАЯ КАРТОЧКА «ЛУЧШИЙ ВАРИАНТ ДЛЯ ТЕБЯ» ===================== */
 .hero-match-card {
   position: relative;
   overflow: hidden;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
-  padding: 20px;
+  gap: 14px;
+  padding: 18px;
   border-radius: 6px;
 }
 
 @media (min-width: 768px) {
   .hero-match-card {
-    grid-template-columns: 1.45fr 1fr;
+    grid-template-columns: 1.55fr 1fr;
     align-items: stretch;
-    gap: 20px;
-    padding: 22px 24px;
+    gap: 18px;
+    padding: 18px 20px;
   }
 }
 
@@ -796,7 +741,7 @@ button { cursor: pointer; }
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   min-inline-size: 0;
 }
 
@@ -810,13 +755,12 @@ button { cursor: pointer; }
 .hero-kicker-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
+  padding: 2px 8px;
   border-radius: 4px;
   background: var(--madder-soft);
   border: 1px solid var(--madder-border);
   color: var(--madder);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
 }
 
@@ -829,7 +773,7 @@ button { cursor: pointer; }
 .hero-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.24;
   color: var(--indigo);
@@ -837,9 +781,9 @@ button { cursor: pointer; }
 
 .hero-advice {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--madder);
 }
 
 .hero-foot-row {
@@ -847,8 +791,8 @@ button { cursor: pointer; }
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-top: 8px;
+  gap: 10px;
+  padding-top: 6px;
   border-top: 1px solid var(--indigo-border);
 }
 
@@ -861,7 +805,7 @@ button { cursor: pointer; }
 
 .campus-photo-slot {
   position: relative;
-  min-block-size: 142px;
+  min-block-size: 120px;
   border-radius: 6px;
   border: 1px solid var(--indigo-border);
   background: #EFE7D8;
@@ -869,26 +813,21 @@ button { cursor: pointer; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 16px;
+  gap: 4px;
+  padding: 12px;
   text-align: center;
   color: var(--indigo);
 }
 
-.campus-photo-slot svg {
-  color: var(--madder);
-  opacity: 0.65;
-}
-
 .campus-slot-title {
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--indigo);
 }
 
 .campus-slot-sub {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -904,8 +843,8 @@ button { cursor: pointer; }
 }
 
 .results-count {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14.5px;
+  font-weight: 800;
   color: var(--indigo);
 }
 
@@ -926,13 +865,13 @@ button { cursor: pointer; }
   padding: 0;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
+  gap: 10px;
 }
 
 @media (min-width: 768px) {
   .card-grid {
     grid-template-columns: repeat(12, 1fr);
-    gap: 14px;
+    gap: 12px;
   }
 
   .card-grid > li:nth-child(4n + 1) { grid-column: span 7; }
@@ -949,8 +888,8 @@ button { cursor: pointer; }
   flex: 1;
   display: grid;
   grid-template-rows: auto auto 1fr auto;
-  gap: 10px;
-  padding: 16px 18px;
+  gap: 8px;
+  padding: 14px 16px;
   background: var(--surface);
   border: 1px solid var(--indigo-border);
   border-radius: 6px;
@@ -974,7 +913,7 @@ button { cursor: pointer; }
 
 .uni-tag {
   min-inline-size: 0;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--ink-2);
   white-space: nowrap;
@@ -984,14 +923,13 @@ button { cursor: pointer; }
 
 .status-chip {
   flex-shrink: 0;
-  padding: 3px 9px;
+  padding: 2px 8px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   border: 1px solid transparent;
 }
 
-/* Красно-марена #A8412C для бейджей «Бюджет» и ключевых маркеров, тёмный индиго #243253 для договора */
 .chip-budget   { color: var(--madder); background: var(--madder-soft); border-color: var(--madder-border); }
 .chip-contract { color: var(--indigo); background: var(--indigo-soft); border-color: var(--indigo-border); }
 .chip-grant    { color: var(--madder); background: var(--ochre-soft);  border-color: var(--ochre); }
@@ -999,9 +937,9 @@ button { cursor: pointer; }
 .uni-card h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 17.5px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.28;
   color: var(--indigo);
 }
 
@@ -1029,16 +967,15 @@ button { cursor: pointer; }
   border-radius: 6px;
 }
 
-/* 4 обязательных поля информации в каждой карточке программы */
 .card-facts-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px 12px;
-  padding: 9px 11px;
+  gap: 4px 12px;
+  padding: 8px 10px;
   border-radius: 4px;
   background: rgba(246, 239, 227, 0.55);
   border: 1px solid rgba(36, 50, 83, 0.08);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.35;
   color: var(--ink-2);
 }
@@ -1083,7 +1020,7 @@ button { cursor: pointer; }
 }
 
 .price {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 800;
   color: var(--indigo);
   font-variant-numeric: tabular-nums;
@@ -1101,12 +1038,12 @@ button { cursor: pointer; }
 
 .btn-add {
   flex-shrink: 0;
-  min-block-size: 36px;
-  padding: 0 13px;
+  min-block-size: 34px;
+  padding: 0 12px;
   border-radius: 4px;
   border: 1px solid var(--indigo-border);
   background: var(--surface);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--indigo);
   white-space: nowrap;
@@ -1124,9 +1061,9 @@ button { cursor: pointer; }
 }
 
 .empty-card {
-  padding: 20px;
+  padding: 18px;
   font-family: var(--font-ui);
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--ink-2);
 }
 
@@ -1136,14 +1073,14 @@ button { cursor: pointer; }
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-block-size: 46px;
-  padding: 0 20px;
+  min-block-size: 44px;
+  padding: 0 18px;
   border: 1px solid var(--indigo);
   border-bottom: 2px solid var(--ochre);
   border-radius: 4px;
   background: var(--indigo);
   color: #FFFFFF;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -1154,24 +1091,24 @@ button { cursor: pointer; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 40px;
-  padding: 0 15px;
+  min-block-size: 38px;
+  padding: 0 14px;
   border-radius: 4px;
   border: 1px solid var(--indigo-border);
   background: var(--surface);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--indigo);
 }
 
-.btn-small { min-block-size: 34px; font-size: 12.5px; padding: 0 11px; }
+.btn-small { min-block-size: 32px; font-size: 12px; padding: 0 10px; }
 .btn-wide { width: 100%; }
 
 /* ===================== БЛАНК ПОСТУПЛЕНИЯ ===================== */
 .strip-head {
   display: flex;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--ink-2);
 }
@@ -1183,7 +1120,7 @@ button { cursor: pointer; }
 }
 
 .strip-12 .seg {
-  height: 8px;
+  height: 7px;
   border-radius: 2px;
   background: rgba(36, 50, 83, 0.12);
 }
@@ -1205,7 +1142,7 @@ button { cursor: pointer; }
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 11px 14px;
   border-radius: 6px;
   background: var(--surface);
   border: 1px solid var(--indigo-border);
@@ -1249,8 +1186,8 @@ button { cursor: pointer; }
 }
 
 .sheet-del-btn {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 4px;
   border: 1px solid var(--indigo-border);
   background: var(--surface);
@@ -1264,16 +1201,16 @@ button { cursor: pointer; }
 
 .status-msg,
 .bot-handoff {
-  padding: 12px 14px;
+  padding: 11px 13px;
   border-radius: 6px;
   border: 1px solid var(--madder-border);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   background: var(--surface);
   color: var(--madder);
 }
 .status-msg.is-err { background: #FDF2F0; border-color: var(--madder); color: var(--madder); }
-.bot-handoff p { margin: 0 0 10px; color: var(--ink); }
+.bot-handoff p { margin: 0 0 8px; color: var(--ink); }
 
 /* ===================== МОДАЛЬНЫЕ ОКНА ===================== */
 dialog.glass-dialog {
@@ -1282,7 +1219,7 @@ dialog.glass-dialog {
   margin: auto;
   padding: 20px;
   border-radius: 8px;
-  border: 1px solid var(--indigo-border);
+  border: 1.5px solid var(--indigo);
   background: var(--surface);
   box-shadow: 0 20px 50px rgba(36, 50, 83, 0.18);
   color: var(--ink);
