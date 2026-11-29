@@ -4,37 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#F7F5F0">
+  <meta name="theme-color" content="#F6EFE3">
   <title>Studex — Навигатор абитуриента (ММТ и Зарубеж)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=25">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=26">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=25">
+  <link rel="stylesheet" href="/style.css?v=26">
 </head>
 <body>
-
-<!-- Светлый тёплый холст #F7F5F0 с глубоким синим #1F3A5F и тёплым янтарным #E8A33D световыми пятнами для преломления -->
-<div class="bg-light" aria-hidden="true">
-  <span class="bg-glow bg-glow-navy"></span>
-  <span class="bg-glow bg-glow-amber"></span>
-</div>
 
 <div class="app-shell">
 
   <!-- ===================== ВЕРХНЯЯ СТЕКЛЯННАЯ ШАПКА (1 из 4 элементов со стеклом) ===================== -->
   <header class="app-header liquid-glass">
-    <div class="tajik-girih-band" aria-hidden="true"></div>
-
     <div class="header-top-row">
       <button type="button" class="brand" id="brand-home" aria-label="Studex — на главный экран">
         <span class="brand-mark" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <path d="M18 4.5L27.5 8.5L31.5 18L27.5 27.5L18 31.5L8.5 27.5L4.5 18L8.5 8.5L18 4.5Z" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1"/>
-            <path d="M9.5 24.5V14.5C12.3 14.5 15.2 15.6 18 17.6C20.8 15.6 23.7 14.5 26.5 14.5V24.5C23.7 24.5 20.8 25.4 18 27.2C15.2 25.4 12.3 24.5 9.5 24.5Z" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M13.5 13L18 8.5L22.5 13" stroke="#E8A33D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="18" cy="12.5" r="1.6" fill="#E8A33D"/>
+            <path d="M18 5L21.5 12.5L29 11L24.5 18L29 25L21.5 23.5L18 31L14.5 23.5L7 25L11.5 18L7 11L14.5 12.5L18 5Z" fill="#A8412C" stroke="#C9962B" stroke-width="1.3" stroke-linejoin="round"/>
+            <circle cx="18" cy="18" r="4" fill="#FFFDF9"/>
+            <circle cx="18" cy="18" r="1.9" fill="#C9962B"/>
           </svg>
         </span>
         <span class="brand-text-wrap">
@@ -71,131 +62,135 @@
     </div>
   </header>
 
+  <!-- ===================== ШИРОКАЯ ПОЛОСА ТАДЖИКСКОГО ОРНАМЕНТА СЮЗАНЕ ПОД ШАПКОЙ (height: 28px; opacity: 1) ===================== -->
+  <div class="suzani-banner" aria-hidden="true"></div>
+
   <main class="app-main">
 
     <!-- ===================== ЭКРАН 1: ТАДЖИКИСТАН (ММТ) ===================== -->
     <section class="screen" id="screen-pick" aria-labelledby="pick-title">
 
-      <!-- Главная карточка с баллами (2 из 4 элементов со стеклом) -->
-      <div class="control-panel liquid-glass">
-        <span class="tajik-corner-ornament" aria-hidden="true"></span>
-        <h1 class="panel-title" id="pick-title">Куда ты проходишь по баллам ММТ</h1>
-
-        <div class="score-block">
-          <label for="pick-score" class="field-label">Мои баллы ММТ</label>
-          <div class="score-row">
-            <input type="number" id="pick-score" class="score-input" inputmode="numeric" min="0" max="300" step="1" value="200" aria-describedby="score-hint">
-            <span class="score-max" id="score-hint">из 300</span>
-          </div>
-          <div class="range-track-wrap">
-            <output class="range-bubble" id="pick-score-bubble" for="pick-score-slider">200 б.</output>
-            <input type="range" id="pick-score-slider" class="range" min="0" max="300" step="1" value="200" aria-label="Ползунок баллов ММТ от 0 до 300">
-          </div>
-          <div class="range-scale" aria-hidden="true"><span>0</span><span>150</span><span>300</span></div>
+      <!-- Асимметричный первый экран: слева крупный заголовок Playfair Display, справа стеклянная карточка с баллами (+24px вниз на десктопе) -->
+      <div class="first-screen-grid">
+        <div class="first-screen-intro">
+          <span class="intro-eyebrow">Таджикистан · База НТЦ (808 программ)</span>
+          <h1 class="hero-display-title" id="pick-title">Давай посмотрим, куда ты пройдёшь по баллам ММТ</h1>
+          <p class="hero-display-lead">
+            Двигай ползунок баллов и выбирай близкий тебе кластер — мы сразу покажем реальные специальности, проходные баллы прошлого года и места по квоте без лишней воды.
+          </p>
         </div>
 
-        <div class="field-group">
-          <span class="field-label" id="cluster-label">Что тебе ближе? · Кластер (1–5)</span>
-          <div class="cluster-row" id="cluster-row" role="radiogroup" aria-labelledby="cluster-label">
-            <!-- 1. IT и техника: микросхема -->
-            <button type="button" class="cluster-btn" role="radio" aria-checked="true" data-cluster="1">
-              <svg class="tile-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="6" y="6" width="12" height="12" rx="2"/>
-                <rect x="9.5" y="9.5" width="5" height="5" rx="1"/>
-                <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
-              </svg>
-              <span class="tile-num">1</span>
-              <small>IT, техника</small>
-            </button>
+        <!-- Главная карточка с баллами (2 из 4 элементов со стеклом) + крупный угловой фрагмент сюзане 140x140px -->
+        <div class="control-panel liquid-glass">
+          <div class="suzani-corner-fragment" aria-hidden="true"></div>
 
-            <!-- 2. Экономика: столбики роста и монета -->
-            <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-cluster="2">
-              <svg class="tile-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 20V13h3.5v7M10.25 20V9h3.5v11M16.5 20V5H20v15"/>
-                <path d="M3 20h18"/>
-              </svg>
-              <span class="tile-num">2</span>
-              <small>Экономика</small>
-            </button>
-
-            <!-- 3. Языки и педагогика: открытая книга -->
-            <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-cluster="3">
-              <svg class="tile-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M2 5.5C5.2 4.5 8.8 5.2 12 7.2V20C8.8 18 5.2 17.3 2 18.3V5.5Z"/>
-                <path d="M22 5.5C18.8 4.5 15.2 5.2 12 7.2V20C15.2 18 18.8 17.3 22 18.3V5.5Z"/>
-              </svg>
-              <span class="tile-num">3</span>
-              <small>Языки, пед.</small>
-            </button>
-
-            <!-- 4. Право: весы правосудия -->
-            <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-cluster="4">
-              <svg class="tile-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3v17M8 20h8M5 7h14"/>
-                <path d="M5 7L2.5 13.5h5L5 7ZM19 7l-2.5 6.5h5L19 7Z"/>
-                <path d="M2.5 13.5a2.5 2.5 0 0 0 5 0M16.5 13.5a2.5 2.5 0 0 0 5 0"/>
-              </svg>
-              <span class="tile-num">4</span>
-              <small>Право</small>
-            </button>
-
-            <!-- 5. Медицина: стетоскоп -->
-            <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-cluster="5">
-              <svg class="tile-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 4v4a5 5 0 0 0 10 0V4M3.5 4h3M13.5 4h3"/>
-                <path d="M10 13v3a4.5 4.5 0 0 0 9 0v-2.5"/>
-                <circle cx="19" cy="11.5" r="2"/>
-              </svg>
-              <span class="tile-num">5</span>
-              <small>Медицина</small>
-            </button>
-          </div>
-          <p class="cluster-subjects" id="cluster-subjects"></p>
-        </div>
-
-        <!-- Кастомные стеклянные выпадающие списки (Город и Уровень) -->
-        <div class="field-pair">
-          <div class="field-group">
-            <span class="field-label" id="city-label">Город</span>
-            <div class="cselect" id="cselect-city" data-target="pick-city">
-              <input type="hidden" id="pick-city" value="">
-              <button type="button" class="cselect-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="city-label">
-                <span class="cselect-val">Все города</span>
-                <svg class="cselect-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-              </button>
-              <ul class="cselect-menu liquid-glass" role="listbox" aria-labelledby="city-label" hidden>
-                <li class="cselect-opt is-selected" role="option" aria-selected="true" data-value="">Все города</li>
-                <li class="cselect-opt" role="option" aria-selected="false" data-value="Душанбе">Душанбе</li>
-                <li class="cselect-opt" role="option" aria-selected="false" data-value="Хуҷанд">Худжанд</li>
-                <li class="cselect-opt" role="option" aria-selected="false" data-value="Бохтар">Бохтар</li>
-                <li class="cselect-opt" role="option" aria-selected="false" data-value="Кӯлоб">Куляб</li>
-                <li class="cselect-opt" role="option" aria-selected="false" data-value="Хоруғ">Хорог</li>
-              </ul>
+          <div class="score-block">
+            <label for="pick-score" class="field-label">Мои баллы ММТ (из 300)</label>
+            <div class="slider-inline-row">
+              <input type="number" id="pick-score" class="score-input" inputmode="numeric" min="0" max="300" step="1" value="200" aria-label="Мои баллы ММТ от 0 до 300">
+              <div class="slider-col">
+                <input type="range" id="pick-score-slider" class="range" min="0" max="300" step="1" value="200" aria-label="Ползунок баллов ММТ от 0 до 300">
+                <div class="range-scale" aria-hidden="true"><span>0</span><span>150</span><span>300</span></div>
+              </div>
             </div>
           </div>
 
           <div class="field-group">
-            <span class="field-label" id="level-label">Уровень обучения</span>
-            <div class="cselect" id="cselect-level" data-target="pick-level">
-              <input type="hidden" id="pick-level" value="ВУЗ">
-              <button type="button" class="cselect-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="level-label">
-                <span class="cselect-val">ВУЗ (бакалавриат)</span>
-                <svg class="cselect-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <span class="field-label" id="cluster-label">К чему больше лежит душа?</span>
+            <div class="cluster-row" id="cluster-row" role="radiogroup" aria-labelledby="cluster-label">
+              <!-- Профиль 1: восьмиконечная звезда -->
+              <button type="button" class="cluster-btn" role="radio" aria-checked="true" data-cluster="1">
+                <svg class="ornament-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M9 1.5L11.2 6.2L16 5.2L13.1 9L16 12.8L11.2 11.8L9 16.5L6.8 11.8L2 12.8L4.9 9L2 5.2L6.8 6.2L9 1.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                  <circle cx="9" cy="9" r="1.6" fill="currentColor"/>
+                </svg>
+                <span class="tile-num">1</span>
+                <small>IT, техника</small>
               </button>
-              <ul class="cselect-menu liquid-glass" role="listbox" aria-labelledby="level-label" hidden>
-                <li class="cselect-opt is-selected" role="option" aria-selected="true" data-value="ВУЗ">ВУЗ (бакалавриат)</li>
-                <li class="cselect-opt" role="option" aria-selected="false" data-value="Колледж">Колледж</li>
-              </ul>
+
+              <!-- Профиль 2: ромб с точкой внутри -->
+              <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-cluster="2">
+                <svg class="ornament-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M9 2L16 9L9 16L2 9L9 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                  <circle cx="9" cy="9" r="2.2" fill="currentColor"/>
+                </svg>
+                <span class="tile-num">2</span>
+                <small>Экономика</small>
+              </button>
+
+              <!-- Профиль 3: четырёхлепестковый цветок (розетка) -->
+              <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-cluster="3">
+                <svg class="ornament-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M9 2C10.8 2 11.8 4.2 11 6.8C13.6 6 15.8 7 15.8 8.8C15.8 10.6 13.6 11.6 11 10.8C11.8 13.4 10.8 15.6 9 15.6C7.2 15.6 6.2 13.4 7 10.8C4.4 11.6 2.2 10.6 2.2 8.8C2.2 7 4.4 6 7 6.8C6.2 4.2 7.2 2 9 2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                  <circle cx="9" cy="8.8" r="1.4" fill="currentColor"/>
+                </svg>
+                <span class="tile-num">3</span>
+                <small>Языки, пед.</small>
+              </button>
+
+              <!-- Профиль 4: орнаментальный трилистник -->
+              <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-cluster="4">
+                <svg class="ornament-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M9 2.5C11.2 2.5 12.4 4.8 10.8 7.3C13.6 6.8 15.5 8.6 14.5 10.8C13.5 13 10.9 12.6 9 10.6C7.1 12.6 4.5 13 3.5 10.8C2.5 8.6 4.4 6.8 7.2 7.3C5.6 4.8 6.8 2.5 9 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                  <path d="M9 10.8V16M6.5 15.5H11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                <span class="tile-num">4</span>
+                <small>Право</small>
+              </button>
+
+              <!-- Профиль 5: солнечный диск с лучами -->
+              <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-cluster="5">
+                <svg class="ornament-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <circle cx="9" cy="9" r="3.4" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M9 1.8V4M9 14V16.2M1.8 9H4M14 9H16.2M3.9 3.9L5.5 5.5M12.5 12.5L14.1 14.1M14.1 3.9L12.5 5.5M5.5 12.5L3.9 14.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                <span class="tile-num">5</span>
+                <small>Медицина</small>
+              </button>
+            </div>
+            <p class="cluster-subjects" id="cluster-subjects"></p>
+          </div>
+
+          <div class="field-pair">
+            <div class="field-group">
+              <span class="field-label" id="city-label">Город</span>
+              <div class="cselect" id="cselect-city" data-target="pick-city">
+                <input type="hidden" id="pick-city" value="">
+                <button type="button" class="cselect-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="city-label">
+                  <span class="cselect-val">Все города</span>
+                  <svg class="cselect-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <ul class="cselect-menu liquid-glass" role="listbox" aria-labelledby="city-label" hidden>
+                  <li class="cselect-opt is-selected" role="option" aria-selected="true" data-value="">Все города</li>
+                  <li class="cselect-opt" role="option" aria-selected="false" data-value="Душанбе">Душанбе</li>
+                  <li class="cselect-opt" role="option" aria-selected="false" data-value="Хуҷанд">Худжанд</li>
+                  <li class="cselect-opt" role="option" aria-selected="false" data-value="Бохтар">Бохтар</li>
+                  <li class="cselect-opt" role="option" aria-selected="false" data-value="Кӯлоб">Куляб</li>
+                  <li class="cselect-opt" role="option" aria-selected="false" data-value="Хоруғ">Хорог</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label" id="level-label">Уровень обучения</span>
+              <div class="cselect" id="cselect-level" data-target="pick-level">
+                <input type="hidden" id="pick-level" value="ВУЗ">
+                <button type="button" class="cselect-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="level-label">
+                  <span class="cselect-val">ВУЗ (бакалавриат)</span>
+                  <svg class="cselect-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <ul class="cselect-menu liquid-glass" role="listbox" aria-labelledby="level-label" hidden>
+                  <li class="cselect-opt is-selected" role="option" aria-selected="true" data-value="ВУЗ">ВУЗ (бакалавриат)</li>
+                  <li class="cselect-opt" role="option" aria-selected="false" data-value="Колледж">Колледж</li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Тонкий таджикский геометрический разделитель секций -->
-      <div class="tajik-section-divider" aria-hidden="true"></div>
-
       <div class="results-head">
-        <span class="results-count" id="pick-count" role="status">Подбираем программы…</span>
+        <span class="results-count" id="pick-count" role="status">Подбираем варианты…</span>
       </div>
 
       <!-- Широкая стеклянная карточка «Лучший вариант для тебя» (3 из 4 элементов со стеклом) -->
@@ -209,141 +204,143 @@
 
     <!-- ===================== ЭКРАН 2: ЗА РУБЕЖОМ ===================== -->
     <section class="screen" id="screen-abroad" aria-labelledby="abroad-title" hidden>
-      <div class="control-panel liquid-glass">
-        <span class="tajik-corner-ornament" aria-hidden="true"></span>
-        <h1 class="panel-title" id="abroad-title">Университеты мира под твой бюджет и сертификат</h1>
 
-        <!-- 1. Бюджет на обучение ($ USD / год) -->
-        <div class="score-block">
-          <label for="ab-budget-slider" class="field-label">Бюджет на обучение в год ($ USD)</label>
-          <div class="score-row">
-            <output class="score-input score-output" id="ab-budget-value" for="ab-budget-slider">$20,000</output>
-            <span class="score-max" id="ab-budget-note">в год</span>
-          </div>
-          <div class="range-track-wrap">
-            <output class="range-bubble" id="ab-budget-bubble" for="ab-budget-slider">$20,000</output>
-            <input type="range" id="ab-budget-slider" class="range" min="0" max="70000" step="500" value="20000" aria-label="Бюджет на обучение в год, от 0 (только гранты) до 70 000 долларов">
-          </div>
-          <div class="range-scale" aria-hidden="true"><span>$0 (Гранты)</span><span>$35,000</span><span>$70,000</span></div>
-        </div>
-
-        <!-- 2. Что тебе ближе? (1–5) — осмысленные SVG-иконки -->
-        <div class="field-group">
-          <span class="field-label" id="ab-dir-label">Что тебе ближе? · Профиль (1–5)</span>
-          <div class="cluster-row" id="ab-dir-row" role="radiogroup" aria-labelledby="ab-dir-label">
-            <!-- 1. IT и техника: микросхема -->
-            <button type="button" class="cluster-btn" role="radio" aria-checked="true" data-dir="1">
-              <svg class="tile-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="6" y="6" width="12" height="12" rx="2"/>
-                <rect x="9.5" y="9.5" width="5" height="5" rx="1"/>
-                <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
-              </svg>
-              <span class="tile-num">1</span>
-              <small>IT, техника</small>
-            </button>
-
-            <!-- 2. Экономика: столбики роста -->
-            <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-dir="2">
-              <svg class="tile-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 20V13h3.5v7M10.25 20V9h3.5v11M16.5 20V5H20v15"/>
-                <path d="M3 20h18"/>
-              </svg>
-              <span class="tile-num">2</span>
-              <small>Экономика</small>
-            </button>
-
-            <!-- 3. Медицина: стетоскоп -->
-            <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-dir="3">
-              <svg class="tile-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 4v4a5 5 0 0 0 10 0V4M3.5 4h3M13.5 4h3"/>
-                <path d="M10 13v3a4.5 4.5 0 0 0 9 0v-2.5"/>
-                <circle cx="19" cy="11.5" r="2"/>
-              </svg>
-              <span class="tile-num">3</span>
-              <small>Медицина</small>
-            </button>
-
-            <!-- 4. Право и гуманитарные науки: весы правосудия -->
-            <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-dir="4">
-              <svg class="tile-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3v17M8 20h8M5 7h14"/>
-                <path d="M5 7L2.5 13.5h5L5 7ZM19 7l-2.5 6.5h5L19 7Z"/>
-                <path d="M2.5 13.5a2.5 2.5 0 0 0 5 0M16.5 13.5a2.5 2.5 0 0 0 5 0"/>
-              </svg>
-              <span class="tile-num">4</span>
-              <small>Право, гум.</small>
-            </button>
-
-            <!-- 5. Естественные науки: открытая книга и орбита -->
-            <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-dir="5">
-              <svg class="tile-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M2 5.5C5.2 4.5 8.8 5.2 12 7.2V20C8.8 18 5.2 17.3 2 18.3V5.5Z"/>
-                <path d="M22 5.5C18.8 4.5 15.2 5.2 12 7.2V20C15.2 18 18.8 17.3 22 18.3V5.5Z"/>
-              </svg>
-              <span class="tile-num">5</span>
-              <small>Естеств. науки</small>
-            </button>
-          </div>
-          <p class="cluster-subjects" id="ab-dir-caption">01 · IT, инженерия и техника</p>
-        </div>
-
-        <!-- 3. Языковой сертификат -->
-        <div class="field-group">
-          <span class="field-label" id="ab-cert-label">Языковой сертификат</span>
-          <div class="segmented-switch cert-type-switch" id="ab-cert-tabs" role="radiogroup" aria-labelledby="ab-cert-label">
-            <button type="button" class="seg-opt" role="radio" aria-checked="true" data-cert="IELTS">IELTS</button>
-            <button type="button" class="seg-opt" role="radio" aria-checked="false" data-cert="TOEFL">TOEFL</button>
-            <button type="button" class="seg-opt" role="radio" aria-checked="false" data-cert="NONE">Без сертификата</button>
-          </div>
-
-          <div class="score-pill-row" id="ab-ielts-pills" role="radiogroup" aria-label="Балл IELTS">
-            <button type="button" class="score-pill" role="radio" aria-checked="false" data-ielts="5.5">5.5</button>
-            <button type="button" class="score-pill" role="radio" aria-checked="false" data-ielts="6.0">6.0</button>
-            <button type="button" class="score-pill" role="radio" aria-checked="true" data-ielts="6.5">6.5</button>
-            <button type="button" class="score-pill" role="radio" aria-checked="false" data-ielts="7.0">7.0</button>
-            <button type="button" class="score-pill" role="radio" aria-checked="false" data-ielts="7.5">7.5+</button>
-          </div>
-
-          <div class="score-pill-row" id="ab-toefl-pills" role="radiogroup" aria-label="Балл TOEFL iBT" hidden>
-            <button type="button" class="score-pill" role="radio" aria-checked="false" data-toefl="60">60+</button>
-            <button type="button" class="score-pill" role="radio" aria-checked="false" data-toefl="80">80+</button>
-            <button type="button" class="score-pill" role="radio" aria-checked="true" data-toefl="90">90+</button>
-            <button type="button" class="score-pill" role="radio" aria-checked="false" data-toefl="100">100+</button>
-            <button type="button" class="score-pill" role="radio" aria-checked="false" data-toefl="110">110+</button>
-          </div>
-
-          <p class="nocert-banner" id="ab-nocert-banner" hidden>
-            Показываем вузы с подготовительным годом (Foundation), обучением на русском языке или внутренним экзаменом без сертификата.
+      <div class="first-screen-grid">
+        <div class="first-screen-intro">
+          <span class="intro-eyebrow">Зарубежные вузы · Цены и гранты 2026–2027</span>
+          <h1 class="hero-display-title" id="abroad-title">Подберём вуз за границей под твой бюджет и сертификат</h1>
+          <p class="hero-display-lead">
+            Укажи комфортную сумму в год и свой уровень английского (или выбери поступление без сертификата) — покажем университеты, куда ты проходишь по требованиям.
           </p>
         </div>
 
-        <!-- 4. Страна / Регион (текстовые теги) + быстрый поиск -->
-        <div class="field-group">
-          <span class="field-label" id="region-label">Страна / Регион</span>
-          <div class="pill-row" id="region-row" role="radiogroup" aria-labelledby="region-label">
-            <button type="button" class="pill" role="radio" aria-checked="true" data-region="">Все страны</button>
-            <button type="button" class="pill" role="radio" aria-checked="false" data-region="us_ca">США и Канада</button>
-            <button type="button" class="pill" role="radio" aria-checked="false" data-region="eu">Европа</button>
-            <button type="button" class="pill" role="radio" aria-checked="false" data-region="cis">Россия и СНГ</button>
-            <button type="button" class="pill" role="radio" aria-checked="false" data-region="asia">Китай и Азия</button>
+        <div class="control-panel liquid-glass">
+          <div class="suzani-corner-fragment" aria-hidden="true"></div>
+
+          <!-- 1. Бюджет на обучение ($ USD / год): крупное число слева от тонкого слайдера с квадратным бегунком охры -->
+          <div class="score-block">
+            <label for="ab-budget-slider" class="field-label">Бюджет на обучение в год ($ USD)</label>
+            <div class="slider-inline-row">
+              <output class="score-input score-output" id="ab-budget-value" for="ab-budget-slider">$20,000</output>
+              <div class="slider-col">
+                <input type="range" id="ab-budget-slider" class="range" min="0" max="70000" step="500" value="20000" aria-label="Бюджет на обучение в год, от 0 (только гранты) до 70 000 долларов">
+                <div class="range-scale" aria-hidden="true"><span id="ab-budget-note">$0 (Гранты)</span><span>$35,000</span><span>$70,000</span></div>
+              </div>
+            </div>
           </div>
-          <input type="search" id="ab-search" class="field" autocomplete="off"
-                 aria-label="Быстрый поиск по названию зарубежного вуза или города"
-                 placeholder="Быстрый поиск: MIT, Oxford, МГУ, ВШЭ, Пекин, Сеул…">
+
+          <!-- 2. К чему больше лежит душа? (1–5) — орнаментальные SVG-значки -->
+          <div class="field-group">
+            <span class="field-label" id="ab-dir-label">К чему больше лежит душа?</span>
+            <div class="cluster-row" id="ab-dir-row" role="radiogroup" aria-labelledby="ab-dir-label">
+              <!-- Профиль 1: восьмиконечная звезда -->
+              <button type="button" class="cluster-btn" role="radio" aria-checked="true" data-dir="1">
+                <svg class="ornament-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M9 1.5L11.2 6.2L16 5.2L13.1 9L16 12.8L11.2 11.8L9 16.5L6.8 11.8L2 12.8L4.9 9L2 5.2L6.8 6.2L9 1.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                  <circle cx="9" cy="9" r="1.6" fill="currentColor"/>
+                </svg>
+                <span class="tile-num">1</span>
+                <small>IT, техника</small>
+              </button>
+
+              <!-- Профиль 2: ромб с точкой внутри -->
+              <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-dir="2">
+                <svg class="ornament-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M9 2L16 9L9 16L2 9L9 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                  <circle cx="9" cy="9" r="2.2" fill="currentColor"/>
+                </svg>
+                <span class="tile-num">2</span>
+                <small>Экономика</small>
+              </button>
+
+              <!-- Профиль 3: четырёхлепестковый цветок -->
+              <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-dir="3">
+                <svg class="ornament-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M9 2C10.8 2 11.8 4.2 11 6.8C13.6 6 15.8 7 15.8 8.8C15.8 10.6 13.6 11.6 11 10.8C11.8 13.4 10.8 15.6 9 15.6C7.2 15.6 6.2 13.4 7 10.8C4.4 11.6 2.2 10.6 2.2 8.8C2.2 7 4.4 6 7 6.8C6.2 4.2 7.2 2 9 2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                  <circle cx="9" cy="8.8" r="1.4" fill="currentColor"/>
+                </svg>
+                <span class="tile-num">3</span>
+                <small>Медицина</small>
+              </button>
+
+              <!-- Профиль 4: орнаментальный трилистник -->
+              <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-dir="4">
+                <svg class="ornament-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M9 2.5C11.2 2.5 12.4 4.8 10.8 7.3C13.6 6.8 15.5 8.6 14.5 10.8C13.5 13 10.9 12.6 9 10.6C7.1 12.6 4.5 13 3.5 10.8C2.5 8.6 4.4 6.8 7.2 7.3C5.6 4.8 6.8 2.5 9 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                  <path d="M9 10.8V16M6.5 15.5H11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                <span class="tile-num">4</span>
+                <small>Право, гум.</small>
+              </button>
+
+              <!-- Профиль 5: солнечный диск с лучами -->
+              <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-dir="5">
+                <svg class="ornament-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <circle cx="9" cy="9" r="3.4" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M9 1.8V4M9 14V16.2M1.8 9H4M14 9H16.2M3.9 3.9L5.5 5.5M12.5 12.5L14.1 14.1M14.1 3.9L12.5 5.5M5.5 12.5L3.9 14.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                <span class="tile-num">5</span>
+                <small>Естеств. науки</small>
+              </button>
+            </div>
+            <p class="cluster-subjects" id="ab-dir-caption">01 · IT, инженерия и техника</p>
+          </div>
+
+          <!-- 3. Языковой сертификат -->
+          <div class="field-group">
+            <span class="field-label" id="ab-cert-label">Языковой сертификат</span>
+            <div class="segmented-switch cert-type-switch" id="ab-cert-tabs" role="radiogroup" aria-labelledby="ab-cert-label">
+              <button type="button" class="seg-opt" role="radio" aria-checked="true" data-cert="IELTS">IELTS</button>
+              <button type="button" class="seg-opt" role="radio" aria-checked="false" data-cert="TOEFL">TOEFL</button>
+              <button type="button" class="seg-opt" role="radio" aria-checked="false" data-cert="NONE">Без сертификата</button>
+            </div>
+
+            <div class="score-pill-row" id="ab-ielts-pills" role="radiogroup" aria-label="Балл IELTS">
+              <button type="button" class="score-pill" role="radio" aria-checked="false" data-ielts="5.5">5.5</button>
+              <button type="button" class="score-pill" role="radio" aria-checked="false" data-ielts="6.0">6.0</button>
+              <button type="button" class="score-pill" role="radio" aria-checked="true" data-ielts="6.5">6.5</button>
+              <button type="button" class="score-pill" role="radio" aria-checked="false" data-ielts="7.0">7.0</button>
+              <button type="button" class="score-pill" role="radio" aria-checked="false" data-ielts="7.5">7.5+</button>
+            </div>
+
+            <div class="score-pill-row" id="ab-toefl-pills" role="radiogroup" aria-label="Балл TOEFL iBT" hidden>
+              <button type="button" class="score-pill" role="radio" aria-checked="false" data-toefl="60">60+</button>
+              <button type="button" class="score-pill" role="radio" aria-checked="false" data-toefl="80">80+</button>
+              <button type="button" class="score-pill" role="radio" aria-checked="true" data-toefl="90">90+</button>
+              <button type="button" class="score-pill" role="radio" aria-checked="false" data-toefl="100">100+</button>
+              <button type="button" class="score-pill" role="radio" aria-checked="false" data-toefl="110">110+</button>
+            </div>
+
+            <p class="nocert-banner" id="ab-nocert-banner" hidden>
+              Показываем вузы с подготовительным годом (Foundation), обучением на русском языке или внутренним экзаменом без сертификата.
+            </p>
+          </div>
+
+          <!-- 4. Страна / Регион + быстрый поиск -->
+          <div class="field-group">
+            <span class="field-label" id="region-label">Страна / Регион</span>
+            <div class="pill-row" id="region-row" role="radiogroup" aria-labelledby="region-label">
+              <button type="button" class="pill" role="radio" aria-checked="true" data-region="">Все страны</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-region="us_ca">США и Канада</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-region="eu">Европа</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-region="cis">Россия и СНГ</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-region="asia">Китай и Азия</button>
+            </div>
+            <input type="search" id="ab-search" class="field" autocomplete="off"
+                   aria-label="Быстрый поиск по названию зарубежного вуза или города"
+                   placeholder="Быстрый поиск: MIT, Oxford, МГУ, ВШЭ, Пекин, Сеул…">
+          </div>
         </div>
       </div>
 
-      <div class="tajik-section-divider" aria-hidden="true"></div>
-
       <div class="results-head">
-        <span class="results-count" id="ab-count" role="status">Подбираем университеты…</span>
+        <span class="results-count" id="ab-count" role="status">Подбираем варианты…</span>
         <label class="check-row" for="ab-show-all">
           <input type="checkbox" id="ab-show-all">
           <span>Показать и выше бюджета</span>
         </label>
       </div>
 
-      <!-- Широкая стеклянная карточка «Лучший вариант для тебя» (За рубежом) -->
       <div id="abroad-hero-slot"></div>
 
       <div class="results-wrap">
@@ -355,7 +352,7 @@
     <!-- ===================== ЭКРАН 3: ШПАРГАЛКА / БЛАНК ПОСТУПЛЕНИЯ ===================== -->
     <section class="screen" id="screen-sheet" aria-labelledby="sheet-title" hidden>
       <div class="control-panel liquid-glass">
-        <span class="tajik-corner-ornament" aria-hidden="true"></span>
+        <div class="suzani-corner-fragment" aria-hidden="true"></div>
         <div class="panel-head-row">
           <h1 class="panel-title" id="sheet-title">Твоя шпаргалка поступления</h1>
           <button type="button" class="btn-solid btn-small" id="sheet-clear-btn">Очистить</button>
@@ -474,6 +471,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=25" defer></script>
+<script src="/app.js?v=26" defer></script>
 </body>
 </html>
