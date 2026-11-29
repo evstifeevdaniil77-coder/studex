@@ -619,7 +619,23 @@ function getAbroadTuitionInfo(r) {
   };
 }
 
-function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudget }) {
+function ieltsToToefl(ielts) {
+  if (ielts >= 7.5) return 105;
+  if (ielts >= 7.0) return 96;
+  if (ielts >= 6.5) return 85;
+  if (ielts >= 6.0) return 72;
+  return 55;
+}
+
+function toeflToIelts(toefl) {
+  if (toefl >= 105) return 7.5;
+  if (toefl >= 95) return 7.0;
+  if (toefl >= 85) return 6.5;
+  if (toefl >= 72) return 6.0;
+  return 5.5;
+}
+
+function evaluateAbroadInstitution(r, { userIelts, userToefl, noCert, userGpa, userBudget }) {
   const tInfo = getAbroadTuitionInfo(r);
   const reqIelts = parseFirstNumber(r.min_ielts || tInfo.refIelts);
   const reqToefl = parseFirstNumber(r.min_toefl_ibt);
@@ -628,18 +644,21 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
   const grantStr = r.scholarships_grants || tInfo.grantsNote || '';
   const hasFullGrant = /full|100%|need-blind|need-based|stipendium|burslar|csc|kaist|dsu|er\.go|квота|чешск|mext|gks/i.test(grantStr) || tuition === 0;
   const hasDiscount = Boolean(grantStr) && !hasFullGrant;
-  const toeflOnly = reqIelts === null && reqToefl !== null;
   const isVerified = reqIelts !== null || reqToefl !== null || tuition !== null;
 
   const hasScore = userIelts !== null || userToefl !== null;
   const hasGpa = userGpa !== null;
   const hasBudget = userBudget !== null && userBudget >= 0;
-  const hasAnyInput = hasScore || hasGpa || hasBudget;
+  const hasAnyInput = hasScore || noCert || hasGpa || hasBudget;
 
   const tuitionShort = tInfo.tuitionDisplay;
   const grantSummary = hasFullGrant
     ? (grantStr ? `${grantStr}` : tuitionShort)
     : (hasDiscount ? `${tuitionShort} · ${grantStr}` : tuitionShort);
+
+  const effReqIelts = reqIelts !== null ? reqIelts : (reqToefl !== null ? toeflToIelts(reqToefl) : null);
+  const effReqToefl = reqToefl !== null ? reqToefl : (reqIelts !== null ? ieltsToToefl(reqIelts) : null);
+
   const tuition_info = {
     exact_usd: tInfo.exactUsd,
     min_usd: tInfo.minUsd,
@@ -651,9 +670,75 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
     display: tInfo.display,
   };
 
+  // Режим «Без сертификата»: оставляем вузы РФ/СНГ, Турции, Китая, Малайзии, Венгрии (Foundation / подготовительный факультет) и вузы без жёсткого IELTS >= 6.5
+  if (noCert) {
+    const cc = (r.country_code || '').toUpperCase();
+    const foundationFriendly = ['RU', 'KZ', 'BY', 'KG', 'UZ', 'AZ', 'AM', 'TJ', 'TR', 'CN', 'MY', 'HU', 'PL', 'AE'].includes(cc)
+      || /foundation|подготов|русск|russian|внутренн/i.test(`${r.instruction_language || ''} ${r.tuition_entry_details || ''} ${grantStr}`);
+    const strictHighIelts = effReqIelts !== null && effReqIelts >= 6.5 && !foundationFriendly;
+    const budgetOver = hasBudget && !hasFullGrant && effTuition > userBudget;
+
+    if (strictHighIelts || budgetOver) {
+      return {
+        group: 'low',
+        sortDiff: 99,
+        tuition_info,
+        admission_chance: {
+          status: 'low',
+          badge: strictHighIelts ? `Требуется IELTS ${effReqIelts}+` : 'Выше указанного бюджета',
+          label: 'Нужен сертификат или выше бюджет',
+        },
+        grant_chance: { label: 'Грант: проверка по анкете', summary: grantSummary, highlight: false },
+        reason: strictHighIelts ? `Вуз требует сертификат IELTS ${effReqIelts}+.` : `Контракт выше указанного бюджета.`,
+      };
+    }
+
+    return {
+      group: foundationFriendly ? 'high' : 'unknown',
+      sortDiff: foundationFriendly ? 0 : 20,
+      tuition_info,
+      admission_chance: {
+        status: 'high',
+        badge: ['RU', 'KZ', 'BY', 'KG', 'UZ'].includes(cc) ? 'Без IELTS ✓ · Подходит' : 'Foundation ✓ · Подходит',
+        label: 'Поступление без IELTS / через Foundation',
+      },
+      grant_chance: {
+        label: hasFullGrant ? `Доступен полный грант (${r.scholarships_grants || '100%'})` : 'Обучение на контракте / грант по анкете',
+        summary: grantSummary,
+        highlight: hasFullGrant,
+      },
+      reason: 'Доступно поступление по внутренним экзаменам или через подготовительный год (Foundation).',
+    };
+  }
+
+  // Строгая проверка минимального порога IELTS / TOEFL: если порог вуза выше балла пользователя -> скрываем (group: 'low')
+  let diff = null;
+  let scoreFailed = false;
+  let matchChip = null;
+
+  if (userIelts !== null) {
+    const targetIelts = effReqIelts !== null ? effReqIelts : 6.0;
+    diff = Number((userIelts - targetIelts).toFixed(2));
+    if (effReqIelts !== null && userIelts < effReqIelts) {
+      scoreFailed = true;
+    } else {
+      const shownIelts = effReqIelts !== null ? effReqIelts : userIelts;
+      matchChip = `IELTS ${shownIelts} ✓ · Подходит`;
+    }
+  } else if (userToefl !== null) {
+    const targetToefl = effReqToefl !== null ? effReqToefl : 78;
+    diff = Number(((userToefl - targetToefl) / 15).toFixed(2));
+    if (effReqToefl !== null && userToefl < effReqToefl) {
+      scoreFailed = true;
+    } else {
+      const shownToefl = effReqToefl !== null ? effReqToefl : userToefl;
+      matchChip = `TOEFL ${shownToefl}+ ✓ · Подходит`;
+    }
+  }
+
   // 1) Общая база OpenAlex без проверенных порогов IELTS — но с ориентиром по цене и фильтром по бюджету
   if (!isVerified) {
-    if (hasBudget && effTuition > userBudget * 1.2) {
+    if (hasBudget && effTuition > userBudget) {
       return {
         group: 'low',
         sortDiff: 99,
@@ -676,8 +761,8 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
       sortDiff: 99,
       tuition_info,
       admission_chance: {
-        status: 'unknown',
-        badge: hasAnyInput ? 'Требования уточняются' : 'Впишите IELTS и GPA для оценки шансов',
+        status: hasScore ? 'high' : 'unknown',
+        badge: matchChip || (hasAnyInput ? 'Требования уточняются' : 'Выберите IELTS/TOEFL для оценки'),
         label: 'IELTS и порог уточняются',
       },
       grant_chance: {
@@ -691,14 +776,14 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
 
   // 2) Если ученик ещё не ввёл ни балл, ни GPA, ни бюджет
   if (!hasAnyInput) {
-    const reqLabel = reqIelts !== null ? `Мин. IELTS ${r.min_ielts}` : (reqToefl !== null ? `Только TOEFL ${r.min_toefl_ibt}+` : 'Проверенный вуз');
+    const reqLabel = reqIelts !== null ? `Мин. IELTS ${r.min_ielts}` : (reqToefl !== null ? `TOEFL ${r.min_toefl_ibt}+` : 'Проверенный вуз');
     return {
       group: 'verified_idle',
       sortDiff: 0,
       tuition_info,
       admission_chance: {
         status: 'unknown',
-        badge: 'Впишите IELTS и GPA для оценки шансов',
+        badge: reqLabel,
         label: reqLabel,
       },
       grant_chance: {
@@ -706,35 +791,29 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
         summary: grantSummary,
         highlight: hasFullGrant,
       },
-      reason: `${reqLabel}. Впишите свой IELTS/TOEFL, GPA и бюджет, чтобы увидеть шанс.`,
+      reason: `${reqLabel}. Выберите свой IELTS/TOEFL и бюджет, чтобы увидеть совпадение.`,
     };
   }
 
-  // 3) Проверенный вуз + есть ввод ученика
-  let diff = null;
-  if (userIelts !== null && reqIelts !== null) {
-    diff = Number((userIelts - reqIelts).toFixed(2));
-  } else if (userToefl !== null && reqToefl !== null) {
-    diff = Number(((userToefl - reqToefl) / 15).toFixed(2));
-  }
+  const reqShort = effReqIelts !== null ? `IELTS ${effReqIelts}+` : (effReqToefl !== null ? `TOEFL ${effReqToefl}+` : 'по анкете');
 
-  // Турецкие вузы, принимающие только TOEFL, когда введён IELTS
-  if (toeflOnly && userIelts !== null && userToefl === null) {
+  // Если минимальный порог IELTS/TOEFL выше балла пользователя — сразу в low (скрывается из выдачи)
+  if (scoreFailed) {
     return {
-      group: 'unknown',
-      sortDiff: 50,
+      group: 'low',
+      sortDiff: diff !== null ? Math.abs(diff) : 10,
       tuition_info,
       admission_chance: {
-        status: 'unknown',
-        badge: `Только TOEFL ${r.min_toefl_ibt}+`,
-        label: `Нужен TOEFL iBT ${r.min_toefl_ibt}+`,
+        status: 'low',
+        badge: `Нужен ${reqShort}`,
+        label: `Порог выше · ${reqShort}`,
       },
       grant_chance: {
-        label: hasFullGrant ? `Полный грант (${r.scholarships_grants})` : 'Грант: проверка по анкете',
+        label: hasFullGrant ? `Грант (${r.scholarships_grants}) требует ${reqShort}` : 'Порог языка выше выбранного',
         summary: grantSummary,
-        highlight: hasFullGrant,
+        highlight: false,
       },
-      reason: `Этот вуз принимает TOEFL iBT от ${r.min_toefl_ibt} баллов вместо IELTS.`,
+      reason: `Минимальный порог вуза (${reqShort}) выше выбранного результата сертификата.`,
     };
   }
 
@@ -743,10 +822,8 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
   const gpaLow = hasGpa && userGpa < 3.5;
 
   const budgetOk = !hasBudget || effTuition <= userBudget || hasFullGrant;
-  const budgetNear = hasBudget && !hasFullGrant && effTuition > userBudget && effTuition <= userBudget * 1.2;
-  const budgetWayOver = hasBudget && !hasFullGrant && effTuition > userBudget * 1.2;
-
-  const reqShort = reqIelts !== null ? `IELTS ${r.min_ielts}+` : (reqToefl !== null ? `TOEFL ${r.min_toefl_ibt}+` : 'по анкете');
+  const budgetNear = hasBudget && !hasFullGrant && effTuition > userBudget && effTuition <= userBudget * 1.15;
+  const budgetWayOver = hasBudget && !hasFullGrant && effTuition > userBudget * 1.15;
 
   // HIGH: язык >= порога, GPA >= 4.0 (или не задан), бюджет ок или есть полный грант
   if ((diff === null || diff >= 0) && gpaOk && budgetOk) {
@@ -760,7 +837,7 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
       tuition_info,
       admission_chance: {
         status: 'high',
-        badge: hasFullGrant ? 'Высокий шанс · Грант доступен' : 'Высокий шанс',
+        badge: matchChip || (hasFullGrant ? 'Высокий шанс · Грант доступен' : 'Высокий шанс'),
         label: `Высокий · ${reqShort}`,
       },
       grant_chance: {
@@ -772,41 +849,30 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
     };
   }
 
-  // MEDIUM: не хватает <= 0.5 IELTS, или GPA 3.5–3.9, или бюджет в пределах +20%
-  const scoreNear = diff !== null && diff < 0 && diff >= -0.5;
-  if (!gpaLow && !budgetWayOver && (scoreNear || gpaBorder || budgetNear) && (diff === null || diff >= -0.5)) {
-    const badge = scoreNear
-      ? 'Реальный шанс · Нужен +0.5 IELTS / Foundation'
-      : (gpaBorder ? 'Реальный шанс · Подтяните GPA' : 'Реальный шанс · Бюджет +20%');
-    const label = scoreNear ? `Через Foundation · ${reqShort}` : `Реальный · ${reqShort}`;
-    const reason = scoreNear
-      ? `До прямого поступления (${reqShort}) не хватает ≤ 0.5 балла — можно через Foundation.`
-      : (gpaBorder ? `GPA ${userGpa} чуть ниже 4.0, но поступление реально при сильном пакете документов.` : `Контракт чуть выше бюджета — помогут частичные скидки.`);
+  // MEDIUM: язык подходит, но бюджет чуть выше (+15%) или GPA 3.5–3.9
+  if (!gpaLow && !budgetWayOver && (gpaBorder || budgetNear)) {
+    const badge = matchChip || (gpaBorder ? 'Реальный шанс · Подтяните GPA' : 'Реальный шанс · Бюджет +15%');
     return {
       group: 'medium',
       sortDiff: diff !== null ? Math.abs(diff) : 0.3,
       tuition_info,
-      admission_chance: { status: 'medium', badge, label },
+      admission_chance: { status: 'medium', badge, label: `Реальный · ${reqShort}` },
       grant_chance: {
         label: hasFullGrant ? `Возможен грант (${r.scholarships_grants})` : (hasDiscount ? 'Скидка за оценки: 10%–30%' : 'Частичные скидки по анкете'),
         summary: grantSummary,
         highlight: hasFullGrant || hasDiscount,
       },
-      reason,
+      reason: `Языковой порог (${reqShort}) выполнен, контракт близок к выбранному бюджету.`,
     };
   }
 
-  // LOW: не хватает > 0.5 IELTS, GPA < 3.5, или бюджет значительно ниже контракта без полного гранта
-  const reason = (diff !== null && diff < -0.5)
-    ? `Требуется ${reqShort} — текущих баллов пока недостаточно.`
-    : (budgetWayOver ? `Контракт (${tuitionShort}) существенно выше указанного бюджета.` : `Требуется более высокий GPA (от 3.5–4.0).`);
   return {
     group: 'low',
     sortDiff: diff !== null ? Math.abs(diff) : 10,
     tuition_info,
     admission_chance: {
       status: 'low',
-      badge: 'Низкий шанс / Не хватает баллов',
+      badge: budgetWayOver ? 'Выше бюджета' : 'Низкий шанс',
       label: `Низкий · ${reqShort}`,
     },
     grant_chance: {
@@ -814,7 +880,7 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
       summary: grantSummary,
       highlight: false,
     },
-    reason,
+    reason: budgetWayOver ? `Контракт (${tuitionShort}) выше указанного бюджета.` : `Требуется более высокий GPA.`,
   };
 }
 
@@ -822,23 +888,23 @@ function evaluateAbroadInstitution(r, { userIelts, userToefl, userGpa, userBudge
 const ABROAD_DIRECTIONS = {
   1: {
     name: 'IT, инженерия и техника',
-    re: /\b(tech|technolog\w*|polytech\w*|politecnic\w*|engineer\w*|informat\w*|comput\w*|cyber\w*|mining|aviation|aerospace|transport|physic\w*|math\w*|science|sciences|mit|eth|kaist|rwth|tum|itu|metu|caltech|satbayev|bauman)\b/i,
+    re: /\b(tech|technolog\w*|polytech\w*|politecnic\w*|engineer\w*|informat\w*|comput\w*|cyber\w*|mining|aviation|aerospace|transport|mit|eth|kaist|rwth|tum|itu|metu|caltech|satbayev|bauman)\b/i,
   },
   2: {
-    name: 'Экономика, бизнес и финансы',
+    name: 'Экономика и бизнес',
     re: /\b(econ\w*|busin\w*|financ\w*|manag\w*|commerc\w*|trade|bank\w*|account\w*|touris\w*|hospitality|market\w*|entrepreneur\w*|hse|lse|insead|hec|wharton|corvinus|plekhanov|sgh)\b/i,
   },
   3: {
-    name: 'Филология, языки и искусство',
-    re: /\b(art|arts|music\w*|design|linguist\w*|philolog\w*|pedagog\w*|educat\w*|teach\w*|cultur\w*|film|theat\w*|conservat\w*|humanit\w*|languag\w*|literat\w*|journal\w*|media|architecture|normal\s+univ\w*)\b/i,
+    name: 'Медицина и биотех',
+    re: /\b(medic\w*|health|biolog\w*|biomed\w*|biotech\w*|pharm\w*|dent\w*|nurs\w*|veterin\w*|clinic\w*|hospital|sechenov|pirogov|karolinska|johns\s+hopkins|charit\w*)\b/i,
   },
   4: {
-    name: 'Право, политика и общество',
-    re: /\b(law|legal|jurid\w*|politic\w*|policy|diplom\w*|international\s+relations|public\s+admin\w*|govern\w*|social\s+scien\w*|sociol\w*|histor\w*|psycholog\w*|sciences\s+po|mgimo|kutafin)\b/i,
+    name: 'Гуманитарные науки и право',
+    re: /\b(law|legal|jurid\w*|politic\w*|policy|diplom\w*|international\s+relations|public\s+admin\w*|govern\w*|social\s+scien\w*|sociol\w*|histor\w*|psycholog\w*|art|arts|linguist\w*|philolog\w*|pedagog\w*|educat\w*|humanit\w*|languag\w*|journal\w*|media|sciences\s+po|mgimo|kutafin)\b/i,
   },
   5: {
-    name: 'Медицина и биология',
-    re: /\b(medic\w*|health|biolog\w*|biomed\w*|pharm\w*|dent\w*|nurs\w*|veterin\w*|agricult\w*|agrar\w*|sport\w*|clinic\w*|hospital|sechenov|pirogov|karolinska|johns\s+hopkins|charit\w*)\b/i,
+    name: 'Естественные науки',
+    re: /\b(physic\w*|math\w*|chemist\w*|science|sciences|natur\w*|geolog\w*|geograph\w*|ecolog\w*|environ\w*|agricult\w*|agrar\w*|astron\w*|nuclear)\b/i,
   },
 };
 
@@ -879,6 +945,8 @@ function matchAbroadDirection(r, direction) {
 }
 
 const REGION_GROUP_CODES = {
+  us_ca: ['US', 'CA'],
+  eu:    ['GB', 'DE', 'FR', 'CH', 'NL', 'IT', 'ES', 'SE', 'PL', 'HU', 'AT', 'BE', 'CZ', 'FI', 'NO', 'DK', 'IE', 'PT'],
   us_eu: ['US', 'CA', 'GB', 'DE', 'FR', 'CH', 'NL', 'IT', 'ES', 'SE', 'PL', 'HU', 'AT', 'BE', 'CZ', 'FI', 'NO', 'DK', 'IE', 'PT'],
   cis:   ['RU', 'KZ', 'BY', 'UZ', 'KG', 'AZ', 'AM', 'GE', 'TJ'],
   asia:  ['CN', 'JP', 'KR', 'SG', 'MY', 'HK', 'TW', 'TR', 'AE', 'QA', 'IN', 'TH'],
@@ -895,6 +963,7 @@ function apiAbroadSearch(res, params) {
   const direction = rawDir !== null && rawDir >= 1 && rawDir <= 5 && Number.isInteger(rawDir) ? rawDir : null;
   const userIelts = toNumber(params.get('ielts'));
   const userToefl = toNumber(params.get('toefl'));
+  const noCert = params.get('no_cert') === '1' || params.get('no_cert') === 'true';
   const userGpa = toNumber(params.get('gpa'));
   const userBudget = toNumber(params.get('budget'));
   const showAll = params.get('show_all') === '1' || params.get('show_all') === 'true';
@@ -909,13 +978,13 @@ function apiAbroadSearch(res, params) {
   }
   if (type === 'University' || type === 'College') { where.push('institution_type = ?'); args.push(type); }
   if (search) {
-    where.push('(name LIKE ? COLLATE NOCASE OR city LIKE ? COLLATE NOCASE)');
-    args.push(`%${search}%`, `%${search}%`);
+    where.push('(name LIKE ? COLLATE NOCASE OR city LIKE ? COLLATE NOCASE OR country LIKE ? COLLATE NOCASE)');
+    args.push(`%${search}%`, `%${search}%`, `%${search}%`);
   }
 
   const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
-  const ctx = { userIelts, userToefl, userGpa, userBudget };
-  const hasAnyInput = userIelts !== null || userToefl !== null || userGpa !== null || (userBudget !== null && userBudget >= 0);
+  const ctx = { userIelts, userToefl, noCert, userGpa, userBudget };
+  const hasAnyInput = userIelts !== null || userToefl !== null || noCert || userGpa !== null || (userBudget !== null && userBudget >= 0);
 
   // Быстрый путь без параметров оценки и без фильтра по направлению: прямая SQL-пагинация
   if (!hasAnyInput && !direction) {

@@ -26,10 +26,10 @@ const CLUSTERS = {
 
 const ABROAD_DIRECTIONS = {
   1: 'IT, инженерия и техника',
-  2: 'Экономика, бизнес и финансы',
-  3: 'Филология, языки и искусство',
-  4: 'Право, политика и общество',
-  5: 'Медицина и биология',
+  2: 'Экономика и бизнес',
+  3: 'Медицина и биотех',
+  4: 'Гуманитарные науки и право',
+  5: 'Естественные науки',
 };
 
 // Таджикские названия городов в базе → русские подписи
@@ -118,6 +118,10 @@ const state = {
   pickShown: PAGE_SIZE,
   pickFetchId: 0,
   abroadBudget: 20000,
+  abroadDirection: 1,
+  abroadCertType: 'IELTS', // 'IELTS' | 'TOEFL' | 'NONE'
+  abroadIelts: '6.5',
+  abroadToefl: '90',
   abroadRegion: '',
   abroadLoaded: false,
   worldPage: 1,
@@ -469,8 +473,10 @@ function renderPickList() {
 }
 $('#pick-more-btn').addEventListener('click', () => { state.pickShown += PAGE_SIZE; renderPickList(); });
 
-// ---------- Пульт «За рубежом» ----------
+// ---------- Пульт «За рубежом» (единый тактильный стиль Liquid Glass) ----------
 const budgetSlider = $('#ab-budget-slider');
+const abSearchInput = $('#ab-search');
+
 function updateBudgetUI() {
   const v = state.abroadBudget;
   $('#ab-budget-value').textContent = v === 0 ? '$0' : `$${usd.format(v)}`;
@@ -480,8 +486,67 @@ budgetSlider.addEventListener('input', () => {
   state.abroadBudget = Number(budgetSlider.value) || 0;
   updateBudgetUI();
   clearTimeout(window._bt);
-  window._bt = setTimeout(() => fetchWorld(1), 250);
+  window._bt = setTimeout(() => fetchWorld(1), 220);
 });
+
+// Направление обучения (кнопки 1–5 с расшифровкой)
+function updateAbroadDirectionUI() {
+  const d = state.abroadDirection;
+  for (const b of document.querySelectorAll('#ab-dir-row .cluster-btn')) {
+    b.setAttribute('aria-checked', String(Number(b.dataset.dir) === d));
+  }
+  const code = String(d).padStart(2, '0');
+  $('#ab-dir-caption').textContent = `${code} · ${ABROAD_DIRECTIONS[d]}`;
+}
+for (const b of document.querySelectorAll('#ab-dir-row .cluster-btn')) {
+  b.addEventListener('click', () => {
+    state.abroadDirection = Number(b.dataset.dir);
+    updateAbroadDirectionUI();
+    fetchWorld(1);
+  });
+}
+
+// Языковой сертификат: переключатель IELTS | TOEFL | Без сертификата + тактильные кнопки-цифры
+function updateAbroadCertUI() {
+  const t = state.abroadCertType;
+  for (const b of document.querySelectorAll('#ab-cert-tabs .mode-btn')) {
+    b.setAttribute('aria-checked', String(b.dataset.cert === t));
+  }
+  $('#ab-ielts-pills').hidden = t !== 'IELTS';
+  $('#ab-toefl-pills').hidden = t !== 'TOEFL';
+  $('#ab-nocert-banner').hidden = t !== 'NONE';
+
+  for (const b of document.querySelectorAll('#ab-ielts-pills .score-pill')) {
+    b.setAttribute('aria-checked', String(b.dataset.ielts === state.abroadIelts));
+  }
+  for (const b of document.querySelectorAll('#ab-toefl-pills .score-pill')) {
+    b.setAttribute('aria-checked', String(b.dataset.toefl === state.abroadToefl));
+  }
+}
+
+for (const b of document.querySelectorAll('#ab-cert-tabs .mode-btn')) {
+  b.addEventListener('click', () => {
+    state.abroadCertType = b.dataset.cert;
+    updateAbroadCertUI();
+    fetchWorld(1);
+  });
+}
+for (const b of document.querySelectorAll('#ab-ielts-pills .score-pill')) {
+  b.addEventListener('click', () => {
+    state.abroadIelts = b.dataset.ielts;
+    updateAbroadCertUI();
+    fetchWorld(1);
+  });
+}
+for (const b of document.querySelectorAll('#ab-toefl-pills .score-pill')) {
+  b.addEventListener('click', () => {
+    state.abroadToefl = b.dataset.toefl;
+    updateAbroadCertUI();
+    fetchWorld(1);
+  });
+}
+
+// Страна / Регион + быстрый поиск
 for (const b of document.querySelectorAll('#region-row .pill')) {
   b.addEventListener('click', () => {
     state.abroadRegion = b.dataset.region;
@@ -489,8 +554,12 @@ for (const b of document.querySelectorAll('#region-row .pill')) {
     fetchWorld(1);
   });
 }
-$('#ab-ielts').addEventListener('change', () => fetchWorld(1));
-$('#ab-direction').addEventListener('change', () => fetchWorld(1));
+if (abSearchInput) {
+  abSearchInput.addEventListener('input', () => {
+    clearTimeout(window._abst);
+    window._abst = setTimeout(() => fetchWorld(1), 220);
+  });
+}
 $('#ab-show-all').addEventListener('change', () => fetchWorld(1));
 $('#ab-more-btn').addEventListener('click', () => {
   if (state.worldPage < state.worldTotalPages) fetchWorld(state.worldPage + 1, true);
@@ -500,11 +569,18 @@ async function fetchWorld(page, append = false) {
   const myId = ++state.worldFetchId;
   const params = new URLSearchParams({ page: String(page), limit: '12' });
   params.set('budget', String(state.abroadBudget));
-  params.set('direction', $('#ab-direction').value);
+  params.set('direction', String(state.abroadDirection));
   if (state.abroadRegion) params.set('region_group', state.abroadRegion);
-  const ielts = $('#ab-ielts').value;
-  if (ielts) params.set('ielts', ielts);
-  const q = globalSearch.value.trim();
+
+  if (state.abroadCertType === 'IELTS' && state.abroadIelts) {
+    params.set('ielts', state.abroadIelts);
+  } else if (state.abroadCertType === 'TOEFL' && state.abroadToefl) {
+    params.set('toefl', state.abroadToefl);
+  } else if (state.abroadCertType === 'NONE') {
+    params.set('no_cert', '1');
+  }
+
+  const q = [abSearchInput ? abSearchInput.value.trim() : '', globalSearch.value.trim()].filter(Boolean).join(' ').trim();
   if (q) params.set('query', q);
   if ($('#ab-show-all').checked) params.set('show_all', '1');
 
@@ -518,22 +594,32 @@ async function fetchWorld(page, append = false) {
 
     const list = $('#abroad-list');
     if (!append) list.replaceChildren();
-    const hidden = data.hiddenCount ? ` · ещё ${fmt.format(data.hiddenCount)} выше бюджета/порога` : '';
+    const hidden = data.hiddenCount ? ` · скрыто по порогу/бюджету: ${fmt.format(data.hiddenCount)}` : '';
     $('#ab-count').textContent = `Вузов: ${fmt.format(data.total || 0)}${hidden}`;
 
     if (!data.total) {
       const li = el('li');
-      li.append(el('p', { class: 'uni-card empty-card' }, 'В этом бюджете вузов не нашлось. Увеличь бюджет или включи «Показать и выше бюджета».'));
+      li.append(el('p', { class: 'uni-card empty-card' }, 'По выбранным фильтрам вузов не нашлось. Попробуй повысить балл сертификата, бюджет или включить «Показать и выше бюджета».'));
       list.append(li);
     }
 
     for (const u of data.results || []) {
       const grant = hasGrant(u);
       const cost = abroadCostUsd(u);
+      const admBadge = u.admission_chance?.badge || '';
+      const isCertMatch = admBadge.includes('✓');
+
+      let chipText = grant ? 'Гранты' : 'Договор';
+      let chipCls = grant ? 'chip-grant' : 'chip-contract';
+      if (isCertMatch) {
+        chipText = admBadge;
+        chipCls = 'chip-budget';
+      }
+
       list.append(buildCard({
         tag: `${getShortAbroadUni(u.name)} · ${u.country || ''}`,
-        chipText: grant ? 'Гранты' : 'Договор',
-        chipCls: grant ? 'chip-grant' : 'chip-contract',
+        chipText,
+        chipCls,
         title: u.name,
         ariaTitle: `${u.name}, ${u.country}. Подробнее`,
         price: abroadPrice(u),
@@ -911,7 +997,7 @@ function openMmtDetail(r) {
 
 function openAbroadDetail(u) {
   const t = u.tuition_info || {};
-  const dir = Number($('#ab-direction').value) || 1;
+  const dir = state.abroadDirection || 1;
   const langReq = u.min_ielts
     ? `IELTS от ${u.min_ielts}` + (u.min_toefl_ibt ? ` / TOEFL iBT от ${u.min_toefl_ibt}` : '')
     : (u.min_toefl_ibt ? `TOEFL iBT от ${u.min_toefl_ibt}` : 'IELTS 5.5–6.5 или Foundation');
@@ -983,10 +1069,11 @@ $('#agency-form').addEventListener('submit', async (e) => {
   msg.hidden = true;
   for (const er of agencyDialog.querySelectorAll('.field-err')) { er.textContent = ''; er.hidden = true; }
 
-  const ielts = $('#ab-ielts').value;
+  const certType = state.abroadCertType || 'NONE';
+  const certScore = certType === 'IELTS' ? state.abroadIelts : (certType === 'TOEFL' ? state.abroadToefl : '');
   const payload = {
-    certificate: ielts ? 'IELTS' : 'NONE',
-    certificate_score: ielts,
+    certificate: certType,
+    certificate_score: certScore,
     gpa: '4.0',
     region: $('#ag-region').value,
     budget_usd: String(state.abroadBudget),
@@ -1046,6 +1133,8 @@ async function init() {
   initTelegramWebApp();
   updateClusterUI();
   updateBudgetUI();
+  updateAbroadDirectionUI();
+  updateAbroadCertUI();
   updateCounters();
 
   try {

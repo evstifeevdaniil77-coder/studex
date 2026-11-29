@@ -434,6 +434,56 @@ button { cursor: pointer; }
   color: #FFFFFF;
 }
 
+/* Переключатель IELTS | TOEFL | Без сертификата и тактильные кнопки-цифры */
+.cert-type-switch {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.score-pill-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.score-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 46px;
+  padding: 0 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1);
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.score-pill:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.score-pill[aria-checked="true"] {
+  background: var(--budget);
+  border-color: var(--budget);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+}
+
+.nocert-banner {
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(5, 150, 105, 0.28);
+  background: rgba(5, 150, 105, 0.08);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--budget);
+}
+
 /* ===================== СЕТКА КАРТОЧЕК (1 / 2 колонки) ===================== */
 .results-head {
   display: flex;

@@ -6,12 +6,12 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#F4F7FA">
   <title>Studex — Навигатор поступления (ММТ и Зарубеж)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=16">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=17">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=16">
+  <link rel="stylesheet" href="/style.css?v=17">
 </head>
 <body>
 
@@ -113,6 +113,7 @@
       <div class="control-panel glass">
         <h1 class="panel-title" id="abroad-title">Вузы за рубежом</h1>
 
+        <!-- 1. Бюджет на обучение ($ USD / год) -->
         <div class="score-block">
           <label for="ab-budget-slider" class="field-label">Бюджет на обучение в год ($ USD)</label>
           <div class="score-row">
@@ -123,38 +124,65 @@
           <div class="range-scale" aria-hidden="true"><span>$0 (Гранты)</span><span>$70,000</span></div>
         </div>
 
+        <!-- 2. Направление обучения (кнопки 1–5 с расшифровкой) -->
         <div class="field-group">
-          <span class="field-label" id="region-label">Регион</span>
-          <div class="pill-row" id="region-row" role="radiogroup" aria-labelledby="region-label">
-            <button type="button" class="pill" role="radio" aria-checked="true" data-region="">Все страны</button>
-            <button type="button" class="pill" role="radio" aria-checked="false" data-region="us_eu">США и Европа</button>
-            <button type="button" class="pill" role="radio" aria-checked="false" data-region="cis">Россия и СНГ</button>
-            <button type="button" class="pill" role="radio" aria-checked="false" data-region="asia">Азия</button>
+          <span class="field-label" id="ab-dir-label">Направление обучения</span>
+          <div class="cluster-row" id="ab-dir-row" role="radiogroup" aria-labelledby="ab-dir-label">
+            <button type="button" class="cluster-btn" role="radio" aria-checked="true" data-dir="1">1<small>IT, техника</small></button>
+            <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-dir="2">2<small>Экономика</small></button>
+            <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-dir="3">3<small>Медицина</small></button>
+            <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-dir="4">4<small>Право, гум.</small></button>
+            <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-dir="5">5<small>Естеств. науки</small></button>
           </div>
+          <p class="cluster-subjects" id="ab-dir-caption">01 · IT, инженерия и техника</p>
         </div>
 
-        <div class="field-pair">
-          <div class="field-group">
-            <label for="ab-ielts" class="field-label">Язык · мой IELTS</label>
-            <select id="ab-ielts" class="field">
-              <option value="">Нет сертификата / любой</option>
-              <option value="5.5">IELTS 5.5</option>
-              <option value="6">IELTS 6.0</option>
-              <option value="6.5">IELTS 6.5</option>
-              <option value="7">IELTS 7.0</option>
-              <option value="7.5">IELTS 7.5+</option>
-            </select>
+        <!-- 3. Языковой сертификат (IELTS | TOEFL | Без сертификата + кнопки-цифры) -->
+        <div class="field-group">
+          <span class="field-label" id="ab-cert-label">Языковой сертификат</span>
+          <div class="mode-switch cert-type-switch" id="ab-cert-tabs" role="radiogroup" aria-labelledby="ab-cert-label">
+            <button type="button" class="mode-btn" role="radio" aria-checked="true" data-cert="IELTS">IELTS</button>
+            <button type="button" class="mode-btn" role="radio" aria-checked="false" data-cert="TOEFL">TOEFL</button>
+            <button type="button" class="mode-btn" role="radio" aria-checked="false" data-cert="NONE">Без сертификата</button>
           </div>
-          <div class="field-group">
-            <label for="ab-direction" class="field-label">Направление</label>
-            <select id="ab-direction" class="field">
-              <option value="1">IT и инженерия</option>
-              <option value="2">Экономика и бизнес</option>
-              <option value="3">Языки и искусство</option>
-              <option value="4">Право и общество</option>
-              <option value="5">Медицина и биология</option>
-            </select>
+
+          <!-- Кнопки-цифры IELTS -->
+          <div class="score-pill-row" id="ab-ielts-pills" role="radiogroup" aria-label="Балл IELTS">
+            <button type="button" class="score-pill" role="radio" aria-checked="false" data-ielts="5.5">5.5</button>
+            <button type="button" class="score-pill" role="radio" aria-checked="false" data-ielts="6.0">6.0</button>
+            <button type="button" class="score-pill" role="radio" aria-checked="true" data-ielts="6.5">6.5</button>
+            <button type="button" class="score-pill" role="radio" aria-checked="false" data-ielts="7.0">7.0</button>
+            <button type="button" class="score-pill" role="radio" aria-checked="false" data-ielts="7.5">7.5+</button>
           </div>
+
+          <!-- Кнопки-цифры TOEFL -->
+          <div class="score-pill-row" id="ab-toefl-pills" role="radiogroup" aria-label="Балл TOEFL iBT" hidden>
+            <button type="button" class="score-pill" role="radio" aria-checked="false" data-toefl="60">60+</button>
+            <button type="button" class="score-pill" role="radio" aria-checked="false" data-toefl="80">80+</button>
+            <button type="button" class="score-pill" role="radio" aria-checked="true" data-toefl="90">90+</button>
+            <button type="button" class="score-pill" role="radio" aria-checked="false" data-toefl="100">100+</button>
+            <button type="button" class="score-pill" role="radio" aria-checked="false" data-toefl="110">110+</button>
+          </div>
+
+          <!-- Подсказка для режима «Без сертификата» -->
+          <p class="nocert-banner" id="ab-nocert-banner" hidden>
+            Показываем вузы с языковыми курсами (Foundation), обучением на русском языке или внутренним экзаменом без сертификата.
+          </p>
+        </div>
+
+        <!-- 4. Страна / Регион + быстрый поиск -->
+        <div class="field-group">
+          <span class="field-label" id="region-label">Страна / Регион</span>
+          <div class="pill-row" id="region-row" role="radiogroup" aria-labelledby="region-label">
+            <button type="button" class="pill" role="radio" aria-checked="true" data-region="">Все страны</button>
+            <button type="button" class="pill" role="radio" aria-checked="false" data-region="us_ca">США и Канада</button>
+            <button type="button" class="pill" role="radio" aria-checked="false" data-region="eu">Европа</button>
+            <button type="button" class="pill" role="radio" aria-checked="false" data-region="cis">Россия и СНГ</button>
+            <button type="button" class="pill" role="radio" aria-checked="false" data-region="asia">Китай и Азия</button>
+          </div>
+          <input type="search" id="ab-search" class="field" autocomplete="off"
+                 aria-label="Быстрый поиск по названию зарубежного вуза или города"
+                 placeholder="Быстрый поиск: MIT, Oxford, МГУ, ВШЭ, Пекин, Сеул…">
         </div>
       </div>
 
@@ -295,6 +323,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=16" defer></script>
+<script src="/app.js?v=17" defer></script>
 </body>
 </html>
