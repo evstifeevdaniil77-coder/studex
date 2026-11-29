@@ -1,44 +1,32 @@
 /* =========================================================================
-   Studex — Строгий минималистичный интерфейс (Linear / Stripe aesthetic)
-   Тонкие архитектурные границы 1px solid #E2E8F0, лёгкая тень,
-   акценты: графитовый #18181B и глубокий изумрудный #0F766E.
+   Studex — Apple Liquid Glass (практичный минимализм)
+   Светлый фон, два мягких цветных акцента, стеклянные панели с кромкой.
    ========================================================================= */
 
 :root {
   color-scheme: light;
 
-  --bg: #FFFFFF;
-  --section-bg: #F8FAFC;
+  --bg: #F4F7FA;
   --ink: #0F172A;
   --ink-2: #475569;
   --muted: #64748B;
 
-  --border: #E2E8F0;
-  --border-strong: #CBD5E1;
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-blur: blur(20px) saturate(180%);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.9);
+  --glass-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), 0 12px 32px rgba(15, 23, 42, 0.06);
+  --radius: 20px;
 
-  --primary: #18181B;
-  --emerald: #0F766E;
-  --emerald-bg: #F0FDFA;
-  --emerald-border: #99F6E4;
-
-  --contract-ink: #334155;
-  --contract-bg: #F1F5F9;
-
-  --grant-ink: #0F766E;
-  --grant-bg: #F0FDFA;
-
+  --budget: #059669;
+  --contract: #2563EB;
+  --grant: #7C3AED;
   --danger: #DC2626;
   --amber: #D97706;
-
-  --radius-btn: 10px;
-  --radius-card: 12px;
 
   --target-size: 24px;
   --dock-h: 64px;
 
-  --font: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
 }
 
 @media (pointer: coarse) {
@@ -59,7 +47,6 @@ body {
   line-height: 1.45;
   color: var(--ink);
   background-color: var(--bg);
-  font-variant-numeric: tabular-nums;
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
@@ -76,21 +63,67 @@ button { cursor: pointer; }
 }
 
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--contract);
   outline-offset: 2px;
+}
+
+/* ===================== ЦВЕТНЫЕ СВЕТОВЫЕ АКЦЕНТЫ ЗА СТЕКЛОМ ===================== */
+.bg-light {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bg-glow {
+  position: absolute;
+  width: 62vmax;
+  height: 62vmax;
+  border-radius: 50%;
+  filter: blur(60px);
+}
+
+.bg-glow-mint {
+  top: -22vmax;
+  left: -20vmax;
+  background: radial-gradient(circle, #A7F3D0 0%, rgba(167, 243, 208, 0.45) 45%, rgba(167, 243, 208, 0) 70%);
+}
+
+.bg-glow-sky {
+  bottom: -24vmax;
+  right: -20vmax;
+  background: radial-gradient(circle, #BAE6FD 0%, rgba(186, 230, 253, 0.5) 45%, rgba(186, 230, 253, 0) 70%);
+}
+
+/* ===================== ЧИСТОЕ ЖИДКОЕ СТЕКЛО ===================== */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius);
+}
+
+/* Если backdrop-filter не поддерживается — делаем стекло плотнее ради читаемости */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .uni-card, .glass-dialog { background: rgba(255, 255, 255, 0.94); }
 }
 
 /* ===================== КАРКАС ===================== */
 .app-shell {
+  position: relative;
+  z-index: 1;
   max-width: 1040px;
   margin: 0 auto;
-  padding: max(12px, env(safe-area-inset-top, 0px)) 16px calc(96px + env(safe-area-inset-bottom, 0px));
+  padding: max(12px, env(safe-area-inset-top, 0px)) 16px calc(100px + env(safe-area-inset-bottom, 0px));
 }
 
 .screen {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 /* ===================== ШАПКА ===================== */
@@ -102,20 +135,14 @@ button { cursor: pointer; }
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
-  margin-bottom: 16px;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-sm);
+  padding: 8px 8px 8px 12px;
+  margin-bottom: 14px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   border: 0;
   background: transparent;
   padding: 0 4px;
@@ -127,27 +154,25 @@ button { cursor: pointer; }
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: var(--primary);
   color: #FFFFFF;
-  box-shadow: var(--shadow-sm);
+  background: #0F766E;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 4px 10px rgba(15, 118, 110, 0.22);
   flex-shrink: 0;
 }
 
 .brand-name {
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: var(--ink);
 }
 
 .mode-switch {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px;
+  gap: 3px;
   padding: 3px;
-  border-radius: var(--radius-btn);
-  background: var(--section-bg);
-  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.05);
 }
 
 .app-header .mode-switch {
@@ -155,56 +180,47 @@ button { cursor: pointer; }
 }
 
 .mode-btn {
-  border: 1px solid transparent;
-  border-radius: 8px;
-  padding: 6px 13px;
+  border: 0;
+  border-radius: 11px;
+  padding: 6px 12px;
   background: transparent;
   font-size: 13px;
   font-weight: 600;
   color: var(--ink-2);
   white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-
-.mode-btn:hover {
-  color: var(--ink);
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 .mode-btn[aria-selected="true"],
 .mode-btn[aria-checked="true"] {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #FFFFFF;
-  box-shadow: var(--shadow-sm);
+  background: #FFFFFF;
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
 
 .icon-btn {
+  position: relative;
   display: inline-grid;
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: var(--radius-btn);
-  border: 1px solid var(--border);
-  background: #FFFFFF;
-  box-shadow: var(--shadow-sm);
-  color: var(--ink-2);
-  font-weight: 600;
-  flex-shrink: 0;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.icon-btn:hover {
-  border-color: var(--border-strong);
+  border-radius: 12px;
+  border: var(--glass-border);
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1);
   color: var(--ink);
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .icon-btn[aria-expanded="true"] {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--ink);
   color: #FFFFFF;
 }
 
-.search-row { flex-basis: 100%; }
+.search-row {
+  flex-basis: 100%;
+}
 
 @media (max-width: 560px) {
   .app-header .mode-switch {
@@ -219,35 +235,34 @@ button { cursor: pointer; }
 /* ===================== ПОЛЯ ВВОДА ===================== */
 .field {
   width: 100%;
-  min-block-size: 42px;
-  padding: 0 13px;
-  border-radius: var(--radius-btn);
-  border: 1px solid var(--border);
-  background: #FFFFFF;
-  box-shadow: var(--shadow-sm);
+  min-block-size: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
   color: var(--ink);
-  font-size: 14px;
-  font-weight: 500;
-  transition: border-color 0.15s ease;
+  font-size: 15px;
 }
 
 .field:focus-visible {
-  outline: none;
-  border-color: var(--primary);
+  outline: 2px solid var(--contract);
+  outline-offset: 0;
+  background: #FFFFFF;
 }
 
 .field-label {
   display: block;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--ink);
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
 }
 
 .field-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   min-inline-size: 0;
 }
 
@@ -257,29 +272,25 @@ button { cursor: pointer; }
   gap: 12px;
 }
 
-/* ===================== ПАНЕЛЬ ФИЛЬТРОВ ===================== */
+/* ===================== ГЛАВНЫЙ СТЕКЛЯННЫЙ ПУЛЬТ ===================== */
 .control-panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   padding: 18px;
-  background: var(--section-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
 }
 
 .panel-title {
   margin: 0;
   font-size: 20px;
   font-weight: 800;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 
 .panel-sub {
   margin: 0;
   font-size: 14px;
-  font-weight: 500;
   color: var(--ink-2);
 }
 
@@ -288,37 +299,6 @@ button { cursor: pointer; }
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-}
-
-.step-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-  background: #FFFFFF;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-sm);
-}
-
-.step-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.step-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: #F1F5F9;
-  border: 1px solid var(--border);
-  color: var(--ink-2);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .score-block {
@@ -330,17 +310,17 @@ button { cursor: pointer; }
 .score-row {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
 }
 
 .score-input {
   width: 4.2ch;
   min-inline-size: 0;
   border: 0;
-  border-bottom: 2px solid var(--border);
+  border-bottom: 2px solid rgba(15, 23, 42, 0.12);
   background: transparent;
   padding: 0;
-  font-size: 40px;
+  font-size: 44px;
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -354,7 +334,7 @@ button { cursor: pointer; }
 
 .score-input:focus-visible {
   outline: none;
-  border-bottom-color: var(--primary);
+  border-bottom-color: var(--contract);
 }
 
 .score-output {
@@ -363,7 +343,7 @@ button { cursor: pointer; }
 }
 
 .score-max {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -373,7 +353,7 @@ button { cursor: pointer; }
   height: 28px;
   margin: 0;
   background: transparent;
-  accent-color: var(--primary);
+  accent-color: var(--budget);
   cursor: pointer;
 }
 
@@ -385,11 +365,10 @@ button { cursor: pointer; }
   color: var(--muted);
 }
 
-/* ===================== КНОПКИ КЛАСТЕРОВ / НАПРАВЛЕНИЙ (1–5) ===================== */
 .cluster-row {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  gap: 6px;
 }
 
 .cluster-btn {
@@ -397,117 +376,38 @@ button { cursor: pointer; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-block-size: 78px;
-  padding: 10px 6px;
-  border-radius: var(--radius-btn);
-  border: 1px solid var(--border);
-  background: #FFFFFF;
-  box-shadow: var(--shadow-sm);
-  color: var(--ink);
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.cluster-btn:hover {
-  border-color: var(--border-strong);
-  background: var(--section-bg);
-}
-
-.cluster-geo {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  background: transparent;
-  color: #64748B;
-  transition: color 0.15s ease;
-}
-
-.cluster-num {
-  font-size: 16px;
+  gap: 2px;
+  min-block-size: 56px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1);
+  font-size: 18px;
   font-weight: 800;
-  line-height: 1;
+  color: var(--ink);
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 .cluster-btn small {
   font-size: 11px;
   font-weight: 600;
   line-height: 1.15;
-  color: var(--muted);
+  color: var(--ink-2);
   text-align: center;
 }
 
 .cluster-btn[aria-checked="true"] {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--ink);
   color: #FFFFFF;
+  border-color: var(--ink);
 }
-
-.cluster-btn[aria-checked="true"] .cluster-geo,
-.cluster-btn[aria-checked="true"] small {
-  color: #FFFFFF;
-}
+.cluster-btn[aria-checked="true"] small { color: rgba(255, 255, 255, 0.82); }
 
 .cluster-subjects {
   margin: 0;
-  padding: 9px 12px;
-  border-radius: var(--radius-btn);
-  background: var(--section-bg);
-  border: 1px solid var(--border);
   font-size: 13px;
-  font-weight: 500;
   color: var(--ink-2);
-}
-
-/* ===================== КНОПКИ IELTS / TOEFL И ЧИПСЫ РЕГИОНОВ ===================== */
-.cert-type-switch {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.score-pill-row {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
-}
-
-.score-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: 42px;
-  padding: 0 8px;
-  border-radius: var(--radius-btn);
-  border: 1px solid var(--border);
-  background: #FFFFFF;
-  box-shadow: var(--shadow-sm);
-  font-size: 15px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.score-pill:hover {
-  border-color: var(--border-strong);
-  background: var(--section-bg);
-}
-
-.score-pill[aria-checked="true"] {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #FFFFFF;
-}
-
-.nocert-banner {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-btn);
-  border: 1px solid var(--emerald-border);
-  background: var(--emerald-bg);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--emerald);
 }
 
 .pill-row {
@@ -517,36 +417,80 @@ button { cursor: pointer; }
 }
 
 .pill {
-  padding: 7px 13px;
-  border-radius: var(--radius-btn);
-  border: 1px solid var(--border);
-  background: #FFFFFF;
-  box-shadow: var(--shadow-sm);
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1);
   font-size: 13px;
   font-weight: 600;
   color: var(--ink-2);
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.pill:hover {
-  border-color: var(--border-strong);
-  color: var(--ink);
 }
 
 .pill[aria-checked="true"] {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--ink);
+  border-color: var(--ink);
   color: #FFFFFF;
 }
 
-/* ===================== СЕТКА КАРТОЧЕК ВУЗОВ ===================== */
+/* Переключатель IELTS | TOEFL | Без сертификата и тактильные кнопки-цифры */
+.cert-type-switch {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.score-pill-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.score-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 46px;
+  padding: 0 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1);
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.score-pill:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.score-pill[aria-checked="true"] {
+  background: var(--budget);
+  border-color: var(--budget);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+}
+
+.nocert-banner {
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(5, 150, 105, 0.28);
+  background: rgba(5, 150, 105, 0.08);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--budget);
+}
+
+/* ===================== СЕТКА КАРТОЧЕК (1 / 2 колонки) ===================== */
 .results-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 0 2px;
+  padding: 0 4px;
 }
 
 .results-count {
@@ -592,57 +536,37 @@ button { cursor: pointer; }
   grid-template-rows: auto 1fr auto;
   gap: 10px;
   padding: 16px;
-  background: #FFFFFF;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius);
+  transition: box-shadow 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
 }
 
 .uni-card:has(.card-link:hover) {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-md);
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), 0 16px 36px rgba(15, 23, 42, 0.1);
 }
 
 .uni-card:has(.card-link:focus-visible) {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--contract);
   outline-offset: 2px;
 }
 
-/* 1) Верхняя строка: строгая монограмма вуза + вуз/город + статус */
+/* 1) Верхняя строка: бейдж вуза + статус */
 .uni-card > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-}
-
-.uni-brand-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-inline-size: 0;
-}
-
-.uni-monogram {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  background: var(--section-bg);
-  border: 1px solid var(--border);
-  color: var(--ink);
+  gap: 8px;
 }
 
 .uni-tag {
   min-inline-size: 0;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink-2);
   white-space: nowrap;
   overflow: hidden;
@@ -651,23 +575,24 @@ button { cursor: pointer; }
 
 .status-chip {
   flex-shrink: 0;
-  padding: 3px 9px;
-  border-radius: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
-  border: 1px solid transparent;
+  border: 1px solid currentColor;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9);
 }
 
-.chip-budget   { color: var(--emerald);      background: var(--emerald-bg);  border-color: var(--emerald-border); }
-.chip-contract { color: var(--contract-ink); background: var(--contract-bg); border-color: var(--border); }
-.chip-grant    { color: var(--grant-ink);    background: var(--grant-bg);    border-color: var(--emerald-border); }
+.chip-budget   { color: var(--budget);   background: rgba(5, 150, 105, 0.1); }
+.chip-contract { color: var(--contract); background: rgba(37, 99, 235, 0.08); }
+.chip-grant    { color: var(--grant);    background: rgba(124, 58, 237, 0.09); }
 
-/* 2) Центр: крупное название специальности (17px, 700, не более 2 строк) */
+/* 2) Центр: название специальности (17px, 2 строки) */
 .uni-card h3 {
   margin: 0;
   font-size: 17px;
   font-weight: 700;
-  line-height: 1.32;
+  line-height: 1.3;
   color: var(--ink);
 }
 
@@ -688,33 +613,30 @@ button { cursor: pointer; }
 
 .card-link:focus-visible { outline: none; }
 
+/* Растянутая область клика по всей карточке */
 .card-link::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius);
 }
 
-/* 3) Снизу: цена + кнопка + В шпаргалку */
+/* 3) Низ: цена + кнопка */
 .uni-card > footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-top: 6px;
-  border-top: 1px solid #F1F5F9;
 }
 
 .price {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
-.price.is-free {
-  color: var(--emerald);
-}
+.price.is-free { color: var(--budget); }
 
 .uni-card :is(button:not(.card-link), a) {
   position: relative;
@@ -723,81 +645,71 @@ button { cursor: pointer; }
 
 .btn-add {
   flex-shrink: 0;
-  min-block-size: 36px;
-  padding: 0 13px;
-  border-radius: var(--radius-btn);
-  border: 1px solid var(--border);
-  background: #FFFFFF;
-  box-shadow: var(--shadow-sm);
+  min-block-size: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: var(--glass-border);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), 0 2px 8px rgba(15, 23, 42, 0.06);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink);
   white-space: nowrap;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-.btn-add:hover {
-  border-color: var(--primary);
-  background: var(--section-bg);
-}
+.btn-add:hover { background: #FFFFFF; }
 
 .btn-add.is-in {
-  background: var(--emerald);
-  border-color: var(--emerald);
+  background: var(--budget);
+  border-color: var(--budget);
   color: #FFFFFF;
 }
 
 .empty-card {
-  padding: 20px;
+  padding: 18px;
   font-size: 14px;
-  font-weight: 500;
   color: var(--ink-2);
 }
 
-/* ===================== КНОПКИ ДЕЙСТВИЙ ===================== */
+/* ===================== КНОПКИ ===================== */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-block-size: 46px;
-  padding: 0 18px;
-  border: 1px solid var(--primary);
-  border-radius: var(--radius-btn);
-  background: var(--primary);
-  box-shadow: var(--shadow-sm);
+  min-block-size: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ink);
   color: #FFFFFF;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   text-decoration: none;
-  transition: opacity 0.15s ease;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
 }
 
-.btn-primary:hover { opacity: 0.92; }
 .btn-primary:disabled { opacity: 0.6; cursor: wait; }
 
 .btn-glass {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 42px;
-  padding: 0 15px;
-  border-radius: var(--radius-btn);
-  border: 1px solid var(--border);
-  background: #FFFFFF;
-  box-shadow: var(--shadow-sm);
-  font-size: 13px;
-  font-weight: 600;
+  min-block-size: 44px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+  font-size: 14px;
+  font-weight: 700;
   color: var(--ink);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.btn-glass:hover {
-  border-color: var(--border-strong);
-  background: var(--section-bg);
-}
-
-.btn-small { min-block-size: 34px; font-size: 12px; padding: 0 11px; }
+.btn-small { min-block-size: 36px; font-size: 13px; padding: 0 12px; }
 .btn-wide { width: 100%; }
 
 /* ===================== БЛАНК ПОСТУПЛЕНИЯ ===================== */
@@ -817,13 +729,13 @@ button { cursor: pointer; }
 
 .strip-12 .seg {
   height: 8px;
-  border-radius: 4px;
-  background: var(--border);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
 }
-.strip-12 .seg.is-pass    { background: var(--emerald); }
+.strip-12 .seg.is-pass    { background: var(--budget); }
 .strip-12 .seg.is-risk    { background: var(--amber); }
 .strip-12 .seg.is-low     { background: var(--danger); }
-.strip-12 .seg.is-pending { background: var(--primary); }
+.strip-12 .seg.is-pending { background: var(--contract); }
 
 .sheet-rows {
   list-style: none;
@@ -839,22 +751,25 @@ button { cursor: pointer; }
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: var(--radius-card);
-  background: #FFFFFF;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
+  border-radius: 16px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
 }
 
 .sheet-row.is-empty {
-  background: var(--section-bg);
+  background: rgba(255, 255, 255, 0.4);
   border-style: dashed;
+  border-color: rgba(15, 23, 42, 0.12);
   box-shadow: none;
 }
 
 .sheet-num {
   font-size: 13px;
   font-weight: 800;
-  color: var(--emerald);
+  color: var(--budget);
   font-variant-numeric: tabular-nums;
 }
 
@@ -871,7 +786,7 @@ button { cursor: pointer; }
 }
 
 .sheet-prog { font-size: 14px; font-weight: 700; color: var(--ink); }
-.sheet-sub  { font-size: 12px; font-weight: 500; color: var(--ink-2); }
+.sheet-sub  { font-size: 12px; color: var(--ink-2); }
 
 .sheet-add-btn {
   flex: 1;
@@ -884,11 +799,11 @@ button { cursor: pointer; }
 }
 
 .sheet-del-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: #FFFFFF;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 0;
+  background: rgba(15, 23, 42, 0.06);
   color: var(--ink-2);
   font-weight: 700;
 }
@@ -900,40 +815,28 @@ button { cursor: pointer; }
 .status-msg,
 .bot-handoff {
   padding: 12px 14px;
-  border-radius: var(--radius-btn);
-  border: 1px solid var(--emerald-border);
-  font-size: 13px;
+  border-radius: 14px;
+  font-size: 14px;
   font-weight: 600;
-  background: var(--emerald-bg);
-  color: var(--emerald);
+  background: rgba(5, 150, 105, 0.1);
+  color: var(--budget);
 }
-.status-msg.is-err {
-  background: #FEF2F2;
-  border-color: #FECACA;
-  color: #B91C1C;
-}
+.status-msg.is-err { background: rgba(220, 38, 38, 0.08); color: #B91C1C; }
 .bot-handoff p { margin: 0 0 10px; color: var(--ink); }
 
-/* ===================== НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ ===================== */
+/* ===================== НИЖНИЙ СТЕКЛЯННЫЙ ДОК ===================== */
 .dock {
   position: fixed;
   z-index: 30;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-top: 1px solid var(--border);
-  padding: 8px 16px max(10px, env(safe-area-inset-bottom, 0px));
-}
-
-.dock-inner {
-  max-width: 640px;
-  margin: 0 auto;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(520px, calc(100% - 24px));
+  min-block-size: var(--dock-h);
   display: grid;
-  grid-template-columns: 1fr 1fr 1.2fr;
-  gap: 8px;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  gap: 4px;
+  padding: 6px;
 }
 
 .dock-tab {
@@ -943,36 +846,30 @@ button { cursor: pointer; }
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-block-size: 44px;
-  padding: 0 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-btn);
-  background: #FFFFFF;
-  box-shadow: var(--shadow-sm);
+  min-block-size: 50px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink-2);
   white-space: nowrap;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.dock-tab:hover {
-  border-color: var(--border-strong);
-  color: var(--ink);
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 .dock-tab.is-active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ink);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
 .dock-meter {
   display: block;
-  width: 64%;
-  height: 3px;
+  width: 70%;
+  height: 4px;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.1);
   overflow: hidden;
 }
 
@@ -981,43 +878,41 @@ button { cursor: pointer; }
   height: 100%;
   width: 0%;
   border-radius: inherit;
-  background: var(--emerald);
+  background: var(--budget);
   transition: width 0.25s ease;
 }
 
-.dock-tab.is-active .dock-meter-fill {
-  background: #2DD4BF;
-}
-
-/* ===================== МОДАЛЬНЫЕ ОКНА ===================== */
+/* ===================== СТЕКЛЯННЫЕ МОДАЛЬНЫЕ ОКНА ===================== */
 dialog.glass-dialog {
   width: min(560px, calc(100vw - 24px));
   max-height: 86dvh;
   margin: auto;
   padding: 20px;
-  border-radius: var(--radius-card);
-  border: 1px solid var(--border);
-  background: #FFFFFF;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16);
+  border-radius: 24px;
+  border: var(--glass-border);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), 0 30px 70px rgba(15, 23, 42, 0.18);
   color: var(--ink);
   overflow-y: auto;
   overscroll-behavior: contain;
 
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.2s;
+  transition-duration: 0.24s;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   transition-behavior: allow-discrete;
 
   @media (prefers-reduced-motion: no-preference) {
-    transform: translateY(10px) scale(0.99);
+    transform: translateY(14px) scale(0.98);
   }
 }
 
 dialog.glass-dialog::backdrop {
   background-color: rgba(15, 23, 42, 0);
   transition-property: background-color, display, overlay;
-  transition-duration: 0.2s;
+  transition-duration: 0.24s;
   transition-timing-function: ease-out;
   transition-behavior: allow-discrete;
 }
@@ -1033,12 +928,12 @@ dialog.glass-dialog::backdrop {
     transform: translateY(0) scale(1);
 
     @starting-style {
-      transform: translateY(10px) scale(0.99);
+      transform: translateY(14px) scale(0.98);
     }
   }
 
   &::backdrop {
-    background-color: rgba(15, 23, 42, 0.4);
+    background-color: rgba(15, 23, 42, 0.32);
 
     @starting-style {
       background-color: rgba(15, 23, 42, 0);
@@ -1061,18 +956,18 @@ dialog.glass-dialog::backdrop {
   margin-bottom: 8px;
 }
 
-.dialog-title { margin: 0; font-size: 18px; font-weight: 800; }
+.dialog-title { margin: 0; font-size: 19px; font-weight: 800; }
 
 .ud-kicker {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.05em;
-  color: var(--emerald);
+  color: var(--budget);
 }
 
 .ud-title {
   margin: 0 0 4px;
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 800;
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -1088,16 +983,17 @@ dialog.glass-dialog::backdrop {
 .ud-body { display: flex; flex-direction: column; gap: 10px; }
 
 .ud-section {
-  padding: 13px 15px;
-  border-radius: var(--radius-card);
-  background: var(--section-bg);
-  border: 1px solid var(--border);
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: var(--glass-border);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1);
 }
 
 .ud-sec-title {
   margin-bottom: 6px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted);
@@ -1113,27 +1009,26 @@ dialog.glass-dialog::backdrop {
   align-items: center;
   min-block-size: 36px;
   padding: 0 12px;
-  border-radius: var(--radius-btn);
+  border-radius: 12px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   color: var(--ink);
   background: #FFFFFF;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(15, 23, 42, 0.1);
 }
 
 .ud-link-btn.is-official {
-  color: var(--emerald);
-  border-color: var(--emerald-border);
-  background: var(--emerald-bg);
+  color: var(--budget);
+  border-color: rgba(5, 150, 105, 0.35);
+  background: rgba(5, 150, 105, 0.08);
 }
 
 .ud-foot { display: flex; gap: 10px; margin-top: 16px; }
 .ud-foot > button { flex: 1; }
 
 .dialog-fields { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
-.dialog-target { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--emerald); }
+.dialog-target { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--budget); }
 .field-err { margin: 2px 0 0; font-size: 12px; font-weight: 600; color: var(--danger); }
 
 .hp {
