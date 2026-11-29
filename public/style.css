@@ -1,32 +1,37 @@
 /* =========================================================================
-   Studex — Apple Liquid Glass (практичный минимализм)
-   Светлый фон, два мягких цветных акцента, стеклянные панели с кромкой.
+   Studex — Финальная авторская дизайн-система
+   1) Типографика: Fraunces (заголовки и названия вузов) + Manrope (UI и цифры).
+   2) Холст: тёплый кремово-песочный #F7F5F0 с янтарной (#F59E0B) и бирюзовой (#0D9488)
+      преломляющими формами за главным пультом.
+   3) Иерархия: Liquid Glass ТОЛЬКО на шапке, главном пульте и кнопке экспорта;
+      карточки вузов, плитки профилей, квадраты IELTS и теги регионов — плотные #FFFFFF.
    ========================================================================= */
 
 :root {
   color-scheme: light;
 
-  --bg: #F4F7FA;
+  --bg: #F7F5F0;
+  --surface: #FFFFFF;
   --ink: #0F172A;
   --ink-2: #475569;
   --muted: #64748B;
 
-  --glass-bg: rgba(255, 255, 255, 0.68);
-  --glass-blur: blur(20px) saturate(180%);
-  --glass-border: 1px solid rgba(255, 255, 255, 0.9);
-  --glass-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), 0 12px 32px rgba(15, 23, 42, 0.06);
-  --radius: 20px;
+  --solid-border: #E2E8F0;
+  --solid-border-hover: #CBD5E1;
+
+  --teal: #0D9488;
+  --teal-deep: #0F766E;
+  --amber: #F59E0B;
 
   --budget: #059669;
-  --contract: #2563EB;
+  --contract: #1D4ED8;
   --grant: #7C3AED;
   --danger: #DC2626;
-  --amber: #D97706;
 
   --target-size: 24px;
-  --dock-h: 64px;
 
-  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 @media (pointer: coarse) {
@@ -35,23 +40,23 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html {
-  scroll-padding-bottom: calc(var(--dock-h) + 32px + env(safe-area-inset-bottom, 0px));
-}
-
 body {
   margin: 0;
   min-height: 100dvh;
-  font-family: var(--font);
+  font-family: var(--font-ui);
   font-size: 15px;
   line-height: 1.45;
   color: var(--ink);
   background-color: var(--bg);
+  font-variant-numeric: tabular-nums;
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 { text-wrap: balance; }
+h1, h2, h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
 p, li { text-wrap: pretty; }
 
 button, input, select { font: inherit; color: inherit; }
@@ -63,11 +68,11 @@ button { cursor: pointer; }
 }
 
 :focus-visible {
-  outline: 2px solid var(--contract);
+  outline: 2px solid var(--teal-deep);
   outline-offset: 2px;
 }
 
-/* ===================== ЦВЕТНЫЕ СВЕТОВЫЕ АКЦЕНТЫ ЗА СТЕКЛОМ ===================== */
+/* ===================== КОНТРАСТНЫЕ ЦВЕТНЫЕ ФОРМЫ ЗА ГЛАВНОЙ КАРТОЧКОЙ ===================== */
 .bg-light {
   position: fixed;
   inset: 0;
@@ -78,74 +83,102 @@ button { cursor: pointer; }
 
 .bg-glow {
   position: absolute;
-  width: 62vmax;
-  height: 62vmax;
   border-radius: 50%;
   filter: blur(60px);
+  opacity: 0.22;
 }
 
-.bg-glow-mint {
-  top: -22vmax;
-  left: -20vmax;
-  background: radial-gradient(circle, #A7F3D0 0%, rgba(167, 243, 208, 0.45) 45%, rgba(167, 243, 208, 0) 70%);
+.bg-glow-amber {
+  width: 520px;
+  height: 520px;
+  top: -80px;
+  left: max(-100px, calc(50% - 540px));
+  background: radial-gradient(circle, #F59E0B 0%, rgba(245, 158, 11, 0.6) 48%, rgba(245, 158, 11, 0) 75%);
 }
 
-.bg-glow-sky {
-  bottom: -24vmax;
-  right: -20vmax;
-  background: radial-gradient(circle, #BAE6FD 0%, rgba(186, 230, 253, 0.5) 45%, rgba(186, 230, 253, 0) 70%);
+.bg-glow-teal {
+  width: 560px;
+  height: 560px;
+  top: 40px;
+  right: max(-120px, calc(50% - 560px));
+  background: radial-gradient(circle, #0D9488 0%, rgba(13, 148, 136, 0.6) 48%, rgba(13, 148, 136, 0) 75%);
 }
 
-/* ===================== ЧИСТОЕ ЖИДКОЕ СТЕКЛО ===================== */
-.glass {
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: var(--glass-border);
-  box-shadow: var(--glass-shadow);
-  border-radius: var(--radius);
+/* ===================== АКЦЕНТНОЕ ЖИДКОЕ СТЕКЛО (ТОЛЬКО 3 ГЛАВНЫХ ЭЛЕМЕНТА) ===================== */
+.liquid-glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-top: 1.5px solid #FFFFFF;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 1),
+    0 16px 36px rgba(15, 23, 42, 0.07);
+  border-radius: 20px;
 }
 
-/* Если backdrop-filter не поддерживается — делаем стекло плотнее ради читаемости */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass, .uni-card, .glass-dialog { background: rgba(255, 255, 255, 0.94); }
+  .liquid-glass, .glass-dialog { background: rgba(255, 255, 255, 0.95); }
 }
 
-/* ===================== КАРКАС ===================== */
+/* ===================== КАРКАС (БЕЗ ПЕРЕКРЫВАЮЩЕЙ НИЖНЕЙ ПАНЕЛИ) ===================== */
 .app-shell {
   position: relative;
   z-index: 1;
   max-width: 1040px;
   margin: 0 auto;
-  padding: max(12px, env(safe-area-inset-top, 0px)) 16px calc(100px + env(safe-area-inset-bottom, 0px));
+  padding: max(12px, env(safe-area-inset-top, 0px)) 16px calc(40px + env(safe-area-inset-bottom, 0px));
 }
 
 .screen {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
-/* ===================== ШАПКА ===================== */
+/* ===================== ВЕРХНЯЯ СТЕКЛЯННАЯ ШАПКА С ТАДЖИКСКИМ ОРНАМЕНТОМ ===================== */
 .app-header {
   position: sticky;
   top: 10px;
-  z-index: 20;
+  z-index: 25;
+  position: relative;
+  overflow: hidden;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
   gap: 10px;
-  padding: 8px 8px 8px 12px;
-  margin-bottom: 14px;
+  padding: 12px 14px 12px;
+  margin-bottom: 16px;
+}
+
+/* Тонкий геометрический орнамент-линия в стиле традиционной таджикской резьбы (opacity: 0.08) */
+.tajik-girih-band {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  opacity: 0.08;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' viewBox='0 0 24 10' fill='none'%3E%3Cpath d='M0 5L6 0L12 5L18 0L24 5L18 10L12 5L6 10L0 5Z' stroke='%230F172A' stroke-width='1.2'/%3E%3Ccircle cx='12' cy='5' r='1.3' fill='%230F172A'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 24px 10px;
+}
+
+.header-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   border: 0;
   background: transparent;
-  padding: 0 4px;
+  padding: 0;
+  text-align: left;
 }
 
 .brand-mark {
@@ -155,47 +188,81 @@ button { cursor: pointer; }
   height: 36px;
   border-radius: 10px;
   color: #FFFFFF;
-  background: #0F766E;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 4px 10px rgba(15, 118, 110, 0.22);
+  background: var(--teal-deep);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 4px 10px rgba(15, 118, 110, 0.22);
   flex-shrink: 0;
 }
 
+.brand-text-wrap {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
 .brand-name {
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
 
-.mode-switch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 14px;
-  background: rgba(15, 23, 42, 0.05);
-}
-
-.app-header .mode-switch {
-  margin-left: auto;
-}
-
-.mode-btn {
-  border: 0;
-  border-radius: 11px;
-  padding: 6px 12px;
-  background: transparent;
-  font-size: 13px;
+.brand-tag {
+  font-size: 11px;
   font-weight: 600;
   color: var(--ink-2);
-  white-space: nowrap;
-  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-.mode-btn[aria-selected="true"],
-.mode-btn[aria-checked="true"] {
+/* Вкладки навигации прямо в верхней стеклянной шапке */
+.top-nav-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.055);
+}
+
+.top-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-block-size: 38px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.top-nav-btn.is-active {
   background: #FFFFFF;
+  border-color: var(--solid-border);
   color: var(--ink);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.dock-meter {
+  display: block;
+  width: 66%;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.12);
+  overflow: hidden;
+}
+
+.dock-meter-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: var(--teal-deep);
+  transition: width 0.25s ease;
 }
 
 .icon-btn {
@@ -204,10 +271,9 @@ button { cursor: pointer; }
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 12px;
-  border: var(--glass-border);
-  background: rgba(255, 255, 255, 0.8);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1);
+  border-radius: 10px;
+  border: 1px solid var(--solid-border);
+  background: #FFFFFF;
   color: var(--ink);
   font-weight: 700;
   flex-shrink: 0;
@@ -215,54 +281,45 @@ button { cursor: pointer; }
 
 .icon-btn[aria-expanded="true"] {
   background: var(--ink);
+  border-color: var(--ink);
   color: #FFFFFF;
 }
 
 .search-row {
-  flex-basis: 100%;
+  width: 100%;
 }
 
-@media (max-width: 560px) {
-  .app-header .mode-switch {
-    order: 3;
-    flex-basis: 100%;
-    margin-left: 0;
-  }
-  #search-toggle { margin-left: auto; }
-  .search-row { order: 4; }
-}
-
-/* ===================== ПОЛЯ ВВОДА ===================== */
+/* ===================== ПОЛЯ ВВОДА (ПЛОТНЫЕ #FFFFFF) ===================== */
 .field {
   width: 100%;
   min-block-size: 44px;
   padding: 0 14px;
-  border-radius: 14px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+  border-radius: 10px;
+  border: 1px solid var(--solid-border);
+  background: #FFFFFF;
   color: var(--ink);
   font-size: 15px;
+  font-weight: 500;
 }
 
 .field:focus-visible {
-  outline: 2px solid var(--contract);
+  outline: 2px solid var(--teal-deep);
   outline-offset: 0;
-  background: #FFFFFF;
+  border-color: var(--teal-deep);
 }
 
 .field-label {
   display: block;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   color: var(--ink-2);
 }
 
 .field-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
   min-inline-size: 0;
 }
 
@@ -272,18 +329,27 @@ button { cursor: pointer; }
   gap: 12px;
 }
 
-/* ===================== ГЛАВНЫЙ СТЕКЛЯННЫЙ ПУЛЬТ ===================== */
+/* ===================== ГЛАВНЫЙ СТЕКЛЯННЫЙ ПУЛЬТ (LIQUID GLASS АКЦЕНТ) ===================== */
 .control-panel {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 18px;
+  padding: 20px;
+}
+
+.solid-panel {
+  padding: 16px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid var(--solid-border);
 }
 
 .panel-title {
   margin: 0;
-  font-size: 20px;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.2;
   letter-spacing: -0.02em;
   color: var(--ink);
 }
@@ -317,9 +383,10 @@ button { cursor: pointer; }
   width: 4.2ch;
   min-inline-size: 0;
   border: 0;
-  border-bottom: 2px solid rgba(15, 23, 42, 0.12);
+  border-bottom: 2px solid rgba(15, 23, 42, 0.16);
   background: transparent;
   padding: 0;
+  font-family: var(--font-ui);
   font-size: 44px;
   font-weight: 800;
   line-height: 1.05;
@@ -334,7 +401,7 @@ button { cursor: pointer; }
 
 .score-input:focus-visible {
   outline: none;
-  border-bottom-color: var(--contract);
+  border-bottom-color: var(--teal-deep);
 }
 
 .score-output {
@@ -353,7 +420,7 @@ button { cursor: pointer; }
   height: 28px;
   margin: 0;
   background: transparent;
-  accent-color: var(--budget);
+  accent-color: var(--teal-deep);
   cursor: pointer;
 }
 
@@ -365,10 +432,11 @@ button { cursor: pointer; }
   color: var(--muted);
 }
 
+/* ===================== ФОРМА 1: КРУПНЫЕ ПРЯМОУГОЛЬНЫЕ ПЛИТКИ ПРОФИЛЕЙ 1–5 (14px, ПЛОТНЫЕ #FFFFFF) ===================== */
 .cluster-row {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+  gap: 8px;
 }
 
 .cluster-btn {
@@ -376,17 +444,24 @@ button { cursor: pointer; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-block-size: 56px;
-  padding: 6px 4px;
+  gap: 3px;
+  min-block-size: 72px;
+  padding: 8px 4px;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.6);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1);
-  font-size: 18px;
-  font-weight: 800;
+  border: 1px solid var(--solid-border);
+  background: #FFFFFF;
   color: var(--ink);
-  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.tile-icon {
+  color: var(--muted);
+  transition: color 0.18s ease;
+}
+
+.tile-num {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.05;
 }
 
 .cluster-btn small {
@@ -399,43 +474,54 @@ button { cursor: pointer; }
 
 .cluster-btn[aria-checked="true"] {
   background: var(--ink);
-  color: #FFFFFF;
   border-color: var(--ink);
+  color: #FFFFFF;
 }
-.cluster-btn[aria-checked="true"] small { color: rgba(255, 255, 255, 0.82); }
+
+.cluster-btn[aria-checked="true"] .tile-icon,
+.cluster-btn[aria-checked="true"] small {
+  color: rgba(255, 255, 255, 0.88);
+}
 
 .cluster-subjects {
   margin: 0;
   font-size: 13px;
+  font-weight: 500;
   color: var(--ink-2);
 }
 
-.pill-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+/* ===================== ФОРМА 2: СЕГМЕНТИРОВАННЫЙ ПЕРЕКЛЮЧАТЕЛЬ И КВАДРАТНЫЕ КНОПКИ ОЦЕНОК (10px, ПЛОТНЫЕ #FFFFFF) ===================== */
+.segmented-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.06);
 }
 
-.pill {
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.6);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-2);
-}
-
-.pill[aria-checked="true"] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #FFFFFF;
-}
-
-/* Переключатель IELTS | TOEFL | Без сертификата и тактильные кнопки-цифры */
 .cert-type-switch {
   grid-template-columns: repeat(3, 1fr);
+}
+
+.seg-opt {
+  min-block-size: 36px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.seg-opt[aria-checked="true"],
+.seg-opt[aria-selected="true"] {
+  background: #FFFFFF;
+  border-color: var(--solid-border);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
 }
 
 .score-pill-row {
@@ -448,49 +534,69 @@ button { cursor: pointer; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 46px;
+  min-block-size: 44px;
   padding: 0 8px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.65);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1);
-  font-size: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--solid-border);
+  background: #FFFFFF;
+  font-size: 15px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
-  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
-}
-
-.score-pill:hover {
-  background: rgba(255, 255, 255, 0.9);
 }
 
 .score-pill[aria-checked="true"] {
-  background: var(--budget);
-  border-color: var(--budget);
+  background: var(--teal-deep);
+  border-color: var(--teal-deep);
   color: #FFFFFF;
-  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
 }
 
 .nocert-banner {
   margin: 0;
   padding: 11px 14px;
-  border-radius: 14px;
-  border: 1px solid rgba(5, 150, 105, 0.28);
-  background: rgba(5, 150, 105, 0.08);
+  border-radius: 10px;
+  border: 1px solid rgba(13, 148, 136, 0.3);
+  background: #FFFFFF;
   font-size: 13px;
   font-weight: 600;
-  color: var(--budget);
+  color: var(--teal-deep);
 }
 
-/* ===================== СЕТКА КАРТОЧЕК (1 / 2 колонки) ===================== */
+/* ===================== ФОРМА 3: ЛЕГКИЕ ТЕКСТОВЫЕ ТЕГИ РЕГИОНОВ (8px, ТОНКАЯ РАМКА, ПЛОТНЫЕ #FFFFFF) ===================== */
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  min-block-size: 34px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--solid-border);
+  border-bottom: 2px solid var(--solid-border);
+  background: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.pill[aria-checked="true"] {
+  background: #FFFFFF;
+  border-color: var(--ink);
+  border-bottom: 2px solid var(--teal-deep);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+/* ===================== ПЛОТНЫЕ НЕПРОЗРАЧНЫЕ КАРТОЧКИ ВУЗОВ (#FFFFFF + 1px solid #E2E8F0) ===================== */
 .results-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 0 4px;
+  padding: 0 2px;
 }
 
 .results-count {
@@ -536,22 +642,14 @@ button { cursor: pointer; }
   grid-template-rows: auto 1fr auto;
   gap: 10px;
   padding: 16px;
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: var(--glass-border);
-  box-shadow: var(--glass-shadow);
-  border-radius: var(--radius);
-  transition: box-shadow 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
-}
-
-.uni-card:has(.card-link:hover) {
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), 0 16px 36px rgba(15, 23, 42, 0.1);
+  background: #FFFFFF;
+  border: 1px solid var(--solid-border);
+  border-radius: 16px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
 }
 
 .uni-card:has(.card-link:focus-visible) {
-  outline: 2px solid var(--contract);
+  outline: 2px solid var(--teal-deep);
   outline-offset: 2px;
 }
 
@@ -575,24 +673,25 @@ button { cursor: pointer; }
 
 .status-chip {
   flex-shrink: 0;
-  padding: 3px 10px;
-  border-radius: 999px;
+  padding: 3px 9px;
+  border-radius: 7px;
   font-size: 12px;
   font-weight: 700;
   border: 1px solid currentColor;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9);
 }
 
-.chip-budget   { color: var(--budget);   background: rgba(5, 150, 105, 0.1); }
-.chip-contract { color: var(--contract); background: rgba(37, 99, 235, 0.08); }
-.chip-grant    { color: var(--grant);    background: rgba(124, 58, 237, 0.09); }
+.chip-budget   { color: var(--budget);   background: #ECFDF5; }
+.chip-contract { color: var(--contract); background: #EFF6FF; }
+.chip-grant    { color: var(--grant);    background: #F5F3FF; }
 
-/* 2) Центр: название специальности (17px, 2 строки) */
+/* 2) Центр: название вуза/специальности шрифтом Fraunces (17.5px, 2 строки) */
 .uni-card h3 {
   margin: 0;
-  font-size: 17px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 17.5px;
+  font-weight: 600;
   line-height: 1.3;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 
@@ -613,12 +712,11 @@ button { cursor: pointer; }
 
 .card-link:focus-visible { outline: none; }
 
-/* Растянутая область клика по всей карточке */
 .card-link::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: var(--radius);
+  border-radius: 16px;
 }
 
 /* 3) Низ: цена + кнопка */
@@ -627,11 +725,13 @@ button { cursor: pointer; }
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid #F1F5F9;
 }
 
 .price {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -646,64 +746,81 @@ button { cursor: pointer; }
 .btn-add {
   flex-shrink: 0;
   min-block-size: 38px;
-  padding: 0 14px;
-  border-radius: 12px;
-  border: var(--glass-border);
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), 0 2px 8px rgba(15, 23, 42, 0.06);
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--solid-border);
+  background: #FFFFFF;
   font-size: 13px;
   font-weight: 700;
   color: var(--ink);
   white-space: nowrap;
-  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-.btn-add:hover { background: #FFFFFF; }
-
 .btn-add.is-in {
-  background: var(--budget);
-  border-color: var(--budget);
+  background: var(--teal-deep);
+  border-color: var(--teal-deep);
   color: #FFFFFF;
 }
 
 .empty-card {
   padding: 18px;
+  font-family: var(--font-ui);
   font-size: 14px;
   color: var(--ink-2);
 }
 
-/* ===================== КНОПКИ ===================== */
+/* ===================== КНОПКИ (3-Й АКЦЕНТ LIQUID GLASS + ПЛОТНЫЕ КНОПКИ) ===================== */
+.btn-export-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-block-size: 50px;
+  padding: 0 20px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(15, 118, 110, 0.92), rgba(13, 148, 136, 0.86));
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-top: 1.5px solid #FFFFFF;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.65),
+    0 14px 28px rgba(15, 118, 110, 0.25);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.btn-export-glass:disabled { opacity: 0.6; cursor: wait; }
+
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-block-size: 48px;
+  min-block-size: 46px;
   padding: 0 20px;
-  border: 0;
-  border-radius: 14px;
+  border: 1px solid var(--ink);
+  border-radius: 10px;
   background: var(--ink);
   color: #FFFFFF;
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
 }
 
 .btn-primary:disabled { opacity: 0.6; cursor: wait; }
 
-.btn-glass {
+.btn-solid {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 44px;
+  min-block-size: 42px;
   padding: 0 16px;
-  border-radius: 14px;
-  border: var(--glass-border);
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-shadow);
+  border-radius: 10px;
+  border: 1px solid var(--solid-border);
+  background: #FFFFFF;
   font-size: 14px;
   font-weight: 700;
   color: var(--ink);
@@ -729,8 +846,8 @@ button { cursor: pointer; }
 
 .strip-12 .seg {
   height: 8px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.08);
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.1);
 }
 .strip-12 .seg.is-pass    { background: var(--budget); }
 .strip-12 .seg.is-risk    { background: var(--amber); }
@@ -751,25 +868,20 @@ button { cursor: pointer; }
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: 16px;
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid var(--solid-border);
 }
 
 .sheet-row.is-empty {
-  background: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.55);
   border-style: dashed;
-  border-color: rgba(15, 23, 42, 0.12);
-  box-shadow: none;
 }
 
 .sheet-num {
   font-size: 13px;
   font-weight: 800;
-  color: var(--budget);
+  color: var(--teal-deep);
   font-variant-numeric: tabular-nums;
 }
 
@@ -785,7 +897,7 @@ button { cursor: pointer; }
   text-align: left;
 }
 
-.sheet-prog { font-size: 14px; font-weight: 700; color: var(--ink); }
+.sheet-prog { font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--ink); }
 .sheet-sub  { font-size: 12px; color: var(--ink-2); }
 
 .sheet-add-btn {
@@ -799,11 +911,11 @@ button { cursor: pointer; }
 }
 
 .sheet-del-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  border: 0;
-  background: rgba(15, 23, 42, 0.06);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--solid-border);
+  background: #FFFFFF;
   color: var(--ink-2);
   font-weight: 700;
 }
@@ -815,85 +927,26 @@ button { cursor: pointer; }
 .status-msg,
 .bot-handoff {
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(13, 148, 136, 0.3);
   font-size: 14px;
   font-weight: 600;
-  background: rgba(5, 150, 105, 0.1);
-  color: var(--budget);
+  background: #FFFFFF;
+  color: var(--teal-deep);
 }
-.status-msg.is-err { background: rgba(220, 38, 38, 0.08); color: #B91C1C; }
+.status-msg.is-err { background: #FEF2F2; border-color: #FECACA; color: #B91C1C; }
 .bot-handoff p { margin: 0 0 10px; color: var(--ink); }
 
-/* ===================== НИЖНИЙ СТЕКЛЯННЫЙ ДОК ===================== */
-.dock {
-  position: fixed;
-  z-index: 30;
-  left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
-  width: min(520px, calc(100% - 24px));
-  min-block-size: var(--dock-h);
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.25fr;
-  gap: 4px;
-  padding: 6px;
-}
-
-.dock-tab {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-block-size: 50px;
-  padding: 0 6px;
-  border: 0;
-  border-radius: 14px;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink-2);
-  white-space: nowrap;
-  transition: background-color 0.18s ease, color 0.18s ease;
-}
-
-.dock-tab.is-active {
-  background: rgba(255, 255, 255, 0.95);
-  color: var(--ink);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), 0 4px 12px rgba(15, 23, 42, 0.08);
-}
-
-.dock-meter {
-  display: block;
-  width: 70%;
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.1);
-  overflow: hidden;
-}
-
-.dock-meter-fill {
-  display: block;
-  height: 100%;
-  width: 0%;
-  border-radius: inherit;
-  background: var(--budget);
-  transition: width 0.25s ease;
-}
-
-/* ===================== СТЕКЛЯННЫЕ МОДАЛЬНЫЕ ОКНА ===================== */
+/* ===================== МОДАЛЬНЫЕ ОКНА ===================== */
 dialog.glass-dialog {
   width: min(560px, calc(100vw - 24px));
   max-height: 86dvh;
   margin: auto;
   padding: 20px;
-  border-radius: 24px;
-  border: var(--glass-border);
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), 0 30px 70px rgba(15, 23, 42, 0.18);
+  border-radius: 20px;
+  border: 1px solid var(--solid-border);
+  background: #FFFFFF;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
   color: var(--ink);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -933,7 +986,7 @@ dialog.glass-dialog::backdrop {
   }
 
   &::backdrop {
-    background-color: rgba(15, 23, 42, 0.32);
+    background-color: rgba(15, 23, 42, 0.36);
 
     @starting-style {
       background-color: rgba(15, 23, 42, 0);
@@ -956,19 +1009,20 @@ dialog.glass-dialog::backdrop {
   margin-bottom: 8px;
 }
 
-.dialog-title { margin: 0; font-size: 19px; font-weight: 800; }
+.dialog-title { margin: 0; font-size: 19px; font-weight: 700; }
 
 .ud-kicker {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.05em;
-  color: var(--budget);
+  color: var(--teal-deep);
 }
 
 .ud-title {
   margin: 0 0 4px;
+  font-family: var(--font-display);
   font-size: 21px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.02em;
 }
@@ -984,10 +1038,9 @@ dialog.glass-dialog::backdrop {
 
 .ud-section {
   padding: 12px 14px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.72);
-  border: var(--glass-border);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1);
+  border-radius: 12px;
+  background: #F8FAFC;
+  border: 1px solid var(--solid-border);
 }
 
 .ud-sec-title {
@@ -1009,26 +1062,26 @@ dialog.glass-dialog::backdrop {
   align-items: center;
   min-block-size: 36px;
   padding: 0 12px;
-  border-radius: 12px;
+  border-radius: 9px;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
   color: var(--ink);
   background: #FFFFFF;
-  border: 1px solid rgba(15, 23, 42, 0.1);
+  border: 1px solid var(--solid-border);
 }
 
 .ud-link-btn.is-official {
-  color: var(--budget);
-  border-color: rgba(5, 150, 105, 0.35);
-  background: rgba(5, 150, 105, 0.08);
+  color: var(--teal-deep);
+  border-color: rgba(13, 148, 136, 0.35);
+  background: #F0FDFA;
 }
 
 .ud-foot { display: flex; gap: 10px; margin-top: 16px; }
 .ud-foot > button { flex: 1; }
 
 .dialog-fields { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
-.dialog-target { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--budget); }
+.dialog-target { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--teal-deep); }
 .field-err { margin: 2px 0 0; font-size: 12px; font-weight: 600; color: var(--danger); }
 
 .hp {
@@ -1039,8 +1092,8 @@ dialog.glass-dialog::backdrop {
   overflow: hidden;
 }
 
-/* ===================== УПРУГИЕ МИКРО-АНИМАЦИИ LIQUID GLASS ===================== */
-:is(.cluster-btn, .score-pill, .pill, .mode-btn, .icon-btn, .dock-tab, .btn-add, .btn-primary, .btn-glass, .ud-link-btn, .brand) {
+/* ===================== УПРУГИЕ МИКРО-АНИМАЦИИ ===================== */
+:is(.cluster-btn, .score-pill, .pill, .seg-opt, .top-nav-btn, .icon-btn, .btn-add, .btn-export-glass, .btn-primary, .btn-solid, .ud-link-btn, .brand) {
   transition:
     transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
     box-shadow 0.2s ease,
@@ -1053,7 +1106,6 @@ dialog.glass-dialog::backdrop {
   transition:
     transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
     box-shadow 0.2s ease,
-    background-color 0.2s ease,
     border-color 0.2s ease;
 }
 
@@ -1085,23 +1137,24 @@ dialog.glass-dialog::backdrop {
   }
 
   @media (hover: hover) {
-    :is(.cluster-btn, .score-pill, .pill, .icon-btn, .btn-add, .btn-glass, .ud-link-btn):hover {
+    :is(.cluster-btn, .score-pill, .pill, .icon-btn, .btn-add, .btn-solid, .ud-link-btn):hover {
       transform: translateY(-2px);
-      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 1), 0 8px 20px rgba(15, 23, 42, 0.08);
+      border-color: var(--solid-border-hover);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
     }
 
-    :is(.mode-btn, .dock-tab, .btn-primary, .brand):hover {
-      transform: translateY(-2px);
+    :is(.seg-opt, .top-nav-btn, .btn-export-glass, .btn-primary, .brand):hover {
+      transform: translateY(-1.5px);
     }
 
     .uni-card:has(.card-link:hover) {
       transform: translateY(-3px);
-      background: rgba(255, 255, 255, 0.82);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), 0 16px 36px rgba(15, 23, 42, 0.09);
+      border-color: var(--solid-border-hover);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07);
     }
   }
 
-  :is(.cluster-btn, .score-pill, .pill, .mode-btn, .icon-btn, .dock-tab, .btn-add, .btn-primary, .btn-glass, .ud-link-btn, .brand):active {
+  :is(.cluster-btn, .score-pill, .pill, .seg-opt, .top-nav-btn, .icon-btn, .btn-add, .btn-export-glass, .btn-primary, .btn-solid, .ud-link-btn, .brand):active {
     transform: scale(0.96) translateY(1px);
   }
 

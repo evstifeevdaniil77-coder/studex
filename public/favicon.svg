@@ -1,5 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
   <rect width="36" height="36" rx="10" fill="#0F766E"/>
-  <path d="M11 25L25 11M25 11H14.5M25 11V21.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="11" cy="25" r="2" fill="#A7F3D0"/>
+  <!-- Деликатный восьмиугольный таджикский гирих -->
+  <rect x="6.5" y="6.5" width="23" height="23" rx="3" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1"/>
+  <rect x="6.5" y="6.5" width="23" height="23" rx="3" transform="rotate(45 18 18)" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1"/>
+  <path d="M11.5 24.5L24.5 11.5M24.5 11.5H15M24.5 11.5V21" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="11.5" cy="24.5" r="2" fill="#F59E0B"/>
 </svg>

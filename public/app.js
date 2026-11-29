@@ -277,18 +277,16 @@ function updateCounters() {
   });
 }
 
-// ---------- Навигация ----------
+// ---------- Навигация (вкладки в верхней стеклянной шапке) ----------
 function showScreen(name) {
   state.screen = name;
   for (const id of ['pick', 'abroad', 'sheet']) $('#screen-' + id).hidden = id !== name;
 
-  for (const btn of document.querySelectorAll('.dock-tab')) {
+  for (const btn of document.querySelectorAll('#mode-switch [data-nav]')) {
     const active = btn.dataset.nav === name;
     btn.classList.toggle('is-active', active);
-    if (active) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
-  }
-  for (const btn of document.querySelectorAll('#mode-switch .mode-btn')) {
-    btn.setAttribute('aria-selected', String(btn.dataset.mode === name));
+    if (active) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
   }
 
   if (name === 'abroad' && !state.abroadLoaded) {
@@ -301,11 +299,8 @@ function showScreen(name) {
 }
 
 $('#brand-home').addEventListener('click', () => showScreen('pick'));
-for (const btn of document.querySelectorAll('.dock-tab')) {
+for (const btn of document.querySelectorAll('#mode-switch [data-nav]')) {
   btn.addEventListener('click', () => showScreen(btn.dataset.nav));
-}
-for (const btn of document.querySelectorAll('#mode-switch .mode-btn')) {
-  btn.addEventListener('click', () => showScreen(btn.dataset.mode));
 }
 
 // ---------- Поиск в шапке ----------
@@ -516,10 +511,10 @@ for (const b of document.querySelectorAll('#ab-dir-row .cluster-btn')) {
   });
 }
 
-// Языковой сертификат: переключатель IELTS | TOEFL | Без сертификата + тактильные кнопки-цифры
+// Языковой сертификат: переключатель IELTS | TOEFL | Без сертификата + квадратные кнопки оценок
 function updateAbroadCertUI() {
   const t = state.abroadCertType;
-  for (const b of document.querySelectorAll('#ab-cert-tabs .mode-btn')) {
+  for (const b of document.querySelectorAll('#ab-cert-tabs [data-cert]')) {
     b.setAttribute('aria-checked', String(b.dataset.cert === t));
   }
   $('#ab-ielts-pills').hidden = t !== 'IELTS';
@@ -534,7 +529,7 @@ function updateAbroadCertUI() {
   }
 }
 
-for (const b of document.querySelectorAll('#ab-cert-tabs .mode-btn')) {
+for (const b of document.querySelectorAll('#ab-cert-tabs [data-cert]')) {
   b.addEventListener('click', () => {
     state.abroadCertType = b.dataset.cert;
     updateAbroadCertUI();
@@ -1048,7 +1043,7 @@ function openAbroadDetail(u) {
     saveBtn.textContent = nowIn ? '✓ В списке (убрать)' : '+ В шпаргалку';
     if (state.abroadLoaded) fetchWorld(1);
   });
-  const leadBtn = el('button', { type: 'button', class: 'btn-glass' }, 'Подобрать грант');
+  const leadBtn = el('button', { type: 'button', class: 'btn-solid' }, 'Подобрать грант');
   leadBtn.addEventListener('click', () => {
     uniDetailDialog.close();
     openAgencyDialog(`${u.name} (${u.country})`);
@@ -1131,8 +1126,8 @@ function initTelegramWebApp() {
   try {
     tg.ready();
     tg.expand();
-    tg.setHeaderColor?.('#F4F7FA');
-    tg.setBackgroundColor?.('#F4F7FA');
+    tg.setHeaderColor?.('#F7F5F0');
+    tg.setBackgroundColor?.('#F7F5F0');
     const user = tg.initDataUnsafe?.user;
     if (user?.id) state.tgUser = { id: user.id, username: user.username || '' };
   } catch { /* вне Telegram */ }
