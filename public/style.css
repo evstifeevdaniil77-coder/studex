@@ -1038,3 +1038,74 @@ dialog.glass-dialog::backdrop {
   height: 1px;
   overflow: hidden;
 }
+
+/* ===================== УПРУГИЕ МИКРО-АНИМАЦИИ LIQUID GLASS ===================== */
+:is(.cluster-btn, .score-pill, .pill, .mode-btn, .icon-btn, .dock-tab, .btn-add, .btn-primary, .btn-glass, .ud-link-btn, .brand) {
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.uni-card {
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes badgeBounce {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .uni-card {
+    animation: cardReveal 0.28s ease-out both;
+  }
+
+  #dock-sheet-label.is-bouncing {
+    display: inline-block;
+    animation: badgeBounce 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @media (hover: hover) {
+    :is(.cluster-btn, .score-pill, .pill, .icon-btn, .btn-add, .btn-glass, .ud-link-btn):hover {
+      transform: translateY(-2px);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 1), 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    :is(.mode-btn, .dock-tab, .btn-primary, .brand):hover {
+      transform: translateY(-2px);
+    }
+
+    .uni-card:has(.card-link:hover) {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), 0 16px 36px rgba(15, 23, 42, 0.09);
+    }
+  }
+
+  :is(.cluster-btn, .score-pill, .pill, .mode-btn, .icon-btn, .dock-tab, .btn-add, .btn-primary, .btn-glass, .ud-link-btn, .brand):active {
+    transform: scale(0.96) translateY(1px);
+  }
+
+  .uni-card:has(.card-link:active):not(:has(.btn-add:active)) {
+    transform: scale(0.985) translateY(0);
+  }
+}

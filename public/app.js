@@ -247,13 +247,23 @@ function hasGrant(u) {
   return /100%|полн|full|need-blind|госгрант|стипенд|бесплатн|csc|mext|daad|квот/.test(txt);
 }
 
-// ---------- Счётчики: Шпаргалка (N/12) ----------
+// ---------- Счётчики: Шпаргалка (N/12) + пружинистый импульс ----------
+let lastSavedTotal = null;
+
 function updateCounters() {
   const mmtN = state.sheet.length;
   const abN = state.abroadSaved.length;
   const total = mmtN + abN;
 
-  $('#dock-sheet-label').textContent = `Шпаргалка (${total}/12)`;
+  const dockLabel = $('#dock-sheet-label');
+  dockLabel.textContent = `Шпаргалка (${total}/12)`;
+  if (lastSavedTotal !== null && lastSavedTotal !== total) {
+    dockLabel.classList.remove('is-bouncing');
+    void dockLabel.offsetWidth;
+    dockLabel.classList.add('is-bouncing');
+  }
+  lastSavedTotal = total;
+
   $('#dock-meter-fill').style.width = `${Math.min(100, (total / MAX_SLOTS) * 100)}%`;
   $('#sheet-mmt-count').textContent = String(mmtN);
   $('#sheet-abroad-count').textContent = String(abN);
