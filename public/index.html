@@ -4,61 +4,69 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#F6EFE3">
+  <meta name="theme-color" content="#F4F7FA">
   <title>Studex — Навигатор абитуриента (ММТ и Зарубеж)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=27">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=29">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=27">
+  <link rel="stylesheet" href="/style.css?v=29">
 </head>
 <body>
 
-<div class="app-shell">
+<!-- Светлый воздушный холст #F4F7FA с мягкими размытыми световыми акцентами (мята #A7F3D0 и небо #BAE6FD, opacity: 0.45) -->
+<div class="bg-light" aria-hidden="true">
+  <span class="bg-glow bg-glow-mint"></span>
+  <span class="bg-glow bg-glow-sky"></span>
+</div>
 
-  <!-- ===================== ВЕРХНЯЯ ШАПКА ===================== -->
-  <header class="app-header liquid-glass">
+<!-- ===================== ВЕРХНЯЯ СТЕКЛЯННАЯ ШАПКА (sticky top-0, без перекрытия контента) ===================== -->
+<header class="app-header-wrap">
+  <div class="app-header liquid-glass">
     <div class="header-top-row">
       <button type="button" class="brand" id="brand-home" aria-label="Studex — на главный экран">
-        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M7 17L17 7M17 7H9.5M17 7V14.5" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
         <span class="brand-text-wrap">
           <span class="brand-name">Studex</span>
           <span class="brand-tag">Навигатор абитуриента</span>
         </span>
       </button>
 
+      <nav class="top-nav-switch" id="mode-switch" aria-label="Основная навигация">
+        <button type="button" class="top-nav-btn is-active" id="dock-pick" data-nav="pick" data-mode="pick" aria-current="page">
+          <span>Подбор (ММТ)</span>
+        </button>
+        <button type="button" class="top-nav-btn" id="dock-abroad" data-nav="abroad" data-mode="abroad">
+          <span>За рубежом</span>
+        </button>
+        <button type="button" class="top-nav-btn top-nav-sheet" id="dock-sheet" data-nav="sheet" data-mode="sheet">
+          <span id="dock-sheet-label">Шпаргалка (0/12)</span>
+          <span class="dock-meter" aria-hidden="true"><span class="dock-meter-fill" id="dock-meter-fill"></span></span>
+        </button>
+      </nav>
+
       <button type="button" class="icon-btn" id="search-toggle" aria-label="Поиск по названию, вузу или городу" aria-expanded="false" aria-controls="search-row">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7"/>
           <path d="m20 20-3.5-3.5"/>
         </svg>
       </button>
     </div>
 
-    <nav class="top-nav-switch" id="mode-switch" aria-label="Основная навигация">
-      <button type="button" class="top-nav-btn is-active" id="dock-pick" data-nav="pick" data-mode="pick" aria-current="page">
-        <span>Подбор (ММТ)</span>
-      </button>
-      <button type="button" class="top-nav-btn" id="dock-abroad" data-nav="abroad" data-mode="abroad">
-        <span>За рубежом</span>
-      </button>
-      <button type="button" class="top-nav-btn top-nav-sheet" id="dock-sheet" data-nav="sheet" data-mode="sheet">
-        <span id="dock-sheet-label">Шпаргалка (0/12)</span>
-        <span class="dock-meter" aria-hidden="true"><span class="dock-meter-fill" id="dock-meter-fill"></span></span>
-      </button>
-    </nav>
-
     <div class="search-row" id="search-row" hidden>
       <input type="search" id="global-search" class="field" autocomplete="off"
              aria-label="Поиск по названию специальности, вузу или городу"
              placeholder="Специальность, вуз (ТНУ, MIT) или город…">
     </div>
-  </header>
+  </div>
+</header>
 
-  <!-- Строгая двойная архитектурная линия книжного переплёта -->
-  <div class="editorial-rule" aria-hidden="true"></div>
-
+<div class="app-shell">
   <main class="app-main">
 
     <!-- ===================== ЭКРАН 1: ТАДЖИКИСТАН (ММТ) ===================== -->
@@ -66,24 +74,13 @@
 
       <div class="first-screen-grid">
         <div class="first-screen-intro">
-          <h1 class="hero-display-title" id="pick-title">Куда хватит твоих баллов ММТ</h1>
-          <p class="hero-display-lead">Официальные проходные баллы и квоты по 808 специальностям Таджикистана.</p>
+          <h1 class="hero-display-title" id="pick-title">Узнай свои реальные шансы на бюджет и контракт</h1>
+          <p class="hero-display-lead">Введи баллы ММТ — покажем все специальности из 808 программ, куда ты проходишь по статистике прошлого года.</p>
         </div>
 
         <div class="control-panel liquid-glass">
-          <div class="score-block">
-            <label for="pick-score" class="field-label">Мои баллы ММТ (0–300):</label>
-            <div class="slider-inline-row">
-              <input type="number" id="pick-score" class="score-input" inputmode="numeric" min="0" max="300" step="1" value="200" aria-label="Мои баллы ММТ от 0 до 300">
-              <div class="slider-col">
-                <input type="range" id="pick-score-slider" class="range" min="0" max="300" step="1" value="200" aria-label="Ползунок баллов ММТ от 0 до 300">
-                <div class="range-scale" aria-hidden="true"><span>0</span><span>150</span><span>300</span></div>
-              </div>
-            </div>
-          </div>
-
           <div class="field-group">
-            <span class="field-label" id="cluster-label">Выбери кластер:</span>
+            <span class="field-label" id="cluster-label">1. Выбери свой кластер</span>
             <div class="cluster-row" id="cluster-row" role="radiogroup" aria-labelledby="cluster-label">
               <button type="button" class="cluster-btn" role="radio" aria-checked="true" data-cluster="1">
                 <span class="tile-num">1</span>
@@ -109,9 +106,20 @@
             <p class="cluster-subjects" id="cluster-subjects"></p>
           </div>
 
+          <div class="score-block">
+            <label for="pick-score" class="field-label">2. Укажи баллы ММТ (0–300)</label>
+            <div class="slider-inline-row">
+              <input type="number" id="pick-score" class="score-input" inputmode="numeric" min="0" max="300" step="1" value="200" aria-label="Мои баллы ММТ от 0 до 300">
+              <div class="slider-col">
+                <input type="range" id="pick-score-slider" class="range" min="0" max="300" step="1" value="200" aria-label="Ползунок баллов ММТ от 0 до 300">
+                <div class="range-scale" aria-hidden="true"><span>0</span><span>150</span><span>300</span></div>
+              </div>
+            </div>
+          </div>
+
           <div class="field-pair">
             <div class="field-group">
-              <span class="field-label" id="city-label">Город:</span>
+              <span class="field-label" id="city-label">Город</span>
               <div class="cselect" id="cselect-city" data-target="pick-city">
                 <input type="hidden" id="pick-city" value="">
                 <button type="button" class="cselect-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="city-label">
@@ -130,7 +138,7 @@
             </div>
 
             <div class="field-group">
-              <span class="field-label" id="level-label">Уровень:</span>
+              <span class="field-label" id="level-label">Уровень</span>
               <div class="cselect" id="cselect-level" data-target="pick-level">
                 <input type="hidden" id="pick-level" value="ВУЗ">
                 <button type="button" class="cselect-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="level-label">
@@ -164,24 +172,13 @@
 
       <div class="first-screen-grid">
         <div class="first-screen-intro">
-          <h1 class="hero-display-title" id="abroad-title">Зарубежные вузы по бюджету и IELTS</h1>
-          <p class="hero-display-lead">Актуальная стоимость обучения, языковые пороги и гранты на 2026–2027 год.</p>
+          <h1 class="hero-display-title" id="abroad-title">Университеты мира под твой бюджет и уровень языка</h1>
+          <p class="hero-display-lead">Выбери направление, порог IELTS/TOEFL и комфортную стоимость обучения в год.</p>
         </div>
 
         <div class="control-panel liquid-glass">
-          <div class="score-block">
-            <label for="ab-budget-slider" class="field-label">Бюджет в год ($ USD):</label>
-            <div class="slider-inline-row">
-              <output class="score-input score-output" id="ab-budget-value" for="ab-budget-slider">$20,000</output>
-              <div class="slider-col">
-                <input type="range" id="ab-budget-slider" class="range" min="0" max="70000" step="500" value="20000" aria-label="Бюджет на обучение в год, от 0 (только гранты) до 70 000 долларов">
-                <div class="range-scale" aria-hidden="true"><span id="ab-budget-note">$0 (Гранты)</span><span>$35,000</span><span>$70,000</span></div>
-              </div>
-            </div>
-          </div>
-
           <div class="field-group">
-            <span class="field-label" id="ab-dir-label">Выбери кластер:</span>
+            <span class="field-label" id="ab-dir-label">1. Выбери направление (1–5)</span>
             <div class="cluster-row" id="ab-dir-row" role="radiogroup" aria-labelledby="ab-dir-label">
               <button type="button" class="cluster-btn" role="radio" aria-checked="true" data-dir="1">
                 <span class="tile-num">1</span>
@@ -208,7 +205,7 @@
           </div>
 
           <div class="field-group">
-            <span class="field-label" id="ab-cert-label">Языковой сертификат:</span>
+            <span class="field-label" id="ab-cert-label">2. Языковой сертификат</span>
             <div class="segmented-switch cert-type-switch" id="ab-cert-tabs" role="radiogroup" aria-labelledby="ab-cert-label">
               <button type="button" class="seg-opt" role="radio" aria-checked="true" data-cert="IELTS">IELTS</button>
               <button type="button" class="seg-opt" role="radio" aria-checked="false" data-cert="TOEFL">TOEFL</button>
@@ -236,8 +233,19 @@
             </p>
           </div>
 
+          <div class="score-block">
+            <label for="ab-budget-slider" class="field-label">3. Бюджет в год ($ USD)</label>
+            <div class="slider-inline-row">
+              <output class="score-input score-output" id="ab-budget-value" for="ab-budget-slider">$20,000</output>
+              <div class="slider-col">
+                <input type="range" id="ab-budget-slider" class="range" min="0" max="70000" step="500" value="20000" aria-label="Бюджет на обучение в год, от 0 (только гранты) до 70 000 долларов">
+                <div class="range-scale" aria-hidden="true"><span id="ab-budget-note">$0 (Гранты)</span><span>$35,000</span><span>$70,000</span></div>
+              </div>
+            </div>
+          </div>
+
           <div class="field-group">
-            <span class="field-label" id="region-label">Регион:</span>
+            <span class="field-label" id="region-label">Регион и поиск</span>
             <div class="pill-row" id="region-row" role="radiogroup" aria-labelledby="region-label">
               <button type="button" class="pill" role="radio" aria-checked="true" data-region="">Все страны</button>
               <button type="button" class="pill" role="radio" aria-checked="false" data-region="us_ca">США и Канада</button>
@@ -296,7 +304,7 @@
       <ol class="sheet-rows" id="sheet-rows"></ol>
       <ol class="sheet-rows" id="sheet-abroad-rows" hidden></ol>
 
-      <div class="solid-panel sheet-actions">
+      <div class="control-panel liquid-glass sheet-actions">
         <button type="button" class="btn-primary" id="sync-tg-btn">Отправить шпаргалку в Telegram-бот</button>
         <div class="sheet-secondary-row">
           <button type="button" class="btn-solid" id="download-png-btn">Скачать PNG</button>
@@ -341,7 +349,7 @@
     <input type="hidden" id="ag-target-uni" name="target_university" value="">
     <div class="dialog-fields">
       <div class="field-group">
-        <span class="field-label" id="ag-region-label">Регион поступления:</span>
+        <span class="field-label" id="ag-region-label">Регион поступления</span>
         <div class="cselect" id="cselect-ag-region" data-target="ag-region">
           <input type="hidden" id="ag-region" name="region" value="">
           <button type="button" class="cselect-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ag-region-label">
@@ -355,17 +363,17 @@
         <p class="field-err" id="err-region" hidden></p>
       </div>
       <div class="field-group">
-        <label for="ag-name" class="field-label">Твоё имя:</label>
+        <label for="ag-name" class="field-label">Твоё имя</label>
         <input type="text" id="ag-name" name="name" class="field" autocomplete="name" maxlength="100" placeholder="Имя">
         <p class="field-err" id="err-name" hidden></p>
       </div>
       <div class="field-group">
-        <label for="ag-phone" class="field-label">Телефон:</label>
+        <label for="ag-phone" class="field-label">Телефон</label>
         <input type="tel" id="ag-phone" name="phone" class="field" autocomplete="tel" placeholder="+992 900 00 00 00">
         <p class="field-err" id="err-phone" hidden></p>
       </div>
       <div class="field-group">
-        <span class="field-label" id="messenger-label">Куда написать:</span>
+        <span class="field-label" id="messenger-label">Куда написать</span>
         <div class="segmented-switch" role="radiogroup" aria-labelledby="messenger-label">
           <button type="button" class="seg-opt" role="radio" aria-checked="true" data-messenger="Telegram">Telegram</button>
           <button type="button" class="seg-opt" role="radio" aria-checked="false" data-messenger="WhatsApp">WhatsApp</button>
@@ -389,6 +397,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=27" defer></script>
+<script src="/app.js?v=29" defer></script>
 </body>
 </html>

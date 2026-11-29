@@ -212,12 +212,12 @@ const agencyDialog = $('#agency-dialog');
 setupDialog(uniDetailDialog);
 setupDialog(agencyDialog);
 
-// ---------- Статусы (в палитре марена #A8412C / индиго #243253 / охра #C9962B) ----------
+// ---------- Статусы (Apple Liquid Glass: графитовый + изумрудный) ----------
 function chanceInfo(chance) {
-  if (chance === 'high')    return { text: 'Проходишь по баллам', seg: 'is-pass', color: '#243253' };
-  if (chance === 'working') return { text: 'Шанс на грани',       seg: 'is-risk', color: '#C9962B' };
-  if (chance === 'risk')    return { text: 'Нужно больше баллов', seg: 'is-low',  color: '#A8412C' };
-  return { text: 'Проходной уточняется', seg: 'is-pending', color: '#6C768D' };
+  if (chance === 'high')    return { text: 'Проходишь по баллам', seg: 'is-pass', color: '#0F766E' };
+  if (chance === 'working') return { text: 'Шанс на грани',       seg: 'is-risk', color: '#D97706' };
+  if (chance === 'risk')    return { text: 'Нужно больше баллов', seg: 'is-low',  color: '#DC2626' };
+  return { text: 'Проходной уточняется', seg: 'is-pending', color: '#64748B' };
 }
 
 function pluralizeRu(n, one, few, many) {
@@ -541,14 +541,13 @@ function buildCard({ tag, chipText, chipCls, title, scoreFact, seatsFact, cityFa
   return li;
 }
 
-// Широкая стеклянная карточка «Лучший вариант для тебя» с подготовленным слотом под будущее фото кампуса
-function buildHeroMatchCard({ tag, title, advice, scoreFact, seatsFact, cityFact, siteUrl, price, priceFree, added, onOpen, onToggle, campusLabel }) {
+// Компактная стеклянная карточка лидера выдачи (без пустой заглушки фото)
+function buildHeroMatchCard({ tag, title, advice, scoreFact, seatsFact, cityFact, siteUrl, price, priceFree, added, onOpen, onToggle }) {
   const card = el('article', { class: 'hero-match-card liquid-glass' });
 
-  const main = el('div', { class: 'hero-match-main' });
   const head = el('div', { class: 'hero-head-row' });
   head.append(
-    el('span', { class: 'hero-kicker-badge' }, '★ Лучший вариант для тебя'),
+    el('span', { class: 'hero-kicker-badge' }, 'Оптимальный выбор под твои баллы'),
     el('span', { class: 'hero-uni-name' }, tag),
   );
 
@@ -574,7 +573,7 @@ function buildHeroMatchCard({ tag, title, advice, scoreFact, seatsFact, cityFact
   const priceEl = el('span', { class: 'price' + (priceFree ? ' is-free' : '') }, price);
 
   const actions = el('div', { class: 'hero-actions' });
-  const openBtn = el('button', { type: 'button', class: 'btn-solid btn-small' }, 'Подробнее о программе');
+  const openBtn = el('button', { type: 'button', class: 'btn-solid btn-small' }, 'Подробнее');
   openBtn.addEventListener('click', onOpen);
 
   const addBtn = el('button', {
@@ -591,20 +590,8 @@ function buildHeroMatchCard({ tag, title, advice, scoreFact, seatsFact, cityFact
 
   actions.append(openBtn, addBtn);
   foot.append(priceEl, actions);
-  main.append(head, h2, pAdvice, facts, foot);
 
-  const photoSlot = el('div', { class: 'campus-photo-slot', 'aria-label': 'Место под фото кампуса' });
-  photoSlot.innerHTML = `
-    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M3 21h18M5 21V9l7-4 7 4v12M9 21v-5h6v5M9 11h.01M15 11h.01"/>
-    </svg>
-  `;
-  photoSlot.append(
-    el('span', { class: 'campus-slot-title' }, campusLabel || tag),
-    el('span', { class: 'campus-slot-sub' }, 'Фото кампуса · место подготовлено'),
-  );
-
-  card.append(main, photoSlot);
+  card.append(head, h2, pAdvice, facts, foot);
   return card;
 }
 
@@ -655,7 +642,7 @@ function renderPickList() {
 
   if (!items.length) {
     const li = el('li');
-    li.append(el('p', { class: 'uni-card empty-card' }, 'Нет специальностей по этим параметрам. Измени баллы или выбери другой город.'));
+    li.append(el('p', { class: 'uni-card empty-card' }, 'По этим параметрам вариантов нет — попробуй чуть сдвинуть баллы или выбрать другой город.'));
     list.append(li);
     more.hidden = true;
     return;
@@ -843,7 +830,7 @@ async function fetchWorld(page, append = false) {
 
     if (!data.total) {
       const li = el('li');
-      li.append(el('p', { class: 'uni-card empty-card' }, 'Нет вузов по этим параметрам. Измени бюджет или выбери другой регион.'));
+      li.append(el('p', { class: 'uni-card empty-card' }, 'По этим параметрам вариантов нет — попробуй чуть сдвинуть бюджет или выбрать другой регион.'));
       list.append(li);
     }
 
@@ -1151,21 +1138,21 @@ $('#download-png-btn').addEventListener('click', () => {
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#F6EFE3';
+  ctx.fillStyle = '#F4F7FA';
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#243253';
-  ctx.font = 'bold 28px "Playfair Display", Georgia, serif';
+  ctx.fillStyle = '#0F172A';
+  ctx.font = 'bold 28px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.textBaseline = 'middle';
   ctx.fillText('Studex · Бланк ММТ (12 мест)', 36, 62);
 
   let y = 118;
   for (let i = 0; i < MAX_SLOTS; i++) {
     const it = state.sheet[i];
-    ctx.fillStyle = it ? '#FFFDF9' : '#EFE7D8';
+    ctx.fillStyle = it ? '#FFFFFF' : '#EEF2F6';
     ctx.fillRect(32, y, W - 64, 82);
-    ctx.strokeStyle = '#D8CFC0';
+    ctx.strokeStyle = '#E2E8F0';
     ctx.strokeRect(32, y, W - 64, 82);
-    ctx.fillStyle = it ? '#A8412C' : '#6C768D';
+    ctx.fillStyle = it ? '#0F766E' : '#64748B';
     ctx.font = 'bold 20px sans-serif';
     ctx.fillText(String(i + 1).padStart(2, '0'), 50, y + 41);
     if (it) {
@@ -1391,8 +1378,8 @@ function initTelegramWebApp() {
   try {
     tg.ready();
     tg.expand();
-    tg.setHeaderColor?.('#F6EFE3');
-    tg.setBackgroundColor?.('#F6EFE3');
+    tg.setHeaderColor?.('#F4F7FA');
+    tg.setBackgroundColor?.('#F4F7FA');
     const user = tg.initDataUnsafe?.user;
     if (user?.id) state.tgUser = { id: user.id, username: user.username || '' };
   } catch { /* вне Telegram */ }
