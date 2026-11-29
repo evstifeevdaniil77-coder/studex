@@ -401,14 +401,36 @@ function filteredPick() {
   });
 }
 
-// Единая стеклянная карточка: 3 уровня информации
-function buildCard({ tag, chipText, chipCls, title, price, priceFree, added, onOpen, onToggle, ariaTitle }) {
+const MONO_PALETTES = ['mono-emerald', 'mono-blue', 'mono-amber', 'mono-purple'];
+
+function makeMonogramText(shortName) {
+  const clean = String(shortName || 'ВУЗ').replace(/\(.*?\)/g, '').trim();
+  const firstWord = clean.split(/\s+/)[0] || 'ВУЗ';
+  return firstWord.slice(0, 4).toUpperCase();
+}
+
+function pickMonoPalette(seedStr) {
+  let h = 0;
+  const s = String(seedStr || '');
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return MONO_PALETTES[h % MONO_PALETTES.length];
+}
+
+// Единая тактильная карточка Brilliant: 40x40px монограмма + вуз/город + специальность + цена и 3D-кнопка
+function buildCard({ mono, tag, chipText, chipCls, title, price, priceFree, added, onOpen, onToggle, ariaTitle }) {
   const li = el('li');
   const art = el('article', { class: 'uni-card' });
 
   const head = el('header');
-  head.append(
+  const brandRow = el('div', { class: 'uni-brand-row' });
+  const monoTxt = makeMonogramText(mono || tag);
+  const monoCls = pickMonoPalette(monoTxt);
+  brandRow.append(
+    el('span', { class: `uni-monogram ${monoCls}`, 'aria-hidden': 'true' }, monoTxt),
     el('span', { class: 'uni-tag' }, tag),
+  );
+  head.append(
+    brandRow,
     el('span', { class: `status-chip ${chipCls}` }, chipText),
   );
 
@@ -454,6 +476,7 @@ function renderPickList() {
     const short = getShortTjUni(r.university).short;
     const isBudget = r.tuition_type === 'budget';
     list.append(buildCard({
+      mono: short,
       tag: r.city ? `${short} · ${cityRu(r.city)}` : short,
       chipText: isBudget ? 'Бюджет' : 'Договор',
       chipCls: isBudget ? 'chip-budget' : 'chip-contract',
@@ -616,8 +639,10 @@ async function fetchWorld(page, append = false) {
         chipCls = 'chip-budget';
       }
 
+      const shortAb = getShortAbroadUni(u.name);
       list.append(buildCard({
-        tag: `${getShortAbroadUni(u.name)} · ${u.country || ''}`,
+        mono: shortAb,
+        tag: `${shortAb} · ${u.country || ''}`,
         chipText,
         chipCls,
         title: u.name,
@@ -1121,8 +1146,8 @@ function initTelegramWebApp() {
   try {
     tg.ready();
     tg.expand();
-    tg.setHeaderColor?.('#F4F7FA');
-    tg.setBackgroundColor?.('#F4F7FA');
+    tg.setHeaderColor?.('#FFFFFF');
+    tg.setBackgroundColor?.('#FFFFFF');
     const user = tg.initDataUnsafe?.user;
     if (user?.id) state.tgUser = { id: user.id, username: user.username || '' };
   } catch { /* вне Telegram */ }
