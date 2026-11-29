@@ -4,385 +4,234 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <title>Studex — Орбита шансов (ММТ и Зарубеж)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=15">
+  <meta name="theme-color" content="#F4F7FA">
+  <title>Studex — Навигатор поступления (ММТ и Зарубеж)</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=16">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=15">
+  <link rel="stylesheet" href="/style.css?v=16">
 </head>
 <body>
 
-<!-- Пространственный световой фон для преломления сквозь 3D-стекло -->
-<div class="spatial-backdrop" aria-hidden="true">
-  <div class="prism-glow prism-a"></div>
-  <div class="prism-glow prism-b"></div>
-  <div class="prism-glow prism-c"></div>
+<!-- Мягкие цветные световые акценты за стеклом -->
+<div class="bg-light" aria-hidden="true">
+  <span class="bg-glow bg-glow-mint"></span>
+  <span class="bg-glow bg-glow-sky"></span>
 </div>
 
 <div class="app-shell">
 
-  <!-- ===================== ВОЗДУШНАЯ СТЕКЛЯННАЯ ШАПКА ===================== -->
-  <header class="spatial-header">
-    <button type="button" class="brand-pill" id="brand-home" aria-label="Studex — на главный экран Орбиты шансов">
-      <span class="brand-orb" aria-hidden="true"></span>
+  <!-- ===================== ШАПКА ===================== -->
+  <header class="app-header glass">
+    <button type="button" class="brand" id="brand-home" aria-label="Studex — на главный экран">
+      <span class="brand-mark" aria-hidden="true">S</span>
       <span class="brand-name">Studex</span>
     </button>
 
-    <div class="header-actions">
-      <button type="button" class="glass-pill-btn" id="open-search-btn" aria-label="Открыть полный список и поиск">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"/>
-          <path d="m20 20-3.5-3.5"/>
-        </svg>
-        <span>Список / Поиск</span>
-      </button>
-      <button type="button" class="glass-icon-btn" id="toggle-motion-btn" aria-label="Приостановить парение сфер" title="Пауза / движение орбиты">
-        <span id="motion-icon" aria-hidden="true">⏸</span>
-      </button>
-      <button type="button" class="glass-pill-btn glass-pill-subtle" id="open-clusters-btn" aria-label="Справочник предметов 5 кластеров">
-        <span>Кластеры?</span>
-      </button>
+    <div class="mode-switch" id="mode-switch" role="tablist" aria-label="Режим подбора">
+      <button type="button" role="tab" class="mode-btn" aria-selected="true" data-mode="pick">Таджикистан (ММТ)</button>
+      <button type="button" role="tab" class="mode-btn" aria-selected="false" data-mode="abroad">За рубежом</button>
+    </div>
+
+    <button type="button" class="icon-btn" id="search-toggle" aria-label="Поиск по названию, вузу или городу" aria-expanded="false" aria-controls="search-row">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="m20 20-3.5-3.5"/>
+      </svg>
+    </button>
+
+    <div class="search-row" id="search-row" hidden>
+      <input type="search" id="global-search" class="field" autocomplete="off"
+             aria-label="Поиск по названию специальности, вузу или городу"
+             placeholder="Специальность, вуз (ТНУ, MIT) или город…">
     </div>
   </header>
 
   <main class="app-main">
 
-    <!-- ===================== ЭКРАН 1: ОРБИТА ШАНСОВ — ПОДБОР ММТ ===================== -->
-    <section class="screen screen-orbit" id="screen-pick" aria-label="Орбита шансов ММТ">
+    <!-- ===================== ЭКРАН 1: ТАДЖИКИСТАН (ММТ) ===================== -->
+    <section class="screen" id="screen-pick" aria-labelledby="pick-title">
+      <div class="control-panel glass">
+        <h1 class="panel-title" id="pick-title">Подбор по баллам ММТ</h1>
 
-      <div class="orbit-stage" id="orbit-stage">
-        <div class="orbit-ring orbit-ring-inner" aria-hidden="true"></div>
-        <div class="orbit-ring orbit-ring-outer" aria-hidden="true"></div>
+        <div class="score-block">
+          <label for="pick-score" class="field-label">Мои баллы ММТ</label>
+          <div class="score-row">
+            <input type="number" id="pick-score" class="score-input" inputmode="numeric" min="0" max="300" step="1" value="200" aria-describedby="score-hint">
+            <span class="score-max" id="score-hint">из 300</span>
+          </div>
+          <input type="range" id="pick-score-slider" class="range" min="0" max="300" step="1" value="200" aria-label="Ползунок баллов ММТ от 0 до 300">
+        </div>
 
-        <div class="orb-cloud orb-cloud-top" id="orb-cloud-top" aria-label="Подходящие вузы"></div>
+        <div class="field-group">
+          <span class="field-label" id="cluster-label">Кластер</span>
+          <div class="cluster-row" id="cluster-row" role="radiogroup" aria-labelledby="cluster-label">
+            <button type="button" class="cluster-btn" role="radio" aria-checked="true" data-cluster="1">1<small>IT, техника</small></button>
+            <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-cluster="2">2<small>Экономика</small></button>
+            <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-cluster="3">3<small>Языки, педагогика</small></button>
+            <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-cluster="4">4<small>Право</small></button>
+            <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-cluster="5">5<small>Медицина</small></button>
+          </div>
+          <p class="cluster-subjects" id="cluster-subjects"></p>
+        </div>
 
-        <!-- ЦЕНТРАЛЬНАЯ 3D-ЛИНЗА ММТ -->
-        <div class="center-lens" id="center-lens">
-          <svg class="lens-ring-svg" viewBox="0 0 240 240" aria-hidden="true">
-            <circle class="lens-ring-track" cx="120" cy="120" r="110"/>
-            <circle class="lens-ring-progress" id="lens-ring-progress" cx="120" cy="120" r="110"/>
-          </svg>
+        <div class="field-pair">
+          <div class="field-group">
+            <label for="pick-city" class="field-label">Город</label>
+            <select id="pick-city" class="field">
+              <option value="">Все города</option>
+              <option value="Душанбе">Душанбе</option>
+              <option value="Хуҷанд">Худжанд</option>
+              <option value="Бохтар">Бохтар</option>
+              <option value="Кӯлоб">Куляб</option>
+              <option value="Хоруғ">Хорог</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="pick-level" class="field-label">Уровень</label>
+            <select id="pick-level" class="field">
+              <option value="ВУЗ">ВУЗ (бакалавриат)</option>
+              <option value="Колледж">Колледж</option>
+            </select>
+          </div>
+        </div>
+      </div>
 
-          <div class="lens-inner">
-            <span class="lens-kicker" id="lens-cluster-tag">Кластер 1 · IT и техника</span>
+      <div class="results-head">
+        <span class="results-count" id="pick-count" role="status">Загрузка…</span>
+      </div>
+      <div class="results-wrap">
+        <ul class="card-grid" id="pick-list"></ul>
+      </div>
+      <button type="button" class="btn-glass btn-wide" id="pick-more-btn" hidden>Показать ещё</button>
+    </section>
 
-            <label class="lens-score-wrap" for="pick-score" title="Нажмите, чтобы ввести балл с клавиатуры">
-              <input
-                type="number"
-                id="pick-score"
-                class="lens-score-input"
-                inputmode="numeric"
-                min="0"
-                max="300"
-                step="1"
-                value="215"
-                aria-label="Баллы ММТ (от 0 до 300)"
-              >
-              <span class="lens-score-unit">баллов ММТ</span>
-            </label>
+    <!-- ===================== ЭКРАН 2: ЗА РУБЕЖОМ ===================== -->
+    <section class="screen" id="screen-abroad" aria-labelledby="abroad-title" hidden>
+      <div class="control-panel glass">
+        <h1 class="panel-title" id="abroad-title">Вузы за рубежом</h1>
 
-            <div class="lens-slider-wrap">
-              <input
-                type="range"
-                id="lens-score-slider"
-                class="lens-slider"
-                min="0"
-                max="300"
-                step="1"
-                value="215"
-                aria-label="Ползунок баллов ММТ от 0 до 300"
-              >
-              <div class="lens-slider-scale" aria-hidden="true">
-                <span>0</span>
-                <span>150</span>
-                <span>300</span>
-              </div>
-            </div>
+        <div class="score-block">
+          <label for="ab-budget-slider" class="field-label">Бюджет на обучение в год ($ USD)</label>
+          <div class="score-row">
+            <output class="score-input score-output" id="ab-budget-value" for="ab-budget-slider">$20,000</output>
+            <span class="score-max" id="ab-budget-note">в год</span>
+          </div>
+          <input type="range" id="ab-budget-slider" class="range" min="0" max="70000" step="500" value="20000" aria-label="Бюджет на обучение в год, от 0 (только гранты) до 70 000 долларов">
+          <div class="range-scale" aria-hidden="true"><span>$0 (Гранты)</span><span>$70,000</span></div>
+        </div>
 
-            <span class="lens-status-line" id="orbit-status-line">Загрузка орбиты…</span>
+        <div class="field-group">
+          <span class="field-label" id="region-label">Регион</span>
+          <div class="pill-row" id="region-row" role="radiogroup" aria-labelledby="region-label">
+            <button type="button" class="pill" role="radio" aria-checked="true" data-region="">Все страны</button>
+            <button type="button" class="pill" role="radio" aria-checked="false" data-region="us_eu">США и Европа</button>
+            <button type="button" class="pill" role="radio" aria-checked="false" data-region="cis">Россия и СНГ</button>
+            <button type="button" class="pill" role="radio" aria-checked="false" data-region="asia">Азия</button>
           </div>
         </div>
 
-        <div class="orb-cloud orb-cloud-bottom" id="orb-cloud-bottom" aria-label="Ещё варианты вузов"></div>
-      </div>
-
-      <!-- 5 СТЕКЛЯННЫХ ПИЛЮЛЬ-КЛАСТЕРОВ ПОД ЛИНЗОЙ (margin-bottom: 84px) -->
-      <div class="orbit-controls-dock">
-        <div class="cluster-pills" id="cluster-pills" role="radiogroup" aria-label="Выбор кластера ММТ">
-          <button type="button" class="cluster-pill is-active" role="radio" aria-checked="true" data-cluster="1">Кластер 1</button>
-          <button type="button" class="cluster-pill" role="radio" aria-checked="false" data-cluster="2">Кластер 2</button>
-          <button type="button" class="cluster-pill" role="radio" aria-checked="false" data-cluster="3">Кластер 3</button>
-          <button type="button" class="cluster-pill" role="radio" aria-checked="false" data-cluster="4">Кластер 4</button>
-          <button type="button" class="cluster-pill" role="radio" aria-checked="false" data-cluster="5">Кластер 5</button>
-        </div>
-
-        <div class="orbit-legend-row">
-          <span class="legend-item"><i class="dot dot-emerald"></i>Бюджет</span>
-          <span class="legend-item"><i class="dot dot-sapphire"></i>Договор</span>
-          <span class="legend-item"><i class="dot dot-silver"></i>Гранты / Риск</span>
-          <button type="button" class="city-chip-btn" id="open-city-quick-btn">
-            <span id="orbit-city-label">Все города</span> ▾
-          </button>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- ===================== ЭКРАН 2: ОРБИТА ШАНСОВ — ЗА РУБЕЖОМ ===================== -->
-    <section class="screen screen-orbit" id="screen-abroad" aria-label="Орбита шансов — За рубежом" hidden>
-
-      <div class="orbit-stage" id="abroad-orbit-stage">
-        <div class="orbit-ring orbit-ring-inner" aria-hidden="true"></div>
-        <div class="orbit-ring orbit-ring-outer" aria-hidden="true"></div>
-
-        <div class="orb-cloud orb-cloud-top" id="abroad-orb-top" aria-label="Зарубежные вузы (верхний ряд)"></div>
-
-        <!-- ЦЕНТРАЛЬНАЯ 3D-ЛИНЗА ЗАРУБЕЖНОГО БЮДЖЕТА -->
-        <div class="center-lens center-lens-abroad" id="abroad-center-lens">
-          <svg class="lens-ring-svg" viewBox="0 0 240 240" aria-hidden="true">
-            <circle class="lens-ring-track" cx="120" cy="120" r="110"/>
-            <circle class="lens-ring-progress" id="abroad-ring-progress" cx="120" cy="120" r="110"/>
-          </svg>
-
-          <div class="lens-inner">
-            <span class="lens-kicker" id="abroad-lens-tag">Все страны · 2026–2027</span>
-
-            <div class="lens-score-wrap" title="Передвигайте ползунок годового бюджета">
-              <span class="lens-budget-value" id="abroad-budget-display">$15,000</span>
-              <span class="lens-score-unit" id="abroad-budget-unit">бюджет / год (USD)</span>
-            </div>
-
-            <div class="lens-slider-wrap">
-              <input
-                type="range"
-                id="abroad-budget-slider"
-                class="lens-slider"
-                min="0"
-                max="70000"
-                step="500"
-                value="15000"
-                aria-label="Годовой бюджет на обучение за рубежом в долларах США (от $0 до $70,000)"
-              >
-              <div class="lens-slider-scale" aria-hidden="true">
-                <span>$0 Грант</span>
-                <span>$35k</span>
-                <span>$70k</span>
-              </div>
-            </div>
-
-            <span class="lens-status-line" id="abroad-orbit-status">Загрузка вузов мира…</span>
+        <div class="field-pair">
+          <div class="field-group">
+            <label for="ab-ielts" class="field-label">Язык · мой IELTS</label>
+            <select id="ab-ielts" class="field">
+              <option value="">Нет сертификата / любой</option>
+              <option value="5.5">IELTS 5.5</option>
+              <option value="6">IELTS 6.0</option>
+              <option value="6.5">IELTS 6.5</option>
+              <option value="7">IELTS 7.0</option>
+              <option value="7.5">IELTS 7.5+</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="ab-direction" class="field-label">Направление</label>
+            <select id="ab-direction" class="field">
+              <option value="1">IT и инженерия</option>
+              <option value="2">Экономика и бизнес</option>
+              <option value="3">Языки и искусство</option>
+              <option value="4">Право и общество</option>
+              <option value="5">Медицина и биология</option>
+            </select>
           </div>
         </div>
-
-        <div class="orb-cloud orb-cloud-bottom" id="abroad-orb-bottom" aria-label="Зарубежные вузы (нижний ряд)"></div>
       </div>
 
-      <!-- ПИЛЮЛИ РЕГИОНОВ ПОД ЛИНЗОЙ (margin-bottom: 84px) -->
-      <div class="orbit-controls-dock">
-        <div class="cluster-pills" id="abroad-region-pills" role="radiogroup" aria-label="Выбор региона мира">
-          <button type="button" class="cluster-pill is-active" role="radio" aria-checked="true" data-region="all">Все страны</button>
-          <button type="button" class="cluster-pill" role="radio" aria-checked="false" data-region="us_eu">США и Европа</button>
-          <button type="button" class="cluster-pill" role="radio" aria-checked="false" data-region="cis">Россия и СНГ</button>
-          <button type="button" class="cluster-pill" role="radio" aria-checked="false" data-region="asia">Китай и Азия</button>
-        </div>
-
-        <div class="orbit-legend-row">
-          <span class="legend-item"><i class="dot dot-emerald"></i>В бюджете / Грант</span>
-          <span class="legend-item"><i class="dot dot-sapphire"></i>Близко по цене</span>
-          <span class="legend-item"><i class="dot dot-silver"></i>Выше бюджета</span>
-        </div>
+      <div class="results-head">
+        <span class="results-count" id="ab-count" role="status">Загрузка…</span>
+        <label class="check-row" for="ab-show-all">
+          <input type="checkbox" id="ab-show-all">
+          <span>Показать и выше бюджета</span>
+        </label>
       </div>
-
+      <div class="results-wrap">
+        <ul class="card-grid" id="abroad-list"></ul>
+      </div>
+      <button type="button" class="btn-glass btn-wide" id="ab-more-btn" hidden>Показать ещё</button>
     </section>
 
-    <!-- ===================== ЭКРАН 3: ШПАРГАЛКА (ММТ 12 МЕСТ + ЗАРУБЕЖ) ===================== -->
-    <section class="screen screen-padded" id="screen-sheet" aria-label="Шпаргалка поступления" hidden>
-      <div class="glass-panel">
+    <!-- ===================== ЭКРАН 3: ШПАРГАЛКА / БЛАНК ПОСТУПЛЕНИЯ ===================== -->
+    <section class="screen" id="screen-sheet" aria-labelledby="sheet-title" hidden>
+      <div class="control-panel glass">
         <div class="panel-head-row">
-          <div>
-            <h1 class="panel-title">Моя шпаргалка</h1>
-            <p class="panel-sub">До 12 программ для бланка ММТ НТЦ и избранные зарубежные вузы.</p>
-          </div>
-          <button type="button" class="glass-pill-btn glass-pill-subtle" id="sheet-clear-btn">Очистить</button>
+          <h1 class="panel-title" id="sheet-title">Бланк поступления</h1>
+          <button type="button" class="btn-glass btn-small" id="sheet-clear-btn">Очистить</button>
+        </div>
+        <p class="panel-sub">До 12 программ ММТ для бланка НТЦ и избранные зарубежные вузы. Отправь всё себе в Telegram.</p>
+
+        <div class="strip-head">
+          <span id="strip-title">ММТ · 0 из 12</span>
+          <span id="strip-hint">Пусто</span>
+        </div>
+        <div class="strip-12" id="strip-12" role="progressbar" aria-label="Заполнение бланка ММТ" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0">
+          <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+          <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+          <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
         </div>
 
-        <div class="strip-wrap" aria-label="Прогресс 12 мест ММТ">
-          <div class="strip-head">
-            <span class="strip-title" id="strip-title">Бланк ММТ · 0 из 12</span>
-            <span class="strip-hint" id="strip-hint">Пусто</span>
-          </div>
-          <div class="strip-12" id="strip-12" role="progressbar" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0">
-            <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
-            <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
-            <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
-          </div>
-        </div>
-
-        <div class="segmented-glass" role="tablist" aria-label="Отсеки шпаргалки">
-          <button type="button" role="tab" id="sheet-tab-mmt" aria-selected="true" data-sheet-tab="mmt">
-            Таджикистан · ММТ (<span id="sheet-mmt-count">0</span>/12)
-          </button>
-          <button type="button" role="tab" id="sheet-tab-abroad" aria-selected="false" data-sheet-tab="abroad">
-            За рубежом (<span id="sheet-abroad-count">0</span>)
-          </button>
+        <div class="mode-switch sheet-switch" role="tablist" aria-label="Разделы бланка">
+          <button type="button" role="tab" class="mode-btn" id="sheet-tab-mmt" aria-selected="true">ММТ (<span id="sheet-mmt-count">0</span>/12)</button>
+          <button type="button" role="tab" class="mode-btn" id="sheet-tab-abroad" aria-selected="false">За рубежом (<span id="sheet-abroad-count">0</span>)</button>
         </div>
       </div>
 
-      <div id="sheet-panel-mmt">
-        <ol class="sheet-rows" id="sheet-rows"></ol>
-      </div>
+      <ol class="sheet-rows" id="sheet-rows"></ol>
+      <ol class="sheet-rows" id="sheet-abroad-rows" hidden></ol>
 
-      <div id="sheet-panel-abroad" hidden>
-        <ol class="sheet-rows" id="sheet-abroad-rows"></ol>
-      </div>
-
-      <div class="glass-panel sheet-actions">
-        <button type="button" class="btn-glass-primary" id="sync-tg-btn">Сохранить в Telegram-бот</button>
+      <div class="control-panel glass sheet-actions">
+        <button type="button" class="btn-primary" id="sync-tg-btn">Отправить в Telegram-бот</button>
         <div class="sheet-secondary-row">
-          <button type="button" class="btn-glass-secondary" id="download-png-btn">Скачать PNG (ММТ)</button>
-          <button type="button" class="btn-glass-secondary" id="copy-sheet-btn">Скопировать коды</button>
-          <button type="button" class="btn-glass-secondary" id="sheet-agency-btn" hidden>Подобрать грант</button>
+          <button type="button" class="btn-glass" id="download-png-btn">Скачать PNG</button>
+          <button type="button" class="btn-glass" id="copy-sheet-btn">Скопировать коды</button>
+          <button type="button" class="btn-glass" id="sheet-agency-btn" hidden>Подобрать грант</button>
         </div>
         <div class="status-msg" id="sheet-status" role="status" aria-live="polite" hidden></div>
       </div>
 
-      <aside class="glass-panel ad-slot" id="sheet-ad-box" aria-label="Информационный блок" hidden>
-        <p class="ad-slot-text" id="sheet-ad-text"></p>
+      <aside class="control-panel glass" id="sheet-ad-box" aria-label="Информация" hidden>
+        <p class="panel-sub" id="sheet-ad-text"></p>
       </aside>
     </section>
-
-    <!-- ===================== ЭКРАН 4: СПРАВОЧНИК 5 КЛАСТЕРОВ ===================== -->
-    <section class="screen screen-padded" id="screen-clusters" aria-label="Справочник кластеров ММТ" hidden>
-      <div class="panel-head-row" style="margin-bottom: 14px;">
-        <div>
-          <h1 class="panel-title">5 кластеров ММТ НТЦ</h1>
-          <p class="panel-sub">Экзаменационные предметы для выпускников 11 и 9 классов.</p>
-        </div>
-        <button type="button" class="glass-pill-btn" id="clusters-back-btn">← Назад</button>
-      </div>
-      <div class="clusters-detail-list" id="clusters-detail-list"></div>
-    </section>
-
   </main>
 </div>
 
-<!-- ===================== ЛАКОНИЧНАЯ СТЕКЛЯННАЯ НИЖНЯЯ НАВИГАЦИЯ ===================== -->
-<nav class="spatial-dock" aria-label="Основная навигация">
-  <button type="button" class="dock-tab is-active" id="dock-pick" data-nav="pick" aria-current="page">
-    <span>Подбор</span>
-  </button>
-  <button type="button" class="dock-tab" id="dock-abroad" data-nav="abroad">
-    <span>За рубежом</span>
-  </button>
-  <button type="button" class="dock-tab" id="dock-sheet" data-nav="sheet">
-    <span id="dock-sheet-label">Шпаргалка (0)</span>
+<!-- ===================== НИЖНИЙ СТЕКЛЯННЫЙ ДОК ===================== -->
+<nav class="dock glass" aria-label="Основная навигация">
+  <button type="button" class="dock-tab is-active" id="dock-pick" data-nav="pick" aria-current="page">Подбор</button>
+  <button type="button" class="dock-tab" id="dock-abroad" data-nav="abroad">За рубежом</button>
+  <button type="button" class="dock-tab dock-sheet" id="dock-sheet" data-nav="sheet">
+    <span id="dock-sheet-label">Шпаргалка (0/12)</span>
+    <span class="dock-meter" aria-hidden="true"><span class="dock-meter-fill" id="dock-meter-fill"></span></span>
   </button>
 </nav>
 
-<!-- ===================== ОВЕРЛЕЙ 1: СПИСОК / ПОИСК 808 ПРОГРАММ ММТ ===================== -->
-<dialog id="search-overlay-dialog" class="glass-dialog search-overlay" closedby="any" aria-labelledby="so-title">
-  <div class="dialog-head">
-    <div>
-      <h2 id="so-title" class="dialog-title">Все программы ММТ</h2>
-      <p class="dialog-sub" id="pick-count">Загрузка…</p>
-    </div>
-    <form method="dialog">
-      <button type="submit" class="glass-icon-btn" autofocus aria-label="Закрыть поиск">✕</button>
-    </form>
-  </div>
-
-  <div class="overlay-filters">
-    <input type="search" id="pick-search" class="glass-input" aria-label="Поиск по специальности, вузу или городу" placeholder="Поиск: специальность, вуз (ТНУ, ТТУ, ДАТ) или город…">
-
-    <div class="overlay-filter-row">
-      <select id="pick-city" class="glass-input" aria-label="Город">
-        <option value="">Любой город РТ</option>
-      </select>
-
-      <select id="pick-chance-filter" class="glass-input" aria-label="Фильтр по шансам">
-        <option value="all">Все шансы</option>
-        <option value="pass">Только «Проходите»</option>
-        <option value="risk">Без низких</option>
-      </select>
-
-      <input type="number" id="pick-budget" class="glass-input" inputmode="numeric" min="0" step="100" placeholder="Макс. цена (0 = бюджет)" aria-label="Максимальная цена в сомони">
-    </div>
-
-    <div class="overlay-level-row">
-      <div class="segmented-glass" id="pick-level-toggle" role="radiogroup" aria-label="Уровень образования">
-        <button type="button" class="seg-btn" role="radio" aria-checked="true" data-level="ВУЗ">ВУЗ (Бакалавриат)</button>
-        <button type="button" class="seg-btn" role="radio" aria-checked="false" data-level="Колледж">Колледж (СПО)</button>
-      </div>
-      <button type="button" class="glass-pill-btn glass-pill-subtle" id="reset-filters-btn">Сбросить</button>
-    </div>
-  </div>
-
-  <ul class="glass-results-list overlay-list" id="pick-list"></ul>
-  <button type="button" class="btn-glass-secondary show-more-btn" id="pick-more-btn" hidden>Показать ещё</button>
-</dialog>
-
-<!-- ===================== ОВЕРЛЕЙ 2: СПИСОК / ПОИСК ЗАРУБЕЖНЫХ ВУЗОВ ===================== -->
-<dialog id="abroad-search-dialog" class="glass-dialog search-overlay" closedby="any" aria-labelledby="ab-so-title">
-  <div class="dialog-head">
-    <div>
-      <h2 id="ab-so-title" class="dialog-title">Все зарубежные вузы</h2>
-      <p class="dialog-sub" id="ab-count">Загрузка…</p>
-    </div>
-    <form method="dialog">
-      <button type="submit" class="glass-icon-btn" autofocus aria-label="Закрыть поиск вузов мира">✕</button>
-    </form>
-  </div>
-
-  <div class="overlay-filters">
-    <input type="search" id="ab-search" class="glass-input" aria-label="Поиск зарубежного вуза" placeholder="Поиск: MIT, Oxford, ETH, МГУ, ВШЭ, Nazarbayev…">
-
-    <div class="cluster-pills abroad-dir-pills" id="ab-direction-squares" role="radiogroup" aria-label="Направление обучения">
-      <button type="button" class="cluster-pill is-active" role="radio" aria-checked="true" data-direction="1">01 · IT</button>
-      <button type="button" class="cluster-pill" role="radio" aria-checked="false" data-direction="2">02 · Бизнес</button>
-      <button type="button" class="cluster-pill" role="radio" aria-checked="false" data-direction="3">03 · Языки</button>
-      <button type="button" class="cluster-pill" role="radio" aria-checked="false" data-direction="4">04 · Право</button>
-      <button type="button" class="cluster-pill" role="radio" aria-checked="false" data-direction="5">05 · Мед</button>
-    </div>
-
-    <div class="overlay-filter-row">
-      <select id="ab-country" class="glass-input" aria-label="Страна">
-        <option value="">Любая страна</option>
-      </select>
-      <select id="ab-cert-type" class="glass-input" aria-label="Сертификат">
-        <option value="IELTS">IELTS (0–9)</option>
-        <option value="TOEFL">TOEFL iBT (0–120)</option>
-        <option value="NONE">Без сертификата</option>
-      </select>
-      <input type="number" id="ab-cert-score" class="glass-input" inputmode="decimal" min="0" max="9" step="0.5" placeholder="Балл IELTS (6.5)" aria-label="Балл сертификата">
-      <input type="number" id="ab-gpa" class="glass-input" inputmode="decimal" min="1" max="5" step="0.1" placeholder="GPA (4.5)" aria-label="Средний балл GPA">
-      <input type="number" id="ab-budget" class="glass-input" inputmode="numeric" min="0" step="500" placeholder="Бюджет / год ($)" aria-label="Бюджет в USD">
-    </div>
-
-    <div class="abroad-foot-bar">
-      <label class="glass-check-row" for="ab-show-all">
-        <input type="checkbox" id="ab-show-all" checked>
-        <span>Показать все вузы</span>
-      </label>
-      <div class="pager-inline" id="ab-pager" hidden>
-        <button type="button" class="glass-icon-btn" id="ab-prev" aria-label="Предыдущая страница">←</button>
-        <span class="pager-num" id="ab-page-num">1/1</span>
-        <button type="button" class="glass-icon-btn" id="ab-next" aria-label="Следующая страница">→</button>
-      </div>
-    </div>
-  </div>
-
-  <ul class="glass-results-list overlay-list" id="abroad-list"></ul>
-</dialog>
-
-<!-- ===================== ДЕТАЛЬНАЯ СТЕКЛЯННАЯ ШТОРКА «О ВУЗЕ И ПРОГРАММЕ» ===================== -->
-<dialog id="uni-detail-dialog" class="glass-dialog uni-sheet" closedby="any" aria-labelledby="ud-title">
-  <div class="sheet-grabber" aria-hidden="true"></div>
+<!-- ===================== МОДАЛЬНОЕ ОКНО: ДЕТАЛИ ВУЗА ===================== -->
+<dialog id="uni-detail-dialog" class="glass-dialog" closedby="any" aria-labelledby="ud-title">
   <div class="dialog-head">
     <span class="ud-kicker" id="ud-kicker">ВУЗ · ПРОГРАММА</span>
     <form method="dialog">
-      <button type="submit" class="glass-icon-btn" autofocus aria-label="Закрыть карточку вуза">✕</button>
+      <button type="submit" class="icon-btn" aria-label="Закрыть">✕</button>
     </form>
   </div>
   <h2 id="ud-title" class="ud-title"></h2>
@@ -391,46 +240,41 @@
   <div id="ud-foot" class="ud-foot"></div>
 </dialog>
 
-<!-- ===================== МОДАЛЬНОЕ ОКНО ЗАЯВКИ ПАРТНЁРСКОМУ АГЕНТСТВУ ===================== -->
+<!-- ===================== МОДАЛЬНОЕ ОКНО: ЗАЯВКА АГЕНТСТВУ ===================== -->
 <dialog id="agency-dialog" class="glass-dialog" closedby="any" aria-labelledby="agency-title">
   <div class="dialog-head">
     <h2 id="agency-title" class="dialog-title">Подобрать грант с агентством</h2>
     <form method="dialog">
-      <button type="submit" class="glass-icon-btn" autofocus aria-label="Закрыть">✕</button>
+      <button type="submit" class="icon-btn" aria-label="Закрыть">✕</button>
     </form>
   </div>
-
   <p class="dialog-target" id="agency-target"></p>
 
   <form id="agency-form" novalidate>
     <input type="hidden" id="ag-target-uni" name="target_university" value="">
-
     <div class="dialog-fields">
-      <div class="field-col">
+      <div class="field-group">
         <label for="ag-region" class="field-label">Регион поступления</label>
-        <select id="ag-region" name="region" class="glass-input">
+        <select id="ag-region" name="region" class="field">
           <option value="">Выберите регион</option>
         </select>
         <p class="field-err" id="err-region" hidden></p>
       </div>
-
-      <div class="field-col">
+      <div class="field-group">
         <label for="ag-name" class="field-label">Твоё имя</label>
-        <input type="text" id="ag-name" name="name" class="glass-input" autocomplete="name" maxlength="100" placeholder="Как к тебе обращаться">
+        <input type="text" id="ag-name" name="name" class="field" autocomplete="name" maxlength="100" placeholder="Как к тебе обращаться">
         <p class="field-err" id="err-name" hidden></p>
       </div>
-
-      <div class="field-col">
+      <div class="field-group">
         <label for="ag-phone" class="field-label">Телефон</label>
-        <input type="tel" id="ag-phone" name="phone" class="glass-input" autocomplete="tel" placeholder="+992 900 00 00 00">
+        <input type="tel" id="ag-phone" name="phone" class="field" autocomplete="tel" placeholder="+992 900 00 00 00">
         <p class="field-err" id="err-phone" hidden></p>
       </div>
-
-      <div class="field-col">
-        <span class="field-label">Куда написать</span>
-        <div class="segmented-glass" role="radiogroup" aria-label="Мессенджер">
-          <button type="button" class="seg-btn" role="radio" aria-checked="true" data-messenger="Telegram">Telegram</button>
-          <button type="button" class="seg-btn" role="radio" aria-checked="false" data-messenger="WhatsApp">WhatsApp</button>
+      <div class="field-group">
+        <span class="field-label" id="messenger-label">Куда написать</span>
+        <div class="mode-switch" role="radiogroup" aria-labelledby="messenger-label">
+          <button type="button" class="mode-btn" role="radio" aria-checked="true" data-messenger="Telegram">Telegram</button>
+          <button type="button" class="mode-btn" role="radio" aria-checked="false" data-messenger="WhatsApp">WhatsApp</button>
         </div>
       </div>
     </div>
@@ -446,12 +290,11 @@
       <input type="text" id="ag-website" name="website" tabindex="-1" autocomplete="off">
     </div>
 
-    <button type="submit" class="btn-glass-primary dialog-submit">Отправить заявку</button>
+    <button type="submit" class="btn-primary dialog-submit">Отправить заявку</button>
     <p class="status-msg" id="agency-msg" role="status" hidden></p>
-    <div id="agency-matches" hidden></div>
   </form>
 </dialog>
 
-<script src="/app.js?v=15" defer></script>
+<script src="/app.js?v=16" defer></script>
 </body>
 </html>
