@@ -6,14 +6,58 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#F4F7FA">
   <title>Studex — Навигатор абитуриента (ММТ и Зарубеж)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=29">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=31">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=29">
+  <link rel="stylesheet" href="/style.css?v=31">
 </head>
-<body>
+<body class="has-intro">
+
+<!-- ===================== ЛЁГКИЙ СТАРТОВЫЙ ЭКРАН (5 СТЕКЛЯННЫХ СФЕР КЛАСТЕРОВ) ===================== -->
+<section class="intro-overlay" id="intro-overlay" aria-label="Выбор кластера Studex">
+  <div class="intro-content">
+    <div class="intro-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M7 17L17 7M17 7H9.5M17 7V14.5" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-name">Studex</span>
+    </div>
+
+    <h1 class="intro-title">Выбери свой кластер, чтобы узнать шансы</h1>
+    <p class="intro-sub">Нажми на сферу — откроем подборку вузов и калькулятор баллов</p>
+
+    <div class="intro-spheres" id="intro-spheres" role="group" aria-label="Кластеры ММТ 1–5">
+      <button type="button" class="intro-sphere sphere-1" data-intro-cluster="1">
+        <span class="sphere-num">1</span>
+        <span class="sphere-label">IT и техника</span>
+      </button>
+      <button type="button" class="intro-sphere sphere-2" data-intro-cluster="2">
+        <span class="sphere-num">2</span>
+        <span class="sphere-label">Экономика</span>
+      </button>
+      <button type="button" class="intro-sphere sphere-3" data-intro-cluster="3">
+        <span class="sphere-num">3</span>
+        <span class="sphere-label">Языки и пед.</span>
+      </button>
+      <button type="button" class="intro-sphere sphere-4" data-intro-cluster="4">
+        <span class="sphere-num">4</span>
+        <span class="sphere-label">Право и гум.</span>
+      </button>
+      <button type="button" class="intro-sphere sphere-5" data-intro-cluster="5">
+        <span class="sphere-num">5</span>
+        <span class="sphere-label">Медицина</span>
+      </button>
+    </div>
+
+    <button type="button" class="intro-skip-btn" id="intro-skip-btn">
+      Перейти сразу ко всем 808 специальностям или вузам за рубежом →
+    </button>
+  </div>
+</section>
 
 <!-- Светлый воздушный холст #F4F7FA с мягкими размытыми световыми акцентами (мята #A7F3D0 и небо #BAE6FD, opacity: 0.45) -->
 <div class="bg-light" aria-hidden="true">
@@ -397,6 +441,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=29" defer></script>
+<script src="/app.js?v=31" defer></script>
 </body>
 </html>

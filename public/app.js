@@ -296,6 +296,34 @@ function updateCounters() {
   });
 }
 
+// ---------- Лёгкий стартовый экран (Intro Overlay с 5 сферами кластеров) ----------
+const introOverlay = $('#intro-overlay');
+
+function dismissIntro(selectedCluster = null) {
+  if (!introOverlay || introOverlay.hidden) return;
+  if (selectedCluster) {
+    state.cluster = selectedCluster;
+    updateClusterUI();
+    fetchPrograms();
+  }
+  introOverlay.classList.add('is-leaving');
+  document.body.classList.remove('has-intro');
+  setTimeout(() => {
+    introOverlay.hidden = true;
+  }, 360);
+}
+
+for (const sphere of document.querySelectorAll('[data-intro-cluster]')) {
+  sphere.addEventListener('click', () => {
+    dismissIntro(Number(sphere.dataset.introCluster));
+  });
+}
+
+const introSkipBtn = $('#intro-skip-btn');
+if (introSkipBtn) {
+  introSkipBtn.addEventListener('click', () => dismissIntro(null));
+}
+
 // ---------- Навигация (вкладки в верхней стеклянной шапке) ----------
 function showScreen(name) {
   state.screen = name;
