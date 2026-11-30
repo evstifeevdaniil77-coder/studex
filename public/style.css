@@ -1448,7 +1448,7 @@ dialog.glass-dialog::backdrop {
   }
 }
 
-/* ===================== ЛЁГКИЙ СТАРТОВЫЙ ЭКРАН (5 СТЕКЛЯННЫХ СФЕР КЛАСТЕРОВ) ===================== */
+/* ===================== СТАРТОВЫЙ ЭКРАН: ОРБИТА 3D-СФЕР (HYDROGEN GLASS) ===================== */
 body.has-intro {
   overflow: hidden;
 }
@@ -1460,10 +1460,10 @@ body.has-intro {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: max(24px, env(safe-area-inset-top, 0px)) 20px max(24px, env(safe-area-inset-bottom, 0px));
+  padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px));
   background:
-    radial-gradient(circle at 18% 18%, rgba(167, 243, 208, 0.55) 0%, rgba(167, 243, 208, 0) 48%),
-    radial-gradient(circle at 84% 82%, rgba(186, 230, 253, 0.58) 0%, rgba(186, 230, 253, 0) 50%),
+    radial-gradient(circle at 22% 20%, rgba(167, 243, 208, 0.52) 0%, rgba(167, 243, 208, 0) 48%),
+    radial-gradient(circle at 80% 80%, rgba(186, 230, 253, 0.56) 0%, rgba(186, 230, 253, 0) 50%),
     #F4F7FA;
   overflow-y: auto;
   opacity: 1;
@@ -1477,85 +1477,149 @@ body.has-intro {
 
 .intro-content {
   width: 100%;
-  max-width: 820px;
+  max-width: 680px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 14px;
-}
-
-.intro-brand {
-  display: inline-flex;
-  align-items: center;
   gap: 10px;
-  margin-bottom: 4px;
 }
 
-.intro-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(26px, 4vw, 38px);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-  max-width: 22ch;
-}
-
-.intro-sub {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--ink-2);
-  max-width: 46ch;
-}
-
-.intro-spheres {
+/* Орбитальная сцена (десктоп 580x580, мобильный 344x344) */
+.intro-orbit-stage {
+  position: relative;
+  width: 580px;
+  height: 580px;
+  max-width: 100%;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 18px;
-  margin: 18px 0 12px;
+  flex-shrink: 0;
 }
 
-.intro-sphere {
+/* Центральное ядро */
+.intro-core {
   position: relative;
-  width: 132px;
-  height: 132px;
+  z-index: 5;
+  width: 158px;
+  height: 158px;
   border-radius: 50%;
-  border: 1.5px solid #FFFFFF;
-  background: rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  box-shadow:
-    inset 0 2px 10px rgba(255, 255, 255, 0.95),
-    0 18px 38px rgba(15, 23, 42, 0.08);
+  padding: 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 12px;
-  color: var(--ink);
-  overflow: hidden;
-  transition:
-    transform 0.22s var(--spring),
-    box-shadow 0.2s ease,
-    background-color 0.2s ease,
-    border-color 0.2s ease;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 2px 10px rgba(255, 255, 255, 1),
+    0 16px 36px rgba(15, 23, 42, 0.08);
 }
 
-.intro-sphere::before {
+.intro-core-mark {
+  width: 34px;
+  height: 34px;
+}
+
+.intro-core-brand {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.intro-core-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--emerald);
+}
+
+/* 2 тонких полупрозрачных орбитальных кольца */
+.intro-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.intro-orbit-inner {
+  --r: 148px;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  border: 1px solid rgba(15, 118, 110, 0.18);
+  z-index: 4;
+}
+
+.intro-orbit-outer {
+  --r: 242px;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  border: 1px solid rgba(14, 165, 233, 0.2);
+  z-index: 3;
+}
+
+/* Носитель сферы в точке окружности по углу --angle */
+.orbit-carrier {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(var(--angle)) translateX(var(--r)) rotate(calc(-1 * var(--angle)));
+  pointer-events: auto;
+}
+
+/* Реалистичная объемная 3D-сфера (Hydrogen Glass) */
+.intro-sphere {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: radial-gradient(
+    circle at 30% 25%,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.35) 35%,
+    rgba(167, 243, 208, 0.25) 70%,
+    rgba(15, 118, 110, 0.35) 100%
+  );
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow:
+    inset -6px -8px 16px rgba(15, 23, 42, 0.14),
+    inset 4px 6px 12px rgba(255, 255, 255, 0.95),
+    0 12px 28px rgba(15, 118, 110, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px;
+  color: var(--ink);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+/* Верхний световой блик 3D-сферы */
+.intro-sphere::after {
   content: '';
   position: absolute;
-  top: 8%;
-  left: 18%;
-  width: 64%;
-  height: 30%;
+  width: 35%;
+  height: 18%;
+  top: 14%;
+  left: 20%;
   border-radius: 50%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 100%);
+  background: rgba(255, 255, 255, 0.85);
+  filter: blur(2px);
+  transform: rotate(-25deg);
   pointer-events: none;
 }
 
@@ -1563,7 +1627,7 @@ body.has-intro {
   position: relative;
   z-index: 1;
   font-family: var(--font-display);
-  font-size: 36px;
+  font-size: 28px;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -1573,52 +1637,77 @@ body.has-intro {
 .sphere-label {
   position: relative;
   z-index: 1;
-  font-size: 12.5px;
+  font-size: 11px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
   color: var(--ink-2);
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50%      { transform: translateY(-9px); }
+/* Плавное вращение орбит и контр-вращение сфер (текст всегда горизонтальный) */
+@keyframes orbitSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes counterSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(-360deg); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sphere-1 { animation: float 4.6s ease-in-out 0s infinite; }
-  .sphere-2 { animation: float 5.2s ease-in-out -1.1s infinite; }
-  .sphere-3 { animation: float 4.8s ease-in-out -2.2s infinite; }
-  .sphere-4 { animation: float 5.4s ease-in-out -0.7s infinite; }
-  .sphere-5 { animation: float 4.9s ease-in-out -1.8s infinite; }
-
-  @media (hover: hover) {
-    .intro-sphere:hover {
-      animation-play-state: paused;
-      background: rgba(255, 255, 255, 0.88);
-      border-color: #FFFFFF;
-      box-shadow:
-        inset 0 2px 12px rgba(255, 255, 255, 1),
-        0 22px 44px rgba(15, 118, 110, 0.16);
-      transform: translateY(-5px) scale(1.06);
-    }
-
-    .intro-sphere:hover .sphere-num {
-      color: var(--emerald);
-    }
+  .intro-orbit-inner {
+    animation: orbitSpin 28s linear infinite;
   }
 
-  .intro-sphere:active {
-    transform: scale(0.95);
+  .intro-orbit-outer {
+    animation: orbitSpin 38s linear infinite;
+  }
+
+  .sphere-inner {
+    animation: counterSpin 28s linear infinite;
+  }
+
+  .sphere-outer {
+    animation: counterSpin 38s linear infinite;
+  }
+
+  /* Пауза орбит при наведении или фокусе, чтобы легко нажать на нужный кластер */
+  .intro-orbit-stage:hover .intro-orbit,
+  .intro-orbit-stage:hover .intro-sphere,
+  .intro-orbit-stage:focus-within .intro-orbit,
+  .intro-orbit-stage:focus-within .intro-sphere {
+    animation-play-state: paused;
   }
 }
 
+.intro-sphere:hover,
+.intro-sphere:focus-visible {
+  border-color: #FFFFFF;
+  box-shadow:
+    inset -6px -8px 16px rgba(15, 23, 42, 0.14),
+    inset 4px 6px 14px rgba(255, 255, 255, 1),
+    0 16px 36px rgba(15, 118, 110, 0.3);
+}
+
+.intro-sphere:hover .sphere-num {
+  color: var(--emerald);
+}
+
+.intro-sub {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  max-width: 44ch;
+}
+
 .intro-skip-btn {
-  margin-top: 6px;
+  margin-top: 2px;
   padding: 8px 14px;
   border: 0;
   border-radius: 10px;
   background: transparent;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--emerald);
   transition: color 0.18s ease, background-color 0.18s ease;
@@ -1629,19 +1718,53 @@ body.has-intro {
   color: var(--ink);
 }
 
-@media (max-width: 600px) {
-  .intro-spheres {
-    gap: 12px;
+/* Адаптация радиуса орбит на мобильных экранах (<= 640px), чтобы сферы не уходили за края */
+@media (max-width: 640px) {
+  .intro-orbit-stage {
+    width: 340px;
+    height: 340px;
   }
+
+  .intro-core {
+    width: 112px;
+    height: 112px;
+    padding: 10px;
+    gap: 3px;
+  }
+
+  .intro-core-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+
+  .intro-core-brand {
+    font-size: 13px;
+  }
+
+  .intro-core-title {
+    font-size: 10.5px;
+  }
+
+  .intro-orbit-inner {
+    --r: 92px;
+  }
+
+  .intro-orbit-outer {
+    --r: 134px;
+  }
+
   .intro-sphere {
-    width: 104px;
-    height: 104px;
-    padding: 8px;
+    width: 68px;
+    height: 68px;
+    padding: 5px;
   }
+
   .sphere-num {
-    font-size: 28px;
+    font-size: 20px;
   }
+
   .sphere-label {
-    font-size: 11px;
+    font-size: 9px;
   }
 }
