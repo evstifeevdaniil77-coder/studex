@@ -6,71 +6,82 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#F4F7FA">
   <title>Studex — Навигатор абитуриента (ММТ и Зарубеж)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=32">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=33">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=32">
+  <link rel="stylesheet" href="/style.css?v=33">
 </head>
 <body class="has-intro">
 
-<!-- ===================== СТАРТОВЫЙ ЭКРАН: ОРБИТА 3D-СФЕР КЛАСТЕРОВ (HYDROGEN GLASS) ===================== -->
+<!-- ===================== СТАРТОВЫЙ ЭКРАН: 5 3D СТЕКЛЯННЫХ ШАРОВ (SNOW GLOBE + ПАРАЛЛАКС) ===================== -->
 <section class="intro-overlay" id="intro-overlay" aria-label="Выбор кластера Studex">
   <div class="intro-content">
+    <div class="intro-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M7 17L17 7M17 7H9.5M17 7V14.5" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-name">Studex</span>
+    </div>
 
-    <div class="intro-orbit-stage" id="intro-spheres">
-      <!-- Центральное ядро: логотип Studex и короткий заголовок -->
-      <div class="intro-core">
-        <span class="brand-mark intro-core-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M7 17L17 7M17 7H9.5M17 7V14.5" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
-        <span class="intro-core-brand">Studex</span>
-        <h1 class="intro-core-title">Выбери свой кластер</h1>
+    <h1 class="intro-title">Выбери свой кластер, чтобы узнать шансы</h1>
+    <p class="intro-sub">Наведи на стеклянный шар, чтобы увидеть путь и топовые вузы — нажми, чтобы открыть подбор</p>
+
+    <div class="snow-globe-shelf" id="intro-spheres" role="group" aria-label="Кластеры ММТ 1–5">
+      <div class="globe-slot">
+        <button type="button" class="snow-globe" data-intro-cluster="1" aria-describedby="intro-guide-card">
+          <canvas class="globe-canvas" width="160" height="160" aria-hidden="true"></canvas>
+          <span class="sphere-num">1</span>
+          <span class="sphere-label">IT и техника</span>
+        </button>
       </div>
-
-      <!-- Внутренняя орбита (28s): кластеры 1 и 2 -->
-      <div class="intro-orbit intro-orbit-inner">
-        <div class="orbit-carrier" style="--angle: -20deg;">
-          <button type="button" class="intro-sphere sphere-inner" data-intro-cluster="1">
-            <span class="sphere-num">1</span>
-            <span class="sphere-label">IT и техника</span>
-          </button>
-        </div>
-        <div class="orbit-carrier" style="--angle: 160deg;">
-          <button type="button" class="intro-sphere sphere-inner" data-intro-cluster="2">
-            <span class="sphere-num">2</span>
-            <span class="sphere-label">Экономика</span>
-          </button>
-        </div>
+      <div class="globe-slot">
+        <button type="button" class="snow-globe" data-intro-cluster="2" aria-describedby="intro-guide-card">
+          <canvas class="globe-canvas" width="160" height="160" aria-hidden="true"></canvas>
+          <span class="sphere-num">2</span>
+          <span class="sphere-label">Экономика</span>
+        </button>
       </div>
-
-      <!-- Внешняя орбита (38s): кластеры 3, 4 и 5 -->
-      <div class="intro-orbit intro-orbit-outer">
-        <div class="orbit-carrier" style="--angle: -55deg;">
-          <button type="button" class="intro-sphere sphere-outer" data-intro-cluster="3">
-            <span class="sphere-num">3</span>
-            <span class="sphere-label">Языки и пед.</span>
-          </button>
-        </div>
-        <div class="orbit-carrier" style="--angle: 65deg;">
-          <button type="button" class="intro-sphere sphere-outer" data-intro-cluster="4">
-            <span class="sphere-num">4</span>
-            <span class="sphere-label">Право и гум.</span>
-          </button>
-        </div>
-        <div class="orbit-carrier" style="--angle: 185deg;">
-          <button type="button" class="intro-sphere sphere-outer" data-intro-cluster="5">
-            <span class="sphere-num">5</span>
-            <span class="sphere-label">Медицина</span>
-          </button>
-        </div>
+      <div class="globe-slot">
+        <button type="button" class="snow-globe" data-intro-cluster="3" aria-describedby="intro-guide-card">
+          <canvas class="globe-canvas" width="160" height="160" aria-hidden="true"></canvas>
+          <span class="sphere-num">3</span>
+          <span class="sphere-label">Языки и пед.</span>
+        </button>
+      </div>
+      <div class="globe-slot">
+        <button type="button" class="snow-globe" data-intro-cluster="4" aria-describedby="intro-guide-card">
+          <canvas class="globe-canvas" width="160" height="160" aria-hidden="true"></canvas>
+          <span class="sphere-num">4</span>
+          <span class="sphere-label">Право и гум.</span>
+        </button>
+      </div>
+      <div class="globe-slot">
+        <button type="button" class="snow-globe" data-intro-cluster="5" aria-describedby="intro-guide-card">
+          <canvas class="globe-canvas" width="160" height="160" aria-hidden="true"></canvas>
+          <span class="sphere-num">5</span>
+          <span class="sphere-label">Медицина</span>
+        </button>
       </div>
     </div>
 
-    <p class="intro-sub">Нажми на сферу — откроем подборку вузов и калькулятор баллов</p>
+    <!-- Интерактивная стеклянная карточка-гид по выбранному/наведённому кластеру -->
+    <div class="intro-guide-slot">
+      <article class="intro-guide-card liquid-glass" id="intro-guide-card" aria-live="polite" hidden>
+        <div class="guide-head">
+          <span class="guide-kicker" id="guide-kicker">Кластер 1 · IT и техника</span>
+          <button type="button" class="guide-choose-btn" id="guide-choose-btn">Выбрать кластер →</button>
+        </div>
+        <div class="guide-grid">
+          <p class="guide-item"><strong>Лучший вуз мира:</strong> <span id="guide-world"></span></p>
+          <p class="guide-item"><strong>В Таджикистане:</strong> <span id="guide-tj"></span></p>
+        </div>
+        <p class="guide-path"><strong>Путь:</strong> <span id="guide-path"></span></p>
+      </article>
+    </div>
 
     <button type="button" class="intro-skip-btn" id="intro-skip-btn">
       Перейти сразу ко всем 808 специальностям или вузам за рубежом →
@@ -460,6 +471,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=32" defer></script>
+<script src="/app.js?v=33" defer></script>
 </body>
 </html>

@@ -296,11 +296,167 @@ function updateCounters() {
   });
 }
 
-// ---------- Лёгкий стартовый экран (Intro Overlay с 5 сферами кластеров) ----------
+// ---------- Стартовый экран: 5 3D стеклянных шаров (Snow Globe + частицы + параллакс + гид) ----------
+const INTRO_CLUSTER_GUIDES = {
+  1: {
+    kicker: 'Кластер 1 · IT и техника',
+    world: 'MIT (США)',
+    tj: 'ТТУ им. Осими и филиал МГУ',
+    path: 'сдаёшь математику, физику и алгоритмы → становишься ML-инженером или разработчиком.',
+  },
+  2: {
+    kicker: 'Кластер 2 · Экономика и география',
+    world: 'Wharton / LSE',
+    tj: 'ТНУ и ТГУК',
+    path: 'качаешь математику, английский и аналитику → становишься финансистом или продакт-менеджером.',
+  },
+  3: {
+    kicker: 'Кластер 3 · Филология и педагогика',
+    world: 'Oxford / Harvard',
+    tj: 'ТГПУ и РТСУ',
+    path: 'углубляешь языки, историю и литературу → работаешь в дипломатии, медиа или образовании.',
+  },
+  4: {
+    kicker: 'Кластер 4 · Право и обществознание',
+    world: 'Yale / Stanford',
+    tj: 'Юрфак ТНУ',
+    path: 'изучаешь историю, право и логику → становишься юристом-международником или адвокатом.',
+  },
+  5: {
+    kicker: 'Кластер 5 · Медицина и биология',
+    world: 'Johns Hopkins',
+    tj: 'ТГМУ им. Абуали ибни Сино',
+    path: 'налегаешь на химию и биологию → становишься врачом или биотехнологом.',
+  },
+};
+
 const introOverlay = $('#intro-overlay');
+const introGuideCard = $('#intro-guide-card');
+const guideChooseBtn = $('#guide-choose-btn');
+const introGlobeButtons = Array.from(document.querySelectorAll('.snow-globe[data-intro-cluster]'));
+let introPreviewCluster = null;
+let globeRafId = null;
+
+// Лёгкий Canvas-движок световых частиц («снежинок») внутри 5 стеклянных шаров
+const globeEngines = introGlobeButtons.map((btn) => {
+  const canvas = btn.querySelector('.globe-canvas');
+  const ctx = canvas ? canvas.getContext('2d') : null;
+  const W = canvas ? canvas.width : 160;
+  const H = canvas ? canvas.height : 160;
+  const particles = Array.from({ length: 18 }, () => {
+    const angle = Math.random() * Math.PI * 2;
+    const rad = Math.random() * (W * 0.38);
+    return {
+      x: W / 2 + Math.cos(angle) * rad,
+      y: H / 2 + Math.sin(angle) * rad,
+      r: 1.1 + Math.random() * 2.1,
+      vx: (Math.random() - 0.5) * 0.28,
+      vy: 0.14 + Math.random() * 0.26,
+      alpha: 0.35 + Math.random() * 0.55,
+    };
+  });
+  return { btn, ctx, W, H, particles, swirl: 0 };
+});
+
+function animateGlobes() {
+  if (!introOverlay || introOverlay.hidden) {
+    globeRafId = null;
+    return;
+  }
+  for (const g of globeEngines) {
+    if (!g.ctx) continue;
+    const { ctx, W, H, particles } = g;
+    const cx = W / 2;
+    const cy = H / 2;
+    const maxR = W * 0.44;
+    ctx.clearRect(0, 0, W, H);
+
+    if (g.swirl > 0.01) g.swirl *= 0.96;
+    else g.swirl = 0;
+
+    for (const p of particles) {
+      if (g.swirl > 0) {
+        const dx = p.x - cx;
+        const dy = p.y - cy;
+        p.x += (-dy * 0.032 + (Math.random() - 0.5) * 0.4) * g.swirl;
+        p.y += (dx * 0.032 - 0.35) * g.swirl;
+      } else {
+        p.x += p.vx;
+        p.y += p.vy;
+      }
+
+      const dx = p.x - cx;
+      const dy = p.y - cy;
+      if (p.y > cy + maxR || dx * dx + dy * dy > maxR * maxR) {
+        const a = -Math.PI * 0.8 + Math.random() * Math.PI * 0.6;
+        const r = Math.random() * maxR * 0.85;
+        p.x = cx + Math.cos(a) * r;
+        p.y = cy - Math.abs(Math.sin(a) * r) - 8;
+      }
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+      ctx.fill();
+    }
+  }
+  globeRafId = requestAnimationFrame(animateGlobes);
+}
+
+if (introOverlay && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  globeRafId = requestAnimationFrame(animateGlobes);
+}
+
+// 3D-наклон и параллакс бликов внутри шаров при движении мыши
+if (introOverlay && window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+  introOverlay.addEventListener('mousemove', (ev) => {
+    for (const btn of introGlobeButtons) {
+      const rect = btn.getBoundingClientRect();
+      const nx = Math.max(-1, Math.min(1, ((ev.clientX - (rect.left + rect.width / 2)) / (window.innerWidth * 0.35))));
+      const ny = Math.max(-1, Math.min(1, ((ev.clientY - (rect.top + rect.height / 2)) / (window.innerHeight * 0.35))));
+      const rotY = (nx * 13).toFixed(2);
+      const rotX = (-ny * 13).toFixed(2);
+      const gx = (32 + nx * 16).toFixed(1);
+      const gy = (28 + ny * 16).toFixed(1);
+      btn.style.setProperty('--gx', `${gx}%`);
+      btn.style.setProperty('--gy', `${gy}%`);
+      btn.style.transform = `perspective(600px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+    }
+  });
+  introOverlay.addEventListener('mouseleave', () => {
+    for (const btn of introGlobeButtons) {
+      btn.style.removeProperty('--gx');
+      btn.style.removeProperty('--gy');
+      btn.style.transform = '';
+    }
+  });
+}
+
+function showIntroGuide(clusterId) {
+  const info = INTRO_CLUSTER_GUIDES[clusterId];
+  if (!info || !introGuideCard) return;
+  introPreviewCluster = clusterId;
+  $('#guide-kicker').textContent = info.kicker;
+  $('#guide-world').textContent = info.world;
+  $('#guide-tj').textContent = info.tj;
+  $('#guide-path').textContent = info.path;
+  if (guideChooseBtn) guideChooseBtn.textContent = `Выбрать кластер ${clusterId} →`;
+
+  for (const b of introGlobeButtons) {
+    b.classList.toggle('is-preview', Number(b.dataset.introCluster) === clusterId);
+  }
+  introGuideCard.hidden = false;
+  introGuideCard.classList.remove('is-animating');
+  void introGuideCard.offsetWidth;
+  introGuideCard.classList.add('is-animating');
+}
 
 function dismissIntro(selectedCluster = null) {
   if (!introOverlay || introOverlay.hidden) return;
+  if (globeRafId) {
+    cancelAnimationFrame(globeRafId);
+    globeRafId = null;
+  }
   if (selectedCluster) {
     state.cluster = selectedCluster;
     updateClusterUI();
@@ -313,9 +469,36 @@ function dismissIntro(selectedCluster = null) {
   }, 360);
 }
 
-for (const sphere of document.querySelectorAll('[data-intro-cluster]')) {
-  sphere.addEventListener('click', () => {
-    dismissIntro(Number(sphere.dataset.introCluster));
+const isCoarsePointer = () => window.matchMedia('(pointer: coarse)').matches;
+
+introGlobeButtons.forEach((btn, idx) => {
+  const clusterId = Number(btn.dataset.introCluster);
+  const shakeGlobe = () => {
+    if (globeEngines[idx]) globeEngines[idx].swirl = 1.6;
+  };
+
+  btn.addEventListener('mouseenter', () => {
+    shakeGlobe();
+    showIntroGuide(clusterId);
+  });
+  btn.addEventListener('focus', () => {
+    shakeGlobe();
+    showIntroGuide(clusterId);
+  });
+  btn.addEventListener('click', () => {
+    shakeGlobe();
+    // На мобильном первый тап показывает карточку-гид, второй тап (или кнопка в карточке) открывает main
+    if (isCoarsePointer() && introPreviewCluster !== clusterId) {
+      showIntroGuide(clusterId);
+      return;
+    }
+    dismissIntro(clusterId);
+  });
+});
+
+if (guideChooseBtn) {
+  guideChooseBtn.addEventListener('click', () => {
+    dismissIntro(introPreviewCluster || 1);
   });
 }
 

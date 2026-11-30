@@ -1448,7 +1448,7 @@ dialog.glass-dialog::backdrop {
   }
 }
 
-/* ===================== СТАРТОВЫЙ ЭКРАН: ОРБИТА 3D-СФЕР (HYDROGEN GLASS) ===================== */
+/* ===================== СТАРТОВЫЙ ЭКРАН: 5 ГИПЕРРЕАЛИСТИЧНЫХ 3D СТЕКЛЯННЫХ ШАРОВ (SNOW GLOBE) ===================== */
 body.has-intro {
   overflow: hidden;
 }
@@ -1460,10 +1460,10 @@ body.has-intro {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px));
+  padding: max(20px, env(safe-area-inset-top, 0px)) 18px max(20px, env(safe-area-inset-bottom, 0px));
   background:
-    radial-gradient(circle at 22% 20%, rgba(167, 243, 208, 0.52) 0%, rgba(167, 243, 208, 0) 48%),
-    radial-gradient(circle at 80% 80%, rgba(186, 230, 253, 0.56) 0%, rgba(186, 230, 253, 0) 50%),
+    radial-gradient(circle at 20% 18%, rgba(167, 243, 208, 0.56) 0%, rgba(167, 243, 208, 0) 48%),
+    radial-gradient(circle at 82% 84%, rgba(186, 230, 253, 0.62) 0%, rgba(186, 230, 253, 0) 52%),
     #F4F7FA;
   overflow-y: auto;
   opacity: 1;
@@ -1477,228 +1477,278 @@ body.has-intro {
 
 .intro-content {
   width: 100%;
-  max-width: 680px;
+  max-width: 960px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  gap: 12px;
+}
+
+.intro-brand {
+  display: inline-flex;
+  align-items: center;
   gap: 10px;
 }
 
-/* Орбитальная сцена (десктоп 580x580, мобильный 344x344) */
-.intro-orbit-stage {
-  position: relative;
-  width: 580px;
-  height: 580px;
-  max-width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-/* Центральное ядро */
-.intro-core {
-  position: relative;
-  z-index: 5;
-  width: 158px;
-  height: 158px;
-  border-radius: 50%;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow:
-    inset 0 2px 10px rgba(255, 255, 255, 1),
-    0 16px 36px rgba(15, 23, 42, 0.08);
-}
-
-.intro-core-mark {
-  width: 34px;
-  height: 34px;
-}
-
-.intro-core-brand {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  line-height: 1.1;
-}
-
-.intro-core-title {
+.intro-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 13.5px;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--emerald);
-}
-
-/* 2 тонких полупрозрачных орбитальных кольца */
-.intro-orbit {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.intro-orbit-inner {
-  --r: 148px;
-  width: calc(var(--r) * 2);
-  height: calc(var(--r) * 2);
-  border: 1px solid rgba(15, 118, 110, 0.18);
-  z-index: 4;
-}
-
-.intro-orbit-outer {
-  --r: 242px;
-  width: calc(var(--r) * 2);
-  height: calc(var(--r) * 2);
-  border: 1px solid rgba(14, 165, 233, 0.2);
-  z-index: 3;
-}
-
-/* Носитель сферы в точке окружности по углу --angle */
-.orbit-carrier {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) rotate(var(--angle)) translateX(var(--r)) rotate(calc(-1 * var(--angle)));
-  pointer-events: auto;
-}
-
-/* Реалистичная объемная 3D-сфера (Hydrogen Glass) */
-.intro-sphere {
-  position: relative;
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  background: radial-gradient(
-    circle at 30% 25%,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(255, 255, 255, 0.35) 35%,
-    rgba(167, 243, 208, 0.25) 70%,
-    rgba(15, 118, 110, 0.35) 100%
-  );
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  box-shadow:
-    inset -6px -8px 16px rgba(15, 23, 42, 0.14),
-    inset 4px 6px 12px rgba(255, 255, 255, 0.95),
-    0 12px 28px rgba(15, 118, 110, 0.18);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 8px;
-  color: var(--ink);
-  overflow: hidden;
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-/* Верхний световой блик 3D-сферы */
-.intro-sphere::after {
-  content: '';
-  position: absolute;
-  width: 35%;
-  height: 18%;
-  top: 14%;
-  left: 20%;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.85);
-  filter: blur(2px);
-  transform: rotate(-25deg);
-  pointer-events: none;
-}
-
-.sphere-num {
-  position: relative;
-  z-index: 1;
-  font-family: var(--font-display);
-  font-size: 28px;
+  font-size: clamp(24px, 3.6vw, 36px);
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.15;
   letter-spacing: -0.03em;
   color: var(--ink);
-}
-
-.sphere-label {
-  position: relative;
-  z-index: 1;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--ink-2);
-}
-
-/* Плавное вращение орбит и контр-вращение сфер (текст всегда горизонтальный) */
-@keyframes orbitSpin {
-  from { transform: translate(-50%, -50%) rotate(0deg); }
-  to   { transform: translate(-50%, -50%) rotate(360deg); }
-}
-
-@keyframes counterSpin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(-360deg); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .intro-orbit-inner {
-    animation: orbitSpin 28s linear infinite;
-  }
-
-  .intro-orbit-outer {
-    animation: orbitSpin 38s linear infinite;
-  }
-
-  .sphere-inner {
-    animation: counterSpin 28s linear infinite;
-  }
-
-  .sphere-outer {
-    animation: counterSpin 38s linear infinite;
-  }
-
-  /* Пауза орбит при наведении или фокусе, чтобы легко нажать на нужный кластер */
-  .intro-orbit-stage:hover .intro-orbit,
-  .intro-orbit-stage:hover .intro-sphere,
-  .intro-orbit-stage:focus-within .intro-orbit,
-  .intro-orbit-stage:focus-within .intro-sphere {
-    animation-play-state: paused;
-  }
-}
-
-.intro-sphere:hover,
-.intro-sphere:focus-visible {
-  border-color: #FFFFFF;
-  box-shadow:
-    inset -6px -8px 16px rgba(15, 23, 42, 0.14),
-    inset 4px 6px 14px rgba(255, 255, 255, 1),
-    0 16px 36px rgba(15, 118, 110, 0.3);
-}
-
-.intro-sphere:hover .sphere-num {
-  color: var(--emerald);
+  max-width: 24ch;
 }
 
 .intro-sub {
   margin: 0;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 500;
   color: var(--ink-2);
-  max-width: 44ch;
+  max-width: 56ch;
+}
+
+/* Витрина из 5 стеклянных шаров Snow Globe */
+.snow-globe-shelf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 24px 28px;
+  margin: 18px 0 8px;
+}
+
+.globe-slot {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 18px;
+}
+
+/* Нижнее световое пятно каустики на «полу» под шаром */
+.globe-slot::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 66%;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(56, 189, 248, 0.55) 0%,
+    rgba(15, 118, 110, 0.28) 45%,
+    rgba(15, 23, 42, 0) 78%
+  );
+  filter: blur(4px);
+  pointer-events: none;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.globe-slot:has(.snow-globe:hover)::after,
+.globe-slot:has(.snow-globe.is-preview)::after {
+  transform: translateX(-50%) scaleX(1.16);
+  opacity: 1;
+}
+
+/* Гиперреалистичный 3D стеклянный шар (150px на ПК, 110px на мобильных) */
+.snow-globe {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  background: radial-gradient(
+    circle at var(--gx, 32%) var(--gy, 28%),
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(224, 242, 254, 0.45) 28%,
+    rgba(15, 118, 110, 0.28) 72%,
+    rgba(15, 23, 42, 0.55) 100%
+  );
+  backdrop-filter: blur(16px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  box-shadow:
+    inset 0 -14px 24px rgba(15, 23, 42, 0.35),
+    inset 0 10px 18px rgba(255, 255, 255, 0.95),
+    inset 0 -4px 10px rgba(56, 189, 248, 0.65),
+    0 22px 35px -10px rgba(15, 23, 42, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px;
+  color: var(--ink);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+/* Верхний чёткий стеклянный блик-полумесяц */
+.snow-globe::before {
+  content: '';
+  position: absolute;
+  top: 7%;
+  left: 16%;
+  width: 58%;
+  height: 30%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.18) 55%, rgba(255, 255, 255, 0) 100%);
+  transform: rotate(-18deg);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Внутренняя нижняя каустическая дуга внутри стекла */
+.snow-globe::after {
+  content: '';
+  position: absolute;
+  bottom: 7%;
+  left: 24%;
+  width: 52%;
+  height: 14%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(186, 230, 253, 0.9) 0%, rgba(56, 189, 248, 0) 75%);
+  filter: blur(2px);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.snow-globe:hover,
+.snow-globe.is-preview,
+.snow-globe:focus-visible {
+  border-color: #FFFFFF;
+  box-shadow:
+    inset 0 -14px 24px rgba(15, 23, 42, 0.32),
+    inset 0 12px 20px rgba(255, 255, 255, 1),
+    inset 0 -5px 14px rgba(56, 189, 248, 0.85),
+    0 26px 42px -10px rgba(15, 118, 110, 0.34);
+}
+
+.globe-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sphere-num {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-shadow: 0 2px 10px rgba(255, 255, 255, 0.85);
+}
+
+.sphere-label {
+  position: relative;
+  z-index: 2;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.18;
+  color: var(--ink);
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.9);
+}
+
+/* Интерактивная стеклянная карточка-гид по кластеру */
+.intro-guide-slot {
+  width: 100%;
+  max-width: 720px;
+  min-height: 132px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.intro-guide-card {
+  width: 100%;
+  padding: 16px 20px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 18px;
+}
+
+@keyframes guidePop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro-guide-card.is-animating {
+    animation: guidePop 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+.guide-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.guide-kicker {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--emerald);
+}
+
+.guide-choose-btn {
+  padding: 6px 14px;
+  min-block-size: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: transform 0.18s var(--spring), background-color 0.18s ease;
+}
+
+.guide-choose-btn:hover {
+  background: var(--emerald);
+  transform: translateY(-1px);
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 6px 16px;
+}
+
+.guide-item,
+.guide-path {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.guide-item strong,
+.guide-path strong {
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .intro-skip-btn {
@@ -1718,53 +1768,31 @@ body.has-intro {
   color: var(--ink);
 }
 
-/* Адаптация радиуса орбит на мобильных экранах (<= 640px), чтобы сферы не уходили за края */
 @media (max-width: 640px) {
-  .intro-orbit-stage {
-    width: 340px;
-    height: 340px;
+  .snow-globe-shelf {
+    gap: 14px 16px;
+    margin: 12px 0 4px;
   }
 
-  .intro-core {
-    width: 112px;
-    height: 112px;
-    padding: 10px;
-    gap: 3px;
-  }
-
-  .intro-core-mark {
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
-  }
-
-  .intro-core-brand {
-    font-size: 13px;
-  }
-
-  .intro-core-title {
-    font-size: 10.5px;
-  }
-
-  .intro-orbit-inner {
-    --r: 92px;
-  }
-
-  .intro-orbit-outer {
-    --r: 134px;
-  }
-
-  .intro-sphere {
-    width: 68px;
-    height: 68px;
-    padding: 5px;
+  .snow-globe {
+    width: 110px;
+    height: 110px;
+    padding: 8px;
   }
 
   .sphere-num {
-    font-size: 20px;
+    font-size: 28px;
   }
 
   .sphere-label {
-    font-size: 9px;
+    font-size: 11px;
+  }
+
+  .intro-guide-slot {
+    min-height: 148px;
+  }
+
+  .intro-guide-card {
+    padding: 14px 15px;
   }
 }
