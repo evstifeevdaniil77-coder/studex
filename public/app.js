@@ -353,20 +353,23 @@ function updateCounters() {
   const abN = state.abroadSaved.length;
   const total = mmtN + abN;
 
-  const dockLabel = $('#dock-sheet-label');
-  if (dockLabel) {
-    dockLabel.textContent = `Шпаргалка (${total}/12)`;
-    if (lastSavedTotal !== null && lastSavedTotal !== total) {
-      dockLabel.classList.remove('is-bouncing');
-      void dockLabel.offsetWidth;
-      dockLabel.classList.add('is-bouncing');
-    }
-  }
-  const landingSheetLabel = $('#landing-sheet-label');
-  if (landingSheetLabel) landingSheetLabel.textContent = `Шпаргалка (${total}/12)`;
+  const countStr = `${total} из ${MAX_SLOTS}`;
+  const titleTip = `Выбрано ${total} ${pluralizeRu(total, 'приоритетная программа', 'приоритетные программы', 'приоритетных программ')} из ${MAX_SLOTS} возможных`;
+
+  const dockCount = $('#dock-sheet-count');
+  if (dockCount) dockCount.textContent = countStr;
+  const dockBtn = $('#dock-sheet');
+  if (dockBtn) dockBtn.title = titleTip;
+
+  const landingCount = $('#landing-sheet-count');
+  if (landingCount) landingCount.textContent = countStr;
+  const landingBtn = $('#landing-sheet-btn');
+  if (landingBtn) landingBtn.title = titleTip;
+
   lastSavedTotal = total;
 
-  $('#dock-meter-fill').style.width = `${Math.min(100, (total / MAX_SLOTS) * 100)}%`;
+  const meter = $('#dock-meter-fill');
+  if (meter) meter.style.width = `${Math.min(100, (total / MAX_SLOTS) * 100)}%`;
   $('#sheet-mmt-count').textContent = String(mmtN);
   $('#sheet-abroad-count').textContent = String(abN);
 
@@ -658,7 +661,8 @@ document.addEventListener('keydown', (e) => {
 function formatStepperVal(val, decimals) {
   if (decimals === 0) return String(Math.round(val));
   const fixed2 = Number(val.toFixed(2));
-  return Number.isInteger(fixed2 * 10) ? fixed2.toFixed(1) : String(fixed2);
+  const str = Number.isInteger(fixed2 * 10) ? fixed2.toFixed(1) : String(fixed2);
+  return str.replace('.', ',');
 }
 
 function createStepperController({ containerSel, presetSel, min, max, step, decimals = 0, getValue, onChange }) {
@@ -1203,6 +1207,12 @@ function renderPickList({ animate = true } = {}) {
     ? formatSpecialtiesCount(items.length)
     : 'Подходит 0 специальностей';
 
+  const mmtSummary = $('#mmt-profile-summary');
+  if (mmtSummary) {
+    const noun = pluralizeRu(items.length, 'программа', 'программы', 'программ');
+    mmtSummary.textContent = `Подходит под твои баллы: ${fmt.format(items.length)} ${noun}`;
+  }
+
   if (overBtn) {
     if (overBudgetCount > 0) {
       overBtn.hidden = false;
@@ -1217,7 +1227,7 @@ function renderPickList({ animate = true } = {}) {
 
   if (!items.length) {
     const li = el('li');
-    li.append(el('p', { class: 'uni-card empty-card' }, 'По этим параметрам вариантов нет — попробуйте увеличить бюджет, выбрать другой город или сбросить профиль.'));
+    li.append(el('p', { class: 'uni-card empty-card' }, 'По этим параметрам вариантов нет — попробуй увеличить бюджет, выбрать другой город или сбросить профиль.'));
     list.append(li);
     more.hidden = true;
     return;
@@ -1562,6 +1572,7 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
       return (b.cited_by_count || 0) - (a.cited_by_count || 0);
     });
 
+    state.worldFitCache = fitCache;
     state.worldMlFiltered = filtered;
     state.worldMlShown = WORLD_PAGE_SIZE;
     state.worldPage = 1;
@@ -1579,9 +1590,21 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
     ? `${formatUnisCount(total)} из ${fmt.format(state.worldMlData.length)}`
     : 'Подходит 0 вузов';
 
+  const abSummary = $('#abroad-profile-summary');
+  if (abSummary) {
+    let realisticN = 0;
+    const fc = state.worldFitCache || new Map();
+    for (const u of state.worldMlFiltered) {
+      if ((fc.get(u.openalex_id) || 0) >= 25) realisticN++;
+    }
+    const noun = pluralizeRu(realisticN, 'вуз', 'вуза', 'вузов');
+    const grantTxt = state.abroadBudget === 0 ? 'конкурс на 100% грант' : 'доступны';
+    abSummary.textContent = `Подходит под твой профиль: ${fmt.format(realisticN)} ${noun} · Гранты: ${grantTxt}`;
+  }
+
   if (!total) {
     const li = el('li');
-    li.append(el('p', { class: 'uni-card empty-card' }, 'По этим параметрам вариантов нет — попробуйте изменить категорию, регион или запрос.'));
+    li.append(el('p', { class: 'uni-card empty-card' }, 'По этим параметрам вариантов нет — попробуй изменить категорию, регион или запрос.'));
     list.append(li);
     more.hidden = true;
     return;
@@ -1932,7 +1955,7 @@ function openMmtDetail(r) {
     section('Стоимость и оценка поступления',
       row(isBudget ? 'Основа' : 'Контракт', mmtPrice(r)),
       row('Проходной балл', r.min_score_prev !== null && r.min_score_prev !== undefined
-        ? `${fmt.format(r.min_score_prev)} (ваш балл: ${state.score})` : 'ожидается публикация НТЦ'),
+        ? `${fmt.format(r.min_score_prev)} (твой балл: ${state.score})` : 'ожидается публикация НТЦ'),
       ...(r.vacant_seats !== null && r.vacant_seats !== undefined ? [row('План приёма', `${r.vacant_seats} мест`)] : []),
       row('Персональный расчёт', statusInfo.text),
     ),
@@ -2025,21 +2048,21 @@ function openAbroadDetail(u) {
 
   const body = $('#ud-body');
   body.replaceChildren(
-    section('Оценка по вашему профилю',
+    section('Оценка по твоему профилю',
       row('Статус', fitInfo.text),
       ...(fitInfo.grantNote ? [row('Финансирование', fitInfo.grantNote)] : []),
-      row('Ваш профиль', `GPA ${state.abroadGpa.toFixed(1)} · ${state.abroadIelts === 'NONE' ? 'без IELTS' : `IELTS ${state.abroadIelts}`} · бюджет $${usd.format(state.abroadBudget)}/год`),
+      row('Твой профиль', `GPA ${formatStepperVal(state.abroadGpa, 1)} · ${state.abroadIelts === 'NONE' ? 'без IELTS' : `IELTS ${state.abroadIelts.replace('.', ',')}`} · бюджет $${usd.format(state.abroadBudget)}/год`),
     ),
     section('Научный рейтинг и статистика',
       row('Категория вуза', tierLine),
       row('Научных публикаций', fmt.format(u.research_works_count || 0)),
       row('Всего цитирований', fmt.format(u.cited_by_count || 0)),
-      row('Цитирований на работу', String(u.citations_per_work ?? 0)),
+      row('Цитирований на работу', String(u.citations_per_work ?? 0).replace('.', ',')),
     ),
     section('Общие сведения',
       row('Страна и город', [u.country, u.city].filter(Boolean).join(', ') || 'уточняется'),
       row('Тип учреждения', u.institution_type || 'education'),
-      row('Условия поступления', 'Проверяются на официальном сайте университета'),
+      row('Условия поступления', 'Точные условия уточняй на официальном сайте университета'),
     ),
   );
   const links = el('div', { class: 'ud-links-row' });

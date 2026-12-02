@@ -124,12 +124,12 @@ a {
 }
 
 .header-sheet-btn {
-  gap: 8px;
+  gap: 6px;
 }
 
 .header-sheet-btn.is-active {
-  background: var(--crimson);
   border-color: var(--crimson);
+  background: #FEF2F2;
 }
 
 /* ==========================================================================
@@ -259,19 +259,26 @@ a {
 .nav-sheet-btn {
   display: inline-flex;
   align-items: center;
-  padding: 8px 14px;
-  border: 1px solid var(--text);
+  padding: 6px 12px;
+  border: 1px solid #D4D4D8;
   border-radius: var(--r-sm);
-  background: var(--text);
-  color: #FFFFFF;
+  background: var(--bg);
+  color: var(--text);
   font-size: 13px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  transition: opacity 160ms var(--ease);
+  white-space: nowrap;
+  transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
 }
 
 .nav-sheet-btn:hover {
-  opacity: 0.88;
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.sheet-count-accent {
+  color: var(--crimson);
+  font-weight: 600;
 }
 
 .landing-body {
@@ -701,6 +708,10 @@ a {
   max-width: 720px;
 }
 
+.first-screen-intro-wide {
+  max-width: 100%;
+}
+
 .screen-eyebrow {
   margin: 0 0 8px;
   font-size: 11px;
@@ -759,9 +770,59 @@ a {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--border);
+}
+
+.profile-head-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.profile-live-summary {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-live-summary:empty {
+  display: none;
+}
+
+.ielts-inline-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.toefl-equiv-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+#ab-tier-row .pill[aria-checked="true"] {
+  border-color: var(--crimson);
+  background: #FEF2F2;
+  color: #991B1B;
+  box-shadow: inset 3px 0 0 var(--crimson);
+  padding-left: 14px;
 }
 
 .profile-panel-title {

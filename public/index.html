@@ -6,12 +6,12 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#FFFFFF">
   <title>Studex — Навигатор поступления (ММТ 2026 и мировые вузы)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=44">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=45">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=44">
+  <link rel="stylesheet" href="/style.css?v=45">
 </head>
 <body>
 
@@ -32,8 +32,8 @@
           <span class="tg-label-full">Telegram-бот ↗</span>
           <span class="tg-label-short">Бот ↗</span>
         </a>
-        <button type="button" class="nav-sheet-btn" id="landing-sheet-btn">
-          <span id="landing-sheet-label">Шпаргалка (0/12)</span>
+        <button type="button" class="nav-sheet-btn" id="landing-sheet-btn" title="Выбрано 0 приоритетных программ из 12 возможных">
+          <span>Шпаргалка · <span class="sheet-count-accent" id="landing-sheet-count">0 из 12</span></span>
         </button>
       </div>
     </div>
@@ -49,7 +49,7 @@
     </div>
 
     <div class="landing-clusters-block">
-      <p class="landing-section-label">ВЫБЕРИТЕ ВАШ КЛАСТЕР ММТ, ЧТОБЫ ПЕРЕЙТИ К ПОДБОРУ ПРОГРАММ:</p>
+      <p class="landing-section-label">ВЫБЕРИ СВОЙ КЛАСТЕР ММТ, ЧТОБЫ ПЕРЕЙТИ К ПОДБОРУ ПРОГРАММ:</p>
       <div class="landing-cluster-grid" id="landing-clusters" role="group" aria-label="Кластеры ММТ 1–5">
         <button type="button" class="cluster-cell" data-landing-cluster="1">
           <div class="cluster-cell-top">
@@ -145,11 +145,11 @@
         </article>
         <article class="how-col">
           <h2 class="how-title"><span class="how-num">02 /</span> Персональный расчёт</h2>
-          <p class="how-text">Укажите балл ММТ, GPA, IELTS и бюджет — поиск автоматически оценит конкурс, совпадение по профилю и подберёт похожие программы.</p>
+          <p class="how-text">Укажи балл ММТ, GPA, IELTS и бюджет — поиск автоматически оценит конкурс, совпадение по профилю и подберёт похожие программы.</p>
         </article>
         <article class="how-col">
           <h2 class="how-title"><span class="how-num">03 /</span> Личная шпаргалка</h2>
-          <p class="how-text">Соберите до 12 приоритетных комбинаций специальностей для уверенной подачи документов.</p>
+          <p class="how-text">Собери до 12 приоритетных комбинаций специальностей для уверенной подачи документов.</p>
           <a href="https://t.me/Stud3x_bot?start=saved" target="_blank" rel="noopener noreferrer" class="how-link" data-tg-bot-link="saved">Открыть шпаргалку в Telegram ↗</a>
         </article>
       </div>
@@ -179,9 +179,8 @@
         </nav>
 
         <div class="header-right-actions">
-          <button type="button" class="nav-sheet-btn header-sheet-btn" id="dock-sheet" data-nav="sheet" data-mode="sheet">
-            <span id="dock-sheet-label">Шпаргалка (0/12)</span>
-            <span class="dock-meter" aria-hidden="true"><span class="dock-meter-fill" id="dock-meter-fill"></span></span>
+          <button type="button" class="nav-sheet-btn header-sheet-btn" id="dock-sheet" data-nav="sheet" data-mode="sheet" title="Выбрано 0 приоритетных программ из 12 возможных">
+            <span>Шпаргалка · <span class="sheet-count-accent" id="dock-sheet-count">0 из 12</span></span>
           </button>
           <a href="https://t.me/Stud3x_bot" target="_blank" rel="noopener noreferrer" class="tg-header-btn" data-tg-bot-link>
             <span class="tg-label-full">Telegram-бот ↗</span>
@@ -199,8 +198,8 @@
       <section class="screen" id="screen-pick" aria-labelledby="pick-title">
         <div class="first-screen-intro">
           <p class="screen-eyebrow">ТАДЖИКИСТАН · БАЗА ММТ 2026 · 808 ПРОГРАММ</p>
-          <h1 class="hero-display-title" id="pick-title">Подбор специальностей по вашему профилю</h1>
-          <p class="hero-display-lead">Введите балл ММТ, бюджет и предпочтения — выдача автоматически отсортируется по релевантности и персональному шансу поступления.</p>
+          <h1 class="hero-display-title" id="pick-title">Подбор специальностей под твой профиль</h1>
+          <p class="hero-display-lead">Введи балл ММТ, бюджет и предпочтения — выдача автоматически отсортируется по релевантности и персональному шансу поступления.</p>
         </div>
 
         <!-- ПАНЕЛЬ ПРОФИЛЯ АБИТУРИЕНТА (ММТ) -->
@@ -210,7 +209,10 @@
               <h2 class="profile-panel-title" id="mmt-profile-heading">Твои баллы и бюджет</h2>
               <p class="profile-panel-sub">Подскажем, куда реально поступить с твоими баллами — от бюджетных мест до доступного договора.</p>
             </div>
-            <button type="button" class="btn-reset-profile" id="mmt-reset-profile">Сбросить</button>
+            <div class="profile-head-right">
+              <span class="profile-live-summary" id="mmt-profile-summary"></span>
+              <button type="button" class="btn-reset-profile" id="mmt-reset-profile">Сбросить</button>
+            </div>
           </div>
 
           <div class="field-group">
@@ -242,10 +244,10 @@
 
           <div class="profile-sliders-grid">
             <div class="score-block">
-              <label for="pick-score" class="field-label">Ваш балл ММТ (0–300)</label>
+              <label for="pick-score" class="field-label">Твой балл ММТ (0–300)</label>
               <div class="stepper" id="stepper-mmt-score">
                 <button type="button" class="stepper-btn stepper-dec" aria-label="Уменьшить балл ММТ">−</button>
-                <input type="text" id="pick-score" class="stepper-input" inputmode="numeric" autocomplete="off" value="185" aria-label="Ваш балл ММТ от 0 до 300">
+                <input type="text" id="pick-score" class="stepper-input" inputmode="numeric" autocomplete="off" value="185" aria-label="Твой балл ММТ от 0 до 300">
                 <button type="button" class="stepper-btn stepper-inc" aria-label="Увеличить балл ММТ">+</button>
               </div>
               <div class="preset-row" id="pick-score-presets" role="group" aria-label="Быстрый выбор балла ММТ">
@@ -257,7 +259,7 @@
             </div>
 
             <div class="score-block">
-              <label for="pick-budget" class="field-label">Бюджет (сомони/год)</label>
+              <label for="pick-budget" class="field-label">Твой бюджет (сомони/год)</label>
               <div class="stepper" id="stepper-mmt-budget">
                 <button type="button" class="stepper-btn stepper-dec" aria-label="Уменьшить бюджет в сомони">−</button>
                 <input type="text" id="pick-budget" class="stepper-input" inputmode="numeric" autocomplete="off" value="5000" aria-label="Годовой бюджет в сомони от 0 до 10000">
@@ -338,10 +340,10 @@
 
       <!-- ===================== ЭКРАН 2: ЗА РУБЕЖОМ ===================== -->
       <section class="screen" id="screen-abroad" aria-labelledby="abroad-title" hidden>
-        <div class="first-screen-intro">
-          <p class="screen-eyebrow">МЕЖДУНАРОДНАЯ БАЗА · 10 000 УНИВЕРСИТЕТОВ МИРА</p>
-          <h1 class="hero-display-title" id="abroad-title">Подбор зарубежных университетов по профилю</h1>
-          <p class="hero-display-lead">Укажите ваш GPA, уровень IELTS и бюджет — система рассчитает соответствие профилю и покажет наиболее подходящие вузы.</p>
+        <div class="first-screen-intro first-screen-intro-wide">
+          <p class="screen-eyebrow">МЕЖДУНАРОДНАЯ БАЗА · УНИВЕРСИТЕТЫ МИРА</p>
+          <h1 class="hero-display-title" id="abroad-title">Зарубежные вузы под твой профиль</h1>
+          <p class="hero-display-lead">Укажи свой GPA, уровень английского и бюджет — покажем вузы, куда реально пройти с твоими баллами и шансами на грант.</p>
         </div>
 
         <!-- ПАНЕЛЬ АКАДЕМИЧЕСКОГО ПРОФИЛЯ (ЗА РУБЕЖОМ) -->
@@ -351,27 +353,30 @@
               <h2 class="profile-panel-title" id="abroad-profile-heading">Твой профиль для зарубежных вузов</h2>
               <p class="profile-panel-sub">Оценим реальные шансы по твоему GPA и английскому — от университетов с полными грантами до вузов с мягким порогом входа.</p>
             </div>
-            <button type="button" class="btn-reset-profile" id="abroad-reset-profile">Сбросить</button>
+            <div class="profile-head-right">
+              <span class="profile-live-summary" id="abroad-profile-summary"></span>
+              <button type="button" class="btn-reset-profile" id="abroad-reset-profile">Сбросить</button>
+            </div>
           </div>
 
           <div class="profile-sliders-grid">
             <div class="score-block">
-              <label for="ab-gpa-input" class="field-label">Ваш GPA (аттестат, 2.0–4.0)</label>
+              <label for="ab-gpa-input" class="field-label">Твой GPA (аттестат, 2,0–4,0)</label>
               <div class="stepper" id="stepper-ab-gpa">
                 <button type="button" class="stepper-btn stepper-dec" aria-label="Уменьшить GPA">−</button>
-                <input type="text" id="ab-gpa-input" class="stepper-input" inputmode="decimal" autocomplete="off" value="3.5" aria-label="Ваш GPA от 2.0 до 4.0">
+                <input type="text" id="ab-gpa-input" class="stepper-input" inputmode="decimal" autocomplete="off" value="3,5" aria-label="Твой GPA от 2,0 до 4,0">
                 <button type="button" class="stepper-btn stepper-inc" aria-label="Увеличить GPA">+</button>
               </div>
               <div class="preset-row" id="ab-gpa-presets" role="group" aria-label="Быстрый выбор GPA">
-                <button type="button" class="preset-chip" data-preset="2.8" aria-pressed="false">2.8</button>
-                <button type="button" class="preset-chip" data-preset="3.2" aria-pressed="false">3.2</button>
-                <button type="button" class="preset-chip" data-preset="3.6" aria-pressed="false">3.6</button>
-                <button type="button" class="preset-chip" data-preset="3.9" aria-pressed="false">3.9</button>
+                <button type="button" class="preset-chip" data-preset="2.8" aria-pressed="false">2,8 · Базовый</button>
+                <button type="button" class="preset-chip" data-preset="3.2" aria-pressed="false">3,2 · Хороший</button>
+                <button type="button" class="preset-chip" data-preset="3.6" aria-pressed="false">3,6 · Сильный</button>
+                <button type="button" class="preset-chip" data-preset="3.9" aria-pressed="false">3,9 · Отличник</button>
               </div>
             </div>
 
             <div class="score-block">
-              <label for="ab-budget-input" class="field-label">Бюджет (USD/год)</label>
+              <label for="ab-budget-input" class="field-label">Твой бюджет (USD/год)</label>
               <div class="stepper" id="stepper-ab-budget">
                 <button type="button" class="stepper-btn stepper-dec" aria-label="Уменьшить бюджет в долларах">−</button>
                 <input type="text" id="ab-budget-input" class="stepper-input" inputmode="numeric" autocomplete="off" value="10000" aria-label="Бюджет в USD от 0 до 60000">
@@ -387,18 +392,16 @@
           </div>
 
           <div class="field-group">
-            <div class="field-label-row">
-              <span class="field-label" id="ab-ielts-label">Ваш IELTS</span>
-              <span class="field-hint" id="ab-toefl-equiv">Эквивалент TOEFL iBT: 79–93</span>
-            </div>
-            <div class="pill-row" id="ab-ielts-pills" role="radiogroup" aria-labelledby="ab-ielts-label">
+            <span class="field-label" id="ab-ielts-label">Твой IELTS</span>
+            <div class="pill-row ielts-inline-wrap" id="ab-ielts-pills" role="radiogroup" aria-labelledby="ab-ielts-label">
               <button type="button" class="pill" role="radio" aria-checked="false" data-ielts="NONE">Без сертификата</button>
-              <button type="button" class="pill" role="radio" aria-checked="false" data-ielts="5.5">5.5</button>
-              <button type="button" class="pill" role="radio" aria-checked="false" data-ielts="6.0">6.0</button>
-              <button type="button" class="pill" role="radio" aria-checked="true" data-ielts="6.5">6.5</button>
-              <button type="button" class="pill" role="radio" aria-checked="false" data-ielts="7.0">7.0</button>
-              <button type="button" class="pill" role="radio" aria-checked="false" data-ielts="7.5">7.5</button>
-              <button type="button" class="pill" role="radio" aria-checked="false" data-ielts="8.0">8.0+</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-ielts="5.5">5,5</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-ielts="6.0">6,0</button>
+              <button type="button" class="pill" role="radio" aria-checked="true" data-ielts="6.5">6,5</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-ielts="7.0">7,0</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-ielts="7.5">7,5</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-ielts="8.0">8,0+</button>
+              <span class="toefl-equiv-badge" id="ab-toefl-equiv">Эквивалент TOEFL iBT: 79–93</span>
             </div>
           </div>
 
@@ -540,17 +543,17 @@
         <div class="cselect" id="cselect-ag-region" data-target="ag-region">
           <input type="hidden" id="ag-region" name="region" value="">
           <button type="button" class="cselect-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ag-region-label">
-            <span class="cselect-val">Выберите регион</span>
+            <span class="cselect-val">Выбери регион</span>
             <svg class="cselect-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <ul class="cselect-menu" id="ag-region-menu" role="listbox" aria-labelledby="ag-region-label" hidden>
-            <li class="cselect-opt is-selected" role="option" aria-selected="true" data-value="">Выберите регион</li>
+            <li class="cselect-opt is-selected" role="option" aria-selected="true" data-value="">Выбери регион</li>
           </ul>
         </div>
         <p class="field-err" id="err-region" hidden></p>
       </div>
       <div class="field-group">
-        <label for="ag-name" class="field-label">Ваше имя</label>
+        <label for="ag-name" class="field-label">Твоё имя</label>
         <input type="text" id="ag-name" name="name" class="field" autocomplete="name" maxlength="100" placeholder="Имя">
         <p class="field-err" id="err-name" hidden></p>
       </div>
@@ -584,6 +587,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=44" defer></script>
+<script src="/app.js?v=45" defer></script>
 </body>
 </html>
