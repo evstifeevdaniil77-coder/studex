@@ -1796,3 +1796,191 @@ body.has-intro {
     padding: 14px 15px;
   }
 }
+
+/* ===================== ML-МЕТРИКИ, СОРТИРОВКА И ПОХОЖИЕ ПРОГРАММЫ ===================== */
+.sort-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.055);
+}
+
+.sort-btn {
+  min-block-size: 30px;
+  padding: 4px 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.sort-btn[aria-checked="true"] {
+  background: #FFFFFF;
+  border-color: var(--border);
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.ml-pill {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid transparent;
+}
+
+.ml-pill-high_chance {
+  color: var(--emerald);
+  background: var(--emerald-soft);
+  border-color: var(--emerald-border);
+}
+
+.ml-pill-medium_comp {
+  color: #334155;
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+}
+
+.ml-pill-high_comp {
+  color: #B45309;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.ml-tier-badge {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+
+.tier-1 {
+  color: var(--emerald);
+  background: var(--emerald-soft);
+  border-color: var(--emerald-border);
+}
+
+.tier-2 {
+  color: var(--blue-ink);
+  background: var(--blue-soft);
+  border-color: var(--blue-border);
+}
+
+.tier-3 {
+  color: #475569;
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+}
+
+.world-metrics-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: #F8FAFC;
+  border: 1px solid #F1F5F9;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.world-metrics-row strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.world-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-site-ext {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 34px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--emerald-border);
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-site-ext:hover {
+  background: var(--emerald);
+  color: #FFFFFF;
+}
+
+/* Секция похожих специальностей (ML-подбор) внутри модального окна */
+.ml-similar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ml-similar-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+}
+
+.ml-sim-body {
+  min-inline-size: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ml-sim-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ml-sim-pct {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.ml-sim-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.ml-sim-meta {
+  font-size: 12px;
+  color: var(--ink-2);
+}

@@ -6,12 +6,12 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#F4F7FA">
   <title>Studex — Навигатор абитуриента (ММТ и Зарубеж)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=33">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=35">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=33">
+  <link rel="stylesheet" href="/style.css?v=35">
 </head>
 <body class="has-intro">
 
@@ -231,6 +231,10 @@
 
       <div class="results-head">
         <span class="results-count" id="pick-count" role="status">Загрузка…</span>
+        <div class="sort-switch" id="pick-sort-switch" role="radiogroup" aria-label="Сортировка программ ММТ">
+          <button type="button" class="sort-btn" role="radio" aria-checked="true" data-sort="ml">По рекомендации ML</button>
+          <button type="button" class="sort-btn" role="radio" aria-checked="false" data-sort="default">По умолчанию</button>
+        </div>
       </div>
 
       <div id="pick-hero-slot"></div>
@@ -315,6 +319,16 @@
                 <input type="range" id="ab-budget-slider" class="range" min="0" max="70000" step="500" value="20000" aria-label="Бюджет на обучение в год, от 0 (только гранты) до 70 000 долларов">
                 <div class="range-scale" aria-hidden="true"><span id="ab-budget-note">$0 (Гранты)</span><span>$35,000</span><span>$70,000</span></div>
               </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" id="ab-tier-label">ML-уровень вуза (K-Means · 10 000 вузов OpenAlex)</span>
+            <div class="pill-row" id="ab-tier-row" role="radiogroup" aria-labelledby="ab-tier-label">
+              <button type="button" class="pill" role="radio" aria-checked="true" data-tier="">Все уровни</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-tier="Tier 1">Tier 1 (Мировая элита)</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-tier="Tier 2">Tier 2 (Исследовательские)</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-tier="Tier 3">Tier 3 (Прикладные)</button>
             </div>
           </div>
 
@@ -471,6 +485,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=33" defer></script>
+<script src="/app.js?v=35" defer></script>
 </body>
 </html>
