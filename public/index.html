@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light">
   <meta name="theme-color" content="#FFFFFF">
   <title>Studex — Навигатор поступления (ММТ 2026 и мировые вузы)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=47">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=48">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=47">
+  <link rel="stylesheet" href="/style.css?v=48">
 </head>
 <body>
 
@@ -130,7 +131,7 @@
 
         <button type="button" class="scenario-card" data-scenario="abroad_grant">
           <span class="scenario-kicker">За рубеж · Грант</span>
-          <span class="scenario-text">GPA 3.8, IELTS 7.0, бюджет $0 → Показываем ведущие университеты мира с реалистичной оценкой конкурса на 100% грант.</span>
+          <span class="scenario-text">GPA 3,8, IELTS 7,0, бюджет $0 → Показываем ведущие университеты мира с реалистичной оценкой конкурса на 100% грант.</span>
           <span class="scenario-cta">Открыть этот сценарий →</span>
         </button>
       </div>
@@ -443,10 +444,6 @@
           </div>
         </section>
 
-        <p class="abroad-disclaimer">
-          Оценка рассчитывается алгоритмом на основе научной селективности вуза и твоего профиля. Точные требования и проходные баллы уточняй на официальном сайте университета.
-        </p>
-
         <!-- ЕДИНАЯ СТРОКА ПОИСКА ПО ЗАРУБЕЖНЫМ ВУЗАМ -->
         <div class="inline-search-bar">
           <svg class="inline-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -468,6 +465,9 @@
           <ul class="card-grid" id="abroad-list"></ul>
         </div>
         <button type="button" class="btn-solid btn-wide" id="ab-more-btn" hidden>Показать ещё</button>
+        <p class="abroad-disclaimer">
+          Оценка рассчитывается алгоритмом на основе научной селективности вуза и твоего профиля. Точные требования и проходные баллы уточняй на официальном сайте университета.
+        </p>
       </section>
 
       <!-- ===================== ЭКРАН 3: ШПАРГАЛКА / БЛАНК ПОСТУПЛЕНИЯ ===================== -->
@@ -612,6 +612,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=47" defer></script>
+<script src="/app.js?v=48" defer></script>
 </body>
 </html>

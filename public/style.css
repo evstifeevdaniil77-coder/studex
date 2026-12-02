@@ -3,6 +3,14 @@
    Solid hex palette · Strict Swiss grid
    ========================================================================== */
 
+:root,
+html,
+body {
+  color-scheme: light only;
+  background-color: #FFFFFF;
+  color: #111111;
+}
+
 :root {
   --bg: #FFFFFF;
   --surface: #F5F5F7;
@@ -2220,9 +2228,18 @@ a {
     padding-inline: 16px;
   }
 
-  /* Compact 54px Sticky Header: strictly 2 items (STUDEX + Telegram-бот ↗) */
+  /* Hide any injected scroll-to-top overlay on mobile */
+  .scroll-top,
+  #scroll-top,
+  .back-to-top,
+  #back-to-top {
+    display: none !important;
+  }
+
+  /* Compact 54px Sticky Header: strictly 2 items (STUDEX left, Telegram-бот ↗ right) */
   .landing-nav,
   .app-header-wrap {
+    width: 100%;
     height: 54px;
     position: sticky;
     top: 0;
@@ -2232,8 +2249,21 @@ a {
   }
 
   .landing-nav-inner,
-  .app-header,
+  .app-header {
+    width: 100%;
+    height: 54px;
+    min-height: 54px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+
   .header-top-row {
+    width: 100%;
     height: 54px;
     min-height: 54px;
     padding: 0;
@@ -2242,6 +2272,16 @@ a {
     flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
+  }
+
+  .brand-cluster {
+    margin-right: auto;
+  }
+
+  .landing-nav-actions,
+  .header-right-actions {
+    margin-left: auto;
+    flex-shrink: 0;
   }
 
   .top-nav-switch,
@@ -2272,18 +2312,22 @@ a {
     gap: 14px;
   }
 
+  .first-screen-intro {
+    margin-bottom: 12px;
+  }
+
   .screen-eyebrow {
     margin-bottom: 4px;
     font-size: 10px;
   }
 
   .hero-display-title {
-    font-size: 22px;
-    margin-bottom: 4px;
+    font-size: 24px;
+    margin-bottom: 6px;
   }
 
   .hero-display-lead {
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.45;
   }
 
@@ -2459,8 +2503,75 @@ a {
   }
 
   .abroad-disclaimer {
-    margin-top: -4px;
+    margin-top: 8px;
     font-size: 11.5px;
+  }
+
+  /* Balanced 2-row action grid inside mobile cards */
+  .world-card-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .card-foot-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .card-foot-links .btn-detail-link,
+  .card-foot-links .btn-site-ext {
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .world-card-actions .btn-add {
+    width: 100%;
+    height: 40px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .uni-card footer:not(.world-card-actions) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .uni-card footer:not(.world-card-actions) .btn-detail-link {
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .uni-card footer:not(.world-card-actions) .btn-add {
+    width: 100%;
+    height: 38px;
+    justify-content: center;
+    text-align: center;
   }
 
   /* Landing View mobile */
