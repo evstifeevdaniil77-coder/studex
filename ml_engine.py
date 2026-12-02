@@ -15,6 +15,7 @@ Outputs:
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -25,6 +26,37 @@ from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "public" / "data"
+
+NON_DEGREE_RX = re.compile(
+    r"\b("
+    r"national institute of|"
+    r"national institute for|"
+    r"research institute|"
+    r"academy of sciences|"
+    r"hospital|"
+    r"medical center|"
+    r"laboratory|"
+    r"observatory|"
+    r"ministry of|"
+    r"agency|"
+    r"foundation|"
+    r"consortium|"
+    r"museum"
+    r")\b",
+    re.IGNORECASE,
+)
+
+DEGREE_INSTITUTE_WHITELIST_RX = re.compile(
+    r"("
+    r"institute of technology|"
+    r"karolinska institutet|"
+    r"\beth\b|"
+    r"eidgenössische technische hochschule|"
+    r"polytechnic institute|"
+    r"institute of science and technology"
+    r")",
+    re.IGNORECASE,
+)
 
 
 def resolve_dataset(filename: str) -> Path:
@@ -142,6 +174,18 @@ def run_mmt_module() -> list[dict]:
 def run_world_module() -> list[dict]:
     world_path = resolve_dataset("world_universities_10000_en.xlsx")
     df = pd.read_excel(world_path, sheet_name="World_10k_EN")
+    raw_total = len(df)
+
+    # 1. Фильтрация: оставляем только University / College и отсеиваем НИИ, клиники, лаборатории, министерства
+    df["_inst_type_clean"] = df["institution_type"].fillna("").astype(str).str.strip()
+    df["_name_clean"] = df["name"].fillna("").astype(str).str.strip()
+
+    is_edu = df["_inst_type_clean"].isin(["University", "College"])
+    is_whitelisted = df["_name_clean"].str.contains(DEGREE_INSTITUTE_WHITELIST_RX, na=False)
+    is_non_degree = df["_name_clean"].str.contains(NON_DEGREE_RX, na=False) & (~is_whitelisted)
+
+    df = df[is_edu & (~is_non_degree)].copy().reset_index(drop=True)
+    print(f"Filtered world dataset: {raw_total} -> {len(df)} degree-granting universities/colleges (removed {raw_total - len(df)} non-degree orgs)")
 
     df["research_works_count"] = pd.to_numeric(df["research_works_count"], errors="coerce").fillna(0).astype(int)
     df["cited_by_count"] = pd.to_numeric(df["cited_by_count"], errors="coerce").fillna(0).astype(int)

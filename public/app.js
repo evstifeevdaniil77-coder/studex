@@ -1172,48 +1172,72 @@ $('#ab-more-btn').addEventListener('click', () => {
   fetchWorld(state.worldPage + 1, true);
 });
 
+const IELTS_STRENGTH_MAP = {
+  NONE: 0.0,
+  '5.5': 0.25,
+  '6.0': 0.45,
+  '6.5': 0.65,
+  '7.0': 0.80,
+  '7.5': 0.92,
+  '8.0': 1.0,
+};
+
 function evaluateAbroadFit(u) {
   const tier = u.ml_tier || 'Tier 3';
   const gpa = state.abroadGpa;
   const noCert = state.abroadIelts === 'NONE';
   const ieltsNum = noCert ? 0 : parseFloat(state.abroadIelts);
   const budget = state.abroadBudget;
-  const grantNote = budget === 0 ? 'Нужна заявка на полный грант' : '';
 
-  const req = tier === 'Tier 1'
-    ? { gpa: 3.7, ielts: 7.0 }
-    : (tier === 'Tier 2' ? { gpa: 3.2, ielts: 6.0 } : { gpa: 2.5, ielts: 5.5 });
+  const gpaScore = clamp((gpa - 2.0) / 2.0, 0, 1);
+  const ieltsScore = IELTS_STRENGTH_MAP[state.abroadIelts] ?? 0;
+  const budgetScore = budget === 0 ? 0.05 : clamp(budget / 40000, 0.05, 1.0);
+  const strength = 0.45 * gpaScore + 0.40 * ieltsScore + 0.15 * budgetScore;
 
-  const gpaRatio = Math.min(1, gpa / req.gpa);
-  const ieltsRatio = noCert ? (tier === 'Tier 3' ? 0.65 : 0.3) : Math.min(1, ieltsNum / req.ielts);
-  const budgetBonus = budget === 0 ? 0 : Math.min(8, Math.round((budget / 60000) * 8));
-  let fit = Math.round(clamp((gpaRatio * 0.55 + ieltsRatio * 0.45) * 92 + budgetBonus, 12, 99));
+  let chance = 25;
+  let thresholdNote = '';
 
   if (tier === 'Tier 1') {
-    if (gpa >= 3.7 && ieltsNum >= 7.0) {
-      return { fit, text: `Проходите по профилю · ${fit}%`, type: 'high_chance', grantNote };
+    if (gpa < 3.5 || ieltsNum < 6.5) {
+      chance = Math.round(clamp(1 + strength * 8, 1, 5));
+      thresholdNote = 'Крайне высокий порог (нужен GPA 3.7+ и IELTS 7.0+)';
+    } else {
+      chance = Math.round(clamp(strength * 35, 8, 32));
+      if (gpa < 3.7 || ieltsNum < 7.0) {
+        thresholdNote = 'Ориентир входа: GPA 3.7+ и IELTS 7.0+';
+      }
     }
-    fit = Math.min(fit, 64);
-    return { fit, text: 'Высокий порог (нужен GPA 3.7+ и IELTS 7.0+)', type: 'high_comp', grantNote };
+  } else if (tier === 'Tier 2') {
+    if (gpa < 3.0 || ieltsNum < 6.0) {
+      chance = Math.round(clamp(5 + strength * 22, 5, 18));
+      thresholdNote = 'Ниже среднего порога (нужен GPA 3.2+ и IELTS 6.0+)';
+    } else {
+      chance = Math.round(clamp(20 + strength * 42, 25, 62));
+    }
+  } else {
+    chance = Math.round(clamp(22 + strength * 48, 25, 72));
   }
 
-  if (tier === 'Tier 2') {
-    if (gpa >= 3.2 && ieltsNum >= 6.0) {
-      return { fit, text: `Проходите по профилю · ${fit}%`, type: 'high_chance', grantNote };
-    }
-    if (gpa >= 2.8 && (ieltsNum >= 5.5 || noCert)) {
-      fit = Math.min(fit, 69);
-      return { fit, text: `Совпадение по профилю: ${fit}%`, type: 'medium_comp', grantNote };
-    }
-    fit = Math.min(fit, 49);
-    return { fit, text: 'Высокий порог (нужен GPA 3.2+ и IELTS 6.0+)', type: 'high_comp', grantNote };
+  let grantNote = '';
+  if (budget === 0) {
+    chance = Math.max(1, Math.floor(chance * 0.55));
+    grantNote = 'С учётом высокой конкуренции за 100% грант';
   }
 
-  if (gpa >= 2.5 && (ieltsNum >= 5.5 || noCert)) {
-    return { fit, text: `Проходите по профилю · ${fit}%`, type: 'high_chance', grantNote };
+  chance = clamp(chance, 1, 75);
+
+  let text = `Высокий конкурс · ~${chance}%`;
+  let type = 'high_comp';
+  if (chance >= 55) {
+    text = `Хорошие шансы · ~${chance}%`;
+    type = 'high_chance';
+  } else if (chance >= 25) {
+    text = `Реалистичный вариант · ~${chance}%`;
+    type = 'medium_comp';
   }
-  fit = Math.min(fit, 65);
-  return { fit, text: `Совпадение по профилю: ${fit}%`, type: 'medium_comp', grantNote };
+
+  const note = [thresholdNote, grantNote].filter(Boolean).join(' · ');
+  return { fit: chance, text, type, grantNote: note };
 }
 
 function buildWorldMlCard(u) {
