@@ -366,6 +366,9 @@ function updateCounters() {
   const landingBtn = $('#landing-sheet-btn');
   if (landingBtn) landingBtn.title = titleTip;
 
+  const mobileCount = $('#mobile-sheet-count');
+  if (mobileCount) mobileCount.textContent = String(total);
+
   lastSavedTotal = total;
 
   const meter = $('#dock-meter-fill');
@@ -436,26 +439,30 @@ async function transitionViews(hideEl, showEl, onBeforeShow) {
   isTransitioningView = true;
   try {
     if (!prefersReducedMotion() && typeof hideEl.animate === 'function' && !hideEl.hidden) {
-      await hideEl.animate(
+      const outAnim = hideEl.animate(
         [
           { opacity: 1, transform: 'translateY(0)' },
           { opacity: 0, transform: 'translateY(-6px)' },
         ],
         { duration: 160, easing: ANIM_EASE, fill: 'forwards' },
-      ).finished.catch(() => {});
+      );
+      await outAnim.finished.catch(() => {});
+      outAnim.cancel();
     }
     hideEl.hidden = true;
     if (onBeforeShow) onBeforeShow();
     showEl.hidden = false;
     window.scrollTo({ top: 0 });
     if (!prefersReducedMotion() && typeof showEl.animate === 'function') {
-      await showEl.animate(
+      const inAnim = showEl.animate(
         [
           { opacity: 0, transform: 'translateY(8px)' },
           { opacity: 1, transform: 'translateY(0)' },
         ],
         { duration: 280, easing: ANIM_EASE, fill: 'both' },
-      ).finished.catch(() => {});
+      );
+      await inAnim.finished.catch(() => {});
+      inAnim.cancel();
     }
   } finally {
     isTransitioningView = false;
@@ -499,7 +506,7 @@ function showScreen(name) {
   state.screen = name;
   for (const id of ['pick', 'abroad', 'sheet']) $('#screen-' + id).hidden = id !== name;
 
-  for (const btn of document.querySelectorAll('.app-header [data-nav]')) {
+  for (const btn of document.querySelectorAll('.app-header [data-nav], #mobile-bottom-bar [data-nav]')) {
     const active = btn.dataset.nav === name;
     btn.classList.toggle('is-active', active);
     if (active) btn.setAttribute('aria-current', 'page');
@@ -516,8 +523,39 @@ function showScreen(name) {
 }
 
 $('#brand-home').addEventListener('click', () => returnToLanding());
-for (const btn of document.querySelectorAll('.app-header [data-nav]')) {
+for (const btn of document.querySelectorAll('.app-header [data-nav], #mobile-bottom-bar [data-nav]')) {
   btn.addEventListener('click', () => showScreen(btn.dataset.nav));
+}
+
+function setupMobileProfileAccordion(toggleSel, panelSel) {
+  const btn = $(toggleSel);
+  const panel = $(panelSel);
+  if (!btn || !panel) return;
+  btn.addEventListener('click', () => {
+    const open = panel.classList.toggle('is-mobile-open');
+    btn.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? 'Готово' : 'Изменить';
+  });
+}
+setupMobileProfileAccordion('#mmt-mobile-toggle', '#mmt-profile-panel');
+setupMobileProfileAccordion('#abroad-mobile-toggle', '#abroad-profile-panel');
+
+function updateMobileSummaries() {
+  const mmtSum = $('#mmt-mobile-summary');
+  if (mmtSum) {
+    const cityVal = $('#pick-city')?.value || '';
+    const cityTxt = cityVal ? cityRu(cityVal) : 'Все города';
+    const budgetTxt = state.mmtBudget === 0 ? 'Только бюджет' : `до ${fmt.format(state.mmtBudget)} TJS`;
+    mmtSum.textContent = `${state.score} баллов · ${budgetTxt} · ${cityTxt}`;
+  }
+  const abSum = $('#abroad-mobile-summary');
+  if (abSum) {
+    const gpaTxt = `GPA ${formatStepperVal(state.abroadGpa, 1)}`;
+    const ieltsTxt = state.abroadIelts === 'NONE' ? 'без IELTS' : `IELTS ${state.abroadIelts.replace('.', ',')}`;
+    const bTxt = state.abroadBudget === 0 ? '$0 (грант)' : `$${usd.format(state.abroadBudget)}`;
+    abSum.textContent = `${gpaTxt} · ${ieltsTxt} · ${bTxt}`;
+  }
 }
 
 // Интерактивные сценарии абитуриентов на стартовом экране (вход в 1 клик)
@@ -1212,6 +1250,7 @@ function renderPickList({ animate = true } = {}) {
     const noun = pluralizeRu(items.length, 'программа', 'программы', 'программ');
     mmtSummary.textContent = `Подходит под твои баллы: ${fmt.format(items.length)} ${noun}`;
   }
+  updateMobileSummaries();
 
   if (overBtn) {
     if (overBudgetCount > 0) {
@@ -1345,6 +1384,7 @@ function updateAbroadProfileUI() {
   for (const b of document.querySelectorAll('#region-row .pill')) {
     b.setAttribute('aria-checked', String((b.dataset.region || '') === state.abroadRegion));
   }
+  updateMobileSummaries();
 }
 
 for (const b of document.querySelectorAll('#ab-ielts-pills .pill')) {
@@ -1623,6 +1663,7 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
     const row2 = el('span', {}, grantVerdict);
     abSummary.replaceChildren(row1, row2);
   }
+  updateMobileSummaries();
 
   if (!total) {
     const li = el('li');

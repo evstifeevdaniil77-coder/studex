@@ -6,12 +6,12 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#FFFFFF">
   <title>Studex — Навигатор поступления (ММТ 2026 и мировые вузы)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=46">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=47">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=46">
+  <link rel="stylesheet" href="/style.css?v=47">
 </head>
 <body>
 
@@ -203,7 +203,15 @@
         </div>
 
         <!-- ПАНЕЛЬ ПРОФИЛЯ АБИТУРИЕНТА (ММТ) -->
-        <section class="profile-panel" aria-labelledby="mmt-profile-heading">
+        <div class="mobile-profile-bar" id="mmt-mobile-bar">
+          <div class="mobile-profile-info">
+            <span class="mobile-profile-label">Твои данные:</span>
+            <span class="mobile-profile-vals" id="mmt-mobile-summary">185 баллов · до 5 000 TJS · Все города</span>
+          </div>
+          <button type="button" class="mobile-edit-btn" id="mmt-mobile-toggle" aria-expanded="false" aria-controls="mmt-profile-panel">Изменить</button>
+        </div>
+
+        <section class="profile-panel" id="mmt-profile-panel" aria-labelledby="mmt-profile-heading">
           <div class="profile-panel-head">
             <div>
               <h2 class="profile-panel-title" id="mmt-profile-heading">Твои баллы и бюджет</h2>
@@ -347,7 +355,15 @@
         </div>
 
         <!-- ПАНЕЛЬ АКАДЕМИЧЕСКОГО ПРОФИЛЯ (ЗА РУБЕЖОМ) -->
-        <section class="profile-panel" aria-labelledby="abroad-profile-heading">
+        <div class="mobile-profile-bar" id="abroad-mobile-bar">
+          <div class="mobile-profile-info">
+            <span class="mobile-profile-label">Твои данные:</span>
+            <span class="mobile-profile-vals" id="abroad-mobile-summary">GPA 3,5 · IELTS 6,5 · $10 000</span>
+          </div>
+          <button type="button" class="mobile-edit-btn" id="abroad-mobile-toggle" aria-expanded="false" aria-controls="abroad-profile-panel">Изменить</button>
+        </div>
+
+        <section class="profile-panel" id="abroad-profile-panel" aria-labelledby="abroad-profile-heading">
           <div class="profile-panel-head">
             <div class="profile-head-main">
               <h2 class="profile-panel-title" id="abroad-profile-heading">Твои данные</h2>
@@ -498,6 +514,18 @@
       </section>
     </main>
   </div>
+  <!-- Фиксированная нижняя панель навигации для мобильных (<= 768px) -->
+  <nav class="mobile-bottom-bar" id="mobile-bottom-bar" aria-label="Мобильная навигация">
+    <button type="button" class="mobile-tab-btn is-active" data-nav="pick" aria-current="page">
+      <span>ММТ (808)</span>
+    </button>
+    <button type="button" class="mobile-tab-btn" data-nav="abroad">
+      <span>За рубежом</span>
+    </button>
+    <button type="button" class="mobile-tab-btn" data-nav="sheet">
+      <span>Шпаргалка (<span class="mobile-sheet-count" id="mobile-sheet-count">0</span>)</span>
+    </button>
+  </nav>
 </div>
 
 <!-- ===================== МОДАЛЬНОЕ ОКНО: ДЕТАЛИ ВУЗА ===================== -->
@@ -584,6 +612,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=46" defer></script>
+<script src="/app.js?v=47" defer></script>
 </body>
 </html>
