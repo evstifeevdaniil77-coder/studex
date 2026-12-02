@@ -527,27 +527,30 @@ for (const btn of document.querySelectorAll('.app-header [data-nav], #mobile-bot
   btn.addEventListener('click', () => showScreen(btn.dataset.nav));
 }
 
-function setupMobileProfileAccordion(toggleSel, panelSel) {
+function setupMobileProfileAccordion(barSel, toggleSel, panelSel) {
+  const bar = $(barSel);
   const btn = $(toggleSel);
   const panel = $(panelSel);
-  if (!btn || !panel) return;
-  btn.addEventListener('click', () => {
+  if (!bar || !btn || !panel) return;
+  bar.addEventListener('click', (e) => {
+    if (e.target !== btn && e.target.closest('a, button')) return;
     const open = panel.classList.toggle('is-mobile-open');
     btn.classList.toggle('is-open', open);
     btn.setAttribute('aria-expanded', String(open));
-    btn.textContent = open ? 'Готово' : 'Изменить';
+    btn.textContent = open ? 'Готово' : 'Настроить';
   });
 }
-setupMobileProfileAccordion('#mmt-mobile-toggle', '#mmt-profile-panel');
-setupMobileProfileAccordion('#abroad-mobile-toggle', '#abroad-profile-panel');
+setupMobileProfileAccordion('#mmt-mobile-bar', '#mmt-mobile-toggle', '#mmt-profile-panel');
+setupMobileProfileAccordion('#abroad-mobile-bar', '#abroad-mobile-toggle', '#abroad-profile-panel');
 
 function updateMobileSummaries() {
   const mmtSum = $('#mmt-mobile-summary');
   if (mmtSum) {
     const cityVal = $('#pick-city')?.value || '';
-    const cityTxt = cityVal ? cityRu(cityVal) : 'Все города';
     const budgetTxt = state.mmtBudget === 0 ? 'Только бюджет' : `до ${fmt.format(state.mmtBudget)} TJS`;
-    mmtSum.textContent = `${state.score} баллов · ${budgetTxt} · ${cityTxt}`;
+    mmtSum.textContent = cityVal
+      ? `${state.score} баллов · ${budgetTxt} · ${cityRu(cityVal)}`
+      : `${state.score} баллов · ${budgetTxt}`;
   }
   const abSum = $('#abroad-mobile-summary');
   if (abSum) {
