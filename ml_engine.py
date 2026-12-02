@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "public" / "data"
 
 NON_DEGREE_RX = re.compile(
-    r"\b("
+    r"\b(?:"
     r"national institute of|"
     r"national institute for|"
     r"research institute|"
@@ -41,13 +41,17 @@ NON_DEGREE_RX = re.compile(
     r"agency|"
     r"foundation|"
     r"consortium|"
-    r"museum"
+    r"museum|"
+    r"center for|"
+    r"centre for|"
+    r"institut für|"
+    r"zentrum"
     r")\b",
     re.IGNORECASE,
 )
 
 DEGREE_INSTITUTE_WHITELIST_RX = re.compile(
-    r"("
+    r"(?:"
     r"institute of technology|"
     r"karolinska institutet|"
     r"\beth\b|"

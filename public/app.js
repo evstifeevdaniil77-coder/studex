@@ -496,7 +496,7 @@ function showScreen(name) {
   state.screen = name;
   for (const id of ['pick', 'abroad', 'sheet']) $('#screen-' + id).hidden = id !== name;
 
-  for (const btn of document.querySelectorAll('#mode-switch [data-nav]')) {
+  for (const btn of document.querySelectorAll('.app-header [data-nav]')) {
     const active = btn.dataset.nav === name;
     btn.classList.toggle('is-active', active);
     if (active) btn.setAttribute('aria-current', 'page');
@@ -513,26 +513,82 @@ function showScreen(name) {
 }
 
 $('#brand-home').addEventListener('click', () => returnToLanding());
-for (const btn of document.querySelectorAll('#mode-switch [data-nav]')) {
+for (const btn of document.querySelectorAll('.app-header [data-nav]')) {
   btn.addEventListener('click', () => showScreen(btn.dataset.nav));
 }
 
-// ---------- Поиск в шапке ----------
+// Интерактивные сценарии абитуриентов на стартовом экране (вход в 1 клик)
+function setCitySelectValue(val, label) {
+  const cityHidden = $('#pick-city');
+  if (cityHidden) cityHidden.value = val;
+  const cityVal = $('#cselect-city .cselect-val');
+  if (cityVal) cityVal.textContent = label;
+  for (const li of document.querySelectorAll('#cselect-city .cselect-opt')) {
+    const sel = (li.dataset.value || '') === val;
+    li.classList.toggle('is-selected', sel);
+    li.setAttribute('aria-selected', String(sel));
+  }
+}
+
+for (const card of document.querySelectorAll('[data-scenario]')) {
+  card.addEventListener('click', () => {
+    const id = card.dataset.scenario;
+    if (id === 'dushanbe_it') {
+      state.cluster = 1;
+      state.score = 195;
+      state.mmtBudget = 4000;
+      state.mmtShowOverBudget = false;
+      state.level = '';
+      state.tuitionFilter = '';
+      mmtScoreStepper.sync(state.score, true);
+      mmtBudgetStepper.sync(state.mmtBudget, true);
+      setCitySelectValue('Душанбе', 'Душанбе');
+      for (const x of document.querySelectorAll('#pick-tuition-switch .seg-opt')) x.setAttribute('aria-checked', String((x.dataset.tuition || '') === ''));
+      enterWorkspace({ cluster: 1, screen: 'pick' });
+    } else if (id === 'med_budget') {
+      state.cluster = 5;
+      state.score = 230;
+      state.mmtBudget = 0;
+      state.mmtShowOverBudget = false;
+      state.level = '';
+      state.tuitionFilter = 'budget';
+      mmtScoreStepper.sync(state.score, true);
+      mmtBudgetStepper.sync(state.mmtBudget, true);
+      setCitySelectValue('', 'Все города');
+      for (const x of document.querySelectorAll('#pick-tuition-switch .seg-opt')) x.setAttribute('aria-checked', String((x.dataset.tuition || '') === 'budget'));
+      enterWorkspace({ cluster: 5, screen: 'pick' });
+    } else if (id === 'abroad_grant') {
+      state.abroadGpa = 3.8;
+      state.abroadIelts = '7.0';
+      state.abroadCertType = 'IELTS';
+      state.abroadBudget = 0;
+      state.abroadTier = 'Tier 1';
+      state.abroadRegion = '';
+      updateAbroadProfileUI();
+      enterWorkspace({ screen: 'abroad' });
+      if (state.abroadLoaded) fetchWorld(1);
+    }
+  });
+}
+
+// ---------- Поиск в шапке (опционально) ----------
 const searchToggle = $('#search-toggle');
 const searchRow = $('#search-row');
 const globalSearch = $('#global-search');
 
-searchToggle.addEventListener('click', () => {
-  const open = searchRow.hidden;
-  searchRow.hidden = !open;
-  searchToggle.setAttribute('aria-expanded', String(open));
-  if (open) {
-    globalSearch.focus();
-  } else if (globalSearch.value) {
-    globalSearch.value = '';
-    onSearchInput();
-  }
-});
+if (searchToggle && searchRow && globalSearch) {
+  searchToggle.addEventListener('click', () => {
+    const open = searchRow.hidden;
+    searchRow.hidden = !open;
+    searchToggle.setAttribute('aria-expanded', String(open));
+    if (open) {
+      globalSearch.focus();
+    } else if (globalSearch.value) {
+      globalSearch.value = '';
+      onSearchInput();
+    }
+  });
+}
 
 let searchTimer;
 function onSearchInput() {
@@ -545,7 +601,7 @@ function onSearchInput() {
     renderPickList();
   }
 }
-globalSearch.addEventListener('input', onSearchInput);
+globalSearch?.addEventListener('input', onSearchInput);
 
 // ---------- Кастомные стеклянные выпадающие списки (.cselect) ----------
 function closeAllCustomSelects(except = null) {
@@ -1247,12 +1303,28 @@ const abBudgetStepper = createStepperController({
   },
 });
 
+const TIER_HUMAN_LABELS = {
+  'Tier 1': 'Топ-вуз мира',
+  'Tier 2': 'Сильный вуз',
+  'Tier 3': 'Доступный вуз',
+};
+
+const TIER_CAPTIONS = {
+  '': 'Все категории — от ведущих университетов мира до доступных вузов с мягким порогом.',
+  'Tier 1': 'Топ-вузы мира: высокий конкурс, нужны сильный GPA и IELTS 7.0+.',
+  'Tier 2': 'Сильные вузы: хорошее качество обучения и реальные шансы на стипендию.',
+  'Tier 3': 'Доступные вузы: мягкие требования к поступлению, проще пройти с базовым IELTS.',
+};
+
 function updateAbroadProfileUI() {
   abGpaStepper.sync(state.abroadGpa, true);
   abBudgetStepper.sync(state.abroadBudget, true);
 
   const equiv = $('#ab-toefl-equiv');
   if (equiv) equiv.textContent = IELTS_TOEFL_MAP[state.abroadIelts] || '';
+
+  const tierCap = $('#ab-tier-caption');
+  if (tierCap) tierCap.textContent = TIER_CAPTIONS[state.abroadTier] || TIER_CAPTIONS[''];
 
   for (const b of document.querySelectorAll('#ab-ielts-pills .pill')) {
     b.setAttribute('aria-checked', String(b.dataset.ielts === state.abroadIelts));
@@ -1384,7 +1456,8 @@ function buildWorldMlCard(u) {
   const art = el('article', { class: 'uni-card' });
 
   const fitInfo = evaluateAbroadFit(u);
-  const locTag = [u.country, u.city, u.ml_tier].filter(Boolean).join(' · ') || 'Мир';
+  const humanTier = TIER_HUMAN_LABELS[u.ml_tier] || 'Университет';
+  const locTag = [u.country, u.city, humanTier].filter(Boolean).join(' · ') || 'Мир';
 
   const head = el('header');
   head.append(
@@ -1463,7 +1536,7 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   if (myId !== state.worldFetchId) return;
 
   if (!append) {
-    const q = [abSearchInput ? abSearchInput.value.trim() : '', globalSearch.value.trim()]
+    const q = [abSearchInput ? abSearchInput.value.trim() : '', globalSearch ? globalSearch.value.trim() : '']
       .filter(Boolean).join(' ').trim().toLowerCase();
     const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
     const regionSet = state.abroadRegion ? WORLD_REGION_CODES[state.abroadRegion] : null;
@@ -1943,7 +2016,7 @@ function openMmtDetail(r) {
 }
 
 function openAbroadDetail(u) {
-  const tierLine = u.ml_tier ? `${u.ml_tier} · ${u.ml_tier_label || ''}`.trim() : 'Международный университет';
+  const tierLine = TIER_HUMAN_LABELS[u.ml_tier] || 'Международный университет';
   const fitInfo = evaluateAbroadFit(u);
 
   $('#ud-kicker').textContent = `${(u.institution_type || 'University').toUpperCase()} · ${(u.country || '').toUpperCase()}`;

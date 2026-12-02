@@ -6,12 +6,12 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#FFFFFF">
   <title>Studex — Навигатор поступления (ММТ 2026 и мировые вузы)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=43">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=44">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=43">
+  <link rel="stylesheet" href="/style.css?v=44">
 </head>
 <body>
 
@@ -19,7 +19,10 @@
 <section class="landing-view" id="landing-view" aria-label="Studex — стартовый экран">
   <header class="landing-nav">
     <div class="grid-container landing-nav-inner">
-      <a href="#top" class="wordmark" id="landing-brand" aria-label="STUDEX">STUDEX</a>
+      <div class="brand-cluster">
+        <a href="#top" class="wordmark" id="landing-brand" aria-label="STUDEX">STUDEX</a>
+        <span class="brand-subtitle">Для абитуриентов Таджикистана · ММТ 2026 и мир</span>
+      </div>
       <div class="landing-nav-actions">
         <button type="button" class="nav-link-btn" id="landing-open-all">
           <span>Открыть базу (808)</span>
@@ -38,10 +41,10 @@
 
   <div class="grid-container landing-body">
     <div class="landing-hero">
-      <p class="landing-eyebrow">НАВИГАТОР ПОСТУПЛЕНИЯ · ММТ 2026 И МИРОВЫЕ ВУЗЫ</p>
-      <h1 class="landing-title">Точный расчёт шансов поступления без лишнего шума.</h1>
+      <p class="landing-eyebrow">ПОСТУПЛЕНИЕ В 2026 ГОДУ · ДУШАНБЕ, ХУДЖАНД И ВЕСЬ МИР</p>
+      <h1 class="landing-title">Узнай, куда реально хватит твоих баллов — в Таджикистане или за рубежом.</h1>
       <p class="landing-lead">
-        Studex анализирует <strong class="tabular-num" data-count-to="808">808</strong> специальностей вузов и колледжей Таджикистана и <strong class="tabular-num" data-count-to="10000">10 000</strong> университетов мира, оценивая доступность мест и соответствие вашему профилю.
+        Собрали <strong class="tabular-num" data-count-to="808">808</strong> специальностей вузов и колледжей ММТ и тысячи университетов мира. Введи свои баллы, чтобы увидеть честные шансы и собрать шпаргалку перед подачей документов.
       </p>
     </div>
 
@@ -110,6 +113,29 @@
       </div>
     </div>
 
+    <div class="landing-scenarios-section" aria-label="Реальные сценарии абитуриентов">
+      <p class="landing-section-label">РЕАЛЬНЫЕ СЦЕНАРИИ АБИТУРИЕНТОВ · ПОПРОБУЙ В 1 КЛИК</p>
+      <div class="scenarios-grid">
+        <button type="button" class="scenario-card" data-scenario="dushanbe_it">
+          <span class="scenario-kicker">Душанбе · IT и техника</span>
+          <span class="scenario-text">195 баллов ММТ, бюджет семьи до 4 000 сомони → Показываем варианты в ТТУ им. Осими и филиалах, где реально пройти по конкурсу.</span>
+          <span class="scenario-cta">Открыть этот сценарий →</span>
+        </button>
+
+        <button type="button" class="scenario-card" data-scenario="med_budget">
+          <span class="scenario-kicker">Регионы · Медицина</span>
+          <span class="scenario-text">230 баллов ММТ, цель — только бюджет → Выделяем программы в ТГМУ и медколледжах с максимальным числом вакантных мест.</span>
+          <span class="scenario-cta">Открыть этот сценарий →</span>
+        </button>
+
+        <button type="button" class="scenario-card" data-scenario="abroad_grant">
+          <span class="scenario-kicker">За рубеж · Грант</span>
+          <span class="scenario-text">GPA 3.8, IELTS 7.0, бюджет $0 → Показываем ведущие университеты мира с реалистичной оценкой конкурса на 100% грант.</span>
+          <span class="scenario-cta">Открыть этот сценарий →</span>
+        </button>
+      </div>
+    </div>
+
     <div class="landing-how-section" aria-label="Как работает платформа">
       <p class="landing-section-label">КАК РАБОТАЕТ ПЛАТФОРМА</p>
       <div class="landing-how-grid">
@@ -136,9 +162,12 @@
   <header class="app-header-wrap">
     <div class="grid-container app-header">
       <div class="header-top-row">
-        <button type="button" class="brand" id="brand-home" aria-label="STUDEX — вернуться на стартовый экран">
-          <span class="wordmark">STUDEX</span>
-        </button>
+        <div class="brand-cluster">
+          <button type="button" class="brand" id="brand-home" aria-label="STUDEX — вернуться на стартовый экран">
+            <span class="wordmark">STUDEX</span>
+          </button>
+          <span class="brand-subtitle">Для абитуриентов Таджикистана · ММТ 2026 и мир</span>
+        </div>
 
         <nav class="top-nav-switch" id="mode-switch" aria-label="Основная навигация">
           <button type="button" class="top-nav-btn is-active" id="dock-pick" data-nav="pick" data-mode="pick" aria-current="page">
@@ -147,30 +176,18 @@
           <button type="button" class="top-nav-btn" id="dock-abroad" data-nav="abroad" data-mode="abroad">
             <span>За рубежом</span>
           </button>
-          <button type="button" class="top-nav-btn top-nav-sheet" id="dock-sheet" data-nav="sheet" data-mode="sheet">
-            <span id="dock-sheet-label">Шпаргалка (0/12)</span>
-            <span class="dock-meter" aria-hidden="true"><span class="dock-meter-fill" id="dock-meter-fill"></span></span>
-          </button>
         </nav>
 
         <div class="header-right-actions">
+          <button type="button" class="nav-sheet-btn header-sheet-btn" id="dock-sheet" data-nav="sheet" data-mode="sheet">
+            <span id="dock-sheet-label">Шпаргалка (0/12)</span>
+            <span class="dock-meter" aria-hidden="true"><span class="dock-meter-fill" id="dock-meter-fill"></span></span>
+          </button>
           <a href="https://t.me/Stud3x_bot" target="_blank" rel="noopener noreferrer" class="tg-header-btn" data-tg-bot-link>
             <span class="tg-label-full">Telegram-бот ↗</span>
             <span class="tg-label-short">Бот ↗</span>
           </a>
-          <button type="button" class="icon-btn" id="search-toggle" aria-label="Быстрый поиск" aria-expanded="false" aria-controls="search-row">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7"/>
-              <path d="m20 20-3.5-3.5"/>
-            </svg>
-          </button>
         </div>
-      </div>
-
-      <div class="search-row" id="search-row" hidden>
-        <input type="search" id="global-search" class="field" autocomplete="off"
-               aria-label="Быстрый поиск по названию специальности, вузу или городу"
-               placeholder="Специальность, вуз (ТНУ, MIT) или город…">
       </div>
     </div>
   </header>
@@ -190,10 +207,10 @@
         <section class="profile-panel" aria-labelledby="mmt-profile-heading">
           <div class="profile-panel-head">
             <div>
-              <h2 class="profile-panel-title" id="mmt-profile-heading">Ваш профиль абитуриента (ММТ)</h2>
-              <p class="profile-panel-sub">Параметры напрямую пересчитывают шансы и порядок программ в выдаче</p>
+              <h2 class="profile-panel-title" id="mmt-profile-heading">Твои баллы и бюджет</h2>
+              <p class="profile-panel-sub">Подскажем, куда реально поступить с твоими баллами — от бюджетных мест до доступного договора.</p>
             </div>
-            <button type="button" class="btn-reset-profile" id="mmt-reset-profile">Сбросить профиль</button>
+            <button type="button" class="btn-reset-profile" id="mmt-reset-profile">Сбросить</button>
           </div>
 
           <div class="field-group">
@@ -331,10 +348,10 @@
         <section class="profile-panel" aria-labelledby="abroad-profile-heading">
           <div class="profile-panel-head">
             <div>
-              <h2 class="profile-panel-title" id="abroad-profile-heading">Ваш академический профиль</h2>
-              <p class="profile-panel-sub">Выдача пересчитывается и ранжируется автоматически под ваши показатели</p>
+              <h2 class="profile-panel-title" id="abroad-profile-heading">Твой профиль для зарубежных вузов</h2>
+              <p class="profile-panel-sub">Оценим реальные шансы по твоему GPA и английскому — от университетов с полными грантами до вузов с мягким порогом входа.</p>
             </div>
-            <button type="button" class="btn-reset-profile" id="abroad-reset-profile">Сбросить профиль</button>
+            <button type="button" class="btn-reset-profile" id="abroad-reset-profile">Сбросить</button>
           </div>
 
           <div class="profile-sliders-grid">
@@ -387,13 +404,14 @@
 
           <div class="profile-two-col">
             <div class="field-group">
-              <span class="field-label" id="ab-tier-label">Категория вуза</span>
+              <span class="field-label" id="ab-tier-label">Уровень вуза</span>
               <div class="pill-row" id="ab-tier-row" role="radiogroup" aria-labelledby="ab-tier-label">
                 <button type="button" class="pill" role="radio" aria-checked="true" data-tier="">Все вузы</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-tier="Tier 1">Tier 1 (Мировая элита)</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-tier="Tier 2">Tier 2 (Исследовательские)</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-tier="Tier 3">Tier 3 (Прикладные)</button>
+                <button type="button" class="pill" role="radio" aria-checked="false" data-tier="Tier 1">Топ-вузы мира</button>
+                <button type="button" class="pill" role="radio" aria-checked="false" data-tier="Tier 2">Сильные вузы</button>
+                <button type="button" class="pill" role="radio" aria-checked="false" data-tier="Tier 3">Доступные вузы</button>
               </div>
+              <p class="cluster-subjects" id="ab-tier-caption">Все категории — от ведущих университетов мира до доступных вузов с мягким порогом.</p>
             </div>
 
             <div class="field-group">
@@ -410,7 +428,7 @@
         </section>
 
         <p class="abroad-disclaimer">
-          Оценка рассчитывается алгоритмом на основе научной селективности вуза (Tier 1–3) и вашего академического профиля. Точные проходные баллы уточняйте на официальном сайте университета.
+          Оценка рассчитывается алгоритмом на основе научной селективности вуза и твоего профиля. Точные требования и проходные баллы уточняй на официальном сайте университета.
         </p>
 
         <!-- ЕДИНАЯ СТРОКА ПОИСКА ПО ЗАРУБЕЖНЫМ ВУЗАМ -->
@@ -566,6 +584,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=43" defer></script>
+<script src="/app.js?v=44" defer></script>
 </body>
 </html>

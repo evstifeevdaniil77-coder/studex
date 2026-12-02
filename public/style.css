@@ -92,7 +92,14 @@ a {
   padding-inline: 24px;
 }
 
-/* ---------- Wordmark ---------- */
+/* ---------- Wordmark & Local Subtitle ---------- */
+.brand-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
 .wordmark {
   display: inline-flex;
   align-items: center;
@@ -104,6 +111,25 @@ a {
   color: var(--text);
   text-decoration: none;
   line-height: 1;
+  flex-shrink: 0;
+}
+
+.brand-subtitle {
+  font-size: 12px;
+  color: var(--muted);
+  border-left: 1px solid var(--border);
+  padding-left: 12px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.header-sheet-btn {
+  gap: 8px;
+}
+
+.header-sheet-btn.is-active {
+  background: var(--crimson);
+  border-color: var(--crimson);
 }
 
 /* ==========================================================================
@@ -427,6 +453,66 @@ a {
 
 .text-action-link:hover .arrow-glyph {
   transform: translateX(4px);
+}
+
+/* Real Student Scenarios (Asymmetric Editorial Cards) */
+.landing-scenarios-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.scenarios-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.scenario-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 10px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--crimson);
+  border-radius: var(--r-sm);
+  transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
+}
+
+.scenario-card:hover,
+.scenario-card:focus-visible {
+  border-color: var(--border-strong);
+  border-left-color: var(--crimson);
+  background: var(--bg);
+}
+
+.scenario-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--crimson);
+}
+
+.scenario-text {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.scenario-cta {
+  margin-top: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: color 150ms var(--ease);
+}
+
+.scenario-card:hover .scenario-cta {
+  color: var(--crimson);
 }
 
 /* How It Works (3 equal columns) */
@@ -1150,6 +1236,9 @@ a {
   color: var(--text);
   font-size: 13px;
   font-weight: 500;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.3;
   transition: border-color 160ms var(--ease), background-color 160ms var(--ease), color 160ms var(--ease);
 }
 
@@ -2028,12 +2117,16 @@ a {
    RESPONSIVE (TABLET & MOBILE 375px)
    ========================================================================== */
 @media (max-width: 960px) {
+  .brand-subtitle {
+    display: none;
+  }
   .landing-cluster-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .scenarios-grid,
   .landing-how-grid {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 16px;
   }
   .profile-sliders-grid,
   .profile-filters-grid,
@@ -2078,13 +2171,10 @@ a {
   }
   .top-nav-btn {
     flex: 1 1 0;
-    min-width: 0;
     justify-content: center;
-    padding: 7px 4px;
-    font-size: 11.5px;
-    letter-spacing: -0.01em;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    padding: 7px 10px;
+    font-size: 13px;
+    white-space: normal;
   }
   .dock-meter {
     display: none;
