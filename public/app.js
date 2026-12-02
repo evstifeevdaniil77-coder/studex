@@ -198,7 +198,20 @@ const state = {
   abroadSaved: loadAbroadSaved(),
   messenger: 'Telegram',
   tgUser: null,
+  botUsername: 'Stud3x_bot',
 };
+
+function botUrl(startParam = '') {
+  const base = `https://t.me/${state.botUsername || 'Stud3x_bot'}`;
+  return startParam ? `${base}?start=${encodeURIComponent(startParam)}` : base;
+}
+
+function syncBotLinks() {
+  for (const a of document.querySelectorAll('[data-tg-bot-link]')) {
+    const startParam = a.getAttribute('data-tg-bot-link') || '';
+    a.setAttribute('href', botUrl(startParam));
+  }
+}
 
 const $ = (s) => document.querySelector(s);
 const fmt = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
@@ -1735,6 +1748,18 @@ function openMmtDetail(r) {
     ),
   );
 
+  const tgCallout = el('div', { class: 'modal-tg-callout' });
+  tgCallout.append(
+    el('p', {}, 'Нужен телефон приёмной комиссии, точный адрес или напоминание?'),
+    el('a', {
+      class: 'tg-header-btn',
+      href: botUrl(`mmt_${r.combo_id}`),
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    }, 'Открыть в Telegram-боте ↗'),
+  );
+  body.append(tgCallout);
+
   if (ml && Array.isArray(ml.similar_programs) && ml.similar_programs.length) {
     const simList = el('div', { class: 'ml-similar-list' });
     for (const s of ml.similar_programs) {
@@ -1824,6 +1849,18 @@ function openAbroadDetail(u) {
   const loc = section('Сайт и карта');
   loc.append(links);
   body.append(loc);
+
+  const tgCallout = el('div', { class: 'modal-tg-callout' });
+  tgCallout.append(
+    el('p', {}, 'Сохраните вуз в карманной шпаргалке и получайте обновления в Telegram.'),
+    el('a', {
+      class: 'tg-header-btn',
+      href: botUrl('saved'),
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    }, 'Открыть в Telegram-боте ↗'),
+  );
+  body.append(tgCallout);
 
   const foot = $('#ud-foot');
   const saveBtn = el('button', { type: 'button', class: 'btn-primary' }, inAbroadSaved(u.openalex_id) ? 'Убрать из списка' : '+ В шпаргалку');
@@ -1948,6 +1985,10 @@ async function init() {
       for (const reg of s.regions || []) {
         agMenu.append(el('li', { class: 'cselect-opt', role: 'option', 'aria-selected': 'false', 'data-value': reg }, reg));
       }
+    }
+    if (s.botUsername) {
+      state.botUsername = String(s.botUsername).replace(/^@/, '').trim() || 'Stud3x_bot';
+      syncBotLinks();
     }
     if (s.ads?.courses) {
       $('#sheet-ad-text').textContent = 'Информация · ' + s.ads.courses;

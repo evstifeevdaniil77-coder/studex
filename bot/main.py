@@ -824,12 +824,43 @@ async def safe_edit(callback: CallbackQuery, text: str, kb: InlineKeyboardMarkup
         await callback.message.answer(text, reply_markup=kb, disable_web_page_preview=True)
 
 
+def build_direct_mmt_card_view(telegram_id: int | None, combo_id: int) -> tuple[str, InlineKeyboardMarkup] | None:
+    rec = MMT_BY_ID.get(combo_id)
+    if not rec:
+        return None
+    text = render_mmt_card_text(rec)
+    saved = is_item_saved(telegram_id, "mmt", str(combo_id)) if telegram_id else False
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(text="Подробнее о вузе", callback_data=f"uni_detail:{combo_id}:d:{combo_id}"),
+            InlineKeyboardButton(text="Похожие (3)", callback_data=f"sim:{combo_id}:d:{combo_id}"),
+        ],
+        [
+            InlineKeyboardButton(
+                text="Уже в шпаргалке" if saved else "+ В шпаргалку",
+                callback_data=f"add_mmt:{combo_id}:d:{combo_id}",
+            ),
+            InlineKeyboardButton(text="Моя шпаргалка", callback_data="shpar:0"),
+        ],
+    ])
+    return text, kb
+
+
 # ---------- Обработчики команд и инлайн-кнопок ----------
 
 @dp.message(CommandStart())
 async def on_start(message: Message, command: CommandObject) -> None:
     arg = (command.args or "").strip()
     user = message.from_user
+
+    if arg.startswith("mmt_"):
+        raw_id = arg[4:]
+        if raw_id.isdigit():
+            direct = build_direct_mmt_card_view(user.id if user else None, int(raw_id))
+            if direct:
+                text, kb = direct
+                await message.answer(text, reply_markup=kb, disable_web_page_preview=True)
+                return
 
     if arg.startswith("s_") and user:
         status, _ = claim_draft(arg, user.id, user.username or "")
@@ -899,6 +930,22 @@ async def on_shpar_table(callback: CallbackQuery) -> None:
     await callback.answer()
 
 
+@dp.callback_query(F.data.startswith("mmt_card:"))
+async def on_mmt_card(callback: CallbackQuery) -> None:
+    try:
+        combo_id = int(callback.data.split(":", 1)[1])
+    except ValueError:
+        await callback.answer("Программа не найдена.", show_alert=True)
+        return
+    direct = build_direct_mmt_card_view(callback.from_user.id, combo_id)
+    if not direct:
+        await callback.answer("Программа не найдена.", show_alert=True)
+        return
+    text, kb = direct
+    await safe_edit(callback, text, kb)
+    await callback.answer()
+
+
 @dp.callback_query(F.data.startswith("uni_detail:"))
 async def on_uni_detail(callback: CallbackQuery) -> None:
     parts = callback.data.split(":")
@@ -909,7 +956,12 @@ async def on_uni_detail(callback: CallbackQuery) -> None:
     except ValueError:
         await callback.answer("Не удалось открыть сведения о вузе.", show_alert=True)
         return
-    back_cb = f"shpar:{idx}" if mode == "s" else f"pick_search:{idx}"
+    if mode == "d":
+        back_cb = f"mmt_card:{combo_id}"
+    elif mode == "s":
+        back_cb = f"shpar:{idx}"
+    else:
+        back_cb = f"pick_search:{idx}"
     text, kb = build_uni_detail_view(combo_id, back_cb)
     await safe_edit(callback, text, kb)
     await callback.answer()
@@ -925,7 +977,12 @@ async def on_similar(callback: CallbackQuery) -> None:
     except ValueError:
         await callback.answer("Не удалось загрузить похожие программы.", show_alert=True)
         return
-    back_cb = f"shpar:{idx}" if mode == "s" else f"pick_search:{idx}"
+    if mode == "d":
+        back_cb = f"mmt_card:{combo_id}"
+    elif mode == "s":
+        back_cb = f"shpar:{idx}"
+    else:
+        back_cb = f"pick_search:{idx}"
     text, kb = build_similar_view(combo_id, back_cb, mode, idx)
     await safe_edit(callback, text, kb)
     await callback.answer()
@@ -958,7 +1015,12 @@ async def on_add_mmt(callback: CallbackQuery) -> None:
         return
     ok, msg = save_mmt_program(callback.from_user.id, callback.from_user.username or "", combo_id)
     await callback.answer(msg, show_alert=not ok)
-    if mode == "q":
+    if mode == "d":
+        direct = build_direct_mmt_card_view(callback.from_user.id, combo_id)
+        if direct:
+            text, kb = direct
+            await safe_edit(callback, text, kb)
+    elif mode == "q":
         hits = LAST_SEARCH_CACHE.get(callback.from_user.id, [])
         if 0 <= idx < len(hits):
             text, kb = build_search_card_view(callback.from_user.id, hits[idx], idx)
