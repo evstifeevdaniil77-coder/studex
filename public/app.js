@@ -233,12 +233,12 @@ const agencyDialog = $('#agency-dialog');
 setupDialog(uniDetailDialog);
 setupDialog(agencyDialog);
 
-// ---------- Статусы (Apple Liquid Glass: графитовый + изумрудный) ----------
+// ---------- Статусы (Apple × Harvard) ----------
 function chanceInfo(chance) {
-  if (chance === 'high')    return { text: 'Проходишь по баллам', seg: 'is-pass', color: '#0F766E' };
-  if (chance === 'working') return { text: 'Шанс на грани',       seg: 'is-risk', color: '#D97706' };
-  if (chance === 'risk')    return { text: 'Нужно больше баллов', seg: 'is-low',  color: '#DC2626' };
-  return { text: 'Проходной уточняется', seg: 'is-pending', color: '#64748B' };
+  if (chance === 'high')    return { text: 'Проходишь по баллам', seg: 'is-pass', color: '#166534' };
+  if (chance === 'working') return { text: 'Шанс на грани',       seg: 'is-risk', color: '#A51C30' };
+  if (chance === 'risk')    return { text: 'Нужно больше баллов', seg: 'is-low',  color: '#991B1B' };
+  return { text: 'Проходной уточняется', seg: 'is-pending', color: '#52525B' };
 }
 
 function pluralizeRu(n, one, few, many) {
@@ -296,12 +296,16 @@ function updateCounters() {
   const total = mmtN + abN;
 
   const dockLabel = $('#dock-sheet-label');
-  dockLabel.textContent = `Шпаргалка (${total}/12)`;
-  if (lastSavedTotal !== null && lastSavedTotal !== total) {
-    dockLabel.classList.remove('is-bouncing');
-    void dockLabel.offsetWidth;
-    dockLabel.classList.add('is-bouncing');
+  if (dockLabel) {
+    dockLabel.textContent = `Шпаргалка (${total}/12)`;
+    if (lastSavedTotal !== null && lastSavedTotal !== total) {
+      dockLabel.classList.remove('is-bouncing');
+      void dockLabel.offsetWidth;
+      dockLabel.classList.add('is-bouncing');
+    }
   }
+  const landingSheetLabel = $('#landing-sheet-label');
+  if (landingSheetLabel) landingSheetLabel.textContent = `Шпаргалка (${total}/12)`;
   lastSavedTotal = total;
 
   $('#dock-meter-fill').style.width = `${Math.min(100, (total / MAX_SLOTS) * 100)}%`;
@@ -317,218 +321,119 @@ function updateCounters() {
   });
 }
 
-// ---------- Стартовый экран: 5 3D стеклянных шаров (Snow Globe + частицы + параллакс + гид) ----------
-const INTRO_CLUSTER_GUIDES = {
-  1: {
-    kicker: 'Кластер 1 · IT и техника',
-    world: 'MIT (США)',
-    tj: 'ТТУ им. Осими и филиал МГУ',
-    path: 'сдаёшь математику, физику и алгоритмы → становишься ML-инженером или разработчиком.',
-  },
-  2: {
-    kicker: 'Кластер 2 · Экономика и география',
-    world: 'Wharton / LSE',
-    tj: 'ТНУ и ТГУК',
-    path: 'качаешь математику, английский и аналитику → становишься финансистом или продакт-менеджером.',
-  },
-  3: {
-    kicker: 'Кластер 3 · Филология и педагогика',
-    world: 'Oxford / Harvard',
-    tj: 'ТГПУ и РТСУ',
-    path: 'углубляешь языки, историю и литературу → работаешь в дипломатии, медиа или образовании.',
-  },
-  4: {
-    kicker: 'Кластер 4 · Право и обществознание',
-    world: 'Yale / Stanford',
-    tj: 'Юрфак ТНУ',
-    path: 'изучаешь историю, право и логику → становишься юристом-международником или адвокатом.',
-  },
-  5: {
-    kicker: 'Кластер 5 · Медицина и биология',
-    world: 'Johns Hopkins',
-    tj: 'ТГМУ им. Абуали ибни Сино',
-    path: 'налегаешь на химию и биологию → становишься врачом или биотехнологом.',
-  },
-};
+// ---------- Лёгкий JS-контроллер анимаций и переходов (Apple / Linear) ----------
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ANIM_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
-const introOverlay = $('#intro-overlay');
-const introGuideCard = $('#intro-guide-card');
-const guideChooseBtn = $('#guide-choose-btn');
-const introGlobeButtons = Array.from(document.querySelectorAll('.snow-globe[data-intro-cluster]'));
-let introPreviewCluster = null;
-let globeRafId = null;
-
-// Лёгкий Canvas-движок световых частиц («снежинок») внутри 5 стеклянных шаров
-const globeEngines = introGlobeButtons.map((btn) => {
-  const canvas = btn.querySelector('.globe-canvas');
-  const ctx = canvas ? canvas.getContext('2d') : null;
-  const W = canvas ? canvas.width : 160;
-  const H = canvas ? canvas.height : 160;
-  const particles = Array.from({ length: 18 }, () => {
-    const angle = Math.random() * Math.PI * 2;
-    const rad = Math.random() * (W * 0.38);
-    return {
-      x: W / 2 + Math.cos(angle) * rad,
-      y: H / 2 + Math.sin(angle) * rad,
-      r: 1.1 + Math.random() * 2.1,
-      vx: (Math.random() - 0.5) * 0.28,
-      vy: 0.14 + Math.random() * 0.26,
-      alpha: 0.35 + Math.random() * 0.55,
-    };
+function staggerReveal(elements, maxAnimated = 18) {
+  if (prefersReducedMotion()) return;
+  const nodes = Array.from(elements).slice(0, maxAnimated);
+  nodes.forEach((node, idx) => {
+    if (typeof node.animate !== 'function') return;
+    node.animate(
+      [
+        { opacity: 0, transform: 'translateY(8px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ],
+      {
+        duration: 280,
+        delay: idx * 25,
+        easing: ANIM_EASE,
+        fill: 'both',
+      },
+    );
   });
-  return { btn, ctx, W, H, particles, swirl: 0 };
-});
+}
 
-function animateGlobes() {
-  if (!introOverlay || introOverlay.hidden) {
-    globeRafId = null;
+function runAnimatedCounters(root = document) {
+  const nodes = Array.from(root.querySelectorAll('[data-count-to]'));
+  if (!nodes.length) return;
+  if (prefersReducedMotion()) {
+    for (const n of nodes) n.textContent = fmt.format(Number(n.dataset.countTo) || 0);
     return;
   }
-  for (const g of globeEngines) {
-    if (!g.ctx) continue;
-    const { ctx, W, H, particles } = g;
-    const cx = W / 2;
-    const cy = H / 2;
-    const maxR = W * 0.44;
-    ctx.clearRect(0, 0, W, H);
-
-    if (g.swirl > 0.01) g.swirl *= 0.96;
-    else g.swirl = 0;
-
-    for (const p of particles) {
-      if (g.swirl > 0) {
-        const dx = p.x - cx;
-        const dy = p.y - cy;
-        p.x += (-dy * 0.032 + (Math.random() - 0.5) * 0.4) * g.swirl;
-        p.y += (dx * 0.032 - 0.35) * g.swirl;
-      } else {
-        p.x += p.vx;
-        p.y += p.vy;
-      }
-
-      const dx = p.x - cx;
-      const dy = p.y - cy;
-      if (p.y > cy + maxR || dx * dx + dy * dy > maxR * maxR) {
-        const a = -Math.PI * 0.8 + Math.random() * Math.PI * 0.6;
-        const r = Math.random() * maxR * 0.85;
-        p.x = cx + Math.cos(a) * r;
-        p.y = cy - Math.abs(Math.sin(a) * r) - 8;
-      }
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
-      ctx.fill();
+  const duration = 600;
+  const start = performance.now();
+  function tick(now) {
+    const progress = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    for (const n of nodes) {
+      const target = Number(n.dataset.countTo) || 0;
+      n.textContent = fmt.format(Math.round(target * eased));
     }
+    if (progress < 1) requestAnimationFrame(tick);
   }
-  globeRafId = requestAnimationFrame(animateGlobes);
+  requestAnimationFrame(tick);
 }
 
-if (introOverlay && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  globeRafId = requestAnimationFrame(animateGlobes);
-}
+const landingView = $('#landing-view');
+const workspaceView = $('#workspace-view');
+let isTransitioningView = false;
 
-// 3D-наклон и параллакс бликов внутри шаров при движении мыши
-if (introOverlay && window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
-  introOverlay.addEventListener('mousemove', (ev) => {
-    for (const btn of introGlobeButtons) {
-      const rect = btn.getBoundingClientRect();
-      const nx = Math.max(-1, Math.min(1, ((ev.clientX - (rect.left + rect.width / 2)) / (window.innerWidth * 0.35))));
-      const ny = Math.max(-1, Math.min(1, ((ev.clientY - (rect.top + rect.height / 2)) / (window.innerHeight * 0.35))));
-      const rotY = (nx * 13).toFixed(2);
-      const rotX = (-ny * 13).toFixed(2);
-      const gx = (32 + nx * 16).toFixed(1);
-      const gy = (28 + ny * 16).toFixed(1);
-      btn.style.setProperty('--gx', `${gx}%`);
-      btn.style.setProperty('--gy', `${gy}%`);
-      btn.style.transform = `perspective(600px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+async function transitionViews(hideEl, showEl, onBeforeShow) {
+  if (!hideEl || !showEl || isTransitioningView) return;
+  isTransitioningView = true;
+  try {
+    if (!prefersReducedMotion() && typeof hideEl.animate === 'function' && !hideEl.hidden) {
+      await hideEl.animate(
+        [
+          { opacity: 1, transform: 'translateY(0)' },
+          { opacity: 0, transform: 'translateY(-6px)' },
+        ],
+        { duration: 160, easing: ANIM_EASE, fill: 'forwards' },
+      ).finished.catch(() => {});
     }
-  });
-  introOverlay.addEventListener('mouseleave', () => {
-    for (const btn of introGlobeButtons) {
-      btn.style.removeProperty('--gx');
-      btn.style.removeProperty('--gy');
-      btn.style.transform = '';
+    hideEl.hidden = true;
+    if (onBeforeShow) onBeforeShow();
+    showEl.hidden = false;
+    window.scrollTo({ top: 0 });
+    if (!prefersReducedMotion() && typeof showEl.animate === 'function') {
+      await showEl.animate(
+        [
+          { opacity: 0, transform: 'translateY(8px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ],
+        { duration: 280, easing: ANIM_EASE, fill: 'both' },
+      ).finished.catch(() => {});
     }
-  });
+  } finally {
+    isTransitioningView = false;
+  }
 }
 
-function showIntroGuide(clusterId) {
-  const info = INTRO_CLUSTER_GUIDES[clusterId];
-  if (!info || !introGuideCard) return;
-  introPreviewCluster = clusterId;
-  $('#guide-kicker').textContent = info.kicker;
-  $('#guide-world').textContent = info.world;
-  $('#guide-tj').textContent = info.tj;
-  $('#guide-path').textContent = info.path;
-  if (guideChooseBtn) guideChooseBtn.textContent = `Выбрать кластер ${clusterId} →`;
-
-  for (const b of introGlobeButtons) {
-    b.classList.toggle('is-preview', Number(b.dataset.introCluster) === clusterId);
-  }
-  introGuideCard.hidden = false;
-  introGuideCard.classList.remove('is-animating');
-  void introGuideCard.offsetWidth;
-  introGuideCard.classList.add('is-animating');
-}
-
-function dismissIntro(selectedCluster = null) {
-  if (!introOverlay || introOverlay.hidden) return;
-  if (globeRafId) {
-    cancelAnimationFrame(globeRafId);
-    globeRafId = null;
-  }
-  if (selectedCluster) {
-    state.cluster = selectedCluster;
-    updateClusterUI();
-    fetchPrograms();
-  }
-  introOverlay.classList.add('is-leaving');
-  document.body.classList.remove('has-intro');
-  setTimeout(() => {
-    introOverlay.hidden = true;
-  }, 360);
-}
-
-const isCoarsePointer = () => window.matchMedia('(pointer: coarse)').matches;
-
-introGlobeButtons.forEach((btn, idx) => {
-  const clusterId = Number(btn.dataset.introCluster);
-  const shakeGlobe = () => {
-    if (globeEngines[idx]) globeEngines[idx].swirl = 1.6;
-  };
-
-  btn.addEventListener('mouseenter', () => {
-    shakeGlobe();
-    showIntroGuide(clusterId);
-  });
-  btn.addEventListener('focus', () => {
-    shakeGlobe();
-    showIntroGuide(clusterId);
-  });
-  btn.addEventListener('click', () => {
-    shakeGlobe();
-    // На мобильном первый тап показывает карточку-гид, второй тап (или кнопка в карточке) открывает main
-    if (isCoarsePointer() && introPreviewCluster !== clusterId) {
-      showIntroGuide(clusterId);
-      return;
+function enterWorkspace({ cluster = null, screen = 'pick' } = {}) {
+  transitionViews(landingView, workspaceView, () => {
+    if (cluster) {
+      state.cluster = cluster;
+      updateClusterUI();
+      fetchPrograms();
     }
-    dismissIntro(clusterId);
+    showScreen(screen);
   });
+}
+
+function returnToLanding() {
+  transitionViews(workspaceView, landingView, () => {
+    staggerReveal(document.querySelectorAll('#landing-clusters .cluster-cell'), 5);
+  });
+}
+
+for (const cell of document.querySelectorAll('#landing-clusters .cluster-cell[data-landing-cluster]')) {
+  cell.addEventListener('click', () => {
+    const cl = Number(cell.dataset.landingCluster) || 1;
+    enterWorkspace({ cluster: cl, screen: 'pick' });
+  });
+}
+$('#landing-open-all')?.addEventListener('click', () => enterWorkspace({ screen: 'pick' }));
+$('#landing-all-mmt')?.addEventListener('click', () => enterWorkspace({ screen: 'pick' }));
+$('#landing-go-abroad')?.addEventListener('click', () => enterWorkspace({ screen: 'abroad' }));
+$('#landing-sheet-btn')?.addEventListener('click', () => enterWorkspace({ screen: 'sheet' }));
+$('#landing-brand')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 });
 
-if (guideChooseBtn) {
-  guideChooseBtn.addEventListener('click', () => {
-    dismissIntro(introPreviewCluster || 1);
-  });
-}
-
-const introSkipBtn = $('#intro-skip-btn');
-if (introSkipBtn) {
-  introSkipBtn.addEventListener('click', () => dismissIntro(null));
-}
-
-// ---------- Навигация (вкладки в верхней стеклянной шапке) ----------
+// ---------- Навигация (вкладки в верхней шапке) ----------
 function showScreen(name) {
   state.screen = name;
   for (const id of ['pick', 'abroad', 'sheet']) $('#screen-' + id).hidden = id !== name;
@@ -549,7 +454,7 @@ function showScreen(name) {
   window.scrollTo({ top: 0 });
 }
 
-$('#brand-home').addEventListener('click', () => showScreen('pick'));
+$('#brand-home').addEventListener('click', () => returnToLanding());
 for (const btn of document.querySelectorAll('#mode-switch [data-nav]')) {
   btn.addEventListener('click', () => showScreen(btn.dataset.nav));
 }
@@ -727,7 +632,7 @@ for (const btn of document.querySelectorAll('#pick-sort-switch .sort-btn')) {
   btn.addEventListener('click', () => {
     state.pickSort = btn.dataset.sort || 'ml';
     for (const b of document.querySelectorAll('#pick-sort-switch .sort-btn')) {
-      b.setAttribute('aria-pressed', String(b === btn));
+      b.setAttribute('aria-checked', String(b === btn));
     }
     state.pickShown = PAGE_SIZE;
     renderPickList();
@@ -801,12 +706,12 @@ function buildCard({ tag, chipText, chipCls, mlBadge, title, scoreFact, seatsFac
 
   const foot = el('footer');
   const btn = el('button', { type: 'button', class: 'btn-add' + (added ? ' is-in' : ''), 'aria-pressed': String(added) },
-    added ? '✓ В списке' : '+ В шпаргалку');
+    added ? 'В списке' : '+ В шпаргалку');
   btn.addEventListener('click', () => {
     const nowIn = onToggle();
     btn.classList.toggle('is-in', nowIn);
     btn.setAttribute('aria-pressed', String(nowIn));
-    btn.textContent = nowIn ? '✓ В списке' : '+ В шпаргалку';
+    btn.textContent = nowIn ? 'В списке' : '+ В шпаргалку';
   });
   foot.append(el('span', { class: 'price' + (priceFree ? ' is-free' : '') }, price), btn);
 
@@ -815,9 +720,9 @@ function buildCard({ tag, chipText, chipCls, mlBadge, title, scoreFact, seatsFac
   return li;
 }
 
-// Компактная стеклянная карточка лидера выдачи (без пустой заглушки фото)
+// Карточка лидера выдачи (строгая сетка, без теней и градиентов)
 function buildHeroMatchCard({ tag, mlBadge, title, advice, scoreFact, seatsFact, cityFact, siteUrl, price, priceFree, added, onOpen, onToggle }) {
-  const card = el('article', { class: 'hero-match-card liquid-glass' });
+  const card = el('article', { class: 'hero-match-card' });
 
   const head = el('div', { class: 'hero-head-row' });
   head.append(
@@ -857,12 +762,12 @@ function buildHeroMatchCard({ tag, mlBadge, title, advice, scoreFact, seatsFact,
     type: 'button',
     class: 'btn-add' + (added ? ' is-in' : ''),
     'aria-pressed': String(added),
-  }, added ? '✓ В списке' : '+ В шпаргалку');
+  }, added ? 'В списке' : '+ В шпаргалку');
   addBtn.addEventListener('click', () => {
     const nowIn = onToggle();
     addBtn.classList.toggle('is-in', nowIn);
     addBtn.setAttribute('aria-pressed', String(nowIn));
-    addBtn.textContent = nowIn ? '✓ В списке' : '+ В шпаргалку';
+    addBtn.textContent = nowIn ? 'В списке' : '+ В шпаргалку';
   });
 
   actions.append(openBtn, addBtn);
@@ -972,6 +877,7 @@ function renderPickList() {
   const rest = restItems.length - state.pickShown;
   more.hidden = rest <= 0;
   if (rest > 0) more.textContent = `Показать ещё (${rest})`;
+  staggerReveal(list.children, 16);
 }
 $('#pick-more-btn').addEventListener('click', () => { state.pickShown += PAGE_SIZE; renderPickList(); });
 
@@ -1122,12 +1028,12 @@ function buildWorldMlCard(u) {
     type: 'button',
     class: 'btn-add' + (added ? ' is-in' : ''),
     'aria-pressed': String(added),
-  }, added ? '✓ В списке' : '+ В шпаргалку');
+  }, added ? 'В списке' : '+ В шпаргалку');
   btn.addEventListener('click', () => {
     const nowIn = toggleAbroadSaved(u);
     btn.classList.toggle('is-in', nowIn);
     btn.setAttribute('aria-pressed', String(nowIn));
-    btn.textContent = nowIn ? '✓ В списке' : '+ В шпаргалку';
+    btn.textContent = nowIn ? 'В списке' : '+ В шпаргалку';
   });
   foot.append(btn);
 
@@ -1197,9 +1103,15 @@ async function fetchWorld(page, append = false) {
 
   const startIdx = append ? state.worldMlShown - WORLD_PAGE_SIZE : 0;
   const slice = state.worldMlFiltered.slice(startIdx, state.worldMlShown);
+  const newCards = [];
   const frag = document.createDocumentFragment();
-  for (const u of slice) frag.append(buildWorldMlCard(u));
+  for (const u of slice) {
+    const node = buildWorldMlCard(u);
+    newCards.push(node);
+    frag.append(node);
+  }
   list.append(frag);
+  staggerReveal(newCards, 16);
 
   const rest = total - Math.min(state.worldMlShown, total);
   more.hidden = rest <= 0;
@@ -1295,7 +1207,7 @@ function sheetRow(num, title, sub, onOpen, onDelete, delLabel) {
   const body = el('button', { type: 'button', class: 'sheet-body' });
   body.append(el('span', { class: 'sheet-prog' }, title), el('span', { class: 'sheet-sub' }, sub));
   body.addEventListener('click', onOpen);
-  const del = el('button', { type: 'button', class: 'sheet-del-btn', 'aria-label': delLabel }, '✕');
+  const del = el('button', { type: 'button', class: 'sheet-del-btn', 'aria-label': delLabel }, 'Убрать');
   del.addEventListener('click', onDelete);
   li.append(body, del);
   return li;
@@ -1453,21 +1365,21 @@ $('#download-png-btn').addEventListener('click', () => {
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#F4F7FA';
+  ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#0F172A';
-  ctx.font = 'bold 28px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.fillStyle = '#111111';
+  ctx.font = 'bold 26px Inter, sans-serif';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Studex · Бланк ММТ (12 мест)', 36, 62);
+  ctx.fillText('STUDEX · Бланк ММТ (12 мест)', 36, 62);
 
   let y = 118;
   for (let i = 0; i < MAX_SLOTS; i++) {
     const it = state.sheet[i];
-    ctx.fillStyle = it ? '#FFFFFF' : '#EEF2F6';
+    ctx.fillStyle = it ? '#FFFFFF' : '#F5F5F7';
     ctx.fillRect(32, y, W - 64, 82);
-    ctx.strokeStyle = '#E2E8F0';
+    ctx.strokeStyle = '#E4E4E7';
     ctx.strokeRect(32, y, W - 64, 82);
-    ctx.fillStyle = it ? '#0F766E' : '#64748B';
+    ctx.fillStyle = it ? '#A51C30' : '#52525B';
     ctx.font = 'bold 20px sans-serif';
     ctx.fillText(String(i + 1).padStart(2, '0'), 50, y + 41);
     if (it) {
@@ -1564,12 +1476,12 @@ function openMmtDetail(r) {
         type: 'button',
         class: 'btn-add' + (simAdded ? ' is-in' : ''),
         'aria-pressed': String(simAdded),
-      }, simAdded ? '✓ В списке' : '+ В шпаргалку');
+      }, simAdded ? 'В списке' : '+ В шпаргалку');
       simBtn.addEventListener('click', () => {
         const nowIn = toggleSlot(fullSim);
         simBtn.classList.toggle('is-in', nowIn);
         simBtn.setAttribute('aria-pressed', String(nowIn));
-        simBtn.textContent = nowIn ? '✓ В списке' : '+ В шпаргалку';
+        simBtn.textContent = nowIn ? 'В списке' : '+ В шпаргалку';
         renderPickList();
       });
       item.append(info, simBtn);
@@ -1591,10 +1503,10 @@ function openMmtDetail(r) {
   body.append(loc);
 
   const foot = $('#ud-foot');
-  const btn = el('button', { type: 'button', class: 'btn-primary' }, inSheet(r.combo_id) ? '✓ В списке (убрать)' : '+ В шпаргалку');
+  const btn = el('button', { type: 'button', class: 'btn-primary' }, inSheet(r.combo_id) ? 'Убрать из списка' : '+ В шпаргалку');
   btn.addEventListener('click', () => {
     const nowIn = toggleSlot(r);
-    btn.textContent = nowIn ? '✓ В списке (убрать)' : '+ В шпаргалку';
+    btn.textContent = nowIn ? 'Убрать из списка' : '+ В шпаргалку';
     renderPickList();
   });
   foot.replaceChildren(btn);
@@ -1632,10 +1544,10 @@ function openAbroadDetail(u) {
   body.append(loc);
 
   const foot = $('#ud-foot');
-  const saveBtn = el('button', { type: 'button', class: 'btn-primary' }, inAbroadSaved(u.openalex_id) ? '✓ В списке (убрать)' : '+ В шпаргалку');
+  const saveBtn = el('button', { type: 'button', class: 'btn-primary' }, inAbroadSaved(u.openalex_id) ? 'Убрать из списка' : '+ В шпаргалку');
   saveBtn.addEventListener('click', () => {
     const nowIn = toggleAbroadSaved(u);
-    saveBtn.textContent = nowIn ? '✓ В списке (убрать)' : '+ В шпаргалку';
+    saveBtn.textContent = nowIn ? 'Убрать из списка' : '+ В шпаргалку';
     if (state.abroadLoaded) fetchWorld(1);
   });
   const leadBtn = el('button', { type: 'button', class: 'btn-solid' }, 'Подобрать грант');
@@ -1721,8 +1633,8 @@ function initTelegramWebApp() {
   try {
     tg.ready();
     tg.expand();
-    tg.setHeaderColor?.('#F4F7FA');
-    tg.setBackgroundColor?.('#F4F7FA');
+    tg.setHeaderColor?.('#FFFFFF');
+    tg.setBackgroundColor?.('#FFFFFF');
     const user = tg.initDataUnsafe?.user;
     if (user?.id) state.tgUser = { id: user.id, username: user.username || '' };
   } catch { /* вне Telegram */ }
@@ -1762,6 +1674,10 @@ async function init() {
       $('#sheet-ad-box').hidden = false;
     }
   } catch { /* офлайн */ }
+
+  runAnimatedCounters(landingView || document);
+  staggerReveal(document.querySelectorAll('#landing-clusters .cluster-cell'), 5);
+  staggerReveal(document.querySelectorAll('.landing-how-grid .how-col'), 3);
 
   loadMmtMl();
   fetchPrograms();
