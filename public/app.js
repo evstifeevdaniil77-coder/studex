@@ -598,42 +598,178 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeAllCustomSelects();
 });
 
+// ---------- Компонент точного ввода (Stepper Input + Press-and-Hold + Presets + 60fps Debounce) ----------
+function formatStepperVal(val, decimals) {
+  if (decimals === 0) return String(Math.round(val));
+  const fixed2 = Number(val.toFixed(2));
+  return Number.isInteger(fixed2 * 10) ? fixed2.toFixed(1) : String(fixed2);
+}
+
+function createStepperController({ containerSel, presetSel, min, max, step, decimals = 0, getValue, onChange }) {
+  const wrap = $(containerSel);
+  if (!wrap) return { sync: () => {} };
+  const input = wrap.querySelector('.stepper-input');
+  const decBtn = wrap.querySelector('.stepper-dec');
+  const incBtn = wrap.querySelector('.stepper-inc');
+  const presets = presetSel ? Array.from(document.querySelectorAll(`${presetSel} .preset-chip`)) : [];
+
+  function syncPresets(val) {
+    for (const btn of presets) {
+      const pv = Number(btn.dataset.preset);
+      btn.setAttribute('aria-pressed', String(Math.abs(pv - val) < 1e-6));
+    }
+  }
+
+  function sync(val, updateInput = true) {
+    if (updateInput && input) input.value = formatStepperVal(val, decimals);
+    syncPresets(val);
+  }
+
+  function stepBy(delta) {
+    const cur = getValue();
+    const raw = cur + delta;
+    const rounded = decimals > 0 ? Math.round(raw * 100) / 100 : Math.round(raw);
+    const next = clamp(rounded, min, max);
+    if (next === cur) return;
+    sync(next, true);
+    onChange(next);
+  }
+
+  function bindHold(btn, delta) {
+    if (!btn) return;
+    let holdTimer = null;
+    let repeatTimer = null;
+    const stop = () => {
+      clearTimeout(holdTimer);
+      clearInterval(repeatTimer);
+      holdTimer = null;
+      repeatTimer = null;
+    };
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      e.preventDefault();
+      stepBy(delta);
+      holdTimer = setTimeout(() => {
+        repeatTimer = setInterval(() => stepBy(delta), 70);
+      }, 350);
+    });
+    btn.addEventListener('pointerup', stop);
+    btn.addEventListener('pointerleave', stop);
+    btn.addEventListener('pointercancel', stop);
+    btn.addEventListener('blur', stop);
+  }
+
+  bindHold(decBtn, -step);
+  bindHold(incBtn, step);
+
+  if (input) {
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        stepBy(step);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        stepBy(-step);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        input.blur();
+      }
+    });
+
+    input.addEventListener('input', () => {
+      const raw = input.value.replace(',', '.').replace(/\s+/g, '').trim();
+      if (raw === '' || raw === '.' || raw.endsWith('.')) return;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return;
+      if (num >= min && num <= max) {
+        const clean = decimals > 0 ? Math.round(num * 100) / 100 : Math.round(num);
+        syncPresets(clean);
+        onChange(clean);
+      }
+    });
+
+    input.addEventListener('blur', () => {
+      const raw = input.value.replace(',', '.').replace(/\s+/g, '').trim();
+      const num = Number(raw);
+      const next = raw !== '' && Number.isFinite(num)
+        ? clamp(decimals > 0 ? Math.round(num * 100) / 100 : Math.round(num), min, max)
+        : getValue();
+      sync(next, true);
+      onChange(next);
+    });
+  }
+
+  for (const btn of presets) {
+    btn.addEventListener('click', () => {
+      const val = clamp(Number(btn.dataset.preset), min, max);
+      sync(val, true);
+      onChange(val);
+    });
+  }
+
+  sync(getValue(), true);
+  return { sync };
+}
+
+function makeSmoothScheduler(wrapSel, fn, delay = 120) {
+  let timer = null;
+  let rafId = null;
+  return () => {
+    const wrap = $(wrapSel);
+    if (wrap) wrap.classList.add('is-updating');
+    clearTimeout(timer);
+    if (rafId) cancelAnimationFrame(rafId);
+    timer = setTimeout(() => {
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        fn();
+        if (wrap) wrap.classList.remove('is-updating');
+      });
+    }, delay);
+  };
+}
+
+const schedulePickRender = makeSmoothScheduler('#screen-pick .results-wrap', () => renderPickList({ animate: false }), 120);
+const scheduleWorldRender = makeSmoothScheduler('#screen-abroad .results-wrap', () => {
+  if (state.abroadLoaded) fetchWorld(1, false, { animate: false });
+}, 120);
+
 // ---------- Профиль абитуриента (ММТ) ----------
-const scoreInput = $('#pick-score');
-const scoreSlider = $('#pick-score-slider');
-const mmtBudgetInput = $('#pick-budget');
-const mmtBudgetSlider = $('#pick-budget-slider');
 const pickSearchInput = $('#pick-search');
 
-function setScore(raw, source) {
-  const v = clamp(Math.round(Number(raw) || 0), 0, 300);
-  state.score = v;
-  if (source !== 'input' && scoreInput) scoreInput.value = String(v);
-  if (source !== 'slider' && scoreSlider) scoreSlider.value = String(v);
-  renderPickList();
-}
-scoreSlider?.addEventListener('input', () => setScore(scoreSlider.value, 'slider'));
-scoreInput?.addEventListener('input', () => { if (scoreInput.value !== '') setScore(scoreInput.value, 'input'); });
-scoreInput?.addEventListener('blur', () => { scoreInput.value = String(state.score); });
+const mmtScoreStepper = createStepperController({
+  containerSel: '#stepper-mmt-score',
+  presetSel: '#pick-score-presets',
+  min: 0,
+  max: 300,
+  step: 5,
+  decimals: 0,
+  getValue: () => state.score,
+  onChange: (v) => {
+    state.score = v;
+    schedulePickRender();
+  },
+});
 
-function setMmtBudget(raw, source) {
-  const v = clamp(Math.round((Number(raw) || 0) / 250) * 250, 0, 10000);
-  state.mmtBudget = v;
-  state.mmtShowOverBudget = false;
-  if (source !== 'input' && mmtBudgetInput) mmtBudgetInput.value = String(v);
-  if (source !== 'slider' && mmtBudgetSlider) mmtBudgetSlider.value = String(v);
-  const zeroLbl = $('#pick-budget-zero');
-  if (zeroLbl) zeroLbl.textContent = v === 0 ? '0 (только бюджет)' : '0 (бюджет)';
-  renderPickList();
-}
-mmtBudgetSlider?.addEventListener('input', () => setMmtBudget(mmtBudgetSlider.value, 'slider'));
-mmtBudgetInput?.addEventListener('input', () => { if (mmtBudgetInput.value !== '') setMmtBudget(mmtBudgetInput.value, 'input'); });
-mmtBudgetInput?.addEventListener('blur', () => { mmtBudgetInput.value = String(state.mmtBudget); });
+const mmtBudgetStepper = createStepperController({
+  containerSel: '#stepper-mmt-budget',
+  presetSel: '#pick-budget-presets',
+  min: 0,
+  max: 10000,
+  step: 500,
+  decimals: 0,
+  getValue: () => state.mmtBudget,
+  onChange: (v) => {
+    state.mmtBudget = v;
+    state.mmtShowOverBudget = false;
+    schedulePickRender();
+  },
+});
 
 if (pickSearchInput) {
   pickSearchInput.addEventListener('input', () => {
     state.pickShown = PAGE_SIZE;
-    renderPickList();
+    schedulePickRender();
   });
 }
 
@@ -684,10 +820,8 @@ $('#mmt-reset-profile')?.addEventListener('click', () => {
   state.mmtShowOverBudget = false;
   state.level = '';
   state.tuitionFilter = '';
-  if (scoreInput) scoreInput.value = '185';
-  if (scoreSlider) scoreSlider.value = '185';
-  if (mmtBudgetInput) mmtBudgetInput.value = '5000';
-  if (mmtBudgetSlider) mmtBudgetSlider.value = '5000';
+  mmtScoreStepper.sync(state.score, true);
+  mmtBudgetStepper.sync(state.mmtBudget, true);
   if (pickSearchInput) pickSearchInput.value = '';
   if (globalSearch) globalSearch.value = '';
   const cityHidden = $('#pick-city');
@@ -999,7 +1133,7 @@ function abroadFacts(u) {
   return { scoreFact, seatsFact, cityFact, siteUrl };
 }
 
-function renderPickList() {
+function renderPickList({ animate = true } = {}) {
   const list = $('#pick-list');
   const heroSlot = $('#pick-hero-slot');
   const more = $('#pick-more-btn');
@@ -1078,25 +1212,44 @@ function renderPickList() {
   const rest = restItems.length - state.pickShown;
   more.hidden = rest <= 0;
   if (rest > 0) more.textContent = `Показать ещё (${rest})`;
-  staggerReveal(list.children, 16);
+  if (animate) staggerReveal(list.children, 16);
 }
-$('#pick-more-btn').addEventListener('click', () => { state.pickShown += PAGE_SIZE; renderPickList(); });
+$('#pick-more-btn').addEventListener('click', () => { state.pickShown += PAGE_SIZE; renderPickList({ animate: false }); });
 
 // ---------- Академический профиль «За рубежом» (GPA, IELTS, Бюджет, Категория) ----------
-const abGpaInput = $('#ab-gpa-input');
-const abGpaSlider = $('#ab-gpa-slider');
-const abBudgetInput = $('#ab-budget-input');
-const abBudgetSlider = $('#ab-budget-slider');
 const abSearchInput = $('#ab-search');
 
-function updateAbroadProfileUI() {
-  if (abGpaInput) abGpaInput.value = state.abroadGpa.toFixed(1);
-  if (abGpaSlider) abGpaSlider.value = state.abroadGpa.toFixed(1);
-  if (abBudgetInput) abBudgetInput.value = String(state.abroadBudget);
-  if (abBudgetSlider) abBudgetSlider.value = String(state.abroadBudget);
+const abGpaStepper = createStepperController({
+  containerSel: '#stepper-ab-gpa',
+  presetSel: '#ab-gpa-presets',
+  min: 2.0,
+  max: 4.0,
+  step: 0.1,
+  decimals: 1,
+  getValue: () => state.abroadGpa,
+  onChange: (v) => {
+    state.abroadGpa = v;
+    scheduleWorldRender();
+  },
+});
 
-  const note = $('#ab-budget-note');
-  if (note) note.textContent = state.abroadBudget === 0 ? '$0 (приоритет полных грантов)' : '$0 (полные гранты)';
+const abBudgetStepper = createStepperController({
+  containerSel: '#stepper-ab-budget',
+  presetSel: '#ab-budget-presets',
+  min: 0,
+  max: 60000,
+  step: 1000,
+  decimals: 0,
+  getValue: () => state.abroadBudget,
+  onChange: (v) => {
+    state.abroadBudget = v;
+    scheduleWorldRender();
+  },
+});
+
+function updateAbroadProfileUI() {
+  abGpaStepper.sync(state.abroadGpa, true);
+  abBudgetStepper.sync(state.abroadBudget, true);
 
   const equiv = $('#ab-toefl-equiv');
   if (equiv) equiv.textContent = IELTS_TOEFL_MAP[state.abroadIelts] || '';
@@ -1112,36 +1265,12 @@ function updateAbroadProfileUI() {
   }
 }
 
-function setAbroadGpa(raw, source) {
-  const v = clamp(Math.round((Number(raw) || 2.0) * 10) / 10, 2.0, 4.0);
-  state.abroadGpa = v;
-  if (source !== 'input' && abGpaInput) abGpaInput.value = v.toFixed(1);
-  if (source !== 'slider' && abGpaSlider) abGpaSlider.value = v.toFixed(1);
-  if (state.abroadLoaded) fetchWorld(1);
-}
-abGpaSlider?.addEventListener('input', () => setAbroadGpa(abGpaSlider.value, 'slider'));
-abGpaInput?.addEventListener('input', () => { if (abGpaInput.value !== '') setAbroadGpa(abGpaInput.value, 'input'); });
-abGpaInput?.addEventListener('blur', () => { abGpaInput.value = state.abroadGpa.toFixed(1); });
-
-function setAbroadBudget(raw, source) {
-  const v = clamp(Math.round((Number(raw) || 0) / 1000) * 1000, 0, 60000);
-  state.abroadBudget = v;
-  if (source !== 'input' && abBudgetInput) abBudgetInput.value = String(v);
-  if (source !== 'slider' && abBudgetSlider) abBudgetSlider.value = String(v);
-  const note = $('#ab-budget-note');
-  if (note) note.textContent = v === 0 ? '$0 (приоритет полных грантов)' : '$0 (полные гранты)';
-  if (state.abroadLoaded) fetchWorld(1);
-}
-abBudgetSlider?.addEventListener('input', () => setAbroadBudget(abBudgetSlider.value, 'slider'));
-abBudgetInput?.addEventListener('input', () => { if (abBudgetInput.value !== '') setAbroadBudget(abBudgetInput.value, 'input'); });
-abBudgetInput?.addEventListener('blur', () => { abBudgetInput.value = String(state.abroadBudget); });
-
 for (const b of document.querySelectorAll('#ab-ielts-pills .pill')) {
   b.addEventListener('click', () => {
     state.abroadIelts = b.dataset.ielts || '6.5';
     state.abroadCertType = state.abroadIelts === 'NONE' ? 'NONE' : 'IELTS';
     updateAbroadProfileUI();
-    fetchWorld(1);
+    scheduleWorldRender();
   });
 }
 
@@ -1175,14 +1304,11 @@ $('#abroad-reset-profile')?.addEventListener('click', () => {
 });
 
 if (abSearchInput) {
-  abSearchInput.addEventListener('input', () => {
-    clearTimeout(window._abst);
-    window._abst = setTimeout(() => fetchWorld(1), 200);
-  });
+  abSearchInput.addEventListener('input', () => scheduleWorldRender());
 }
 
 $('#ab-more-btn').addEventListener('click', () => {
-  fetchWorld(state.worldPage + 1, true);
+  fetchWorld(state.worldPage + 1, true, { animate: false });
 });
 
 const IELTS_STRENGTH_MAP = {
@@ -1317,7 +1443,7 @@ function buildWorldMlCard(u) {
   return li;
 }
 
-async function fetchWorld(page, append = false) {
+async function fetchWorld(page, append = false, { animate = true } = {}) {
   const myId = ++state.worldFetchId;
   const list = $('#abroad-list');
   const heroSlot = $('#abroad-hero-slot');
@@ -1398,7 +1524,7 @@ async function fetchWorld(page, append = false) {
     frag.append(node);
   }
   list.append(frag);
-  staggerReveal(newCards, 16);
+  if (animate) staggerReveal(newCards, 16);
 
   const rest = total - Math.min(state.worldMlShown, total);
   more.hidden = rest <= 0;

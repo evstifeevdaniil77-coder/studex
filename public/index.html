@@ -6,12 +6,12 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#FFFFFF">
   <title>Studex — Навигатор поступления (ММТ 2026 и мировые вузы)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=42">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=43">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=42">
+  <link rel="stylesheet" href="/style.css?v=43">
 </head>
 <body>
 
@@ -226,23 +226,31 @@
           <div class="profile-sliders-grid">
             <div class="score-block">
               <label for="pick-score" class="field-label">Ваш балл ММТ (0–300)</label>
-              <div class="slider-inline-row">
-                <input type="number" id="pick-score" class="score-input" inputmode="numeric" min="0" max="300" step="1" value="185" aria-label="Ваш балл ММТ от 0 до 300">
-                <div class="slider-col">
-                  <input type="range" id="pick-score-slider" class="range" min="0" max="300" step="1" value="185" aria-label="Ползунок баллов ММТ от 0 до 300">
-                  <div class="range-scale" aria-hidden="true"><span>0</span><span>150</span><span>300</span></div>
-                </div>
+              <div class="stepper" id="stepper-mmt-score">
+                <button type="button" class="stepper-btn stepper-dec" aria-label="Уменьшить балл ММТ">−</button>
+                <input type="text" id="pick-score" class="stepper-input" inputmode="numeric" autocomplete="off" value="185" aria-label="Ваш балл ММТ от 0 до 300">
+                <button type="button" class="stepper-btn stepper-inc" aria-label="Увеличить балл ММТ">+</button>
+              </div>
+              <div class="preset-row" id="pick-score-presets" role="group" aria-label="Быстрый выбор балла ММТ">
+                <button type="button" class="preset-chip" data-preset="140" aria-pressed="false">140</button>
+                <button type="button" class="preset-chip" data-preset="180" aria-pressed="false">180</button>
+                <button type="button" class="preset-chip" data-preset="220" aria-pressed="false">220</button>
+                <button type="button" class="preset-chip" data-preset="260" aria-pressed="false">260</button>
               </div>
             </div>
 
             <div class="score-block">
-              <label for="pick-budget" class="field-label">Годовой бюджет (сомони)</label>
-              <div class="slider-inline-row">
-                <input type="number" id="pick-budget" class="score-input score-input-wide" inputmode="numeric" min="0" max="10000" step="250" value="5000" aria-label="Годовой бюджет в сомони от 0 до 10000">
-                <div class="slider-col">
-                  <input type="range" id="pick-budget-slider" class="range" min="0" max="10000" step="250" value="5000" aria-label="Ползунок бюджета в сомони от 0 до 10000">
-                  <div class="range-scale" aria-hidden="true"><span id="pick-budget-zero">0 (только бюджет)</span><span>5 000</span><span>10 000</span></div>
-                </div>
+              <label for="pick-budget" class="field-label">Бюджет (сомони/год)</label>
+              <div class="stepper" id="stepper-mmt-budget">
+                <button type="button" class="stepper-btn stepper-dec" aria-label="Уменьшить бюджет в сомони">−</button>
+                <input type="text" id="pick-budget" class="stepper-input" inputmode="numeric" autocomplete="off" value="5000" aria-label="Годовой бюджет в сомони от 0 до 10000">
+                <button type="button" class="stepper-btn stepper-inc" aria-label="Увеличить бюджет в сомони">+</button>
+              </div>
+              <div class="preset-row" id="pick-budget-presets" role="group" aria-label="Быстрый выбор бюджета в сомони">
+                <button type="button" class="preset-chip" data-preset="0" aria-pressed="false">Только бюджет</button>
+                <button type="button" class="preset-chip" data-preset="3000" aria-pressed="false">3 000</button>
+                <button type="button" class="preset-chip" data-preset="5000" aria-pressed="true">5 000</button>
+                <button type="button" class="preset-chip" data-preset="8000" aria-pressed="false">8 000</button>
               </div>
             </div>
           </div>
@@ -332,23 +340,31 @@
           <div class="profile-sliders-grid">
             <div class="score-block">
               <label for="ab-gpa-input" class="field-label">Ваш GPA (аттестат, 2.0–4.0)</label>
-              <div class="slider-inline-row">
-                <input type="number" id="ab-gpa-input" class="score-input" inputmode="decimal" min="2.0" max="4.0" step="0.1" value="3.5" aria-label="Ваш GPA от 2.0 до 4.0">
-                <div class="slider-col">
-                  <input type="range" id="ab-gpa-slider" class="range" min="2.0" max="4.0" step="0.1" value="3.5" aria-label="Ползунок GPA от 2.0 до 4.0">
-                  <div class="range-scale" aria-hidden="true"><span>2.0</span><span>3.0</span><span>4.0</span></div>
-                </div>
+              <div class="stepper" id="stepper-ab-gpa">
+                <button type="button" class="stepper-btn stepper-dec" aria-label="Уменьшить GPA">−</button>
+                <input type="text" id="ab-gpa-input" class="stepper-input" inputmode="decimal" autocomplete="off" value="3.5" aria-label="Ваш GPA от 2.0 до 4.0">
+                <button type="button" class="stepper-btn stepper-inc" aria-label="Увеличить GPA">+</button>
+              </div>
+              <div class="preset-row" id="ab-gpa-presets" role="group" aria-label="Быстрый выбор GPA">
+                <button type="button" class="preset-chip" data-preset="2.8" aria-pressed="false">2.8</button>
+                <button type="button" class="preset-chip" data-preset="3.2" aria-pressed="false">3.2</button>
+                <button type="button" class="preset-chip" data-preset="3.6" aria-pressed="false">3.6</button>
+                <button type="button" class="preset-chip" data-preset="3.9" aria-pressed="false">3.9</button>
               </div>
             </div>
 
             <div class="score-block">
-              <label for="ab-budget-input" class="field-label">Бюджет на обучение (USD/год)</label>
-              <div class="slider-inline-row">
-                <input type="number" id="ab-budget-input" class="score-input score-input-wide" inputmode="numeric" min="0" max="60000" step="1000" value="10000" aria-label="Бюджет в USD от 0 до 60000">
-                <div class="slider-col">
-                  <input type="range" id="ab-budget-slider" class="range" min="0" max="60000" step="1000" value="10000" aria-label="Ползунок бюджета в USD от 0 до 60000">
-                  <div class="range-scale" aria-hidden="true"><span id="ab-budget-note">$0 (полные гранты)</span><span>$30,000</span><span>$60,000</span></div>
-                </div>
+              <label for="ab-budget-input" class="field-label">Бюджет (USD/год)</label>
+              <div class="stepper" id="stepper-ab-budget">
+                <button type="button" class="stepper-btn stepper-dec" aria-label="Уменьшить бюджет в долларах">−</button>
+                <input type="text" id="ab-budget-input" class="stepper-input" inputmode="numeric" autocomplete="off" value="10000" aria-label="Бюджет в USD от 0 до 60000">
+                <button type="button" class="stepper-btn stepper-inc" aria-label="Увеличить бюджет в долларах">+</button>
+              </div>
+              <div class="preset-row" id="ab-budget-presets" role="group" aria-label="Быстрый выбор бюджета в USD">
+                <button type="button" class="preset-chip" data-preset="0" aria-pressed="false">$0 (Грант)</button>
+                <button type="button" class="preset-chip" data-preset="5000" aria-pressed="false">$5 000</button>
+                <button type="button" class="preset-chip" data-preset="15000" aria-pressed="false">$15 000</button>
+                <button type="button" class="preset-chip" data-preset="35000" aria-pressed="false">$35 000</button>
               </div>
             </div>
           </div>
@@ -550,6 +566,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=42" defer></script>
+<script src="/app.js?v=43" defer></script>
 </body>
 </html>
