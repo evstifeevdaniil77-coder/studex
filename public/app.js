@@ -185,6 +185,7 @@ const state = {
   abroadIelts: '6.5',
   abroadToefl: '90',
   abroadRegion: '',
+  abroadMajor: '', // '' | 'it' | 'business' | 'medicine' | 'law' | 'humanities'
   abroadTier: '', // '' | 'Tier 1' | 'Tier 2' | 'Tier 3'
   abroadLoaded: false,
   worldMlData: null,
@@ -1381,6 +1382,9 @@ function updateAbroadProfileUI() {
   for (const b of document.querySelectorAll('#ab-ielts-pills .pill')) {
     b.setAttribute('aria-checked', String(b.dataset.ielts === state.abroadIelts));
   }
+  for (const b of document.querySelectorAll('#ab-major-row .pill')) {
+    b.setAttribute('aria-checked', String((b.dataset.major || '') === state.abroadMajor));
+  }
   for (const b of document.querySelectorAll('#ab-tier-row .pill')) {
     b.setAttribute('aria-checked', String((b.dataset.tier || '') === state.abroadTier));
   }
@@ -1396,6 +1400,14 @@ for (const b of document.querySelectorAll('#ab-ielts-pills .pill')) {
     state.abroadCertType = state.abroadIelts === 'NONE' ? 'NONE' : 'IELTS';
     updateAbroadProfileUI();
     scheduleWorldRender();
+  });
+}
+
+for (const b of document.querySelectorAll('#ab-major-row .pill')) {
+  b.addEventListener('click', () => {
+    state.abroadMajor = b.dataset.major || '';
+    updateAbroadProfileUI();
+    fetchWorld(1);
   });
 }
 
@@ -1420,6 +1432,7 @@ $('#abroad-reset-profile')?.addEventListener('click', () => {
   state.abroadIelts = '6.5';
   state.abroadCertType = 'IELTS';
   state.abroadBudget = 10000;
+  state.abroadMajor = '';
   state.abroadTier = '';
   state.abroadRegion = '';
   if (abSearchInput) abSearchInput.value = '';
@@ -1504,6 +1517,33 @@ function evaluateAbroadFit(u) {
   return { fit: chance, text, type, grantNote: note };
 }
 
+const MAJOR_PATTERNS = {
+  it: /\b(technology|polytechnic|engineering|technical|informatics|computer|science|mining|aviation)\b|eidgenössische technische|eth zürich|\bmit\b/i,
+  business: /\b(business|economics|finance|management|commerce|trade|accounting)\b/i,
+  medicine: /\b(medic|health|pharma|dental|nursing|clinical|biomed|veterinary)/i,
+  law: /\b(law|legal|diploma|international relations|public policy|governance|political)\b/i,
+  humanities: /\b(art|design|music|conservatory|humanities|languages|philology|architecture|film|media|pedagog|education)/i,
+};
+
+const NARROW_NON_GENERAL_RX = /\b(theolog|seminary|divinity|conservatory|veterinary|agricultural|forestry|pedagogical|medical|pharmacy|dental|nursing|academy of music|fine arts|school of art)\b/i;
+
+function classifyWorldMajor(name, major) {
+  if (!major) return { keep: true, isProfile: false };
+  const targetRx = MAJOR_PATTERNS[major];
+  if (targetRx && targetRx.test(name)) {
+    return { keep: true, isProfile: true };
+  }
+  for (const [key, rx] of Object.entries(MAJOR_PATTERNS)) {
+    if (key !== major && rx.test(name)) {
+      return { keep: false, isProfile: false };
+    }
+  }
+  if (NARROW_NON_GENERAL_RX.test(name)) {
+    return { keep: false, isProfile: false };
+  }
+  return { keep: true, isProfile: false };
+}
+
 function buildWorldMlCard(u) {
   const li = el('li');
   const art = el('article', { class: 'uni-card' });
@@ -1529,6 +1569,9 @@ function buildWorldMlCard(u) {
   const m2 = el('span');
   m2.append(document.createTextNode('Цитирований: '), el('strong', {}, fmt.format(u.cited_by_count || 0)));
   metrics.append(m1, m2);
+  if (state.abroadMajor && u._isProfileMatch) {
+    metrics.append(el('span', { class: 'major-match-badge' }, 'Профильный вуз'));
+  }
 
   if (fitInfo.grantNote) {
     art.append(head, h3, metrics, el('p', { class: 'card-grant-note' }, fitInfo.grantNote));
@@ -1594,23 +1637,28 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
     const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
     const regionSet = state.abroadRegion ? WORLD_REGION_CODES[state.abroadRegion] : null;
     const tier = state.abroadTier;
+    const major = state.abroadMajor;
 
-    const filtered = state.worldMlData.filter((u) => {
-      if (tier && u.ml_tier !== tier) return false;
-      if (regionSet && !regionSet.has((u.country_code || '').toUpperCase())) return false;
+    const filtered = [];
+    for (const u of state.worldMlData) {
+      if (tier && u.ml_tier !== tier) continue;
+      if (regionSet && !regionSet.has((u.country_code || '').toUpperCase())) continue;
       if (tokens.length) {
         const hay = `${u.name || ''} ${u.country || ''} ${u.city || ''} ${u.country_code || ''} ${u.ml_tier || ''} ${u.ml_tier_label || ''}`.toLowerCase();
-        if (!tokens.every((t) => hay.includes(t))) return false;
+        if (!tokens.every((t) => hay.includes(t))) continue;
       }
-      return true;
-    });
+      const cls = classifyWorldMajor(u.name || '', major);
+      if (!cls.keep) continue;
+      u._isProfileMatch = cls.isProfile;
+      filtered.push(u);
+    }
 
-    // Автоматическое ранжирование по персональному совпадению профиля, затем по цитируемости
+    // Автоматическое ранжирование: +15 к приоритету профильного вуза, затем персональный шанс и цитируемость
     const fitCache = new Map();
     for (const u of filtered) fitCache.set(u.openalex_id, evaluateAbroadFit(u).fit);
     filtered.sort((a, b) => {
-      const fa = fitCache.get(a.openalex_id) || 0;
-      const fb = fitCache.get(b.openalex_id) || 0;
+      const fa = (fitCache.get(a.openalex_id) || 0) + (a._isProfileMatch ? 15 : 0);
+      const fb = (fitCache.get(b.openalex_id) || 0) + (b._isProfileMatch ? 15 : 0);
       if (fb !== fa) return fb - fa;
       return (b.cited_by_count || 0) - (a.cited_by_count || 0);
     });

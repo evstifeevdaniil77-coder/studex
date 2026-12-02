@@ -7,12 +7,12 @@
   <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0A0A0B" media="(prefers-color-scheme: dark)">
   <title>Studex — Навигатор поступления (ММТ 2026 и мировые вузы)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=49">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=50">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=49">
+  <link rel="stylesheet" href="/style.css?v=50">
 </head>
 <body>
 
@@ -419,6 +419,19 @@
             </div>
           </div>
 
+          <div class="field-group">
+            <span class="field-label" id="ab-major-label">Направление (факультет)</span>
+            <div class="pill-row" id="ab-major-row" role="radiogroup" aria-labelledby="ab-major-label">
+              <button type="button" class="pill" role="radio" aria-checked="true" data-major="">Все направления</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-major="it">IT и инженерия</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-major="business">Бизнес и экономика</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-major="medicine">Медицина</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-major="law">Право и политика</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-major="humanities">Гуманитарные и дизайн</button>
+            </div>
+            <p class="major-caption">Сначала показываем профильные вузы, затем классические университеты с этим факультетом.</p>
+          </div>
+
           <div class="profile-two-col">
             <div class="field-group">
               <span class="field-label" id="ab-tier-label">Уровень вуза</span>
@@ -612,6 +625,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=49" defer></script>
+<script src="/app.js?v=50" defer></script>
 </body>
 </html>
