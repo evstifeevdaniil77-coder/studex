@@ -1,26 +1,25 @@
 #!/usr/bin/env python3
 """
-Studex — Telegram-бот на aiogram 3 (Mini App + структурированная шпаргалка + карточки вузов + лиды).
-
-Общая база данных SQLite с веб-сервером (data/navigator.db):
-  - user_saved_programs : сохранённые программы ММТ и зарубежные вузы пользователя
-  - specialties + institutions + world_institutions : полные карточки вузов и программ
-  - shpar_drafts : черновики шпаргалки из веб-браузера (?start=s_<token>)
-  - abroad_leads : заявки с атомарным закреплением за партнёром («Забрать лид в работу»)
+Studex — Telegram-бот на aiogram 3.
+Компактная HTML-шпаргалка со слайдером, карточками вузов, контактами приёмной комиссии,
+похожими программами (TF-IDF) и быстрым поиском по 808 специальностям ММТ и 10 000 вузов мира.
 """
 
 from __future__ import annotations
 
 import asyncio
+import html
 import json
 import logging
 import os
+import re
 import sqlite3
 import sys
 from pathlib import Path
-from urllib.parse import quote
 
 from aiogram import Bot, Dispatcher, F
+from aiogram.client.default import DefaultBotProperties
+from aiogram.enums import ParseMode
 from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import (
     BotCommand,
@@ -53,57 +52,43 @@ ADMIN_CHAT_ID = (os.getenv("ADMIN_CHAT_ID") or "").strip()
 PARTNER_CHANNEL_ID = (os.getenv("PARTNER_CHANNEL_ID") or "").strip()
 DB_PATH = (ROOT / (os.getenv("DB_PATH") or "data/navigator.db")).resolve()
 
-MAX_MSG_LEN = 3900
-
-START_TEXT = (
-    "Studex — твой навигатор поступления.\n"
-    "Подбери до 12 специальностей ММТ или найди вуз за границей с оценкой шансов и стоимости."
-)
-SHARE_QUERY = (
-    "Studex — навигатор поступления! "
-    "Подбери 12 специальностей ММТ или найди вуз за границей за 1 минуту."
-)
-
-CLUSTERS_INFO: dict[int, dict[str, str]] = {
-    1: {
-        "name": "Естественный и технический",
-        "comp_a": "Математика (проф.), Физика, Химия + Таджикский язык (баз.)",
-        "comp_b": "Математика, Физика, Основы информатики (после 9 кл.)",
-    },
-    2: {
-        "name": "Экономика и география",
-        "comp_a": "Математика (проф.), География, Иностранный язык + Таджикский язык (баз.)",
-        "comp_b": "Математика, География, Обществоведение (после 9 кл.)",
-    },
-    3: {
-        "name": "Филология, педагогика и искусство",
-        "comp_a": "Таджикский язык и литература (проф.), История / Иностранный язык",
-        "comp_b": "Таджикский язык, Литература, История (после 9 кл.)",
-    },
-    4: {
-        "name": "Обществоведение и право",
-        "comp_a": "История (проф.), Основы государства и права, Иностранный язык + Таджикский язык (баз.)",
-        "comp_b": "История, Основы государства и права, Таджикский язык (после 9 кл.)",
-    },
-    5: {
-        "name": "Медицина, биология и спорт",
-        "comp_a": "Химия (проф.), Биология (проф.), Физика + Таджикский язык (баз.)",
-        "comp_b": "Химия, Биология, Естествознание (после 9 кл.)",
-    },
-}
+MMT_ML_PATH = ROOT / "public" / "data" / "mmt_ml.json"
+WORLD_ML_PATH = ROOT / "public" / "data" / "world_ml.json"
+CONTACTS_PATH = ROOT / "public" / "data" / "uni_contacts.json"
+TUITION_2026_PATH = ROOT / "data" / "tuition_2026.json"
 
 STUDY_FORM_LABELS = {
-    "рӯзона": "Очная (рӯзона)",
-    "ғоибона": "Заочная (ғоибона)",
-    "фосилавӣ": "Дистанционная (фосилавӣ)",
-    "шабона": "Вечерняя (шабона)",
+    "рӯзона": "Очно",
+    "ғоибона": "Заочно",
+    "фосилавӣ": "Дистанционно",
+    "шабона": "Вечерняя",
 }
 
 LANG_LABELS = {
-    "тоҷикӣ": "тадж.",
-    "русӣ": "рус.",
-    "англисӣ": "англ.",
-    "ӯзбекӣ": "узб.",
+    "тоҷикӣ": "Таджикский",
+    "русӣ": "Русский",
+    "англисӣ": "Английский",
+    "ӯзбекӣ": "Узбекский",
+}
+
+CITY_RU = {
+    "Душанбе": "Душанбе",
+    "Хуҷанд": "Худжанд",
+    "Бохтар": "Бохтар",
+    "Кӯлоб": "Куляб",
+    "Хоруғ": "Хорог",
+    "Данғара": "Дангара",
+    "Панҷакент": "Пенджикент",
+    "Истаравшан": "Истаравшан",
+    "Конибодом": "Канибадам",
+    "Исфара": "Исфара",
+    "Бӯстон": "Бустон",
+    "Турсунзода": "Турсунзаде",
+    "Ҳисор": "Гиссар",
+    "Ваҳдат": "Вахдат",
+    "Рашт": "Рашт",
+    "Норак": "Нурек",
+    "Левакант": "Левакант",
 }
 
 TJ_UNI_SHORT: list[tuple[str, str]] = [
@@ -133,24 +118,133 @@ TJ_UNI_SHORT: list[tuple[str, str]] = [
     ("энергетикии Москва", "МЭИ Душанбе"),
 ]
 
-# Единый JSON-справочник цен 2026–2027 гг. и сайтов вузов (общий с server.js)
-TUITION_2026_PATH = ROOT / "data" / "tuition_2026.json"
-TUITION_2026: dict = (
-    json.loads(TUITION_2026_PATH.read_text(encoding="utf-8"))
-    if TUITION_2026_PATH.exists()
-    else {}
-)
+QUERY_SYNONYMS: list[tuple[re.Pattern[str], list[str]]] = [
+    (re.compile(r"программ|разработ|софт|айти|\bit\b|информ|компьют"), ["барномасоз", "информат", "компютер", "web"]),
+    (re.compile(r"дизайн|архитект|график"), ["дизайн", "меъмор", "графика"]),
+    (re.compile(r"эконом|финанс|банк|бухгалт|бизнес|менедж"), ["иқтисод", "молия", "бонк", "бизнес"]),
+    (re.compile(r"медиц|врач|лечеб|стомат|фармац|биолог"), ["тибб", "табобат", "стоматолог", "фармасевт"]),
+    (re.compile(r"прав|юрист|юриспр|дипломат|истор"), ["ҳуқуқ", "юрист", "таърих", "байналмилал"]),
+    (re.compile(r"язык|филол|педаг|учител|перевод|англ|русск"), ["забон", "филолог", "омӯзгор", "тарҷум"]),
+    (re.compile(r"тну"), ["миллии тоҷикистон"]),
+    (re.compile(r"тт[уи]"), ["техникии тоҷикистон"]),
+    (re.compile(r"тгму"), ["тиббии тоҷикистон"]),
+    (re.compile(r"ртсу"), ["славянии"]),
+    (re.compile(r"тгупбп"), ["ҳуқуқ, бизнес ва сиёсат"]),
+]
+
+# ---------- Загрузка обогащённых JSON-баз ----------
+
+def _load_json(path: Path, default):
+    if not path.exists():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return default
+
+
+MMT_LIST: list[dict] = _load_json(MMT_ML_PATH, [])
+MMT_BY_ID: dict[int, dict] = {int(r["combo_id"]): r for r in MMT_LIST if "combo_id" in r}
+MMT_BY_UNI: dict[str, list[dict]] = {}
+for _rec in MMT_LIST:
+    MMT_BY_UNI.setdefault(_rec.get("university", ""), []).append(_rec)
+
+WORLD_LIST: list[dict] = _load_json(WORLD_ML_PATH, [])
+WORLD_BY_ID: dict[str, dict] = {str(r["openalex_id"]): r for r in WORLD_LIST if r.get("openalex_id")}
+
+CONTACTS_LIST: list[dict] = _load_json(CONTACTS_PATH, [])
+TUITION_2026: dict = _load_json(TUITION_2026_PATH, {})
 TJ_UNI_WEBSITES: dict[str, str] = TUITION_2026.get("tj_websites", {})
-TJ_DEFAULTS: dict[str, dict[str, int]] = TUITION_2026.get(
-    "tj_defaults",
-    {"ВУЗ": {"minP": 2800, "maxP": 5500}, "Колледж": {"minP": 1200, "maxP": 2800}},
-)
-ABROAD_UNI_PRICES_2026: dict[str, dict] = TUITION_2026.get("abroad_universities", {})
-ABROAD_COUNTRY_COSTS_2026: dict[str, dict] = TUITION_2026.get("abroad_countries", {})
-ABROAD_DEFAULTS_2026: dict[str, dict] = TUITION_2026.get("abroad_defaults", {})
+
+# Кэш результатов быстрого поиска в чате: user_id -> list[dict]
+LAST_SEARCH_CACHE: dict[int, list[dict]] = {}
 
 dp = Dispatcher()
 
+
+# ---------- Утилиты форматирования и экранирования ----------
+
+def escape_html(value: object) -> str:
+    """Экранирует <, >, & и кавычки для безопасного Telegram parse_mode=HTML."""
+    if value is None:
+        return ""
+    text = str(value).strip()
+    if text.lower() in ("nan", "none", "null", "undefined"):
+        return ""
+    return html.escape(text, quote=True)
+
+
+def fmt_int(n: int | float) -> str:
+    return f"{int(round(n)):,}".replace(",", " ")
+
+
+def city_ru(raw: str | None) -> str:
+    if not raw:
+        return ""
+    s = str(raw).strip()
+    return CITY_RU.get(s, s)
+
+
+def short_uni_label(uni: str) -> str:
+    low = uni.lower()
+    for needle, abbr in TJ_UNI_SHORT:
+        if needle.lower() in low:
+            return abbr
+    words = uni.split()
+    return " ".join(words[:3])[:26] if words else uni[:26]
+
+
+def format_study_form(raw: str | None) -> str:
+    if not raw:
+        return "Очно"
+    return STUDY_FORM_LABELS.get(raw.strip(), raw.strip())
+
+
+def format_lang(raw: str | None) -> str:
+    if not raw:
+        return "уточняется"
+    parts = [LANG_LABELS.get(p.strip(), p.strip()) for p in str(raw).split(",") if p.strip()]
+    return ", ".join(parts) if parts else "уточняется"
+
+
+def _norm_tokens(text: str) -> set[str]:
+    cleaned = re.sub(r"[^a-zа-яёҷқҳғӯӣ0-9]+", " ", text.lower()).strip()
+    return {w for w in cleaned.split() if len(w) > 2}
+
+
+_CONTACTS_INDEX: list[tuple[str, set[str], dict]] = [
+    (c.get("name", "").lower(), _norm_tokens(c.get("name", "")), c)
+    for c in CONTACTS_LIST
+    if c.get("name")
+]
+
+
+def find_uni_contact(uni_name: str) -> dict | None:
+    """Сопоставляет название вуза с листом Контакты_вузов без NaN/undefined."""
+    if not uni_name or not _CONTACTS_INDEX:
+        return None
+    low = uni_name.strip().lower()
+    for cname, _, rec in _CONTACTS_INDEX:
+        if cname == low or low in cname or cname in low:
+            return rec
+    u_tokens = _norm_tokens(uni_name)
+    if not u_tokens:
+        return None
+    best_score = 0.0
+    best_rec = None
+    for _, c_tokens, rec in _CONTACTS_INDEX:
+        if not c_tokens:
+            continue
+        inter = len(u_tokens & c_tokens)
+        union = len(u_tokens | c_tokens)
+        score = inter / union if union else 0.0
+        if score > best_score:
+            best_score = score
+            best_rec = rec
+    return best_rec if best_score >= 0.45 else None
+
+
+# ---------- Работа с SQLite (общая БД с server.js) ----------
 
 def db_connect() -> sqlite3.Connection:
     con = sqlite3.connect(DB_PATH)
@@ -158,405 +252,93 @@ def db_connect() -> sqlite3.Connection:
     return con
 
 
-def fmt_int(n: int | float) -> str:
-    return f"{int(round(n)):,}".replace(",", " ")
-
-
-def short_uni_label(uni: str) -> str:
-    for needle, abbr in TJ_UNI_SHORT:
-        if needle.lower() in uni.lower():
-            return abbr
-    words = uni.split()
-    return " ".join(words[:2])[:14] if words else uni[:14]
-
-
-def format_study_form(raw: str | None) -> str:
-    if not raw:
-        return "Очная"
-    return STUDY_FORM_LABELS.get(raw.strip(), raw.strip())
-
-
-def format_lang(raw: str | None) -> str:
-    if not raw:
-        return "уточняется"
-    return ", ".join(LANG_LABELS.get(p.strip(), p.strip()) for p in raw.split(",") if p.strip())
-
-
-def get_tj_dormitory(uni_name: str, level: str | None) -> str:
-    low = uni_name.lower()
-    if "осиёи марказӣ" in low:
-        return "Кампус с проживанием на территории вуза"
-    if "ғайридавлатӣ" in low:
-        return "По запросу в приёмной комиссии"
-    if (level or "ВУЗ") == "ВУЗ":
-        return "Есть студенческое общежитие (для иногородних)"
-    if "ҷумҳуриявӣ" in low or "давлатӣ" in low:
-        return "Есть общежитие (места распределяет комиссия)"
-    return "Уточняется в приёмной комиссии"
-
-
-def get_abroad_costs(
-    openalex_id: str | None, base_usd: str | None, country_code: str | None, inst_type: str | None
-) -> tuple[str, str, str | None, str | None]:
-    """Берёт данные из единого data/tuition_2026.json. Возвращает (обучение, проживание, гранты, ielts)."""
-    default_key = "College" if inst_type == "College" else "University"
-    c_cfg = ABROAD_COUNTRY_COSTS_2026.get(
-        (country_code or "").upper(),
-        ABROAD_DEFAULTS_2026.get(
-            default_key,
-            {"minU": 3000, "maxU": 9500, "living": "~$5,000–$9,000/год", "note": "Средняя цена по стране (без учета грантов)"},
-        ),
-    )
-    c_living = c_cfg.get("living", "~$5,000–$9,000/год")
-
-    if openalex_id and openalex_id in ABROAD_UNI_PRICES_2026:
-        ref = ABROAD_UNI_PRICES_2026[openalex_id]
-        if ref.get("freeByGrant"):
-            t_str = f"$0 по гранту (контракт ${int(ref['tuition']):,}/год)"
-        elif "tuition" in ref:
-            val = int(ref["tuition"])
-            t_str = "Полный грант · $0/год" if val == 0 else f"${val:,}/год"
-        else:
-            lo_u, hi_u = int(ref["tuitionMin"]), int(ref["tuitionMax"])
-            t_str = f"$0–${hi_u:,}/год" if lo_u == 0 else f"${lo_u:,}–${hi_u:,}/год"
-        return t_str, ref.get("living", c_living), ref.get("grants"), ref.get("ielts")
-
-    if base_usd is not None and str(base_usd).strip() != "":
-        raw = str(base_usd).strip().replace(" ", "")
-        try:
-            val = int(float(raw))
-            t_str = "Полный грант · $0/год" if val == 0 else f"${val:,}/год"
-        except ValueError:
-            t_str = f"${base_usd}/год"
-        return t_str, c_living, None, None
-
-    lo_c, hi_c = int(c_cfg.get("minU", 3000)), int(c_cfg.get("maxU", 9500))
-    c_tuition = f"$0–${hi_c:,}/год" if lo_c == 0 else f"~${lo_c:,}–${hi_c:,}/год"
-    c_note = c_cfg.get("note", "Средняя цена по стране (без учета грантов)")
-    return f"{c_tuition} — {c_note.lower()}", c_living, None, None
-
-
-def build_start_keyboard() -> InlineKeyboardMarkup:
-    rows: list[list[InlineKeyboardButton]] = []
-    if WEBAPP_URL.startswith("https://"):
-        rows.append([InlineKeyboardButton(text="Открыть Studex", web_app=WebAppInfo(url=WEBAPP_URL))])
-    rows.append([InlineKeyboardButton(text="📋 Моя шпаргалка и вузы", callback_data="open_saved")])
-    rows.append([InlineKeyboardButton(text="Поделиться с одноклассниками", switch_inline_query=SHARE_QUERY)])
-    return InlineKeyboardMarkup(inline_keyboard=rows)
-
-
-def fetch_saved_enriched(telegram_id: int) -> list[dict]:
-    """Подтягивает сохранённые программы вместе с данными из specialties, institutions и world_institutions."""
+def fetch_saved(telegram_id: int) -> list[dict]:
+    if not DB_PATH.exists():
+        return []
     with db_connect() as con:
         rows = con.execute(
             """
-            SELECT u.id, u.item_type, u.item_id, u.title, u.institution, u.price_info,
-                   s.combo_id, s.level, s.cluster, s.code, s.specialty, s.university, s.city AS s_city,
-                   s.study_form, s.tuition_type, s.price_tjs, s.language, s.vacant_seats, s.min_score_prev,
-                   (SELECT MIN(s2.price_tjs) FROM specialties s2
-                     WHERE s2.university = COALESCE(s.university, u.institution)
-                       AND s2.tuition_type = 'contract' AND s2.price_tjs > 0) AS uni_min_price,
-                   (SELECT MAX(s2.price_tjs) FROM specialties s2
-                     WHERE s2.university = COALESCE(s.university, u.institution)
-                       AND s2.tuition_type = 'contract' AND s2.price_tjs > 0) AS uni_max_price,
-                   i.region AS inst_region, i.address AS inst_address, i.phone AS inst_phone,
-                   w.name AS w_name, w.institution_type AS w_type, w.country_code AS w_cc,
-                   w.country AS w_country, w.city AS w_city, w.official_url AS w_url,
-                   w.instruction_language AS w_lang, w.min_ielts, w.min_toefl_ibt,
-                   w.base_tuition_usd, w.scholarships_grants
-              FROM user_saved_programs u
-              LEFT JOIN specialties s
-                     ON u.item_type = 'mmt' AND CAST(s.combo_id AS TEXT) = u.item_id
-              LEFT JOIN institutions i
-                     ON u.item_type = 'mmt' AND i.name = COALESCE(s.university, u.institution)
-              LEFT JOIN world_institutions w
-                     ON u.item_type = 'abroad' AND w.openalex_id = u.item_id
-             WHERE u.telegram_id = ?
-             ORDER BY CASE u.item_type WHEN 'mmt' THEN 0 ELSE 1 END, u.id ASC
+            SELECT id, item_type, item_id, title, institution, price_info
+              FROM user_saved_programs
+             WHERE telegram_id = ?
+             ORDER BY CASE item_type WHEN 'mmt' THEN 0 ELSE 1 END, id ASC
             """,
             (telegram_id,),
         ).fetchall()
         return [dict(r) for r in rows]
 
 
-def format_mmt_price_summary(r: dict) -> tuple[str, str]:
-    """Возвращает (краткая строка цены для списка, диапазон по вузу)."""
-    lo, hi = r.get("uni_min_price"), r.get("uni_max_price")
-    if lo and hi:
-        uni_range = f"{fmt_int(lo)} сомони/год" if lo == hi else f"{fmt_int(lo)}–{fmt_int(hi)} сомони/год"
-    else:
-        uni_range = "2 800–5 500 сомони/год" if (r.get("level") or "ВУЗ") == "ВУЗ" else "1 200–2 800 сомони/год"
-
-    if r.get("tuition_type") == "budget":
-        return "Бюджет (0 сомони/год)", uni_range
-    if r.get("price_tjs"):
-        return f"{fmt_int(r['price_tjs'])} сомони/год", uni_range
-    if r.get("price_info"):
-        return r["price_info"], uni_range
-    return f"{uni_range} (ориентир за год)", uni_range
+def is_item_saved(telegram_id: int, item_type: str, item_id: str) -> bool:
+    if not DB_PATH.exists():
+        return False
+    with db_connect() as con:
+        row = con.execute(
+            "SELECT 1 FROM user_saved_programs WHERE telegram_id = ? AND item_type = ? AND item_id = ?",
+            (telegram_id, item_type, str(item_id)),
+        ).fetchone()
+        return row is not None
 
 
-def build_saved_summary_chunks(telegram_id: int, intro: str = "") -> tuple[list[str], InlineKeyboardMarkup]:
-    """Формирует 1 или несколько сообщений (до 3900 симв.) со сводкой шпаргалки + inline-кнопки карточек."""
-    items = fetch_saved_enriched(telegram_id)
-    if not items:
-        kb_rows: list[list[InlineKeyboardButton]] = []
-        if WEBAPP_URL.startswith("https://"):
-            kb_rows.append([InlineKeyboardButton(text="Открыть Studex", web_app=WebAppInfo(url=WEBAPP_URL))])
-        return (
-            [
-                "У тебя пока нет сохранённых программ.\n"
-                "Открой Studex, выбери специальности ММТ или зарубежные вузы и нажми «+ В шпаргалку»."
-            ],
-            InlineKeyboardMarkup(inline_keyboard=kb_rows),
+def save_mmt_program(telegram_id: int, username: str, combo_id: int) -> tuple[bool, str]:
+    rec = MMT_BY_ID.get(combo_id)
+    if not rec:
+        return False, "Программа не найдена в базе."
+    saved = fetch_saved(telegram_id)
+    mmt_saved = [x for x in saved if x["item_type"] == "mmt"]
+    if any(str(x["item_id"]) == str(combo_id) for x in mmt_saved):
+        return True, "Уже в шпаргалке."
+    if len(mmt_saved) >= 12:
+        return False, "В шпаргалке ММТ уже 12 программ (максимум)."
+    price_info = "Бюджет" if rec.get("tuition_type") == "budget" else f"{fmt_int(rec.get('price_tjs', 0))} сомони/год"
+    with db_connect() as con:
+        con.execute(
+            """
+            INSERT INTO user_saved_programs (telegram_id, username, item_type, item_id, title, institution, price_info)
+            VALUES (?, ?, 'mmt', ?, ?, ?, ?)
+            ON CONFLICT (telegram_id, item_type, item_id) DO UPDATE SET
+                title = excluded.title,
+                institution = excluded.institution,
+                price_info = excluded.price_info
+            """,
+            (telegram_id, username, str(combo_id), rec["specialty"][:200], rec["university"][:250], price_info[:120]),
         )
-
-    mmt_items = [x for x in items if x["item_type"] == "mmt"][:12]
-    abroad_items = [x for x in items if x["item_type"] == "abroad"]
-
-    blocks: list[str] = []
-    info_buttons: list[InlineKeyboardButton] = []
-
-    if intro:
-        blocks.append(intro.strip())
-
-    if mmt_items:
-        blocks.append(f"📋 БЛАНК ММТ — ТАДЖИКИСТАН ({len(mmt_items)}/12):")
-        for idx, r in enumerate(mmt_items, start=1):
-            uni = r.get("university") or r["institution"]
-            spec = r.get("specialty") or r["title"]
-            code = r.get("code") or r["item_id"]
-            score_str = f"{r['min_score_prev']:g} б." if r.get("min_score_prev") is not None else "ожидается НТЦ"
-            price_str, _ = format_mmt_price_summary(r)
-            block = (
-                f"{idx:02d}. Код {code} (ID {r['item_id']}) — {spec}\n"
-                f"   🏛 {uni}\n"
-                f"   📊 Проходной: {score_str} · 💰 {price_str}"
-            )
-            blocks.append(block)
-
-            short_u = short_uni_label(uni)
-            short_s = spec[:13] + ("…" if len(spec) > 13 else "")
-            btn_label = f"ℹ️ {idx}. {short_u} — {short_s}"
-            info_buttons.append(
-                InlineKeyboardButton(text=btn_label[:42], callback_data=f"info_saved:{r['id']}:{idx}")
-            )
-
-    if abroad_items:
-        blocks.append(f"🌍 ЗАРУБЕЖНЫЕ ВУЗЫ ({len(abroad_items)}):")
-        for a_idx, r in enumerate(abroad_items, start=1):
-            name = r.get("w_name") or r["title"]
-            loc = ", ".join(p for p in (r.get("w_country"), r.get("w_city")) if p) or r["institution"]
-            t_disp, living_disp, ref_grant, ref_ielts = get_abroad_costs(
-                r.get("item_id"), r.get("base_tuition_usd"), r.get("w_cc"), r.get("w_type")
-            )
-            eff_ielts = r.get("min_ielts") or ref_ielts
-            if eff_ielts:
-                req = f"IELTS {eff_ielts}+"
-            elif r.get("min_toefl_ibt"):
-                req = f"TOEFL {r['min_toefl_ibt']}+"
-            else:
-                req = "по анкете"
-            g_str = r.get("scholarships_grants") or ref_grant
-            grant_note = f" · 🎓 {g_str}" if g_str else ""
-            block = (
-                f"З-{a_idx:02d}. {name} ({loc})\n"
-                f"   📊 Порог: {req} · 💰 Обучение: {t_disp}{grant_note}\n"
-                f"   🏠 Проживание: {living_disp}"
-            )
-            blocks.append(block)
-
-            short_n = name[:20] + ("…" if len(name) > 20 else "")
-            btn_label = f"ℹ️ З-{a_idx}. {short_n}"
-            info_buttons.append(
-                InlineKeyboardButton(text=btn_label[:42], callback_data=f"info_saved:{r['id']}:{a_idx}")
-            )
-
-    blocks.append("👇 Нажми на кнопку вуза ниже, чтобы открыть полную карточку (адрес, предметы, общежитие и цены):")
-
-    # Разбиваем на сообщения <= 3900 символов по границам блоков
-    chunks: list[str] = []
-    current = ""
-    for b in blocks:
-        candidate = f"{current}\n\n{b}" if current else b
-        if len(candidate) > MAX_MSG_LEN and current:
-            chunks.append(current)
-            current = b
-        else:
-            current = candidate
-    if current:
-        chunks.append(current)
-
-    # Inline-кнопки: по 2 в ряд (в Telegram лимит 100 кнопок — берём до 24 позиций)
-    kb_rows: list[list[InlineKeyboardButton]] = []
-    capped_info = info_buttons[:24]
-    for i in range(0, len(capped_info), 2):
-        kb_rows.append(capped_info[i : i + 2])
-
-    action_row: list[InlineKeyboardButton] = []
-    if mmt_items:
-        action_row.append(InlineKeyboardButton(text="📄 Бланк ММТ с контактами", callback_data="export_mmt"))
-    action_row.append(InlineKeyboardButton(text="🗑 Удалить позиции", callback_data="manage_saved"))
-    kb_rows.append(action_row)
-
-    if WEBAPP_URL.startswith("https://"):
-        kb_rows.append([InlineKeyboardButton(text="🌐 Открыть Studex", web_app=WebAppInfo(url=WEBAPP_URL))])
-
-    return chunks, InlineKeyboardMarkup(inline_keyboard=kb_rows)
+    return True, "Добавлено в шпаргалку."
 
 
-async def send_saved_summary(message: Message, telegram_id: int, intro: str = "") -> None:
-    chunks, kb = build_saved_summary_chunks(telegram_id, intro=intro)
-    for i, chunk in enumerate(chunks):
-        is_last = i == len(chunks) - 1
-        await message.answer(chunk, reply_markup=kb if is_last else None)
-
-
-def build_program_detail_card(telegram_id: int, row_id: int, prio: int) -> tuple[str, InlineKeyboardMarkup] | None:
-    items = fetch_saved_enriched(telegram_id)
-    target = next((x for x in items if x["id"] == row_id), None)
-    if not target:
-        return None
-
-    kb_rows: list[list[InlineKeyboardButton]] = []
-
-    if target["item_type"] == "mmt":
-        uni = target.get("university") or target["institution"]
-        spec = target.get("specialty") or target["title"]
-        code = target.get("code") or target["item_id"]
-        combo_id = target.get("combo_id") or target["item_id"]
-        level = target.get("level") or "ВУЗ"
-        cluster = int(target.get("cluster") or 1)
-        cl = CLUSTERS_INFO.get(cluster, CLUSTERS_INFO[1])
-        city = target.get("s_city") or target.get("inst_region") or "Таджикистан"
-        addr = target.get("inst_address") or f"{city}, {uni}"
-        phone = target.get("inst_phone") or "уточняется в НТЦ"
-        dorm = get_tj_dormitory(uni, level)
-        form_str = format_study_form(target.get("study_form"))
-        lang_str = format_lang(target.get("language"))
-        is_budget = target.get("tuition_type") == "budget"
-        basis = "Бюджет (бесплатно)" if is_budget else "Договор (контракт)"
-        price_str, uni_range = format_mmt_price_summary(target)
-        score_str = (
-            f"{target['min_score_prev']:g} баллов ({'бюджет' if is_budget else 'договор'})"
-            if target.get("min_score_prev") is not None
-            else "ожидается публикация НТЦ (ориентируйтесь на конкурс прошлого года)"
+def save_world_uni(telegram_id: int, username: str, openalex_id: str) -> tuple[bool, str]:
+    rec = WORLD_BY_ID.get(openalex_id)
+    if not rec:
+        return False, "Вуз не найден в базе."
+    loc = ", ".join(p for p in (rec.get("country"), rec.get("city")) if p)
+    tier_info = f"{rec.get('ml_tier', '')} · {rec.get('ml_tier_label', '')}".strip(" ·")
+    with db_connect() as con:
+        con.execute(
+            """
+            INSERT INTO user_saved_programs (telegram_id, username, item_type, item_id, title, institution, price_info)
+            VALUES (?, ?, 'abroad', ?, ?, ?, ?)
+            ON CONFLICT (telegram_id, item_type, item_id) DO UPDATE SET
+                title = excluded.title,
+                institution = excluded.institution,
+                price_info = excluded.price_info
+            """,
+            (telegram_id, username, openalex_id, rec["name"][:200], loc[:250] or "World", tier_info[:120]),
         )
-        seats_str = f" · План набора: {target['vacant_seats']} мест" if target.get("vacant_seats") is not None else ""
+    return True, "Вуз добавлен в шпаргалку."
 
-        text = (
-            f"📌 ПРИОРИТЕТ #{prio:02d} · КАРТОЧКА ПРОГРАММЫ ММТ\n\n"
-            f"🎓 Специальность: {spec}\n"
-            f"🏛 Учебное заведение: {uni} ({level})\n"
-            f"🔢 Код ММТ: {code} · ID комбинации: {combo_id}\n\n"
-            f"📍 Город и адрес:\n"
-            f"• Город: {city}\n"
-            f"• Корпус: {addr}\n"
-            f"• Приёмная комиссия: {phone}\n"
-            f"• Общежитие: {dorm}\n\n"
-            f"📝 Экзаменационные предметы (Кластер {cluster} — {cl['name']}):\n"
-            f"• 11 класс (Компонент А): {cl['comp_a']}\n"
-            f"• 9 класс (Компонент Б): {cl['comp_b']}\n\n"
-            f"📊 Баллы, форма и стоимость:\n"
-            f"• Основа и форма: {basis} · {form_str} · язык: {lang_str}{seats_str}\n"
-            f"• Проходной балл: {score_str}\n"
-            f"• Стоимость этой программы: {price_str}\n"
-            f"• Средний контракт в вузе: {uni_range} (ориентир за год)"
+
+def delete_saved_row(telegram_id: int, row_id: int) -> None:
+    if not DB_PATH.exists():
+        return
+    with db_connect() as con:
+        con.execute(
+            "DELETE FROM user_saved_programs WHERE id = ? AND telegram_id = ?",
+            (row_id, telegram_id),
         )
-
-        url_btns: list[InlineKeyboardButton] = []
-        site_url = TJ_UNI_WEBSITES.get(uni)
-        if site_url:
-            url_btns.append(InlineKeyboardButton(text="🌐 Сайт вуза", url=site_url))
-        map_q = quote(addr or uni)
-        url_btns.append(InlineKeyboardButton(text="📍 На карте 2GIS", url=f"https://2gis.tj/search/{map_q}"))
-        kb_rows.append(url_btns)
-    else:
-        name = target.get("w_name") or target["title"]
-        w_type = target.get("w_type") or "University"
-        loc = ", ".join(p for p in (target.get("w_country"), target.get("w_city")) if p) or target["institution"]
-        lang = target.get("w_lang") or "English / Национальный язык страны"
-        t_disp, living_disp, ref_grant, ref_ielts = get_abroad_costs(
-            target.get("item_id"), target.get("base_tuition_usd"), target.get("w_cc"), w_type
-        )
-        eff_ielts = target.get("min_ielts") or ref_ielts
-        if eff_ielts:
-            reqs = f"IELTS от {eff_ielts}" + (f" / TOEFL iBT от {target['min_toefl_ibt']}" if target.get("min_toefl_ibt") else "")
-        elif target.get("min_toefl_ibt"):
-            reqs = f"TOEFL iBT от {target['min_toefl_ibt']}"
-        else:
-            reqs = "IELTS 5.5–6.5 / внутренний экзамен или программа Foundation"
-        grants = target.get("scholarships_grants") or ref_grant or "Гранты и скидки проверяются по анкете (GPA + язык)"
-
-        text = (
-            f"🌍 ЗАРУБЕЖНЫЙ ВУЗ #{prio:02d} · ПОДРОБНАЯ КАРТОЧКА\n\n"
-            f"🏛 Вуз: {name} ({w_type})\n"
-            f"📍 Город и страна: {loc}\n"
-            f"🏠 Общежитие / кампус: Доступна студенческая резиденция для иностранных студентов\n\n"
-            f"📝 Вступительные требования:\n"
-            f"• Языковой порог: {reqs}\n"
-            f"• Базовые документы: Аттестат 11 кл. / диплом (GPA), мотивационное письмо, загранпаспорт\n"
-            f"• Язык обучения: {lang} · Очная (Full-time)\n\n"
-            f"💰 Финансовая картина (2026–2027):\n"
-            f"• Обучение (Tuition): {t_disp}\n"
-            f"• Проживание и расходы (ориентир): {living_disp}\n"
-            f"• Стипендии и гранты: {grants}"
-        )
-
-        url_btns = []
-        if target.get("w_url"):
-            url_btns.append(InlineKeyboardButton(text="🌐 Официальный сайт", url=target["w_url"]))
-        gmap_q = quote(f"{name} {loc}")
-        url_btns.append(InlineKeyboardButton(text="📍 Google Maps", url=f"https://www.google.com/maps/search/?api=1&query={gmap_q}"))
-        kb_rows.append(url_btns)
-
-    kb_rows.append([InlineKeyboardButton(text="🗑 Удалить из шпаргалки", callback_data=f"del_from_card:{row_id}")])
-    kb_rows.append([InlineKeyboardButton(text="← Назад к списку", callback_data="back_to_saved")])
-    return text, InlineKeyboardMarkup(inline_keyboard=kb_rows)
-
-
-def render_manage_delete_view(telegram_id: int) -> tuple[str, InlineKeyboardMarkup]:
-    items = fetch_saved_enriched(telegram_id)
-    if not items:
-        chunks, kb = build_saved_summary_chunks(telegram_id)
-        return chunks[0], kb
-
-    lines = ["🗑 УПРАВЛЕНИЕ ШПАРГАЛКОЙ (нажми на номер, чтобы удалить позицию):", ""]
-    del_btns: list[InlineKeyboardButton] = []
-    for idx, r in enumerate(items, start=1):
-        prefix = "ММТ" if r["item_type"] == "mmt" else "Зарубеж"
-        lines.append(f"{idx:02d}. [{prefix}] {r['title']} — {r['institution']}")
-        del_btns.append(InlineKeyboardButton(text=f"✕ #{idx:02d}", callback_data=f"del_saved:{r['id']}"))
-
-    kb_rows: list[list[InlineKeyboardButton]] = []
-    for i in range(0, len(del_btns[:32]), 4):
-        kb_rows.append(del_btns[i : i + 4])
-    kb_rows.append([InlineKeyboardButton(text="← Назад к списку шпаргалки", callback_data="back_to_saved")])
-    return "\n".join(lines)[:MAX_MSG_LEN], InlineKeyboardMarkup(inline_keyboard=kb_rows)
-
-
-def build_mmt_export_text(telegram_id: int) -> str:
-    items = [x for x in fetch_saved_enriched(telegram_id) if x["item_type"] == "mmt"][:12]
-    if not items:
-        return "В твоём списке пока нет программ ММТ для экспорта."
-
-    lines = [f"📄 ШПАРГАЛКА ДЛЯ БЛАНКА РЕГИСТРАЦИИ ММТ ({len(items)}/12):", ""]
-    for idx, r in enumerate(items, start=1):
-        uni = r.get("university") or r["institution"]
-        spec = r.get("specialty") or r["title"]
-        code = r.get("code") or r["item_id"]
-        cluster = f" · Кл.{r['cluster']}" if r.get("cluster") else ""
-        price_str, _ = format_mmt_price_summary(r)
-        lines.append(f"{idx:02d}. Код {code} (ID {r['item_id']}{cluster}) — {spec}")
-        lines.append(f"    Вуз: {uni} | {price_str}")
-        if r.get("inst_address") or r.get("inst_phone"):
-            contact = " | ".join(p for p in (r.get("inst_address"), r.get("inst_phone")) if p)
-            lines.append(f"    Приёмная комиссия: {contact}")
-    return "\n".join(lines)[:MAX_MSG_LEN]
 
 
 def claim_draft(token: str, telegram_id: int, username: str) -> tuple[str, list[dict]]:
-    """Переносит черновик из shpar_drafts в user_saved_programs и помечает использованным."""
+    if not DB_PATH.exists():
+        return "not_found", []
     with db_connect() as con:
         draft = con.execute(
             "SELECT token, items_json, claimed_by_telegram_id FROM shpar_drafts WHERE token = ?",
@@ -567,12 +349,10 @@ def claim_draft(token: str, telegram_id: int, username: str) -> tuple[str, list[
         owner = draft["claimed_by_telegram_id"]
         if owner is not None and owner != telegram_id:
             return "already_other", []
-
         try:
             items = json.loads(draft["items_json"])
         except json.JSONDecodeError:
             items = []
-
         if owner is None:
             for it in items:
                 item_type = "abroad" if it.get("item_type") == "abroad" else "mmt"
@@ -603,7 +383,448 @@ def claim_draft(token: str, telegram_id: int, username: str) -> tuple[str, list[
         return "already_mine", items
 
 
-# ---------- Команды и интерактивные карточки ----------
+# ---------- ШАГ 1: ШАБЛОНЫ СООБЩЕНИЙ (HTML, <= 12 строк, без эмодзи) ----------
+
+def build_start_view(telegram_id: int | None) -> tuple[str, InlineKeyboardMarkup]:
+    saved_n = len(fetch_saved(telegram_id)) if telegram_id else 0
+    text = (
+        "<b>STUDEX · Шпаргалка абитуриента</b>\n\n"
+        "Сохраняйте специальности на сайте или ищите их прямо здесь. "
+        "Я покажу шансы поступления, контакты приёмной комиссии и похожие варианты.\n\n"
+        "<blockquote>Выберите действие ниже или отправьте название специальности / вуза:</blockquote>"
+    )
+    rows: list[list[InlineKeyboardButton]] = [
+        [InlineKeyboardButton(text=f"Моя шпаргалка ({saved_n}/12)", callback_data="shpar:0")],
+        [
+            InlineKeyboardButton(text="Поиск по базе (808 ММТ)", callback_data="prompt_search:mmt"),
+            InlineKeyboardButton(text="Зарубежные вузы (10k)", callback_data="world_top:0"),
+        ],
+    ]
+    if WEBAPP_URL.startswith("https://"):
+        rows.append([InlineKeyboardButton(text="Открыть веб-версию Studex ↗", web_app=WebAppInfo(url=WEBAPP_URL))])
+    else:
+        rows.append([InlineKeyboardButton(text="Открыть веб-версию Studex ↗", url=WEBAPP_URL)])
+    return text, InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def render_mmt_card_text(rec: dict, prefix_tag: str = "") -> str:
+    spec = escape_html(rec.get("specialty", "Специальность"))
+    code = escape_html(rec.get("code", ""))
+    cluster = escape_html(rec.get("cluster", 1))
+    level = escape_html(rec.get("level", "ВУЗ"))
+    uni = rec.get("university", "")
+    short_u = escape_html(short_uni_label(uni))
+    city = escape_html(city_ru(rec.get("city")))
+    uni_loc = f"{short_u} (г. {city})" if city else short_u
+
+    is_budget = rec.get("tuition_type") == "budget"
+    if is_budget:
+        pay_str = "Бюджет · 0 сомони/год"
+    else:
+        price = rec.get("price_tjs")
+        pay_str = f"Договор · {fmt_int(price)} сомони/год" if price else "Договор · уточняется"
+
+    seats = rec.get("vacant_seats")
+    seats_txt = f"{fmt_int(seats)} мест" if seats is not None else "по квоте"
+    lang_txt = escape_html(format_lang(rec.get("language")))
+    form_txt = escape_html(format_study_form(rec.get("study_form")))
+
+    verdict = escape_html(rec.get("ml_verdict", "Средний конкурс"))
+    chance = rec.get("chance_score")
+    chance_txt = f"{verdict} ({chance}%)" if chance is not None else verdict
+
+    header = f"<b>{escape_html(prefix_tag)} {spec}</b>" if prefix_tag else f"<b>{spec}</b>"
+    lines = [
+        header,
+        f"Код: <code>{code}</code> · Кластер {cluster} · {level}",
+        "",
+        f"▪ <b>Вуз:</b> {uni_loc}",
+        f"▪ <b>Оплата:</b> {escape_html(pay_str)}",
+        f"▪ <b>Места и язык:</b> {seats_txt} · {lang_txt} · {form_txt}",
+        f"▪ <b>Оценка конкурса:</b> {chance_txt}",
+    ]
+
+    contact = find_uni_contact(uni)
+    if contact:
+        c_parts = []
+        addr = escape_html(contact.get("address"))
+        phone = escape_html(contact.get("phone"))
+        if addr:
+            c_parts.append(f"Адрес: {addr}")
+        if phone:
+            c_parts.append(f"Тел.: {phone}")
+        if c_parts:
+            lines.append("")
+            lines.append(f"<blockquote>{' · '.join(c_parts)}</blockquote>")
+
+    return "\n".join(lines)
+
+
+def render_world_card_text(rec: dict, prefix_tag: str = "") -> str:
+    name = escape_html(rec.get("name", "University"))
+    country = escape_html(rec.get("country"))
+    city = escape_html(rec.get("city"))
+    loc = ", ".join(p for p in (country, city) if p) or "Мир"
+    tier = escape_html(rec.get("ml_tier", "Tier 3"))
+    tier_label = escape_html(rec.get("ml_tier_label", ""))
+    tier_full = f"{tier} ({tier_label})" if tier_label else tier
+
+    works = fmt_int(rec.get("research_works_count", 0))
+    cited = fmt_int(rec.get("cited_by_count", 0))
+    cpw = rec.get("citations_per_work", 0)
+
+    if rec.get("ml_tier") == "Tier 1":
+        entry_hint = "GPA 3.7+ · IELTS 7.0+ (доступны полные гранты / Need-Blind)"
+    elif rec.get("ml_tier") == "Tier 2":
+        entry_hint = "GPA 3.2+ · IELTS 6.0+ (стипендии и скидки по GPA)"
+    else:
+        entry_hint = "GPA 2.5+ · IELTS 5.5+ или программа Foundation"
+
+    header = f"<b>{escape_html(prefix_tag)} {name}</b>" if prefix_tag else f"<b>{name}</b>"
+    return "\n".join([
+        header,
+        f"{loc} · <b>{tier_full}</b>",
+        "",
+        f"▪ <b>Научных работ:</b> {works}",
+        f"▪ <b>Цитирований:</b> {cited} ({cpw} на работу)",
+        f"▪ <b>Ориентир входа:</b> {entry_hint}",
+    ])
+
+
+def build_saved_slider_view(telegram_id: int, idx: int = 0) -> tuple[str, InlineKeyboardMarkup]:
+    items = fetch_saved(telegram_id)
+    if not items:
+        text = (
+            "<b>STUDEX · Шпаргалка пуста (0/12)</b>\n\n"
+            "Отправьте в чат название специальности или вуза, либо сохраните программы на сайте."
+        )
+        rows = [
+            [
+                InlineKeyboardButton(text="Поиск по базе (808 ММТ)", callback_data="prompt_search:mmt"),
+                InlineKeyboardButton(text="Зарубежные вузы (10k)", callback_data="world_top:0"),
+            ],
+            [InlineKeyboardButton(text="← Главная", callback_data="go_start")],
+        ]
+        return text, InlineKeyboardMarkup(inline_keyboard=rows)
+
+    total = len(items)
+    idx = idx % total
+    prev_idx = (idx - 1) % total
+    next_idx = (idx + 1) % total
+    item = items[idx]
+    prefix = f"[{idx + 1} / {total}]"
+
+    if item["item_type"] == "mmt":
+        try:
+            combo_id = int(item["item_id"])
+        except ValueError:
+            combo_id = -1
+        rec = MMT_BY_ID.get(combo_id)
+        if rec:
+            text = render_mmt_card_text(rec, prefix_tag=prefix)
+        else:
+            text = (
+                f"<b>{escape_html(prefix)} {escape_html(item['title'])}</b>\n"
+                f"▪ <b>Вуз:</b> {escape_html(item['institution'])}\n"
+                f"▪ <b>Оплата:</b> {escape_html(item.get('price_info') or 'уточняется')}"
+            )
+        kb_rows = [
+            [
+                InlineKeyboardButton(text="←", callback_data=f"shpar:{prev_idx}"),
+                InlineKeyboardButton(text=f"{idx + 1} / {total}", callback_data="noop"),
+                InlineKeyboardButton(text="→", callback_data=f"shpar:{next_idx}"),
+            ],
+            [
+                InlineKeyboardButton(text="Подробнее о вузе", callback_data=f"uni_detail:{combo_id}:s:{idx}"),
+                InlineKeyboardButton(text="Похожие (3)", callback_data=f"sim:{combo_id}:s:{idx}"),
+            ],
+            [
+                InlineKeyboardButton(text="Удалить из списка", callback_data=f"del_idx:{item['id']}:{idx}"),
+                InlineKeyboardButton(text="Сводка таблицей", callback_data="shpar_table"),
+            ],
+        ]
+        return text, InlineKeyboardMarkup(inline_keyboard=kb_rows)
+
+    # Зарубежный вуз в шпаргалке
+    rec = WORLD_BY_ID.get(str(item["item_id"]))
+    if rec:
+        text = render_world_card_text(rec, prefix_tag=prefix)
+        url = rec.get("official_url")
+    else:
+        text = (
+            f"<b>{escape_html(prefix)} {escape_html(item['title'])}</b>\n"
+            f"▪ <b>Локация:</b> {escape_html(item['institution'])}"
+        )
+        url = None
+
+    kb_rows = [
+        [
+            InlineKeyboardButton(text="←", callback_data=f"shpar:{prev_idx}"),
+            InlineKeyboardButton(text=f"{idx + 1} / {total}", callback_data="noop"),
+            InlineKeyboardButton(text="→", callback_data=f"shpar:{next_idx}"),
+        ],
+    ]
+    if url:
+        kb_rows.append([InlineKeyboardButton(text="Официальный сайт ↗", url=url)])
+    kb_rows.append([
+        InlineKeyboardButton(text="Удалить из списка", callback_data=f"del_idx:{item['id']}:{idx}"),
+        InlineKeyboardButton(text="Сводка таблицей", callback_data="shpar_table"),
+    ])
+    return text, InlineKeyboardMarkup(inline_keyboard=kb_rows)
+
+
+def build_uni_detail_view(combo_id: int, back_cb: str) -> tuple[str, InlineKeyboardMarkup]:
+    rec = MMT_BY_ID.get(combo_id)
+    if not rec:
+        return "<b>Вуз не найден.</b>", InlineKeyboardMarkup(
+            inline_keyboard=[[InlineKeyboardButton(text="← Назад", callback_data=back_cb)]]
+        )
+
+    uni = rec.get("university", "")
+    uni_progs = MMT_BY_UNI.get(uni, [rec])
+    total_progs = len(uni_progs)
+    budget_progs = sum(1 for p in uni_progs if p.get("tuition_type") == "budget")
+    prices = [p["price_tjs"] for p in uni_progs if p.get("tuition_type") != "budget" and p.get("price_tjs")]
+    if prices:
+        lo, hi = min(prices), max(prices)
+        price_range = f"{fmt_int(lo)} сомони/год" if lo == hi else f"от {fmt_int(lo)} до {fmt_int(hi)} сомони/год"
+    else:
+        price_range = "только бюджет / уточняется"
+
+    contact = find_uni_contact(uni)
+    region = escape_html((contact or {}).get("region") or city_ru(rec.get("city")) or "Таджикистан")
+    address = escape_html((contact or {}).get("address"))
+    phone = escape_html((contact or {}).get("phone"))
+
+    lines = [
+        f"<b>{escape_html(uni)}</b>",
+        f"Регион: {region}",
+        "",
+        f"▪ <b>Программ в базе ММТ:</b> {total_progs} (бюджетных: {budget_progs})",
+        f"▪ <b>Контракт в вузе:</b> {price_range}",
+    ]
+    c_lines = []
+    if address:
+        c_lines.append(f"Адрес: {address}")
+    if phone:
+        c_lines.append(f"Приёмная комиссия: {phone}")
+    if c_lines:
+        lines.append("")
+        lines.append(f"<blockquote>{' · '.join(c_lines)}</blockquote>")
+
+    kb_rows: list[list[InlineKeyboardButton]] = []
+    site = TJ_UNI_WEBSITES.get(uni)
+    if site:
+        kb_rows.append([InlineKeyboardButton(text="Официальный сайт ↗", url=site)])
+    kb_rows.append([InlineKeyboardButton(text="← Назад к карточке", callback_data=back_cb)])
+    return "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=kb_rows)
+
+
+def build_similar_view(combo_id: int, back_cb: str, return_mode: str, return_idx: int) -> tuple[str, InlineKeyboardMarkup]:
+    rec = MMT_BY_ID.get(combo_id)
+    sims = (rec or {}).get("similar_programs") or []
+    if not sims:
+        return (
+            "<b>Похожие программы не найдены.</b>",
+            InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="← Назад", callback_data=back_cb)]]),
+        )
+
+    lines = [f"<b>Похожие программы ({len(sims)})</b>", f"Для: {escape_html(rec.get('specialty', ''))}", ""]
+    add_row: list[InlineKeyboardButton] = []
+    for i, s in enumerate(sims[:3], start=1):
+        spec = escape_html(s.get("specialty", ""))
+        short_u = escape_html(short_uni_label(s.get("university", "")))
+        city = escape_html(city_ru(s.get("city")))
+        price = "Бюджет" if s.get("tuition_type") == "budget" else (f"{fmt_int(s['price_tjs'])} сом." if s.get("price_tjs") else "Договор")
+        sim_pct = s.get("similarity_pct", 0)
+        lines.append(f"<b>{i}. {spec}</b> ({sim_pct}%)")
+        lines.append(f"▪ {short_u} · {city} · {price}")
+        add_row.append(
+            InlineKeyboardButton(text=f"+ Добавить №{i}", callback_data=f"add_mmt:{s['combo_id']}:{return_mode}:{return_idx}")
+        )
+
+    kb_rows = [add_row, [InlineKeyboardButton(text="← Назад", callback_data=back_cb)]]
+    return "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=kb_rows)
+
+
+def build_table_summary_view(telegram_id: int) -> tuple[str, InlineKeyboardMarkup]:
+    items = fetch_saved(telegram_id)
+    if not items:
+        return build_saved_slider_view(telegram_id, 0)
+    lines = [f"<b>Сводка шпаргалки ({len(items)}/12)</b>", ""]
+    for i, it in enumerate(items[:12], start=1):
+        if it["item_type"] == "mmt":
+            rec = MMT_BY_ID.get(int(it["item_id"])) if str(it["item_id"]).isdigit() else None
+            code = escape_html(rec["code"]) if rec else escape_html(it["item_id"])
+            short_u = escape_html(short_uni_label(rec["university"] if rec else it["institution"]))
+            spec = escape_html((rec["specialty"] if rec else it["title"])[:32])
+            lines.append(f"{i:02d}. <code>{code}</code> · {spec} — {short_u}")
+        else:
+            name = escape_html(it["title"][:36])
+            lines.append(f"{i:02d}. {name} — {escape_html(it['institution'][:20])}")
+
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="← Назад к слайдеру", callback_data="shpar:0")],
+        [InlineKeyboardButton(text="Главная", callback_data="go_start")],
+    ])
+    return "\n".join(lines), kb
+
+
+def build_world_browse_view(telegram_id: int, idx: int = 0) -> tuple[str, InlineKeyboardMarkup]:
+    if not WORLD_LIST:
+        return "<b>База зарубежных вузов не загружена.</b>", InlineKeyboardMarkup(
+            inline_keyboard=[[InlineKeyboardButton(text="← Главная", callback_data="go_start")]]
+        )
+    total = min(len(WORLD_LIST), 500)
+    idx = idx % total
+    prev_idx = (idx - 1) % total
+    next_idx = (idx + 1) % total
+    rec = WORLD_LIST[idx]
+    text = render_world_card_text(rec, prefix_tag=f"[Топ {idx + 1}]")
+    saved = is_item_saved(telegram_id, "abroad", rec["openalex_id"])
+    rows: list[list[InlineKeyboardButton]] = [
+        [
+            InlineKeyboardButton(text="←", callback_data=f"world_top:{prev_idx}"),
+            InlineKeyboardButton(text=f"{idx + 1} / {total}", callback_data="noop"),
+            InlineKeyboardButton(text="→", callback_data=f"world_top:{next_idx}"),
+        ],
+    ]
+    act_row: list[InlineKeyboardButton] = []
+    if rec.get("official_url"):
+        act_row.append(InlineKeyboardButton(text="Официальный сайт ↗", url=rec["official_url"]))
+    act_row.append(
+        InlineKeyboardButton(
+            text="В шпаргалке" if saved else "+ В шпаргалку",
+            callback_data=f"add_world:{rec['openalex_id']}:w:{idx}",
+        )
+    )
+    rows.append(act_row)
+    rows.append([InlineKeyboardButton(text="← Главная", callback_data="go_start")])
+    return text, InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+# ---------- Быстрый поиск по тексту в чате (Топ-5) ----------
+
+def search_catalog(query: str) -> list[dict]:
+    q = query.strip().lower()
+    if len(q) < 2:
+        return []
+
+    expanded_terms = [t for t in re.split(r"\s+", q) if t]
+    for rx, syns in QUERY_SYNONYMS:
+        if rx.search(q):
+            expanded_terms.extend(syns)
+
+    results: list[tuple[float, dict]] = []
+
+    for r in MMT_LIST:
+        short_u = short_uni_label(r.get("university", ""))
+        hay = f"{r.get('specialty', '')} {r.get('university', '')} {short_u} {r.get('city', '')} {city_ru(r.get('city'))} {r.get('code', '')}".lower()
+        score = 0.0
+        if q in hay:
+            score = 100.0
+        else:
+            hits = sum(1 for t in expanded_terms if len(t) >= 2 and t in hay)
+            if hits > 0:
+                score = 40.0 + hits * 15.0
+        if score > 0:
+            score += float(r.get("chance_score", 50)) * 0.2
+            results.append((score, {"kind": "mmt", "id": r["combo_id"], "rec": r}))
+
+    for w in WORLD_LIST:
+        hay = f"{w.get('name', '')} {w.get('country', '')} {w.get('city', '')}".lower()
+        if q in hay:
+            cited_bonus = min(30.0, float(w.get("cited_by_count", 0)) / 1_000_000.0)
+            results.append((85.0 + cited_bonus, {"kind": "world", "id": w["openalex_id"], "rec": w}))
+
+    results.sort(key=lambda x: x[0], reverse=True)
+    return [item for _, item in results[:5]]
+
+
+def build_search_results_view(query: str, hits: list[dict]) -> tuple[str, InlineKeyboardMarkup]:
+    if not hits:
+        text = (
+            f"<b>Поиск: {escape_html(query)}</b>\n\n"
+            "Совпадений не найдено. Попробуйте другой запрос (например: <code>ТНУ</code>, <code>программирование</code>, <code>медицина</code>, <code>Harvard</code>)."
+        )
+        return text, InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="← Главная", callback_data="go_start")]])
+
+    lines = [f"<b>Результаты по запросу: {escape_html(query)}</b>", ""]
+    num_btns: list[InlineKeyboardButton] = []
+    for i, h in enumerate(hits, start=1):
+        rec = h["rec"]
+        if h["kind"] == "mmt":
+            spec = escape_html(rec.get("specialty", "")[:42])
+            short_u = escape_html(short_uni_label(rec.get("university", "")))
+            price = "Бюджет" if rec.get("tuition_type") == "budget" else f"{fmt_int(rec.get('price_tjs', 0))} сом."
+            lines.append(f"<b>{i}.</b> {spec} — {short_u} ({price})")
+        else:
+            name = escape_html(rec.get("name", "")[:42])
+            country = escape_html(rec.get("country", ""))
+            tier = escape_html(rec.get("ml_tier", ""))
+            lines.append(f"<b>{i}.</b> {name} — {country} ({tier})")
+        num_btns.append(InlineKeyboardButton(text=str(i), callback_data=f"pick_search:{i - 1}"))
+
+    lines.append("")
+    lines.append("<blockquote>Нажмите номер ниже, чтобы открыть карточку:</blockquote>")
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        num_btns,
+        [InlineKeyboardButton(text="← Главная", callback_data="go_start")],
+    ])
+    return "\n".join(lines), kb
+
+
+def build_search_card_view(telegram_id: int, item: dict, pos: int) -> tuple[str, InlineKeyboardMarkup]:
+    rec = item["rec"]
+    if item["kind"] == "mmt":
+        combo_id = int(rec["combo_id"])
+        text = render_mmt_card_text(rec)
+        saved = is_item_saved(telegram_id, "mmt", str(combo_id))
+        kb = InlineKeyboardMarkup(inline_keyboard=[
+            [
+                InlineKeyboardButton(text="Подробнее о вузе", callback_data=f"uni_detail:{combo_id}:q:{pos}"),
+                InlineKeyboardButton(text="Похожие (3)", callback_data=f"sim:{combo_id}:q:{pos}"),
+            ],
+            [
+                InlineKeyboardButton(
+                    text="Уже в шпаргалке" if saved else "+ В шпаргалку",
+                    callback_data=f"add_mmt:{combo_id}:q:{pos}",
+                ),
+                InlineKeyboardButton(text="← К результатам", callback_data="back_search"),
+            ],
+        ])
+        return text, kb
+
+    oid = str(rec["openalex_id"])
+    text = render_world_card_text(rec)
+    saved = is_item_saved(telegram_id, "abroad", oid)
+    rows: list[list[InlineKeyboardButton]] = []
+    act: list[InlineKeyboardButton] = []
+    if rec.get("official_url"):
+        act.append(InlineKeyboardButton(text="Официальный сайт ↗", url=rec["official_url"]))
+    act.append(
+        InlineKeyboardButton(
+            text="Уже в шпаргалке" if saved else "+ В шпаргалку",
+            callback_data=f"add_world:{oid}:q:{pos}",
+        )
+    )
+    rows.append(act)
+    rows.append([InlineKeyboardButton(text="← К результатам", callback_data="back_search")])
+    return text, InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+# ---------- Безопасное редактирование сообщений ----------
+
+async def safe_edit(callback: CallbackQuery, text: str, kb: InlineKeyboardMarkup) -> None:
+    if not callback.message:
+        return
+    try:
+        await callback.message.edit_text(text, reply_markup=kb, disable_web_page_preview=True)
+    except Exception:
+        await callback.message.answer(text, reply_markup=kb, disable_web_page_preview=True)
+
+
+# ---------- Обработчики команд и инлайн-кнопок ----------
 
 @dp.message(CommandStart())
 async def on_start(message: Message, command: CommandObject) -> None:
@@ -613,160 +834,210 @@ async def on_start(message: Message, command: CommandObject) -> None:
     if arg.startswith("s_") and user:
         status, _ = claim_draft(arg, user.id, user.username or "")
         if status == "not_found":
-            await message.answer(
-                "Ссылка на шпаргалку не найдена или устарела. Открой Studex и нажми «Сохранить в бот» ещё раз.",
-                reply_markup=build_start_keyboard(),
-            )
+            text, kb = build_start_view(user.id)
+            await message.answer("Ссылка на шпаргалку не найдена или устарела.\n\n" + text, reply_markup=kb)
             return
         if status == "already_other":
-            await message.answer(
-                "Эта ссылка уже была использована другим аккаунтом. Создай новую в Studex.",
-                reply_markup=build_start_keyboard(),
-            )
+            text, kb = build_start_view(user.id)
+            await message.answer("Эта ссылка уже использована другим аккаунтом.\n\n" + text, reply_markup=kb)
             return
-
-        intro = (
-            "✅ Твоя шпаргалка Studex успешно сохранена в боте!"
-            if status == "ok"
-            else "📋 Твоя сохранённая шпаргалка Studex:"
-        )
-        await send_saved_summary(message, user.id, intro=intro)
+        text, kb = build_saved_slider_view(user.id, 0)
+        await message.answer(text, reply_markup=kb, disable_web_page_preview=True)
         return
 
     if arg.lower() == "saved" and user:
-        await send_saved_summary(message, user.id)
+        text, kb = build_saved_slider_view(user.id, 0)
+        await message.answer(text, reply_markup=kb, disable_web_page_preview=True)
         return
 
-    text = START_TEXT
-    if user:
-        saved_count = len(fetch_saved_enriched(user.id))
-        if saved_count > 0:
-            text += f"\n\nУ тебя уже сохранено позиций: {saved_count}. Нажми «📋 Моя шпаргалка и вузы» или /saved."
-    if not WEBAPP_URL.startswith("https://"):
-        text += "\n\n(Для кнопки Web App администратору нужно указать публичный HTTPS-адрес в WEBAPP_URL.)"
-    await message.answer(text, reply_markup=build_start_keyboard())
+    text, kb = build_start_view(user.id if user else None)
+    await message.answer(text, reply_markup=kb, disable_web_page_preview=True)
 
 
 @dp.message(Command("saved"))
 async def on_saved_cmd(message: Message) -> None:
     if not message.from_user:
         return
-    await send_saved_summary(message, message.from_user.id)
+    text, kb = build_saved_slider_view(message.from_user.id, 0)
+    await message.answer(text, reply_markup=kb, disable_web_page_preview=True)
+
+
+@dp.callback_query(F.data == "go_start")
+async def on_go_start(callback: CallbackQuery) -> None:
+    text, kb = build_start_view(callback.from_user.id)
+    await safe_edit(callback, text, kb)
+    await callback.answer()
+
+
+@dp.callback_query(F.data == "noop")
+async def on_noop(callback: CallbackQuery) -> None:
+    await callback.answer()
 
 
 @dp.callback_query(F.data == "open_saved")
-async def on_open_saved(callback: CallbackQuery) -> None:
-    if callback.message:
-        await send_saved_summary(callback.message, callback.from_user.id)
+async def on_open_saved_legacy(callback: CallbackQuery) -> None:
+    text, kb = build_saved_slider_view(callback.from_user.id, 0)
+    await safe_edit(callback, text, kb)
     await callback.answer()
 
 
-@dp.callback_query(F.data == "back_to_saved")
-async def on_back_to_saved(callback: CallbackQuery) -> None:
-    chunks, kb = build_saved_summary_chunks(callback.from_user.id)
-    if callback.message:
-        if len(chunks) == 1:
-            try:
-                await callback.message.edit_text(chunks[0], reply_markup=kb)
-            except Exception:
-                await callback.message.answer(chunks[0], reply_markup=kb)
-        else:
-            try:
-                await callback.message.delete()
-            except Exception:
-                pass
-            for i, ch in enumerate(chunks):
-                await callback.message.answer(ch, reply_markup=kb if i == len(chunks) - 1 else None)
+@dp.callback_query(F.data.startswith("shpar:"))
+async def on_shpar_slide(callback: CallbackQuery) -> None:
+    try:
+        idx = int(callback.data.split(":", 1)[1])
+    except ValueError:
+        idx = 0
+    text, kb = build_saved_slider_view(callback.from_user.id, idx)
+    await safe_edit(callback, text, kb)
     await callback.answer()
 
 
-@dp.callback_query(F.data.startswith("info_saved:"))
-async def on_info_saved(callback: CallbackQuery) -> None:
+@dp.callback_query(F.data == "shpar_table")
+async def on_shpar_table(callback: CallbackQuery) -> None:
+    text, kb = build_table_summary_view(callback.from_user.id)
+    await safe_edit(callback, text, kb)
+    await callback.answer()
+
+
+@dp.callback_query(F.data.startswith("uni_detail:"))
+async def on_uni_detail(callback: CallbackQuery) -> None:
+    parts = callback.data.split(":")
+    try:
+        combo_id = int(parts[1])
+        mode = parts[2] if len(parts) > 2 else "s"
+        idx = int(parts[3]) if len(parts) > 3 else 0
+    except ValueError:
+        await callback.answer("Не удалось открыть сведения о вузе.", show_alert=True)
+        return
+    back_cb = f"shpar:{idx}" if mode == "s" else f"pick_search:{idx}"
+    text, kb = build_uni_detail_view(combo_id, back_cb)
+    await safe_edit(callback, text, kb)
+    await callback.answer()
+
+
+@dp.callback_query(F.data.startswith("sim:"))
+async def on_similar(callback: CallbackQuery) -> None:
+    parts = callback.data.split(":")
+    try:
+        combo_id = int(parts[1])
+        mode = parts[2] if len(parts) > 2 else "s"
+        idx = int(parts[3]) if len(parts) > 3 else 0
+    except ValueError:
+        await callback.answer("Не удалось загрузить похожие программы.", show_alert=True)
+        return
+    back_cb = f"shpar:{idx}" if mode == "s" else f"pick_search:{idx}"
+    text, kb = build_similar_view(combo_id, back_cb, mode, idx)
+    await safe_edit(callback, text, kb)
+    await callback.answer()
+
+
+@dp.callback_query(F.data.startswith("del_idx:"))
+async def on_del_idx(callback: CallbackQuery) -> None:
     parts = callback.data.split(":")
     try:
         row_id = int(parts[1])
-        prio = int(parts[2]) if len(parts) > 2 else 1
-    except (ValueError, IndexError):
-        await callback.answer("Не удалось открыть карточку.", show_alert=True)
-        return
-
-    card = build_program_detail_card(callback.from_user.id, row_id, prio)
-    if not card:
-        await callback.answer("Эта позиция была удалена из шпаргалки.", show_alert=True)
-        return
-
-    text, kb = card
-    if callback.message:
-        try:
-            await callback.message.edit_text(text, reply_markup=kb)
-        except Exception:
-            await callback.message.answer(text, reply_markup=kb)
-    await callback.answer()
-
-
-@dp.callback_query(F.data == "manage_saved")
-async def on_manage_saved(callback: CallbackQuery) -> None:
-    text, kb = render_manage_delete_view(callback.from_user.id)
-    if callback.message:
-        try:
-            await callback.message.edit_text(text, reply_markup=kb)
-        except Exception:
-            await callback.message.answer(text, reply_markup=kb)
-    await callback.answer()
-
-
-@dp.callback_query(F.data.startswith("del_from_card:"))
-async def on_delete_from_card(callback: CallbackQuery) -> None:
-    try:
-        row_id = int(callback.data.split(":", 1)[1])
+        idx = int(parts[2]) if len(parts) > 2 else 0
     except ValueError:
         await callback.answer("Неверный ID.", show_alert=True)
         return
-
-    with db_connect() as con:
-        con.execute(
-            "DELETE FROM user_saved_programs WHERE id = ? AND telegram_id = ?",
-            (row_id, callback.from_user.id),
-        )
-
-    chunks, kb = build_saved_summary_chunks(callback.from_user.id)
-    if callback.message:
-        try:
-            await callback.message.edit_text(chunks[-1], reply_markup=kb)
-        except Exception:
-            await callback.message.answer(chunks[-1], reply_markup=kb)
-    await callback.answer("Позиция удалена из шпаргалки.")
+    delete_saved_row(callback.from_user.id, row_id)
+    text, kb = build_saved_slider_view(callback.from_user.id, max(0, idx - 1))
+    await safe_edit(callback, text, kb)
+    await callback.answer("Удалено из шпаргалки.")
 
 
-@dp.callback_query(F.data.startswith("del_saved:"))
-async def on_delete_saved(callback: CallbackQuery) -> None:
+@dp.callback_query(F.data.startswith("add_mmt:"))
+async def on_add_mmt(callback: CallbackQuery) -> None:
+    parts = callback.data.split(":")
     try:
-        row_id = int(callback.data.split(":", 1)[1])
+        combo_id = int(parts[1])
+        mode = parts[2] if len(parts) > 2 else "s"
+        idx = int(parts[3]) if len(parts) > 3 else 0
     except ValueError:
-        await callback.answer("Неверный ID.", show_alert=True)
+        await callback.answer("Ошибка добавления.", show_alert=True)
         return
-
-    with db_connect() as con:
-        con.execute(
-            "DELETE FROM user_saved_programs WHERE id = ? AND telegram_id = ?",
-            (row_id, callback.from_user.id),
-        )
-
-    text, kb = render_manage_delete_view(callback.from_user.id)
-    if callback.message:
-        try:
-            await callback.message.edit_text(text, reply_markup=kb)
-        except Exception:
-            await callback.message.answer(text, reply_markup=kb)
-    await callback.answer("Удалено из списка.")
+    ok, msg = save_mmt_program(callback.from_user.id, callback.from_user.username or "", combo_id)
+    await callback.answer(msg, show_alert=not ok)
+    if mode == "q":
+        hits = LAST_SEARCH_CACHE.get(callback.from_user.id, [])
+        if 0 <= idx < len(hits):
+            text, kb = build_search_card_view(callback.from_user.id, hits[idx], idx)
+            await safe_edit(callback, text, kb)
 
 
-@dp.callback_query(F.data == "export_mmt")
-async def on_export_mmt(callback: CallbackQuery) -> None:
-    text = build_mmt_export_text(callback.from_user.id)
-    if callback.message:
-        await callback.message.answer(text)
-    await callback.answer("Бланк ММТ готов!")
+@dp.callback_query(F.data.startswith("add_world:"))
+async def on_add_world(callback: CallbackQuery) -> None:
+    parts = callback.data.split(":")
+    if len(parts) < 2:
+        await callback.answer("Ошибка добавления.", show_alert=True)
+        return
+    oid = parts[1]
+    mode = parts[2] if len(parts) > 2 else "w"
+    idx = int(parts[3]) if len(parts) > 3 and parts[3].isdigit() else 0
+    ok, msg = save_world_uni(callback.from_user.id, callback.from_user.username or "", oid)
+    await callback.answer(msg, show_alert=not ok)
+    if mode == "w":
+        text, kb = build_world_browse_view(callback.from_user.id, idx)
+        await safe_edit(callback, text, kb)
+    elif mode == "q":
+        hits = LAST_SEARCH_CACHE.get(callback.from_user.id, [])
+        if 0 <= idx < len(hits):
+            text, kb = build_search_card_view(callback.from_user.id, hits[idx], idx)
+            await safe_edit(callback, text, kb)
+
+
+@dp.callback_query(F.data.startswith("world_top:"))
+async def on_world_top(callback: CallbackQuery) -> None:
+    try:
+        idx = int(callback.data.split(":", 1)[1])
+    except ValueError:
+        idx = 0
+    text, kb = build_world_browse_view(callback.from_user.id, idx)
+    await safe_edit(callback, text, kb)
+    await callback.answer()
+
+
+@dp.callback_query(F.data.startswith("prompt_search:"))
+async def on_prompt_search(callback: CallbackQuery) -> None:
+    text = (
+        "<b>Поиск по базе Studex</b>\n\n"
+        "Отправьте в чат название специальности, вуза или города — например:\n"
+        "▪ <code>программирование</code>\n"
+        "▪ <code>ТНУ</code> или <code>ТГМУ</code>\n"
+        "▪ <code>Harvard</code> или <code>Oxford</code>"
+    )
+    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="← Главная", callback_data="go_start")]])
+    await safe_edit(callback, text, kb)
+    await callback.answer()
+
+
+@dp.callback_query(F.data.startswith("pick_search:"))
+async def on_pick_search(callback: CallbackQuery) -> None:
+    try:
+        pos = int(callback.data.split(":", 1)[1])
+    except ValueError:
+        await callback.answer("Повторите поиск.", show_alert=True)
+        return
+    hits = LAST_SEARCH_CACHE.get(callback.from_user.id, [])
+    if not (0 <= pos < len(hits)):
+        await callback.answer("Результаты устарели — отправьте запрос ещё раз.", show_alert=True)
+        return
+    text, kb = build_search_card_view(callback.from_user.id, hits[pos], pos)
+    await safe_edit(callback, text, kb)
+    await callback.answer()
+
+
+@dp.callback_query(F.data == "back_search")
+async def on_back_search(callback: CallbackQuery) -> None:
+    hits = LAST_SEARCH_CACHE.get(callback.from_user.id, [])
+    if not hits:
+        text, kb = build_start_view(callback.from_user.id)
+        await safe_edit(callback, text, kb)
+        await callback.answer()
+        return
+    text, kb = build_search_results_view("последний запрос", hits)
+    await safe_edit(callback, text, kb)
+    await callback.answer()
 
 
 # ---------- Партнёрский канал: «Забрать лид в работу» ----------
@@ -800,7 +1071,7 @@ async def on_claim_lead(callback: CallbackQuery) -> None:
             (lead_id,),
         ).fetchone()
 
-    owner = (row["claimed_by_username"] if row and row["claimed_by_username"] else agency_label)
+    owner = row["claimed_by_username"] if row and row["claimed_by_username"] else agency_label
     claimed_kb = InlineKeyboardMarkup(inline_keyboard=[[
         InlineKeyboardButton(text=f"В работе у {owner}", callback_data="claimed_noop")
     ]])
@@ -812,7 +1083,7 @@ async def on_claim_lead(callback: CallbackQuery) -> None:
             logging.warning("Не удалось обновить кнопку лида #%s: %s", lead_id, e)
 
     if won:
-        await callback.answer(f"Лид #{lead_id} закреплён за {owner}!", show_alert=False)
+        await callback.answer(f"Лид #{lead_id} закреплён за {owner}.", show_alert=False)
     else:
         await callback.answer(f"Заявку уже забрал партнёр {owner}.", show_alert=True)
 
@@ -822,33 +1093,43 @@ async def on_claimed_noop(callback: CallbackQuery) -> None:
     await callback.answer("Эта заявка уже в работе.", show_alert=False)
 
 
+# ---------- Свободный текстовый поиск в чате ----------
+
+@dp.message(F.text & ~F.text.startswith("/"))
+async def on_text_search(message: Message) -> None:
+    if not message.from_user or not message.text:
+        return
+    query = message.text.strip()
+    if len(query) < 2:
+        return
+    hits = search_catalog(query)
+    LAST_SEARCH_CACHE[message.from_user.id] = hits
+    text, kb = build_search_results_view(query, hits)
+    await message.answer(text, reply_markup=kb, disable_web_page_preview=True)
+
+
 # ---------- Запуск ----------
 
 async def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     if not BOT_TOKEN:
-        sys.exit("Ошибка: не задан BOT_TOKEN в .env")
-    if not WEBAPP_URL.startswith("https://"):
-        logging.warning(
-            "WEBAPP_URL не задан или не начинается с https:// (%r). "
-            "Кнопка Web App появится после указания HTTPS-ссылки в .env.",
-            WEBAPP_URL,
-        )
+        logging.warning("BOT_TOKEN не задан — запуск Telegram-бота пропущен.")
+        return
 
-    bot = Bot(token=BOT_TOKEN)
+    bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
     try:
         try:
             await bot.set_my_commands([
-                BotCommand(command="start", description="Открыть Studex"),
-                BotCommand(command="saved", description="Моя шпаргалка и вузы"),
+                BotCommand(command="start", description="Главная и поиск Studex"),
+                BotCommand(command="saved", description="Моя шпаргалка (слайдер)"),
             ])
             me = await bot.get_me()
             logging.info(
-                "Бот запущен: @%s (id=%s), DB=%s, PARTNER_CHANNEL_ID=%s",
-                me.username, me.id, DB_PATH, PARTNER_CHANNEL_ID or f"fallback ADMIN ({ADMIN_CHAT_ID})",
+                "Бот запущен: @%s (MMT=%d, World=%d, Contacts=%d)",
+                me.username, len(MMT_LIST), len(WORLD_LIST), len(CONTACTS_LIST),
             )
         except Exception as e:
-            logging.warning("Временная ошибка Telegram при старте (%s) — продолжаю запуск polling…", e)
+            logging.warning("Временная ошибка Telegram при старте (%s) — продолжаю polling…", e)
         await dp.start_polling(bot)
     finally:
         await bot.session.close()

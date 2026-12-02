@@ -192,6 +192,37 @@ def run_world_module() -> list[dict]:
     return records
 
 
+def run_contacts_module() -> list[dict]:
+    mmt_path = resolve_dataset("dataset_mmt_2026.xlsx")
+    df = pd.read_excel(mmt_path, sheet_name="Контакты_вузов")
+    records = []
+    for _, row in df.iterrows():
+        name = clean_str(row.get("Название учреждения", ""))
+        address = clean_str(row.get("Адрес", ""))
+        phone = clean_str(row.get("Телефон", ""))
+        region = clean_str(row.get("Регион", ""))
+        inst_type = clean_str(row.get("Тип", ""))
+
+        # Исправляем артефакт переноса «ш | аҳри ...» из PDF/Excel
+        if name.endswith(" ш") and address.startswith("аҳри "):
+            name = name[:-2].strip()
+            address = "ш" + address
+        elif name.endswith(" ш Вил") and address.startswith("аҳри "):
+            name = name[:-6].strip()
+            address = "ш" + address.split(" ояти ")[0].strip()
+
+        if not name:
+            continue
+        records.append({
+            "type": inst_type,
+            "region": region,
+            "name": name,
+            "address": address,
+            "phone": phone,
+        })
+    return records
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -206,6 +237,13 @@ def main() -> None:
     world_out = OUT_DIR / "world_ml.json"
     with world_out.open("w", encoding="utf-8") as f:
         json.dump(world_records, f, ensure_ascii=False, separators=(",", ":"))
+
+    print("Exporting University Contacts (Контакты_вузов)...")
+    contacts_records = run_contacts_module()
+    contacts_out = OUT_DIR / "uni_contacts.json"
+    with contacts_out.open("w", encoding="utf-8") as f:
+        json.dump(contacts_records, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"Exported {len(contacts_records)} university contacts to {contacts_out}")
 
     # Статистика в консоль
     print("\n=== MMT ML Distribution (808 programs) ===")
