@@ -1592,14 +1592,36 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
 
   const abSummary = $('#abroad-profile-summary');
   if (abSummary) {
-    let realisticN = 0;
+    let highCount = 0;
+    let midCount = 0;
+    let lowCount = 0;
     const fc = state.worldFitCache || new Map();
     for (const u of state.worldMlFiltered) {
-      if ((fc.get(u.openalex_id) || 0) >= 25) realisticN++;
+      const chance = fc.get(u.openalex_id) ?? evaluateAbroadFit(u).fit;
+      if (chance >= 55) highCount++;
+      else if (chance >= 25) midCount++;
+      else lowCount++;
     }
-    const noun = pluralizeRu(realisticN, 'вуз', 'вуза', 'вузов');
-    const grantTxt = state.abroadBudget === 0 ? 'конкурс на 100% грант' : 'доступны';
-    abSummary.textContent = `Подходит под твой профиль: ${fmt.format(realisticN)} ${noun} · Гранты: ${grantTxt}`;
+
+    const ieltsNum = state.abroadIelts === 'NONE' ? 0 : parseFloat(state.abroadIelts);
+    let grantVerdict = 'Полные гранты маловероятны — лучше ориентироваться на доступные программы.';
+    if (state.abroadGpa >= 3.8 && ieltsNum >= 7.0) {
+      grantVerdict = 'Есть реальные шансы на полный или крупный грант.';
+    } else if (state.abroadGpa >= 3.3 && ieltsNum >= 6.0) {
+      grantVerdict = 'Полный грант при таком профиле маловероятен, частичный возможен.';
+    }
+
+    const row1 = el('span');
+    row1.append(
+      document.createTextNode('Высокие шансы: '),
+      el('b', {}, fmt.format(highCount)),
+      document.createTextNode(' · Средние: '),
+      el('b', {}, fmt.format(midCount)),
+      document.createTextNode(' · Низкие: '),
+      el('b', {}, fmt.format(lowCount)),
+    );
+    const row2 = el('span', {}, grantVerdict);
+    abSummary.replaceChildren(row1, row2);
   }
 
   if (!total) {

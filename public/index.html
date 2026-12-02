@@ -6,12 +6,12 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#FFFFFF">
   <title>Studex — Навигатор поступления (ММТ 2026 и мировые вузы)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=45">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=46">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=45">
+  <link rel="stylesheet" href="/style.css?v=46">
 </head>
 <body>
 
@@ -266,10 +266,10 @@
                 <button type="button" class="stepper-btn stepper-inc" aria-label="Увеличить бюджет в сомони">+</button>
               </div>
               <div class="preset-row" id="pick-budget-presets" role="group" aria-label="Быстрый выбор бюджета в сомони">
-                <button type="button" class="preset-chip" data-preset="0" aria-pressed="false">Только бюджет</button>
-                <button type="button" class="preset-chip" data-preset="3000" aria-pressed="false">3 000</button>
-                <button type="button" class="preset-chip" data-preset="5000" aria-pressed="true">5 000</button>
-                <button type="button" class="preset-chip" data-preset="8000" aria-pressed="false">8 000</button>
+                <button type="button" class="preset-chip" data-preset="0" aria-pressed="false">0 · Только бюджет</button>
+                <button type="button" class="preset-chip" data-preset="3000" aria-pressed="false">3 000 · Базовый</button>
+                <button type="button" class="preset-chip" data-preset="5000" aria-pressed="true">5 000 · Средний</button>
+                <button type="button" class="preset-chip" data-preset="8000" aria-pressed="false">8 000 · Свободный</button>
               </div>
             </div>
           </div>
@@ -342,21 +342,18 @@
       <section class="screen" id="screen-abroad" aria-labelledby="abroad-title" hidden>
         <div class="first-screen-intro first-screen-intro-wide">
           <p class="screen-eyebrow">МЕЖДУНАРОДНАЯ БАЗА · УНИВЕРСИТЕТЫ МИРА</p>
-          <h1 class="hero-display-title" id="abroad-title">Зарубежные вузы под твой профиль</h1>
-          <p class="hero-display-lead">Укажи свой GPA, уровень английского и бюджет — покажем вузы, куда реально пройти с твоими баллами и шансами на грант.</p>
+          <h1 class="hero-display-title" id="abroad-title">Шансы поступления за рубеж</h1>
+          <p class="hero-display-lead">Например, абитуриент из Душанбе с GPA 3,2 и IELTS 6,5 может рассчитывать на десятки вузов в Европе и Азии. Введи свои данные — покажем честную картину без завышенных обещаний.</p>
         </div>
 
         <!-- ПАНЕЛЬ АКАДЕМИЧЕСКОГО ПРОФИЛЯ (ЗА РУБЕЖОМ) -->
         <section class="profile-panel" aria-labelledby="abroad-profile-heading">
           <div class="profile-panel-head">
-            <div>
-              <h2 class="profile-panel-title" id="abroad-profile-heading">Твой профиль для зарубежных вузов</h2>
-              <p class="profile-panel-sub">Оценим реальные шансы по твоему GPA и английскому — от университетов с полными грантами до вузов с мягким порогом входа.</p>
+            <div class="profile-head-main">
+              <h2 class="profile-panel-title" id="abroad-profile-heading">Твои данные</h2>
+              <div class="profile-honest-summary" id="abroad-profile-summary"></div>
             </div>
-            <div class="profile-head-right">
-              <span class="profile-live-summary" id="abroad-profile-summary"></span>
-              <button type="button" class="btn-reset-profile" id="abroad-reset-profile">Сбросить</button>
-            </div>
+            <button type="button" class="btn-reset-profile" id="abroad-reset-profile">Сбросить</button>
           </div>
 
           <div class="profile-sliders-grid">
@@ -383,10 +380,10 @@
                 <button type="button" class="stepper-btn stepper-inc" aria-label="Увеличить бюджет в долларах">+</button>
               </div>
               <div class="preset-row" id="ab-budget-presets" role="group" aria-label="Быстрый выбор бюджета в USD">
-                <button type="button" class="preset-chip" data-preset="0" aria-pressed="false">$0 (Грант)</button>
-                <button type="button" class="preset-chip" data-preset="5000" aria-pressed="false">$5 000</button>
-                <button type="button" class="preset-chip" data-preset="15000" aria-pressed="false">$15 000</button>
-                <button type="button" class="preset-chip" data-preset="35000" aria-pressed="false">$35 000</button>
+                <button type="button" class="preset-chip" data-preset="0" aria-pressed="false">$0 · Полный грант</button>
+                <button type="button" class="preset-chip" data-preset="5000" aria-pressed="false">$5 000 · Скромный</button>
+                <button type="button" class="preset-chip" data-preset="15000" aria-pressed="false">$15 000 · Комфортный</button>
+                <button type="button" class="preset-chip" data-preset="35000" aria-pressed="false">$35 000 · Свободный</button>
               </div>
             </div>
           </div>
@@ -587,6 +584,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=45" defer></script>
+<script src="/app.js?v=46" defer></script>
 </body>
 </html>
