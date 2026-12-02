@@ -48,6 +48,14 @@ body {
 }
 
 @media (prefers-color-scheme: dark) {
+  :root,
+  html,
+  body {
+    color-scheme: dark;
+    background-color: #0A0A0B !important;
+    color: #FAFAFA !important;
+  }
+
   :root {
     --bg: #0A0A0B;
     --bg-card: #141417;
