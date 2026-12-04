@@ -295,9 +295,9 @@ setupDialog(agencyDialog);
 // ---------- Статусы (Apple × Harvard) ----------
 function chanceInfo(chance) {
   if (chance === 'high')    return { text: 'Проходишь по баллам', seg: 'is-pass', color: '#166534' };
-  if (chance === 'working') return { text: 'Шанс на грани',       seg: 'is-risk', color: '#A51C30' };
+  if (chance === 'working') return { text: 'Шанс на грани',       seg: 'is-risk', color: '#C2273E' };
   if (chance === 'risk')    return { text: 'Нужно больше баллов', seg: 'is-low',  color: '#991B1B' };
-  return { text: 'Проходной уточняется', seg: 'is-pending', color: '#52525B' };
+  return { text: 'Проходной уточняется', seg: 'is-pending', color: '#575A63' };
 }
 
 function pluralizeRu(n, one, few, many) {
@@ -414,7 +414,10 @@ function runAnimatedCounters(root = document) {
   const nodes = Array.from(root.querySelectorAll('[data-count-to]'));
   if (!nodes.length) return;
   if (prefersReducedMotion()) {
-    for (const n of nodes) n.textContent = fmt.format(Number(n.dataset.countTo) || 0);
+    for (const n of nodes) {
+      const suffix = n.dataset.countSuffix || '';
+      n.textContent = fmt.format(Number(n.dataset.countTo) || 0) + suffix;
+    }
     return;
   }
   const duration = 600;
@@ -424,7 +427,8 @@ function runAnimatedCounters(root = document) {
     const eased = 1 - Math.pow(1 - progress, 3);
     for (const n of nodes) {
       const target = Number(n.dataset.countTo) || 0;
-      n.textContent = fmt.format(Math.round(target * eased));
+      const suffix = n.dataset.countSuffix || '';
+      n.textContent = fmt.format(Math.round(target * eased)) + suffix;
     }
     if (progress < 1) requestAnimationFrame(tick);
   }
@@ -567,60 +571,6 @@ function updateMobileSummaries() {
     const bTxt = state.abroadBudget === 0 ? '$0 (грант)' : `$${usd.format(state.abroadBudget)}`;
     abSum.textContent = `${gpaTxt} · ${ieltsTxt} · ${bTxt}`;
   }
-}
-
-// Интерактивные сценарии абитуриентов на стартовом экране (вход в 1 клик)
-function setCitySelectValue(val, label) {
-  const cityHidden = $('#pick-city');
-  if (cityHidden) cityHidden.value = val;
-  const cityVal = $('#cselect-city .cselect-val');
-  if (cityVal) cityVal.textContent = label;
-  for (const li of document.querySelectorAll('#cselect-city .cselect-opt')) {
-    const sel = (li.dataset.value || '') === val;
-    li.classList.toggle('is-selected', sel);
-    li.setAttribute('aria-selected', String(sel));
-  }
-}
-
-for (const card of document.querySelectorAll('[data-scenario]')) {
-  card.addEventListener('click', () => {
-    const id = card.dataset.scenario;
-    if (id === 'dushanbe_it') {
-      state.cluster = 1;
-      state.score = 195;
-      state.mmtBudget = 4000;
-      state.mmtShowOverBudget = false;
-      state.level = '';
-      state.tuitionFilter = '';
-      mmtScoreStepper.sync(state.score, true);
-      mmtBudgetStepper.sync(state.mmtBudget, true);
-      setCitySelectValue('Душанбе', 'Душанбе');
-      for (const x of document.querySelectorAll('#pick-tuition-switch .seg-opt')) x.setAttribute('aria-checked', String((x.dataset.tuition || '') === ''));
-      enterWorkspace({ cluster: 1, screen: 'pick' });
-    } else if (id === 'med_budget') {
-      state.cluster = 5;
-      state.score = 230;
-      state.mmtBudget = 0;
-      state.mmtShowOverBudget = false;
-      state.level = '';
-      state.tuitionFilter = 'budget';
-      mmtScoreStepper.sync(state.score, true);
-      mmtBudgetStepper.sync(state.mmtBudget, true);
-      setCitySelectValue('', 'Все города');
-      for (const x of document.querySelectorAll('#pick-tuition-switch .seg-opt')) x.setAttribute('aria-checked', String((x.dataset.tuition || '') === 'budget'));
-      enterWorkspace({ cluster: 5, screen: 'pick' });
-    } else if (id === 'abroad_grant') {
-      state.abroadGpa = 3.8;
-      state.abroadIelts = '7.0';
-      state.abroadCertType = 'IELTS';
-      state.abroadBudget = 0;
-      state.abroadTier = 'Tier 1';
-      state.abroadRegion = '';
-      updateAbroadProfileUI();
-      enterWorkspace({ screen: 'abroad' });
-      if (state.abroadLoaded) fetchWorld(1);
-    }
-  });
 }
 
 // ---------- Поиск в шапке (опционально) ----------
@@ -2295,8 +2245,8 @@ function initTelegramWebApp() {
   try {
     tg.ready();
     tg.expand();
-    tg.setHeaderColor?.('#FFFFFF');
-    tg.setBackgroundColor?.('#FFFFFF');
+    tg.setHeaderColor?.('#141517');
+    tg.setBackgroundColor?.('#F3F2EE');
     const user = tg.initDataUnsafe?.user;
     if (user?.id) state.tgUser = { id: user.id, username: user.username || '' };
   } catch { /* вне Telegram */ }
