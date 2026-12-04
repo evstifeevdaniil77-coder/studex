@@ -14,6 +14,8 @@ body {
   --bg-card: #FFFFFF;
   --surface: #F5F5F7;
   --surface-alt: #F8FAFC;
+  --warm-band: #F7F5F0;
+  --warm-card: #F7F5F0;
   --text: #111111;
   --muted: #52525B;
   --border: #E4E4E7;
@@ -61,6 +63,8 @@ body {
     --bg-card: #141417;
     --surface: #141417;
     --surface-alt: #1C1C21;
+    --warm-band: #121215;
+    --warm-card: #16161A;
     --text: #FAFAFA;
     --muted: #A1A1AA;
     --border: #27272A;
@@ -345,42 +349,44 @@ a {
   font-weight: 600;
 }
 
-.landing-body {
-  flex: 1;
-  padding-top: 56px;
-  padding-bottom: 72px;
-  display: flex;
-  flex-direction: column;
-  gap: 52px;
+/* Блок 1: Асимметричный Hero-экран (Khan Academy / Coursera) */
+.landing-hero-band {
+  width: 100%;
+  background: var(--bg);
+  padding: 64px 0;
 }
 
-/* Hero Section */
-.landing-hero {
-  max-width: 780px;
+.landing-hero-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 48px;
+  align-items: center;
 }
 
-.landing-eyebrow {
-  margin: 0 0 18px;
-  font-size: 11px;
+.landing-hero-copy {
+  min-width: 0;
+}
+
+.landing-friendly-eyebrow {
+  margin: 0 0 14px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--crimson);
 }
 
 .landing-title {
-  margin: 0 0 20px;
+  margin: 0 0 18px;
   font-family: var(--font-serif);
-  font-size: clamp(34px, 5vw, 52px);
+  font-size: clamp(36px, 4.2vw, 48px);
   font-weight: 500;
-  line-height: 1.08;
+  line-height: 1.1;
   letter-spacing: -0.02em;
   color: var(--text);
 }
 
 .landing-lead {
   margin: 0;
-  max-width: 620px;
+  max-width: 520px;
   font-size: 17px;
   line-height: 1.55;
   color: var(--muted);
@@ -391,240 +397,234 @@ a {
   font-weight: 600;
 }
 
-/* Cluster Entry Grid (5 cells in 1 row on desktop) */
-.landing-clusters-block {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.landing-section-label {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.landing-cluster-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  border-top: 1px solid var(--border);
-  border-left: 1px solid var(--border);
-}
-
-.cluster-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 10px;
-  padding: 20px 18px 22px;
-  background: var(--bg);
-  border: 0;
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  position: relative;
-  transition: background-color 180ms var(--ease), border-color 180ms var(--ease);
-}
-
-.cluster-cell::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border: 1px solid transparent;
-  pointer-events: none;
-  transition: border-color 180ms var(--ease);
-}
-
-.cluster-cell:hover,
-.cluster-cell:focus-visible {
-  background: var(--surface);
-  z-index: 2;
-}
-
-.cluster-cell:hover::after,
-.cluster-cell:focus-visible::after {
-  border-color: var(--border-strong);
-}
-
-.cluster-cell-top {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
-}
-
-.cluster-cell-num {
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--crimson);
-  letter-spacing: 0.04em;
-}
-
-.cluster-cell-arrow {
-  font-size: 15px;
-  color: var(--muted);
-  transition: transform 180ms var(--ease), color 180ms var(--ease);
-}
-
-.cluster-cell:hover .cluster-cell-arrow,
-.cluster-cell:focus-visible .cluster-cell-arrow {
-  transform: translateX(4px);
-  color: var(--text);
-}
-
-.cluster-cell-title {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--text);
-}
-
-.cluster-cell-sub {
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-
-.landing-direct-links {
+.landing-hero-ctas {
+  margin-top: 28px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
-  padding-top: 6px;
+  gap: 12px;
 }
 
-.text-action-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 0;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  background: transparent;
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 500;
-  transition: border-color 160ms var(--ease), color 160ms var(--ease);
-}
-
-.text-action-link:hover {
-  border-bottom-color: var(--crimson);
-  color: var(--crimson);
-}
-
-.text-action-link .arrow-glyph {
-  display: inline-block;
-  transition: transform 180ms var(--ease);
-}
-
-.text-action-link:hover .arrow-glyph {
-  transform: translateX(4px);
-}
-
-/* Real Student Scenarios (Asymmetric Editorial Cards) */
-.landing-scenarios-section {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.scenarios-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.scenario-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 10px;
-  padding: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--crimson);
-  border-radius: var(--r-sm);
-  transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
-}
-
-.scenario-card:hover,
-.scenario-card:focus-visible {
-  border-color: var(--border-strong);
-  border-left-color: var(--crimson);
-  background: var(--bg);
-}
-
-.scenario-kicker {
-  font-size: 11px;
+.landing-cta-primary {
+  padding: 12px 22px;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--crimson);
 }
 
-.scenario-text {
-  font-size: 13.5px;
+.landing-cta-secondary {
+  padding: 12px 22px;
+  font-size: 15px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  background: transparent;
+}
+
+/* Правая колонка: тёплая редакторская карточка-пример без рамки */
+.landing-story-card {
+  background: var(--warm-card);
+  border: none;
+  border-radius: 16px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.story-card-kicker {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.story-card-quote {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
   line-height: 1.5;
   color: var(--text);
 }
 
-.scenario-cta {
-  margin-top: auto;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  transition: color 150ms var(--ease);
-}
-
-.scenario-card:hover .scenario-cta {
+.story-card-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  border: none;
+  background: transparent;
   color: var(--crimson);
+  font-size: 14px;
+  font-weight: 600;
 }
 
-/* How It Works (3 equal columns) */
-.landing-how-section {
-  padding-top: 32px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.story-card-link .arrow-glyph {
+  display: inline-block;
+  transition: transform 180ms var(--ease);
 }
 
-.landing-how-grid {
+.story-card-link:hover .arrow-glyph {
+  transform: translateX(4px);
+}
+
+/* Блок 2: Тёплая полоса «Что ты получишь за 2 минуты» */
+.landing-warm-band {
+  width: 100%;
+  background: var(--warm-band);
+  padding: 56px 0;
+}
+
+.landing-band-heading {
+  margin: 0 0 32px;
+  font-size: clamp(22px, 2.5vw, 28px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.landing-benefits-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
+  gap: 36px;
 }
 
-.how-col {
+.benefit-item {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.how-title {
+.benefit-num {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--crimson);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+}
+
+.benefit-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.benefit-text {
   margin: 0;
   font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Блок 3: Чистый список-меню кластеров ММТ */
+.landing-clusters-band {
+  width: 100%;
+  background: var(--bg);
+  padding: 56px 0;
+}
+
+.cluster-menu-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
+.cluster-menu-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  text-align: left;
+  transition: background-color 160ms var(--ease), padding-left 160ms var(--ease);
+}
+
+.cluster-menu-row:hover,
+.cluster-menu-row:focus-visible {
+  background: var(--surface);
+  padding-left: 14px;
+}
+
+.cluster-row-main {
+  font-size: 17px;
   font-weight: 600;
   color: var(--text);
 }
 
-.how-num {
+.cluster-row-num {
   color: var(--crimson);
   font-variant-numeric: tabular-nums;
-  margin-right: 4px;
 }
 
-.how-text {
-  margin: 0;
+.cluster-row-sub {
   font-size: 14px;
-  line-height: 1.55;
   color: var(--muted);
+  white-space: nowrap;
+}
+
+.cluster-menu-row .arrow-glyph {
+  display: inline-block;
+  margin-left: 4px;
+  transition: transform 180ms var(--ease);
+}
+
+.cluster-menu-row:hover .arrow-glyph,
+.cluster-menu-row:focus-visible .arrow-glyph {
+  transform: translateX(4px);
+}
+
+/* Блок 4: Тёплая полоса про Telegram-бота */
+.landing-tg-band {
+  width: 100%;
+  background: var(--bg);
+  padding: 0 0 64px;
+}
+
+.landing-tg-strip {
+  background: var(--warm-card);
+  border: none;
+  border-radius: 16px;
+  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.landing-tg-copy {
+  min-width: 0;
+}
+
+.landing-tg-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.landing-tg-sub {
+  margin: 0;
+  max-width: 580px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.landing-tg-cta {
+  flex-shrink: 0;
+  padding: 12px 20px;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -2312,13 +2312,13 @@ a {
   .brand-subtitle {
     display: none;
   }
-  .landing-cluster-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .scenarios-grid,
-  .landing-how-grid {
+  .landing-hero-grid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 32px;
+  }
+  .landing-benefits-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
   .profile-sliders-grid,
   .profile-filters-grid,
@@ -2688,14 +2688,88 @@ a {
   }
 
   /* Landing View mobile */
-  .landing-body {
-    padding-top: 24px;
-    padding-bottom: 48px;
-    gap: 28px;
+  .landing-hero-band {
+    padding: 36px 0 40px;
   }
 
-  .landing-cluster-grid {
-    grid-template-columns: 1fr;
+  .landing-title {
+    font-size: 28px;
+    margin-bottom: 14px;
+  }
+
+  .landing-lead {
+    font-size: 15.5px;
+  }
+
+  .landing-hero-ctas {
+    margin-top: 22px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .landing-cta-primary,
+  .landing-cta-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .landing-story-card {
+    padding: 22px;
+  }
+
+  .story-card-quote {
+    font-size: 16px;
+  }
+
+  .landing-warm-band,
+  .landing-clusters-band {
+    padding: 40px 0;
+  }
+
+  .landing-band-heading {
+    margin-bottom: 24px;
+    font-size: 22px;
+  }
+
+  .cluster-menu-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 16px 4px;
+  }
+
+  .cluster-row-main {
+    font-size: 15.5px;
+  }
+
+  .cluster-row-sub {
+    white-space: normal;
+    font-size: 13px;
+  }
+
+  .landing-tg-band {
+    padding: 0 0 44px;
+  }
+
+  .landing-tg-strip {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 22px 20px;
+    gap: 16px;
+  }
+
+  .landing-tg-title {
+    font-size: 18px;
+  }
+
+  .landing-tg-sub {
+    font-size: 14px;
+  }
+
+  .landing-tg-cta {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
   }
 
   .card-facts-grid {

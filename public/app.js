@@ -483,16 +483,23 @@ function enterWorkspace({ cluster = null, screen = 'pick' } = {}) {
 
 function returnToLanding() {
   transitionViews(workspaceView, landingView, () => {
-    staggerReveal(document.querySelectorAll('#landing-clusters .cluster-cell'), 5);
+    staggerReveal(document.querySelectorAll('#landing-clusters [data-landing-cluster]'), 5);
   });
 }
 
-for (const cell of document.querySelectorAll('#landing-clusters .cluster-cell[data-landing-cluster]')) {
+for (const cell of document.querySelectorAll('#landing-clusters [data-landing-cluster]')) {
   cell.addEventListener('click', () => {
     const cl = Number(cell.dataset.landingCluster) || 1;
     enterWorkspace({ cluster: cl, screen: 'pick' });
   });
 }
+for (const tabBtn of document.querySelectorAll('[data-landing-nav]')) {
+  tabBtn.addEventListener('click', () => {
+    enterWorkspace({ screen: tabBtn.dataset.landingNav || 'pick' });
+  });
+}
+$('#landing-cta-mmt')?.addEventListener('click', () => enterWorkspace({ screen: 'pick' }));
+$('#landing-cta-abroad')?.addEventListener('click', () => enterWorkspace({ screen: 'abroad' }));
 $('#landing-open-all')?.addEventListener('click', () => enterWorkspace({ screen: 'pick' }));
 $('#landing-all-mmt')?.addEventListener('click', () => enterWorkspace({ screen: 'pick' }));
 $('#landing-go-abroad')?.addEventListener('click', () => enterWorkspace({ screen: 'abroad' }));
@@ -2333,8 +2340,8 @@ async function init() {
   } catch { /* офлайн */ }
 
   runAnimatedCounters(landingView || document);
-  staggerReveal(document.querySelectorAll('#landing-clusters .cluster-cell'), 5);
-  staggerReveal(document.querySelectorAll('.landing-how-grid .how-col'), 3);
+  staggerReveal(document.querySelectorAll('.landing-benefits-grid .benefit-item'), 3);
+  staggerReveal(document.querySelectorAll('#landing-clusters [data-landing-cluster]'), 5);
 
   loadMmtMl();
   fetchPrograms();

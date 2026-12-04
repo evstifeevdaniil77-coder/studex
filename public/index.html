@@ -7,12 +7,12 @@
   <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0A0A0B" media="(prefers-color-scheme: dark)">
   <title>Studex — Навигатор поступления (ММТ 2026 и мировые вузы)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=51">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=52">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=51">
+  <link rel="stylesheet" href="/style.css?v=52">
 </head>
 <body>
 
@@ -24,135 +24,118 @@
         <a href="#top" class="wordmark" id="landing-brand" aria-label="STUDEX">STUDEX</a>
         <span class="brand-subtitle">Для абитуриентов Таджикистана · ММТ 2026 и мир</span>
       </div>
+
+      <nav class="top-nav-switch landing-top-tabs" aria-label="Разделы навигатора">
+        <button type="button" class="top-nav-btn" data-landing-nav="pick">
+          <span>Подбор (ММТ)</span>
+        </button>
+        <button type="button" class="top-nav-btn" data-landing-nav="abroad">
+          <span>За рубежом</span>
+        </button>
+      </nav>
+
       <div class="landing-nav-actions">
-        <button type="button" class="nav-link-btn" id="landing-open-all">
-          <span>Открыть базу (808)</span>
-          <span class="arrow-glyph" aria-hidden="true">→</span>
+        <button type="button" class="nav-sheet-btn" id="landing-sheet-btn" title="Выбрано 0 приоритетных программ из 12 возможных">
+          <span>Шпаргалка · <span class="sheet-count-accent" id="landing-sheet-count">0 из 12</span></span>
         </button>
         <a href="https://t.me/Stud3x_bot" target="_blank" rel="noopener noreferrer" class="tg-header-btn" data-tg-bot-link>
           <span class="tg-label-full">Telegram-бот ↗</span>
           <span class="tg-label-short">Бот ↗</span>
         </a>
-        <button type="button" class="nav-sheet-btn" id="landing-sheet-btn" title="Выбрано 0 приоритетных программ из 12 возможных">
-          <span>Шпаргалка · <span class="sheet-count-accent" id="landing-sheet-count">0 из 12</span></span>
-        </button>
       </div>
     </div>
   </header>
 
-  <div class="grid-container landing-body">
-    <div class="landing-hero">
-      <p class="landing-eyebrow">ПОСТУПЛЕНИЕ В 2026 ГОДУ · ДУШАНБЕ, ХУДЖАНД И ВЕСЬ МИР</p>
-      <h1 class="landing-title">Узнай, куда реально хватит твоих баллов — в Таджикистане или за рубежом.</h1>
-      <p class="landing-lead">
-        Собрали <strong class="tabular-num" data-count-to="808">808</strong> специальностей вузов и колледжей ММТ и тысячи университетов мира. Введи свои баллы, чтобы увидеть честные шансы и собрать шпаргалку перед подачей документов.
-      </p>
-    </div>
-
-    <div class="landing-clusters-block">
-      <p class="landing-section-label">ВЫБЕРИ СВОЙ КЛАСТЕР ММТ, ЧТОБЫ ПЕРЕЙТИ К ПОДБОРУ ПРОГРАММ:</p>
-      <div class="landing-cluster-grid" id="landing-clusters" role="group" aria-label="Кластеры ММТ 1–5">
-        <button type="button" class="cluster-cell" data-landing-cluster="1">
-          <div class="cluster-cell-top">
-            <span class="cluster-cell-num">01</span>
-            <span class="cluster-cell-arrow" aria-hidden="true">→</span>
-          </div>
-          <span class="cluster-cell-title">Естественные и технические науки</span>
-          <span class="cluster-cell-sub">IT, инженерия, энергетика</span>
-        </button>
-
-        <button type="button" class="cluster-cell" data-landing-cluster="2">
-          <div class="cluster-cell-top">
-            <span class="cluster-cell-num">02</span>
-            <span class="cluster-cell-arrow" aria-hidden="true">→</span>
-          </div>
-          <span class="cluster-cell-title">Экономика и география</span>
-          <span class="cluster-cell-sub">Финансы, менеджмент, туризм</span>
-        </button>
-
-        <button type="button" class="cluster-cell" data-landing-cluster="3">
-          <div class="cluster-cell-top">
-            <span class="cluster-cell-num">03</span>
-            <span class="cluster-cell-arrow" aria-hidden="true">→</span>
-          </div>
-          <span class="cluster-cell-title">Филология и педагогика</span>
-          <span class="cluster-cell-sub">Языки, литература, преподавание</span>
-        </button>
-
-        <button type="button" class="cluster-cell" data-landing-cluster="4">
-          <div class="cluster-cell-top">
-            <span class="cluster-cell-num">04</span>
-            <span class="cluster-cell-arrow" aria-hidden="true">→</span>
-          </div>
-          <span class="cluster-cell-title">Обществознание и право</span>
-          <span class="cluster-cell-sub">Юриспруденция, история, дипломатия</span>
-        </button>
-
-        <button type="button" class="cluster-cell" data-landing-cluster="5">
-          <div class="cluster-cell-top">
-            <span class="cluster-cell-num">05</span>
-            <span class="cluster-cell-arrow" aria-hidden="true">→</span>
-          </div>
-          <span class="cluster-cell-title">Медицина и биология</span>
-          <span class="cluster-cell-sub">Лечебное дело, фармация, экология</span>
-        </button>
+  <!-- Блок 1: Асимметричный Hero-экран -->
+  <div class="landing-hero-band">
+    <div class="grid-container landing-hero-grid">
+      <div class="landing-hero-copy">
+        <p class="landing-friendly-eyebrow">Бесплатный навигатор для выпускников Таджикистана</p>
+        <h1 class="landing-title">Узнай, куда реально хватит твоих баллов</h1>
+        <p class="landing-lead">
+          Без сложных таблиц и гаданий. Собрали <strong class="tabular-num" data-count-to="808">808</strong> специальностей ММТ в Таджикистане и тысячи вузов мира — введи свои баллы и сразу увидишь, куда можно пройти в этом году.
+        </p>
+        <div class="landing-hero-ctas">
+          <button type="button" class="btn-primary landing-cta-primary" id="landing-cta-mmt">Поступаю в Таджикистане (ММТ)</button>
+          <button type="button" class="btn-solid landing-cta-secondary" id="landing-cta-abroad">Ищу вуз за рубежом</button>
+        </div>
       </div>
 
-      <div class="landing-direct-links">
-        <button type="button" class="text-action-link" id="landing-all-mmt">
-          <span>Посмотреть все 808 специальностей Таджикистана</span>
+      <aside class="landing-story-card" aria-label="Пример расчёта">
+        <p class="story-card-kicker">Как это работает на примере</p>
+        <p class="story-card-quote">
+          «У Алишера из Душанбе 195 баллов ММТ и бюджет до 4 000 сомони в год. За 10 секунд Studex нашёл ему 14 программ в ТТУ и филиалах, где его шансы выше среднего».
+        </p>
+        <button type="button" class="story-card-link" data-scenario="dushanbe_it">
+          <span>Посмотреть этот пример в деле</span>
           <span class="arrow-glyph" aria-hidden="true">→</span>
         </button>
-        <button type="button" class="text-action-link" id="landing-go-abroad">
-          <span>Перейти к базе 10 000 зарубежных вузов</span>
-          <span class="arrow-glyph" aria-hidden="true">→</span>
-        </button>
-        <a href="https://t.me/Stud3x_bot" target="_blank" rel="noopener noreferrer" class="text-action-link" data-tg-bot-link>
-          <span>Telegram-помощник: карманная шпаргалка и телефоны приёмных комиссий</span>
-          <span class="arrow-glyph" aria-hidden="true">↗</span>
-        </a>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Блок 2: Тёплая полоса «Что ты получишь за 2 минуты» -->
+  <div class="landing-warm-band">
+    <div class="grid-container">
+      <h2 class="landing-band-heading">Что ты получишь за 2 минуты</h2>
+      <div class="landing-benefits-grid">
+        <div class="benefit-item">
+          <span class="benefit-num">01</span>
+          <h3 class="benefit-title">Честные шансы без иллюзий.</h3>
+          <p class="benefit-text">Сразу показываем, где твоих баллов хватает спокойно, где придётся побороться, а где конкурс слишком высокий.</p>
+        </div>
+        <div class="benefit-item">
+          <span class="benefit-num">02</span>
+          <h3 class="benefit-title">Личная шпаргалка на 12 программ.</h3>
+          <p class="benefit-text">Отмечай подходящие вузы, сравнивай цены контракта и количество бюджетных мест в одном списке.</p>
+        </div>
+        <div class="benefit-item">
+          <span class="benefit-num">03</span>
+          <h3 class="benefit-title">Контакты приёмных комиссий в Telegram.</h3>
+          <p class="benefit-text">Не нужно искать номера вузов по всему интернету — бот пришлёт адреса, телефоны и твою шпаргалку прямо в чат.</p>
+        </div>
       </div>
     </div>
+  </div>
 
-    <div class="landing-scenarios-section" aria-label="Реальные сценарии абитуриентов">
-      <p class="landing-section-label">РЕАЛЬНЫЕ СЦЕНАРИИ АБИТУРИЕНТОВ · ПОПРОБУЙ В 1 КЛИК</p>
-      <div class="scenarios-grid">
-        <button type="button" class="scenario-card" data-scenario="dushanbe_it">
-          <span class="scenario-kicker">Душанбе · IT и техника</span>
-          <span class="scenario-text">195 баллов ММТ, бюджет семьи до 4 000 сомони → Показываем варианты в ТТУ им. Осими и филиалах, где реально пройти по конкурсу.</span>
-          <span class="scenario-cta">Открыть этот сценарий →</span>
+  <!-- Блок 3: Чистый список-меню кластеров ММТ -->
+  <div class="landing-clusters-band">
+    <div class="grid-container">
+      <h2 class="landing-band-heading">Уже знаешь свой кластер ММТ?</h2>
+      <div class="cluster-menu-list" id="landing-clusters" role="group" aria-label="Кластеры ММТ 1–5">
+        <button type="button" class="cluster-menu-row" data-landing-cluster="1">
+          <span class="cluster-row-main"><span class="cluster-row-num">01</span> · Естественные и технические науки</span>
+          <span class="cluster-row-sub">IT, инженерия, энергетика <span class="arrow-glyph" aria-hidden="true">→</span></span>
         </button>
-
-        <button type="button" class="scenario-card" data-scenario="med_budget">
-          <span class="scenario-kicker">Регионы · Медицина</span>
-          <span class="scenario-text">230 баллов ММТ, цель — только бюджет → Выделяем программы в ТГМУ и медколледжах с максимальным числом вакантных мест.</span>
-          <span class="scenario-cta">Открыть этот сценарий →</span>
+        <button type="button" class="cluster-menu-row" data-landing-cluster="2">
+          <span class="cluster-row-main"><span class="cluster-row-num">02</span> · Экономика и география</span>
+          <span class="cluster-row-sub">Финансы, менеджмент, туризм <span class="arrow-glyph" aria-hidden="true">→</span></span>
         </button>
-
-        <button type="button" class="scenario-card" data-scenario="abroad_grant">
-          <span class="scenario-kicker">За рубеж · Грант</span>
-          <span class="scenario-text">GPA 3,8, IELTS 7,0, бюджет $0 → Показываем ведущие университеты мира с реалистичной оценкой конкурса на 100% грант.</span>
-          <span class="scenario-cta">Открыть этот сценарий →</span>
+        <button type="button" class="cluster-menu-row" data-landing-cluster="3">
+          <span class="cluster-row-main"><span class="cluster-row-num">03</span> · Филология, педагогика и искусство</span>
+          <span class="cluster-row-sub">Языки, журналистика, дизайн <span class="arrow-glyph" aria-hidden="true">→</span></span>
+        </button>
+        <button type="button" class="cluster-menu-row" data-landing-cluster="4">
+          <span class="cluster-row-main"><span class="cluster-row-num">04</span> · Обществоведение и право</span>
+          <span class="cluster-row-sub">Юриспруденция, международные отношения <span class="arrow-glyph" aria-hidden="true">→</span></span>
+        </button>
+        <button type="button" class="cluster-menu-row" data-landing-cluster="5">
+          <span class="cluster-row-main"><span class="cluster-row-num">05</span> · Медицина, биология и спорт</span>
+          <span class="cluster-row-sub">Лечебное дело, фармация, биотехнологии <span class="arrow-glyph" aria-hidden="true">→</span></span>
         </button>
       </div>
     </div>
+  </div>
 
-    <div class="landing-how-section" aria-label="Как работает платформа">
-      <p class="landing-section-label">КАК РАБОТАЕТ ПЛАТФОРМА</p>
-      <div class="landing-how-grid">
-        <article class="how-col">
-          <h2 class="how-title"><span class="how-num">01 /</span> Реальные данные</h2>
-          <p class="how-text">Официальная база вакантных мест, стоимости контрактов и наукометрии OpenAlex без выдуманных цифр.</p>
-        </article>
-        <article class="how-col">
-          <h2 class="how-title"><span class="how-num">02 /</span> Персональный расчёт</h2>
-          <p class="how-text">Укажи балл ММТ, GPA, IELTS и бюджет — поиск автоматически оценит конкурс, совпадение по профилю и подберёт похожие программы.</p>
-        </article>
-        <article class="how-col">
-          <h2 class="how-title"><span class="how-num">03 /</span> Личная шпаргалка</h2>
-          <p class="how-text">Собери до 12 приоритетных комбинаций специальностей для уверенной подачи документов.</p>
-          <a href="https://t.me/Stud3x_bot?start=saved" target="_blank" rel="noopener noreferrer" class="how-link" data-tg-bot-link="saved">Открыть шпаргалку в Telegram ↗</a>
-        </article>
+  <!-- Блок 4: Спокойная тёплая полоса про Telegram-бота -->
+  <div class="landing-tg-band">
+    <div class="grid-container">
+      <div class="landing-tg-strip">
+        <div class="landing-tg-copy">
+          <h2 class="landing-tg-title">Удобнее смотреть с телефона в Telegram?</h2>
+          <p class="landing-tg-sub">Открой нашего бота — он работает как карманная шпаргалка с телефонами приёмных комиссий Таджикистана.</p>
+        </div>
+        <a href="https://t.me/Stud3x_bot" target="_blank" rel="noopener noreferrer" class="btn-primary landing-tg-cta" data-tg-bot-link>Открыть Telegram-бот ↗</a>
       </div>
     </div>
   </div>
@@ -625,6 +608,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=51" defer></script>
+<script src="/app.js?v=52" defer></script>
 </body>
 </html>
