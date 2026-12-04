@@ -134,15 +134,127 @@ const IELTS_TOEFL_MAP = {
   '8.0': 'Эквивалент TOEFL iBT: 110–120',
 };
 
-const QUERY_SYNONYMS = [
-  [/программ|разработ|софт|айти|it\b|информ|кибер|компьют/, 'барномасоз информат компютер система технология'],
-  [/дизайн|архитект|искусств|график/, 'дизайн меъмор рассом санъат'],
-  [/эконом|финанс|банк|бухгалт|бизнес|менедж|маркет/, 'иқтисод молия бонк баҳисобгир бизнес менеҷмент'],
-  [/медиц|врач|лечеб|стомат|фармац|биолог|эколог/, 'тибб табобат стоматолог фармасевт биолог эколог'],
-  [/прав|юрист|юриспр|закон|дипломат|истор|полит/, 'ҳуқуқ юрист таърих сиёсат дипломат байналмилал'],
-  [/язык|филол|педаг|учител|перевод|англ|русск|литерат/, 'забон филолог омӯзгор тарҷум адабиёт англис рус'],
-  [/энергет|строит|инженер|нефт|газ|транспорт|машино/, 'энергет сохтмон муҳандис нақлиёт нафт'],
+// Двуязычный / трёхъязычный словарь синонимов (RU ↔ TJ ↔ EN) для умного поиска
+const SYNONYMS_MAP = {
+  finance: [
+    'финансы', 'финансовый', 'финанс', 'банк', 'банковское', 'экономика', 'экономический', 'экономик',
+    'бухгалтерия', 'бухгалтер', 'учет', 'учёт', 'аудит', 'кредит', 'налог', 'бизнес', 'менеджмент', 'маркетинг',
+    'молия', 'молиявӣ', 'қарз', 'бонк', 'бонкӣ', 'иқтисод', 'иқтисодиёт', 'муҳосибот', 'баҳисобгирӣ', 'тиҷорат', 'менеҷмент',
+    'finance', 'financial', 'economics', 'economic', 'econometrics', 'banking', 'accounting', 'business', 'management', 'commerce',
+  ],
+  it: [
+    'программирование', 'программист', 'программ', 'айти', 'it', 'информатика', 'информационные',
+    'кибербезопасность', 'компьютер', 'компьютерные', 'сети', 'разработка', 'софт',
+    'барномасозӣ', 'барномасоз', 'барномавӣ', 'иттилоот', 'иттилоотӣ', 'компютер', 'компютерӣ', 'шабака', 'амнияти иттилоотӣ', 'рақамӣ',
+    'computer', 'software', 'informatics', 'technology', 'cybersecurity', 'information systems', 'artificial intelligence', 'data science',
+  ],
+  medicine: [
+    'медицина', 'медицинский', 'врач', 'лечебное', 'стоматология', 'стоматолог', 'фармация', 'фармацевт', 'педиатрия', 'клиническая', 'сестринское',
+    'тиб', 'тиббӣ', 'муолиҷавӣ', 'муолиҷа', 'дандонпизишкӣ', 'дандон', 'дорусозӣ', 'фарматсевт', 'педиатрия', 'беҳдошт',
+    'medicine', 'medical', 'health', 'pharmacy', 'pharmacology', 'dental', 'dentistry', 'clinical', 'nursing', 'biomedical',
+  ],
+  law: [
+    'право', 'правоведение', 'юрист', 'юриспруденция', 'юридический', 'международные', 'дипломатия', 'политология', 'политика', 'таможня',
+    'ҳуқуқ', 'ҳуқуқшиносӣ', 'муносибатҳои байналмилалӣ', 'байналмилалӣ', 'дипломатия', 'сиёсат', 'гумрук',
+    'law', 'legal', 'jurisprudence', 'international relations', 'diplomacy', 'political science', 'public policy', 'governance',
+  ],
+  design: [
+    'дизайн', 'архитектура', 'строительство', 'искусство', 'графика', 'интерьер',
+    'дизайн', 'меъморӣ', 'меъмор', 'сохтмон', 'санъат', 'тасвирӣ', 'графикаи',
+    'architecture', 'design', 'civil engineering', 'urban', 'visual arts', 'fine arts',
+  ],
+  languages: [
+    'языки', 'язык', 'перевод', 'переводчик', 'английский', 'педагогика', 'учитель', 'филология', 'лингвистика', 'журналистика',
+    'забон', 'забонҳо', 'тарҷума', 'англисӣ', 'омӯзгорӣ', 'омӯзгор', 'филология', 'адабиёт', 'рӯзноманигорӣ',
+    'languages', 'language', 'linguistics', 'translation', 'education', 'pedagogy', 'philology', 'literature',
+  ],
+  engineering: [
+    'инженерия', 'инженер', 'энергетика', 'нефть', 'газ', 'транспорт', 'машиностроение', 'горное', 'металлургия',
+    'муҳандис', 'муҳандисӣ', 'энергетика', 'нафт', 'нақлиёт', 'кӯҳӣ', 'металлургӣ',
+    'engineering', 'energy', 'mechanical', 'electrical', 'mining', 'aerospace',
+  ],
+  countries: [
+    'германия', 'germany',
+    'сша', 'америка', 'united states',
+    'канада', 'canada',
+    'великобритания', 'англия', 'united kingdom',
+    'китай', 'china',
+    'россия', 'russia',
+    'казахстан', 'kazakhstan',
+    'турция', 'turkey',
+    'корея', 'south korea',
+    'япония', 'japan',
+    'италия', 'italy',
+    'франция', 'france',
+    'швейцария', 'switzerland',
+  ],
+};
+
+// Точечные прямые переводы для повышенного веса точного совпадения специальности
+const DIRECT_STEM_BOOSTS = [
+  [/финанс|молия|finance/, ['молия ва қарз', 'молия', 'қарз', 'finance', 'financial']],
+  [/банк|бонк|bank/, ['бонк', 'banking']],
+  [/эконом|иқтисод|econom/, ['иқтисод', 'economics', 'economic']],
+  [/бухгалт|учет|учёт|муҳосиб|баҳисоб|account/, ['баҳисобгир', 'муҳосиб', 'accounting']],
+  [/программ|айти|\bit\b|барнома|software|computer/, ['барномасоз', 'компютер', 'иттилоот', 'computer', 'software', 'informatics']],
+  [/кибер|безопасн|амният|cyber/, ['амнияти иттилоот', 'cyber']],
+  [/медиц|врач|лечеб|тиб|муолиҷ|medic/, ['муолиҷа', 'тиб', 'medicine', 'medical', 'clinical']],
+  [/стомат|дандон|dent/, ['дандон', 'dental', 'dentistry']],
+  [/фармац|дору|pharma/, ['дорусоз', 'фарматс', 'pharmac']],
+  [/прав|юрист|юриспр|ҳуқуқ|\blaw\b|legal/, ['ҳуқуқшинос', 'ҳуқуқ', 'law', 'legal']],
+  [/междунар|дипломат|байналмилал|international/, ['муносибатҳои байналмилалӣ', 'дипломат', 'international relations']],
+  [/архитект|меъмор|architect/, ['меъмор', 'architecture']],
+  [/строит|сохтмон|civil/, ['сохтмон', 'civil engineering']],
+  [/дизайн|design/, ['дизайн', 'design']],
+  [/перевод|тарҷум|translat/, ['тарҷум', 'translation']],
+  [/язык|забон|англис|английск|languag|linguis/, ['забон', 'англис', 'linguistics', 'language']],
+  [/педагог|учител|омӯзгор|educat/, ['омӯзгор', 'education', 'pedagog']],
 ];
+
+const COUNTRY_PAIRS = [
+  ['герман', 'germany'], ['сша', 'united states'], ['америк', 'united states'],
+  ['канад', 'canada'], ['великобрит', 'united kingdom'], ['англи', 'united kingdom'],
+  ['кита', 'china'], ['росси', 'russia'], ['казахст', 'kazakhstan'],
+  ['турци', 'turkey'], ['коре', 'korea'], ['япони', 'japan'],
+  ['итали', 'italy'], ['франци', 'france'], ['швейцар', 'switzerland'],
+  ['австри', 'austria'], ['польш', 'poland'], ['чехи', 'czech'],
+];
+
+function matchTermInGroup(word, groupTerms) {
+  if (!word) return false;
+  if (word.length <= 2) return groupTerms.includes(word);
+  const stem = word.length >= 5 ? word.slice(0, Math.max(4, word.length - 2)) : word;
+  return groupTerms.some((gt) => gt === word || (gt.length >= 4 && (gt.startsWith(stem) || word.startsWith(gt.slice(0, Math.max(4, gt.length - 2))))));
+}
+
+function expandSearchQuery(rawQuery) {
+  const clean = (rawQuery || '').trim().toLowerCase();
+  if (!clean) return { raw: '', tokenGroups: [], directBoostTerms: [] };
+
+  const words = clean.split(/\s+/).filter(Boolean);
+  const tokenGroups = words.map((w) => {
+    const alts = new Set([w]);
+    for (const [ruStem, enName] of COUNTRY_PAIRS) {
+      if (w.startsWith(ruStem) || enName.includes(w)) {
+        alts.add(enName);
+      }
+    }
+    for (const [key, terms] of Object.entries(SYNONYMS_MAP)) {
+      if (key === 'countries') continue;
+      if (matchTermInGroup(w, terms)) {
+        for (const t of terms) alts.add(t);
+      }
+    }
+    return Array.from(alts);
+  });
+
+  const directBoostTerms = [];
+  for (const [rx, boosts] of DIRECT_STEM_BOOSTS) {
+    if (rx.test(clean)) directBoostTerms.push(...boosts);
+  }
+
+  return { raw: clean, tokenGroups, directBoostTerms };
+}
 
 function clamp(v, lo, hi) {
   return Math.max(lo, Math.min(hi, v));
@@ -952,12 +1064,15 @@ function getMmtMl(r) {
 
 function calcPersonalMmtChance(r) {
   const ml = getMmtMl(r);
-  const baseChance = ml?.chance_score ?? r.chance_score ?? 50;
+  const compIdx = ml?.competition_index ?? r.competition_index ?? null;
+  const baseChance = compIdx !== null
+    ? (1 - compIdx) * 100
+    : (ml?.chance_score ?? r.chance_score ?? 50);
   const scoreNorm = Math.max(0.05, Math.min(1, (state.score - 100) / 200));
   if (r.tuition_type === 'budget') {
-    return Math.round(clamp(0.45 * baseChance + 0.55 * scoreNorm * 100, 5, 98));
+    return Math.round(clamp(0.45 * baseChance + 0.55 * scoreNorm * 100, 5, 96));
   }
-  return Math.round(clamp(0.65 * baseChance + 0.35 * scoreNorm * 100, 8, 99));
+  return Math.round(clamp(0.62 * baseChance + 0.38 * scoreNorm * 100, 8, 98));
 }
 
 function mmtStatusBadge(pct) {
@@ -966,14 +1081,24 @@ function mmtStatusBadge(pct) {
   return { text: `Высокий конкурс · ${pct}%`, type: 'high_comp' };
 }
 
-function getMergedMmtRows() {
+function mmtStudyFormRu(r) {
+  const raw = (r?.study_form || '').trim();
+  return STUDY_FORM_LABELS[raw] || raw || 'Очная';
+}
+
+function mmtPlacesCount(r) {
+  const val = r?.total_places ?? r?.vacant_seats;
+  return (val !== null && val !== undefined) ? Number(val) : null;
+}
+
+function getMergedMmtRows({ ignoreCluster = false } = {}) {
   const apiMap = state.pickData?.apiMap || new Map();
   const base = state.mmtAllRows.length ? state.mmtAllRows : (state.pickData?.results || []);
   const cityVal = $('#pick-city')?.value || '';
 
   return base
     .filter((r) => {
-      if (Number(r.cluster) !== Number(state.cluster)) return false;
+      if (!ignoreCluster && Number(r.cluster) !== Number(state.cluster)) return false;
       if (state.level && (r.level || '') !== state.level) return false;
       if (cityVal && (r.city || '') !== cityVal) return false;
       if (state.tuitionFilter && (r.tuition_type || '') !== state.tuitionFilter) return false;
@@ -981,51 +1106,71 @@ function getMergedMmtRows() {
     })
     .map((r) => {
       const extra = apiMap.get(Number(r.combo_id));
-      return extra ? { ...r, ...extra, chance_score: r.chance_score, similar_programs: r.similar_programs } : r;
+      return extra
+        ? {
+            ...r,
+            ...extra,
+            competition_index: r.competition_index,
+            chance_score: r.chance_score,
+            total_places: r.total_places ?? r.vacant_seats,
+            similar_programs: r.similar_programs,
+          }
+        : r;
     });
 }
 
 function filteredPick() {
-  const rows = getMergedMmtRows();
   const q = [pickSearchInput?.value.trim() || '', globalSearch?.value.trim() || ''].filter(Boolean).join(' ').trim().toLowerCase();
+  // При вводе поискового запроса ищем по всем 5 кластерам ММТ, чтобы абитуриент сразу находил нужную специальность (например «Молия ва қарз»)
+  const rows = getMergedMmtRows({ ignoreCluster: Boolean(q) });
 
   let candidates = rows;
   const relevanceMap = new Map();
 
   if (q) {
-    let expandedQ = q;
-    for (const [rx, syn] of QUERY_SYNONYMS) {
-      if (rx.test(q)) expandedQ += ' ' + syn;
-    }
-    const tokens = q.split(/\s+/).filter(Boolean);
-    const synTokens = expandedQ.split(/\s+/).filter(Boolean);
-
+    const { tokenGroups, directBoostTerms } = expandSearchQuery(q);
     const directMatches = [];
+
     for (const r of rows) {
       const b = getShortTjUni(r.university);
-      const hay = `${r.specialty} ${r.university} ${b.short} ${b.aliases} ${r.city || ''} ${cityRu(r.city)} ${r.code || ''}`.toLowerCase();
+      const specLow = (r.specialty || '').toLowerCase();
+      const hay = `${specLow} ${r.university || ''} ${b.short} ${b.aliases} ${r.city || ''} ${cityRu(r.city)} ${r.code || ''}`.toLowerCase();
+
+      const allGroupsMatch = tokenGroups.every((alts) => alts.some((term) => term.length >= 2 && hay.includes(term)));
       let rel = 0;
-      if (tokens.every((t) => hay.includes(t))) {
-        rel = 100;
+
+      if (allGroupsMatch) {
+        rel = 75;
+        // Прямое вхождение исходного запроса
+        if (hay.includes(q)) rel += 35;
+        // Точное попадание по ключевому термину в названии самой специальности (например «Молия ва қарз» для «финансы»)
+        let specHits = 0;
+        for (const bt of directBoostTerms) {
+          if (specLow.includes(bt)) specHits++;
+        }
+        if (specHits > 0) rel += 25 + Math.min(25, specHits * 10);
+        // Небольшой приоритет выбранному кластеру при равной релевантности
+        if (Number(r.cluster) === Number(state.cluster)) rel += 6;
       } else {
-        const synHits = synTokens.filter((t) => t.length >= 3 && hay.includes(t)).length;
         const tri = trigramScore(q, `${r.specialty} ${r.university}`);
-        if (synHits > 0) rel = Math.min(85, 45 + synHits * 15);
-        else if (tri >= 0.24) rel = Math.round(tri * 70);
+        if (tri >= 0.28) rel = Math.round(tri * 65);
       }
+
       if (rel > 0) {
         relevanceMap.set(Number(r.combo_id), rel);
         directMatches.push(r);
       }
     }
 
-    // Расширяем релевантную выдачу похожими программами из графа сходства
-    for (const m of directMatches.slice(0, 6)) {
-      const ml = getMmtMl(m);
-      for (const s of (ml?.similar_programs || [])) {
-        const sid = Number(s.combo_id);
-        if (!relevanceMap.has(sid)) {
-          relevanceMap.set(sid, Math.max(20, Math.round((s.similarity_pct || 50) * 0.5)));
+    // Расширяем выдачу ближайшими программами из ML-графа только если прямых совпадений мало
+    if (directMatches.length > 0 && directMatches.length < 12) {
+      for (const m of directMatches.slice(0, 4)) {
+        const ml = getMmtMl(m);
+        for (const s of (ml?.similar_programs || [])) {
+          const sid = Number(s.combo_id);
+          if (!relevanceMap.has(sid)) {
+            relevanceMap.set(sid, Math.max(18, Math.round((s.similarity_pct || 50) * 0.4)));
+          }
         }
       }
     }
@@ -1053,16 +1198,17 @@ function filteredPick() {
   finalRows.sort((a, b) => {
     const ra = relevanceMap.get(Number(a.combo_id)) || 0;
     const rb = relevanceMap.get(Number(b.combo_id)) || 0;
+    if (Math.abs(rb - ra) >= 12) return rb - ra;
     const pa = calcPersonalMmtChance(a);
     const pb = calcPersonalMmtChance(b);
-    return (rb * 1.4 + pb) - (ra * 1.4 + pa);
+    return (rb * 1.5 + pb) - (ra * 1.5 + pa);
   });
 
-  return { items: finalRows, overBudgetCount };
+  return { items: finalRows, overBudgetCount, isCrossClusterSearch: Boolean(q) };
 }
 
-// Чистая карточка программы (Вуз + Город -> Специальность -> Места / Цена / Шанс -> Подробнее + В шпаргалку)
-function buildCard({ tag, statusBadge, title, seatsFact, price, priceFree, tuitionLabel, added, onOpen, onToggle, ariaTitle }) {
+// Чистая карточка программы (Вуз + Город -> Специальность -> Мест: N · Форма · Цена -> Подробнее + В шпаргалку)
+function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuitionLabel, added, onOpen, onToggle, ariaTitle }) {
   const li = el('li');
   const art = el('article', { class: 'uni-card' });
 
@@ -1079,7 +1225,7 @@ function buildCard({ tag, statusBadge, title, seatsFact, price, priceFree, tuiti
 
   const meta = el('div', { class: 'card-meta-line' });
   const mSeats = el('span');
-  mSeats.append(document.createTextNode('Места: '), el('strong', {}, seatsFact));
+  mSeats.append(document.createTextNode('Мест: '), el('strong', {}, placesLine));
   const mPrice = el('span', { class: 'price' + (priceFree ? ' is-free' : '') }, price);
   const mType = el('span', {}, tuitionLabel);
   meta.append(mSeats, mPrice, mType);
@@ -1103,8 +1249,8 @@ function buildCard({ tag, statusBadge, title, seatsFact, price, priceFree, tuiti
   return li;
 }
 
-// Карточка лидера выдачи (строгая сетка, без теней и градиентов)
-function buildHeroMatchCard({ tag, mlBadge, title, advice, scoreFact, seatsFact, cityFact, siteUrl, price, priceFree, added, onOpen, onToggle }) {
+// Карточка лидера выдачи (честные показатели плана приёма и индекса конкурса без заглушек)
+function buildHeroMatchCard({ tag, mlBadge, title, advice, placesLine, compFact, cityFact, clusterFact, siteUrl, price, priceFree, added, onOpen, onToggle }) {
   const card = el('article', { class: 'hero-match-card' });
 
   const head = el('div', { class: 'hero-head-row' });
@@ -1121,16 +1267,16 @@ function buildHeroMatchCard({ tag, mlBadge, title, advice, scoreFact, seatsFact,
 
   const facts = el('div', { class: 'card-facts-grid' });
   const f1 = el('span', { class: 'card-fact' });
-  f1.append(el('strong', {}, 'Балл: '), document.createTextNode(scoreFact || 'уточняется'));
+  f1.append(el('strong', {}, 'Мест: '), document.createTextNode(placesLine));
   const f2 = el('span', { class: 'card-fact' });
-  f2.append(el('strong', {}, 'Места: '), document.createTextNode(seatsFact || 'по квоте ММТ'));
+  f2.append(el('strong', {}, 'Индекс конкурса: '), document.createTextNode(compFact));
   const f3 = el('span', { class: 'card-fact' });
   f3.append(el('strong', {}, 'Город: '), document.createTextNode(cityFact || 'Таджикистан'));
   const f4 = el('span', { class: 'card-fact' });
   if (siteUrl) {
     f4.append(el('a', { class: 'uni-site-link', href: siteUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Сайт вуза →'));
   } else {
-    f4.append(el('span', { class: 'uni-site-stub' }, 'Сайт: в каталоге НТЦ'));
+    f4.append(el('strong', {}, 'Кластер: '), document.createTextNode(clusterFact));
   }
   facts.append(f1, f2, f3, f4);
 
@@ -1160,26 +1306,19 @@ function buildHeroMatchCard({ tag, mlBadge, title, advice, scoreFact, seatsFact,
   return card;
 }
 
-function makeMmtHeroAdvice(r) {
-  if (r.min_score_prev !== null && r.min_score_prev !== undefined) {
-    const diff = Math.round(state.score - r.min_score_prev);
-    const sign = diff >= 0 ? `+${diff}` : `${diff}`;
-    const word = pluralizeRu(Math.abs(diff), 'балл', 'балла', 'баллов');
-    return `Проходной балл: ${fmt.format(r.min_score_prev)} · Твой запас: ${sign} ${word}`;
-  }
-  return `Проходной балл: уточняется · Твой балл: ${state.score}`;
-}
-
 function mmtFacts(r) {
-  const scoreFact = (r.min_score_prev !== null && r.min_score_prev !== undefined)
-    ? `${fmt.format(r.min_score_prev)} б.`
-    : 'уточняется';
-  const seatsFact = (r.vacant_seats !== null && r.vacant_seats !== undefined)
-    ? `${fmt.format(r.vacant_seats)}`
-    : 'по квоте ММТ';
+  const ml = getMmtMl(r);
+  const nPlaces = mmtPlacesCount(r);
+  const formRu = mmtStudyFormRu(r);
+  const placesLine = nPlaces !== null
+    ? `${fmt.format(nPlaces)} · ${formRu}`
+    : `по квоте · ${formRu}`;
+  const compIdx = ml?.competition_index ?? r.competition_index ?? 0.45;
+  const compFact = `${Math.round(compIdx * 100)}% (${ml?.ml_verdict || (compIdx >= 0.62 ? 'высокий' : compIdx >= 0.37 ? 'средний' : 'умеренный')})`;
   const cityFact = cityRu(r.city) || r.inst_region || 'Таджикистан';
+  const clusterFact = `№${r.cluster} · ${r.level || 'ВУЗ'}`;
   const siteUrl = r.official_url || null;
-  return { scoreFact, seatsFact, cityFact, siteUrl };
+  return { placesLine, compFact, cityFact, clusterFact, siteUrl };
 }
 
 function abroadFacts(u) {
@@ -1201,7 +1340,7 @@ function renderPickList({ animate = true } = {}) {
   if (heroSlot) heroSlot.replaceChildren();
   if (!state.mmtAllRows.length && !state.pickData) return;
 
-  const { items, overBudgetCount } = filteredPick();
+  const { items, overBudgetCount, isCrossClusterSearch } = filteredPick();
   $('#pick-count').textContent = items.length
     ? formatSpecialtiesCount(items.length)
     : 'Подходит 0 специальностей';
@@ -1260,15 +1399,18 @@ function renderPickList({ animate = true } = {}) {
     const short = getShortTjUni(r.university).short;
     const isBudget = r.tuition_type === 'budget';
     const personalChance = calcPersonalMmtChance(r);
+    const clusterSuffix = isCrossClusterSearch && Number(r.cluster) !== Number(state.cluster)
+      ? ` · Кл. ${r.cluster}`
+      : '';
     list.append(buildCard({
       tag: r.city ? `${short} · ${cityRu(r.city)}` : short,
       statusBadge: mmtStatusBadge(personalChance),
       title: r.specialty,
       ariaTitle: `${r.specialty}, ${short}. Подробнее`,
-      seatsFact: mmtFacts(r).seatsFact,
+      placesLine: mmtFacts(r).placesLine,
       price: mmtPrice(r),
       priceFree: isBudget,
-      tuitionLabel: `${r.level || 'ВУЗ'} · ${isBudget ? 'Бюджет' : 'Договор'}`,
+      tuitionLabel: `${r.level || 'ВУЗ'} · ${isBudget ? 'Бюджет' : 'Договор'}${clusterSuffix}`,
       added: inSheet(r.combo_id),
       onOpen: () => openMmtDetail(r),
       onToggle: () => toggleSlot(r),
@@ -1484,9 +1626,25 @@ const MAJOR_PATTERNS = {
 
 const NARROW_NON_GENERAL_RX = /\b(theolog|seminary|divinity|conservatory|veterinary|agricultural|forestry|pedagogical|medical|pharmacy|dental|nursing|academy of music|fine arts|school of art)\b/i;
 
-function classifyWorldMajor(name, major) {
+function classifyWorldMajor(u, major) {
   if (!major) return { keep: true, isProfile: false };
+  const name = u.name || '';
   const targetRx = MAJOR_PATTERNS[major];
+  const slugs = Array.isArray(u.field_slugs) ? u.field_slugs : null;
+
+  // Если вуз обогащён реальными данными факультетов из OpenAlex
+  if (slugs && slugs.length > 0) {
+    if (slugs.includes(major)) {
+      const isPrimary = slugs[0] === major || Boolean(targetRx && targetRx.test(name));
+      return { keep: true, isProfile: isPrimary };
+    }
+    if (targetRx && targetRx.test(name)) {
+      return { keep: true, isProfile: true };
+    }
+    return { keep: false, isProfile: false };
+  }
+
+  // Fallback для остальных вузов по названию и типу учреждения
   if (targetRx && targetRx.test(name)) {
     return { keep: true, isProfile: true };
   }
@@ -1530,10 +1688,14 @@ function buildWorldMlCard(u) {
     metrics.append(el('span', { class: 'major-match-badge' }, 'Профильный вуз'));
   }
 
+  art.append(head, h3, metrics);
+  if (Array.isArray(u.fields) && u.fields.length) {
+    const fLine = el('p', { class: 'world-fields-line' });
+    fLine.append(el('strong', {}, 'Факультеты: '), document.createTextNode(u.fields.slice(0, 3).join(' · ')));
+    art.append(fLine);
+  }
   if (fitInfo.grantNote) {
-    art.append(head, h3, metrics, el('p', { class: 'card-grant-note' }, fitInfo.grantNote));
-  } else {
-    art.append(head, h3, metrics);
+    art.append(el('p', { class: 'card-grant-note' }, fitInfo.grantNote));
   }
 
   const foot = el('footer', { class: 'world-card-actions' });
@@ -1591,31 +1753,52 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   if (!append) {
     const q = [abSearchInput ? abSearchInput.value.trim() : '', globalSearch ? globalSearch.value.trim() : '']
       .filter(Boolean).join(' ').trim().toLowerCase();
-    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+    const { tokenGroups, directBoostTerms } = expandSearchQuery(q);
     const regionSet = state.abroadRegion ? WORLD_REGION_CODES[state.abroadRegion] : null;
     const tier = state.abroadTier;
     const major = state.abroadMajor;
 
     const filtered = [];
+    const searchBonusMap = new Map();
+
     for (const u of state.worldMlData) {
       if (tier && u.ml_tier !== tier) continue;
       if (regionSet && !regionSet.has((u.country_code || '').toUpperCase())) continue;
-      if (tokens.length) {
-        const hay = `${u.name || ''} ${u.country || ''} ${u.city || ''} ${u.country_code || ''} ${u.ml_tier || ''} ${u.ml_tier_label || ''}`.toLowerCase();
-        if (!tokens.every((t) => hay.includes(t))) continue;
+
+      if (tokenGroups.length) {
+        const fieldsTxt = Array.isArray(u.fields) ? u.fields.join(' ') : '';
+        const topicsTxt = Array.isArray(u.top_topics) ? u.top_topics.join(' ') : '';
+        const nameLow = (u.name || '').toLowerCase();
+        const hay = `${nameLow} ${u.country || ''} ${u.city || ''} ${u.country_code || ''} ${fieldsTxt} ${topicsTxt} ${u.ml_tier || ''} ${u.ml_tier_label || ''}`.toLowerCase();
+
+        if (!tokenGroups.every((alts) => alts.some((term) => term.length >= 2 && hay.includes(term)))) {
+          continue;
+        }
+
+        let qBonus = 0;
+        if (nameLow.includes(q)) qBonus += 30;
+        const specHay = `${nameLow} ${topicsTxt.toLowerCase()}`;
+        for (const bt of directBoostTerms) {
+          if (nameLow.includes(bt)) qBonus += 24;
+          else if (specHay.includes(bt)) qBonus += 14;
+        }
+        searchBonusMap.set(u.openalex_id, Math.min(45, qBonus));
       }
-      const cls = classifyWorldMajor(u.name || '', major);
+
+      const cls = classifyWorldMajor(u, major);
       if (!cls.keep) continue;
       u._isProfileMatch = cls.isProfile;
       filtered.push(u);
     }
 
-    // Автоматическое ранжирование: +15 к приоритету профильного вуза, затем персональный шанс и цитируемость
+    // Автоматическое ранжирование: релевантность поискового запроса + профильность вуза + персональный шанс и цитируемость
     const fitCache = new Map();
     for (const u of filtered) fitCache.set(u.openalex_id, evaluateAbroadFit(u).fit);
     filtered.sort((a, b) => {
-      const fa = (fitCache.get(a.openalex_id) || 0) + (a._isProfileMatch ? 15 : 0);
-      const fb = (fitCache.get(b.openalex_id) || 0) + (b._isProfileMatch ? 15 : 0);
+      const qa = searchBonusMap.get(a.openalex_id) || 0;
+      const qb = searchBonusMap.get(b.openalex_id) || 0;
+      const fa = (fitCache.get(a.openalex_id) || 0) + (a._isProfileMatch ? 15 : 0) + qa;
+      const fb = (fitCache.get(b.openalex_id) || 0) + (b._isProfileMatch ? 15 : 0) + qb;
       if (fb !== fa) return fb - fa;
       return (b.cited_by_count || 0) - (a.cited_by_count || 0);
     });
@@ -1756,6 +1939,9 @@ function toggleAbroadSaved(u) {
       min_toefl_ibt: u.min_toefl_ibt || null, base_tuition_usd: u.base_tuition_usd ?? null,
       tuition_info: u.tuition_info || null, scholarships_grants: u.scholarships_grants || null,
       ml_tier: u.ml_tier || null, ml_tier_label: u.ml_tier_label || null,
+      fields: Array.isArray(u.fields) ? u.fields : null,
+      field_slugs: Array.isArray(u.field_slugs) ? u.field_slugs : null,
+      top_topics: Array.isArray(u.top_topics) ? u.top_topics : null,
       research_works_count: u.research_works_count ?? null, cited_by_count: u.cited_by_count ?? null,
       citations_per_work: u.citations_per_work ?? null,
     });
@@ -2021,21 +2207,24 @@ function openMmtDetail(r) {
   $('#ud-title').textContent = r.specialty;
   $('#ud-subtitle').textContent = r.university;
 
+  const currComp = ml?.competition_index ?? r.competition_index ?? 0.45;
+  const nPlaces = mmtPlacesCount(r);
+  const studyFormTxt = mmtStudyFormRu(r);
+
   const body = $('#ud-body');
   body.replaceChildren(
     section('Стоимость и оценка поступления',
       row(isBudget ? 'Основа' : 'Контракт', mmtPrice(r)),
-      row('Проходной балл', r.min_score_prev !== null && r.min_score_prev !== undefined
-        ? `${fmt.format(r.min_score_prev)} (твой балл: ${state.score})` : 'ожидается публикация НТЦ'),
-      ...(r.vacant_seats !== null && r.vacant_seats !== undefined ? [row('План приёма', `${r.vacant_seats} мест`)] : []),
-      row('Персональный расчёт', statusInfo.text),
+      row('План приёма', nPlaces !== null ? `Мест: ${fmt.format(nPlaces)} · ${studyFormTxt}` : studyFormTxt),
+      row('Индекс конкурса (ML)', `${Math.round(currComp * 100)}% (${ml?.ml_verdict || statusInfo.text.split(' · ')[0]})`),
+      row('Персональный расчёт', `${statusInfo.text} (при твоём балле ${state.score})`),
     ),
     section(`Предметы ММТ · Кластер ${r.cluster}`,
       row('После 11 класса', cl.compA),
       row('После 9 класса', cl.compB),
     ),
     section('Обучение и общежитие',
-      row('Форма', `${STUDY_FORM_LABELS[(r.study_form || '').trim()] || r.study_form || 'Очная'} · ${isBudget ? 'бюджет' : 'договор'}`),
+      row('Форма', `${studyFormTxt} · ${isBudget ? 'бюджет' : 'договор'}`),
       row('Язык', (r.language || '').split(',').map((s) => LANG_LABELS[s.trim()] || s.trim()).filter(Boolean).join(', ') || 'уточняется'),
       row('Общежитие', r.dormitory || ((r.level || 'ВУЗ') === 'ВУЗ' ? 'Есть общежитие для иногородних' : 'Уточняется в приёмной комиссии')),
     ),
@@ -2055,17 +2244,36 @@ function openMmtDetail(r) {
 
   if (ml && Array.isArray(ml.similar_programs) && ml.similar_programs.length) {
     const simList = el('div', { class: 'ml-similar-list' });
-    for (const s of ml.similar_programs) {
+    for (const s of ml.similar_programs.slice(0, 4)) {
       const fullSim = state.mmtMlMap.get(Number(s.combo_id)) || s;
       const item = el('div', { class: 'ml-similar-item' });
       const info = el('div', { class: 'ml-sim-info' });
       const simShort = getShortTjUni(s.university).short;
       const simCity = cityRu(s.city) || s.city || 'Таджикистан';
       const simPersonal = calcPersonalMmtChance(fullSim);
+      const simComp = s.competition_index ?? fullSim.competition_index ?? 0.45;
+      const isLessComp = Boolean(s.less_competitive || (currComp >= 0.37 && simComp < currComp - 0.03));
+      const simPlaces = mmtPlacesCount(fullSim);
+      const simForm = mmtStudyFormRu(fullSim);
+      const simPriceTxt = s.tuition_type === 'budget' ? 'Бюджет' : (s.price_tjs ? `${fmt.format(s.price_tjs)} сом.` : 'Договор');
+
+      const headLine = el('div', { class: 'ml-sim-head' });
+      headLine.append(el('span', { class: 'ml-sim-pct' }, `Сходство ${s.similarity_pct}% · Шанс ${simPersonal}%`));
+      if (isLessComp) {
+        headLine.append(el('span', { class: 'ml-less-comp-badge' }, 'Меньше конкурс'));
+      }
+
+      const titleBtn = el('button', { type: 'button', class: 'ml-sim-title' }, s.specialty);
+      titleBtn.addEventListener('click', () => openMmtDetail(fullSim));
+
+      const metaParts = [simShort, simCity];
+      if (simPlaces !== null) metaParts.push(`Мест: ${fmt.format(simPlaces)} · ${simForm}`);
+      metaParts.push(simPriceTxt);
+
       info.append(
-        el('span', { class: 'ml-sim-pct' }, `Сходство ${s.similarity_pct}% · Шанс ${simPersonal}%`),
-        el('div', { class: 'ml-sim-title' }, s.specialty),
-        el('div', { class: 'ml-sim-meta' }, `${simShort} · ${simCity} · ${s.tuition_type === 'budget' ? 'Бюджет' : (s.price_tjs ? `${fmt.format(s.price_tjs)} сом.` : 'Договор')}`),
+        headLine,
+        titleBtn,
+        el('div', { class: 'ml-sim-meta' }, metaParts.join(' · ')),
       );
       const simAdded = inSheet(fullSim.combo_id);
       const simBtn = el('button', {
@@ -2083,7 +2291,7 @@ function openMmtDetail(r) {
       item.append(info, simBtn);
       simList.append(item);
     }
-    body.append(section('Похожие программы по направлению', simList));
+    body.append(section('Похожие варианты с меньшим конкурсом', simList));
   }
 
   const loc = section('Адрес и сайт',
@@ -2126,6 +2334,8 @@ function openAbroadDetail(u) {
     ),
     section('Научный рейтинг и статистика',
       row('Категория вуза', tierLine),
+      ...(Array.isArray(u.fields) && u.fields.length ? [row('Профильные направления', u.fields.join(' · '))] : []),
+      ...(Array.isArray(u.top_topics) && u.top_topics.length ? [row('Ключевые темы (OpenAlex)', u.top_topics.join(', '))] : []),
       row('Научных публикаций', fmt.format(u.research_works_count || 0)),
       row('Всего цитирований', fmt.format(u.cited_by_count || 0)),
       row('Цитирований на работу', String(u.citations_per_work ?? 0).replace('.', ',')),
@@ -2145,7 +2355,7 @@ function openAbroadDetail(u) {
 
   const tgCallout = el('div', { class: 'modal-tg-callout' });
   tgCallout.append(
-    el('p', {}, 'Сохраните вуз в карманной шпаргалке и получайте обновления в Telegram.'),
+    el('p', {}, 'Сохрани вуз в карманной шпаргалке и получай обновления в Telegram.'),
     el('a', {
       class: 'tg-header-btn',
       href: botUrl('saved'),

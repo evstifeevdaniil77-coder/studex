@@ -2258,14 +2258,21 @@ a {
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 .ml-sim-info {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
+}
+
+.ml-sim-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
 }
 
 .ml-sim-pct {
@@ -2275,16 +2282,51 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
+.ml-less-comp-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
 .ml-sim-title {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
   font-size: 14px;
   font-weight: 600;
   color: var(--text);
+  cursor: pointer;
+}
+
+.ml-sim-title:hover {
+  color: var(--crimson);
 }
 
 .ml-sim-meta {
   font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+
+.world-fields-line {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.world-fields-line strong {
+  color: var(--text);
+  font-weight: 500;
 }
 
 /* Agency Dialog Form */
