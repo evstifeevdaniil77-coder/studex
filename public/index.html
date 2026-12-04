@@ -4,185 +4,146 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#141517">
+  <meta name="theme-color" content="#F4F3EE">
   <title>Studex — Навигатор поступления (ММТ 2026 и мировые вузы)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=54">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=55">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=54">
+  <link rel="stylesheet" href="/style.css?v=55">
 </head>
 <body>
 
-<!-- ===================== СТАРТОВЫЙ ЭКРАН-ПРЕЗЕНТАЦИЯ (LANDING VIEW) ===================== -->
-<section class="landing-view" id="landing-view" aria-label="Studex — стартовый экран">
-  <header class="landing-nav">
-    <div class="grid-container landing-nav-inner">
-      <div class="brand-cluster">
-        <a href="#top" class="wordmark" id="landing-brand" aria-label="STUDEX">STUDEX</a>
-        <span class="brand-subtitle">Для абитуриентов Таджикистана · ММТ 2026 и мир</span>
+<div class="app-layout" id="app-layout">
+  <!-- ===================== ЛЕВЫЙ САЙДБАР НАВИГАЦИИ (ДЕСКТОП > 768px) ===================== -->
+  <aside class="app-sidebar" id="app-sidebar" aria-label="Боковая панель Studex">
+    <div class="sidebar-top">
+      <div class="sidebar-brand-wrap">
+        <button type="button" class="sidebar-brand-btn" id="brand-home" data-nav="home" aria-label="STUDEX — перейти на главную">
+          <span class="wordmark">STUDEX</span>
+        </button>
+        <p class="sidebar-brand-sub">Навигатор абитуриента · 2026</p>
       </div>
 
-      <nav class="top-nav-switch landing-top-tabs" aria-label="Разделы навигатора">
-        <button type="button" class="top-nav-btn" data-landing-nav="pick">
-          <span>Подбор (ММТ)</span>
+      <nav class="sidebar-nav" aria-label="Основные разделы">
+        <button type="button" class="sidebar-nav-btn is-active" data-nav="home" aria-current="page">
+          <span>Главная</span>
         </button>
-        <button type="button" class="top-nav-btn" data-landing-nav="abroad">
+        <button type="button" class="sidebar-nav-btn" data-nav="pick">
+          <span>Таджикистан (ММТ)</span>
+        </button>
+        <button type="button" class="sidebar-nav-btn" data-nav="abroad">
           <span>За рубежом</span>
         </button>
+        <button type="button" class="sidebar-nav-btn sidebar-nav-sheet" id="dock-sheet" data-nav="sheet" title="Выбрано 0 приоритетных программ из 12 возможных">
+          <span>Шпаргалка</span>
+          <span class="sidebar-sheet-badge tabular-num" id="dock-sheet-count">0/12</span>
+        </button>
       </nav>
-
-      <div class="landing-nav-actions">
-        <button type="button" class="nav-sheet-btn" id="landing-sheet-btn" title="Выбрано 0 приоритетных программ из 12 возможных">
-          <span>Шпаргалка · <span class="sheet-count-accent" id="landing-sheet-count">0 из 12</span></span>
-        </button>
-        <a href="https://t.me/Stud3x_bot" target="_blank" rel="noopener noreferrer" class="tg-header-btn" data-tg-bot-link>
-          <span class="tg-label-full">Telegram-бот ↗</span>
-          <span class="tg-label-short">Бот ↗</span>
-        </a>
-      </div>
     </div>
-  </header>
 
-  <!-- Блок 1: Асимметричный Hero-экран -->
-  <div class="landing-hero-band">
-    <div class="grid-container landing-hero-grid">
-      <div class="landing-hero-copy">
-        <p class="landing-friendly-eyebrow">Навигатор абитуриента · Таджикистан и мир</p>
-        <h1 class="landing-title">Узнай, куда реально хватит твоих баллов</h1>
-        <p class="landing-lead">
-          Сравнивай программы ММТ и зарубежные вузы по реальным данным: бюджетные места, стоимость обучения и оценка шансов без лишних таблиц.
-        </p>
-        <div class="landing-hero-ctas">
-          <button type="button" class="btn-primary landing-cta-primary" id="landing-cta-mmt">Поступаю в Таджикистане (ММТ)</button>
-          <button type="button" class="btn-solid landing-cta-secondary" id="landing-cta-abroad">Ищу вуз за рубежом</button>
-        </div>
-      </div>
-
-      <aside class="landing-metrics-card" aria-label="База данных Studex">
-        <div class="metric-row">
-          <span class="metric-num tabular-num" data-count-to="808">808</span>
-          <span class="metric-label">программ вузов и колледжей ММТ 2026</span>
-        </div>
-        <div class="metric-row">
-          <span class="metric-num tabular-num" data-count-to="126">126</span>
-          <span class="metric-label">учебных заведений Таджикистана с контактами приёмных комиссий</span>
-        </div>
-        <div class="metric-row">
-          <span class="metric-num tabular-num" data-count-to="9800" data-count-suffix="+">9 800+</span>
-          <span class="metric-label">зарубежных университетов с оценкой профиля</span>
-        </div>
-      </aside>
+    <div class="sidebar-bottom">
+      <p class="sidebar-tg-caption">Телефоны приёмных комиссий и шпаргалка в кармане</p>
+      <a href="https://t.me/Stud3x_bot" target="_blank" rel="noopener noreferrer" class="sidebar-tg-btn" data-tg-bot-link>
+        <span>Telegram-бот ↗</span>
+      </a>
     </div>
-  </div>
+  </aside>
 
-  <!-- Блок 2: Тёплая полоса «Что ты получишь за 2 минуты» -->
-  <div class="landing-warm-band">
-    <div class="grid-container">
-      <h2 class="landing-band-heading">Что ты получишь за 2 минуты</h2>
-      <div class="landing-benefits-grid">
-        <div class="benefit-item">
-          <span class="benefit-num">01</span>
-          <h3 class="benefit-title">Честные шансы без иллюзий.</h3>
-          <p class="benefit-text">Сразу показываем, где твоих баллов хватает спокойно, где придётся побороться, а где конкурс слишком высокий.</p>
-        </div>
-        <div class="benefit-item">
-          <span class="benefit-num">02</span>
-          <h3 class="benefit-title">Личная шпаргалка на 12 программ.</h3>
-          <p class="benefit-text">Отмечай подходящие вузы, сравнивай цены контракта и количество бюджетных мест в одном списке.</p>
-        </div>
-        <div class="benefit-item">
-          <span class="benefit-num">03</span>
-          <h3 class="benefit-title">Контакты приёмных комиссий в Telegram.</h3>
-          <p class="benefit-text">Не нужно искать номера вузов по всему интернету — бот пришлёт адреса, телефоны и твою шпаргалку прямо в чат.</p>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- ===================== ПРАВАЯ ОСНОВНАЯ РАБОЧАЯ ЗОНА ===================== -->
+  <div class="app-workspace" id="workspace-view">
+    <!-- Компактная верхняя полоса для мобильных (<= 768px) -->
+    <header class="mobile-top-bar" aria-label="Шапка Studex">
+      <button type="button" class="mobile-brand-btn" data-nav="home" aria-label="STUDEX — перейти на главную">
+        <span class="wordmark">STUDEX</span>
+      </button>
+      <a href="https://t.me/Stud3x_bot" target="_blank" rel="noopener noreferrer" class="tg-header-btn" data-tg-bot-link>
+        <span>Telegram-бот ↗</span>
+      </a>
+    </header>
 
-  <!-- Блок 3: Чистый список-меню кластеров ММТ -->
-  <div class="landing-clusters-band">
-    <div class="grid-container">
-      <h2 class="landing-band-heading">Уже знаешь свой кластер ММТ?</h2>
-      <div class="cluster-menu-list" id="landing-clusters" role="group" aria-label="Кластеры ММТ 1–5">
-        <button type="button" class="cluster-menu-row" data-landing-cluster="1">
-          <span class="cluster-row-main"><span class="cluster-row-num">01</span> · Естественные и технические науки</span>
-          <span class="cluster-row-sub">IT, инженерия, энергетика <span class="arrow-glyph" aria-hidden="true">→</span></span>
-        </button>
-        <button type="button" class="cluster-menu-row" data-landing-cluster="2">
-          <span class="cluster-row-main"><span class="cluster-row-num">02</span> · Экономика и география</span>
-          <span class="cluster-row-sub">Финансы, менеджмент, туризм <span class="arrow-glyph" aria-hidden="true">→</span></span>
-        </button>
-        <button type="button" class="cluster-menu-row" data-landing-cluster="3">
-          <span class="cluster-row-main"><span class="cluster-row-num">03</span> · Филология, педагогика и искусство</span>
-          <span class="cluster-row-sub">Языки, журналистика, дизайн <span class="arrow-glyph" aria-hidden="true">→</span></span>
-        </button>
-        <button type="button" class="cluster-menu-row" data-landing-cluster="4">
-          <span class="cluster-row-main"><span class="cluster-row-num">04</span> · Обществоведение и право</span>
-          <span class="cluster-row-sub">Юриспруденция, международные отношения <span class="arrow-glyph" aria-hidden="true">→</span></span>
-        </button>
-        <button type="button" class="cluster-menu-row" data-landing-cluster="5">
-          <span class="cluster-row-main"><span class="cluster-row-num">05</span> · Медицина, биология и спорт</span>
-          <span class="cluster-row-sub">Лечебное дело, фармация, биотехнологии <span class="arrow-glyph" aria-hidden="true">→</span></span>
-        </button>
-      </div>
-    </div>
-  </div>
+    <div class="app-shell">
+      <main class="app-main">
 
-  <!-- Блок 4: Спокойная тёплая полоса про Telegram-бота -->
-  <div class="landing-tg-band">
-    <div class="grid-container">
-      <div class="landing-tg-strip">
-        <div class="landing-tg-copy">
-          <h2 class="landing-tg-title">Удобнее смотреть с телефона в Telegram?</h2>
-          <p class="landing-tg-sub">Открой нашего бота — он работает как карманная шпаргалка с телефонами приёмных комиссий Таджикистана.</p>
-        </div>
-        <a href="https://t.me/Stud3x_bot" target="_blank" rel="noopener noreferrer" class="btn-primary landing-tg-cta" data-tg-bot-link>Открыть Telegram-бот ↗</a>
-      </div>
-    </div>
-  </div>
-</section>
+        <!-- ===================== РАЗДЕЛ 0: ГЛАВНАЯ ===================== -->
+        <section class="screen" id="screen-home" aria-labelledby="home-hero-title">
+          <div class="home-hero-card">
+            <span class="tactile-tag">ДЛЯ АБИТУРИЕНТОВ ТАДЖИКИСТАНА · 2026</span>
+            <h1 class="home-hero-title" id="home-hero-title">Узнай, куда реально хватит твоих баллов</h1>
+            <p class="home-hero-lead">
+              Собрали 808 специальностей вузов и колледжей ММТ и тысячи университетов мира. Выбери направление слева или нажми кнопку ниже, чтобы проверить свои шансы и собрать шпаргалку.
+            </p>
+            <div class="home-hero-ctas">
+              <button type="button" class="btn-coral btn-tactile-lg" id="landing-cta-mmt">Подобрать по баллам ММТ →</button>
+              <button type="button" class="btn-solid btn-tactile-lg" id="landing-cta-abroad">Смотреть вузы за рубежом →</button>
+            </div>
+            <div class="home-stats-row" aria-label="Статистика базы Studex">
+              <div class="home-stat-pill">
+                <strong class="tabular-num" data-count-to="808">808</strong>
+                <span>программ ММТ 2026</span>
+              </div>
+              <div class="home-stat-pill">
+                <strong class="tabular-num" data-count-to="126">126</strong>
+                <span>вузов и колледжей РТ с контактами</span>
+              </div>
+              <div class="home-stat-pill">
+                <strong class="tabular-num" data-count-to="9800" data-count-suffix="+">9 800+</strong>
+                <span>зарубежных университетов</span>
+              </div>
+            </div>
+          </div>
 
-<!-- ===================== ОСНОВНОЙ РАБОЧИЙ ИНТЕРФЕЙС (MAIN) ===================== -->
-<div class="workspace-view" id="workspace-view" hidden>
-  <header class="app-header-wrap">
-    <div class="grid-container app-header">
-      <div class="header-top-row">
-        <div class="brand-cluster">
-          <button type="button" class="brand" id="brand-home" aria-label="STUDEX — вернуться на стартовый экран">
-            <span class="wordmark">STUDEX</span>
-          </button>
-          <span class="brand-subtitle">Для абитуриентов Таджикистана · ММТ 2026 и мир</span>
-        </div>
+          <div class="home-section">
+            <h2 class="home-section-heading">Что умеет навигатор</h2>
+            <div class="home-benefits-grid">
+              <article class="benefit-card">
+                <span class="benefit-badge">01</span>
+                <h3 class="benefit-title">Честная оценка конкурса</h3>
+                <p class="benefit-text">Считаем индекс конкурса по числу мест, форме обучения и цене контракта без выдуманных проходных баллов и подсказываем варианты с меньшим конкурсом.</p>
+              </article>
+              <article class="benefit-card">
+                <span class="benefit-badge">02</span>
+                <h3 class="benefit-title">Шпаргалка на 12 программ</h3>
+                <p class="benefit-text">Отмечай подходящие специальности ММТ и зарубежные вузы, скачивай готовый бланк или отправляй его себе в Telegram-бот вместе с телефонами комиссий.</p>
+              </article>
+              <article class="benefit-card">
+                <span class="benefit-badge">03</span>
+                <h3 class="benefit-title">Умный поиск на 3 языках</h3>
+                <p class="benefit-text">Ищи привычными словами — «финансы», «программирование» или «медицина» — и сразу находи специальности на таджикском, русском и английском.</p>
+              </article>
+            </div>
+          </div>
 
-        <nav class="top-nav-switch" id="mode-switch" aria-label="Основная навигация">
-          <button type="button" class="top-nav-btn is-active" id="dock-pick" data-nav="pick" data-mode="pick" aria-current="page">
-            <span>Подбор (ММТ)</span>
-          </button>
-          <button type="button" class="top-nav-btn" id="dock-abroad" data-nav="abroad" data-mode="abroad">
-            <span>За рубежом</span>
-          </button>
-        </nav>
-
-        <div class="header-right-actions">
-          <button type="button" class="nav-sheet-btn header-sheet-btn" id="dock-sheet" data-nav="sheet" data-mode="sheet" title="Выбрано 0 приоритетных программ из 12 возможных">
-            <span>Шпаргалка · <span class="sheet-count-accent" id="dock-sheet-count">0 из 12</span></span>
-          </button>
-          <a href="https://t.me/Stud3x_bot" target="_blank" rel="noopener noreferrer" class="tg-header-btn" data-tg-bot-link>
-            <span class="tg-label-full">Telegram-бот ↗</span>
-            <span class="tg-label-short">Бот ↗</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <div class="grid-container app-shell">
-    <main class="app-main">
+          <div class="home-section">
+            <h2 class="home-section-heading">Кластеры ММТ — быстрый переход</h2>
+            <div class="cluster-menu-list" id="landing-clusters" role="group" aria-label="Кластеры ММТ 1–5">
+              <button type="button" class="cluster-menu-row" data-landing-cluster="1">
+                <span class="cluster-row-main"><span class="cluster-row-num">01</span> Естественные и технические науки</span>
+                <span class="cluster-row-sub">IT, инженерия, энергетика <span class="arrow-glyph" aria-hidden="true">→</span></span>
+              </button>
+              <button type="button" class="cluster-menu-row" data-landing-cluster="2">
+                <span class="cluster-row-main"><span class="cluster-row-num">02</span> Экономика и география</span>
+                <span class="cluster-row-sub">Финансы, менеджмент, туризм <span class="arrow-glyph" aria-hidden="true">→</span></span>
+              </button>
+              <button type="button" class="cluster-menu-row" data-landing-cluster="3">
+                <span class="cluster-row-main"><span class="cluster-row-num">03</span> Филология, педагогика и искусство</span>
+                <span class="cluster-row-sub">Языки, журналистика, дизайн <span class="arrow-glyph" aria-hidden="true">→</span></span>
+              </button>
+              <button type="button" class="cluster-menu-row" data-landing-cluster="4">
+                <span class="cluster-row-main"><span class="cluster-row-num">04</span> Обществоведение и право</span>
+                <span class="cluster-row-sub">Юриспруденция, международные отношения <span class="arrow-glyph" aria-hidden="true">→</span></span>
+              </button>
+              <button type="button" class="cluster-menu-row" data-landing-cluster="5">
+                <span class="cluster-row-main"><span class="cluster-row-num">05</span> Медицина, биология и спорт</span>
+                <span class="cluster-row-sub">Лечебное дело, фармация, биотехнологии <span class="arrow-glyph" aria-hidden="true">→</span></span>
+              </button>
+            </div>
+          </div>
+        </section>
 
       <!-- ===================== ЭКРАН 1: ТАДЖИКИСТАН (ММТ) ===================== -->
-      <section class="screen" id="screen-pick" aria-labelledby="pick-title">
+      <section class="screen" id="screen-pick" aria-labelledby="pick-title" hidden>
         <div class="first-screen-intro">
           <p class="screen-eyebrow">ТАДЖИКИСТАН · БАЗА ММТ 2026 · 808 ПРОГРАММ</p>
           <h1 class="hero-display-title" id="pick-title">Подбор специальностей под твой профиль</h1>
@@ -511,15 +472,20 @@
           <p class="panel-sub" id="sheet-ad-text"></p>
         </aside>
       </section>
-    </main>
+      </main>
+    </div>
   </div>
+
   <!-- Фиксированная нижняя панель навигации для мобильных (<= 768px) -->
   <nav class="mobile-bottom-bar" id="mobile-bottom-bar" aria-label="Мобильная навигация">
-    <button type="button" class="mobile-tab-btn is-active" data-nav="pick" aria-current="page">
-      <span>ММТ (808)</span>
+    <button type="button" class="mobile-tab-btn is-active" data-nav="home" aria-current="page">
+      <span>Главная</span>
+    </button>
+    <button type="button" class="mobile-tab-btn" data-nav="pick">
+      <span>ММТ</span>
     </button>
     <button type="button" class="mobile-tab-btn" data-nav="abroad">
-      <span>За рубежом</span>
+      <span>За рубеж</span>
     </button>
     <button type="button" class="mobile-tab-btn" data-nav="sheet">
       <span>Шпаргалка (<span class="mobile-sheet-count" id="mobile-sheet-count">0</span>)</span>
@@ -611,6 +577,6 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=54" defer></script>
+<script src="/app.js?v=55" defer></script>
 </body>
 </html>

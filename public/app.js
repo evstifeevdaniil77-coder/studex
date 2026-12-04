@@ -278,7 +278,7 @@ function trigramScore(query, text) {
 }
 
 const state = {
-  screen: 'pick',
+  screen: 'home',
   cluster: 1,
   score: 185,
   mmtBudget: 5000,
@@ -466,26 +466,19 @@ function updateCounters() {
   const abN = state.abroadSaved.length;
   const total = mmtN + abN;
 
-  const countStr = `${total} из ${MAX_SLOTS}`;
+  const badgeStr = `${total}/${MAX_SLOTS}`;
   const titleTip = `Выбрано ${total} ${pluralizeRu(total, 'приоритетная программа', 'приоритетные программы', 'приоритетных программ')} из ${MAX_SLOTS} возможных`;
 
   const dockCount = $('#dock-sheet-count');
-  if (dockCount) dockCount.textContent = countStr;
+  if (dockCount) dockCount.textContent = badgeStr;
   const dockBtn = $('#dock-sheet');
   if (dockBtn) dockBtn.title = titleTip;
-
-  const landingCount = $('#landing-sheet-count');
-  if (landingCount) landingCount.textContent = countStr;
-  const landingBtn = $('#landing-sheet-btn');
-  if (landingBtn) landingBtn.title = titleTip;
 
   const mobileCount = $('#mobile-sheet-count');
   if (mobileCount) mobileCount.textContent = String(total);
 
   lastSavedTotal = total;
 
-  const meter = $('#dock-meter-fill');
-  if (meter) meter.style.width = `${Math.min(100, (total / MAX_SLOTS) * 100)}%`;
   $('#sheet-mmt-count').textContent = String(mmtN);
   $('#sheet-abroad-count').textContent = String(abN);
 
@@ -547,109 +540,62 @@ function runAnimatedCounters(root = document) {
   requestAnimationFrame(tick);
 }
 
-const landingView = $('#landing-view');
-const workspaceView = $('#workspace-view');
-let isTransitioningView = false;
+// ---------- Единая навигация (левый сайдбар на ПК + нижнее меню на смартфоне) ----------
+const ALL_SCREENS = ['home', 'pick', 'abroad', 'sheet'];
 
-async function transitionViews(hideEl, showEl, onBeforeShow) {
-  if (!hideEl || !showEl || isTransitioningView) return;
-  isTransitioningView = true;
-  try {
-    if (!prefersReducedMotion() && typeof hideEl.animate === 'function' && !hideEl.hidden) {
-      const outAnim = hideEl.animate(
-        [
-          { opacity: 1, transform: 'translateY(0)' },
-          { opacity: 0, transform: 'translateY(-6px)' },
-        ],
-        { duration: 160, easing: ANIM_EASE, fill: 'forwards' },
-      );
-      await outAnim.finished.catch(() => {});
-      outAnim.cancel();
-    }
-    hideEl.hidden = true;
-    if (onBeforeShow) onBeforeShow();
-    showEl.hidden = false;
-    window.scrollTo({ top: 0 });
-    if (!prefersReducedMotion() && typeof showEl.animate === 'function') {
-      const inAnim = showEl.animate(
-        [
-          { opacity: 0, transform: 'translateY(8px)' },
-          { opacity: 1, transform: 'translateY(0)' },
-        ],
-        { duration: 280, easing: ANIM_EASE, fill: 'both' },
-      );
-      await inAnim.finished.catch(() => {});
-      inAnim.cancel();
-    }
-  } finally {
-    isTransitioningView = false;
-  }
-}
-
-function enterWorkspace({ cluster = null, screen = 'pick' } = {}) {
-  transitionViews(landingView, workspaceView, () => {
-    if (cluster) {
-      state.cluster = cluster;
-      updateClusterUI();
-      fetchPrograms();
-    }
-    showScreen(screen);
-  });
-}
-
-function returnToLanding() {
-  transitionViews(workspaceView, landingView, () => {
-    staggerReveal(document.querySelectorAll('#landing-clusters [data-landing-cluster]'), 5);
-  });
-}
-
-for (const cell of document.querySelectorAll('#landing-clusters [data-landing-cluster]')) {
-  cell.addEventListener('click', () => {
-    const cl = Number(cell.dataset.landingCluster) || 1;
-    enterWorkspace({ cluster: cl, screen: 'pick' });
-  });
-}
-for (const tabBtn of document.querySelectorAll('[data-landing-nav]')) {
-  tabBtn.addEventListener('click', () => {
-    enterWorkspace({ screen: tabBtn.dataset.landingNav || 'pick' });
-  });
-}
-$('#landing-cta-mmt')?.addEventListener('click', () => enterWorkspace({ screen: 'pick' }));
-$('#landing-cta-abroad')?.addEventListener('click', () => enterWorkspace({ screen: 'abroad' }));
-$('#landing-open-all')?.addEventListener('click', () => enterWorkspace({ screen: 'pick' }));
-$('#landing-all-mmt')?.addEventListener('click', () => enterWorkspace({ screen: 'pick' }));
-$('#landing-go-abroad')?.addEventListener('click', () => enterWorkspace({ screen: 'abroad' }));
-$('#landing-sheet-btn')?.addEventListener('click', () => enterWorkspace({ screen: 'sheet' }));
-$('#landing-brand')?.addEventListener('click', (e) => {
-  e.preventDefault();
-  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-});
-
-// ---------- Навигация (вкладки в верхней шапке) ----------
 function showScreen(name) {
-  state.screen = name;
-  for (const id of ['pick', 'abroad', 'sheet']) $('#screen-' + id).hidden = id !== name;
+  const target = ALL_SCREENS.includes(name) ? name : 'home';
+  state.screen = target;
 
-  for (const btn of document.querySelectorAll('.app-header [data-nav], #mobile-bottom-bar [data-nav]')) {
-    const active = btn.dataset.nav === name;
+  for (const id of ALL_SCREENS) {
+    const sec = $('#screen-' + id);
+    if (sec) sec.hidden = id !== target;
+  }
+
+  for (const btn of document.querySelectorAll('.sidebar-nav [data-nav], #mobile-bottom-bar [data-nav]')) {
+    const active = btn.dataset.nav === target;
     btn.classList.toggle('is-active', active);
     if (active) btn.setAttribute('aria-current', 'page');
     else btn.removeAttribute('aria-current');
   }
 
-  if (name === 'abroad' && !state.abroadLoaded) {
+  if (target === 'abroad' && !state.abroadLoaded) {
     state.abroadLoaded = true;
     fetchWorld(1);
   }
-  if (name === 'sheet') renderSheet();
+  if (target === 'sheet') renderSheet();
   updateCounters();
   window.scrollTo({ top: 0 });
+
+  const activeSec = $('#screen-' + target);
+  if (activeSec && !prefersReducedMotion() && typeof activeSec.animate === 'function') {
+    const anim = activeSec.animate(
+      [
+        { opacity: 0, transform: 'translateY(6px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ],
+      { duration: 220, easing: ANIM_EASE, fill: 'both' },
+    );
+    anim.finished.then(() => anim.cancel()).catch(() => {});
+  }
 }
 
-$('#brand-home').addEventListener('click', () => returnToLanding());
-for (const btn of document.querySelectorAll('.app-header [data-nav], #mobile-bottom-bar [data-nav]')) {
+for (const btn of document.querySelectorAll('[data-nav]')) {
   btn.addEventListener('click', () => showScreen(btn.dataset.nav));
 }
+
+for (const cell of document.querySelectorAll('#landing-clusters [data-landing-cluster]')) {
+  cell.addEventListener('click', () => {
+    const cl = Number(cell.dataset.landingCluster) || 1;
+    state.cluster = cl;
+    updateClusterUI();
+    fetchPrograms();
+    showScreen('pick');
+  });
+}
+
+$('#landing-cta-mmt')?.addEventListener('click', () => showScreen('pick'));
+$('#landing-cta-abroad')?.addEventListener('click', () => showScreen('abroad'));
 
 function setupMobileProfileAccordion(barSel, toggleSel, panelSel) {
   const bar = $(barSel);
@@ -2455,8 +2401,8 @@ function initTelegramWebApp() {
   try {
     tg.ready();
     tg.expand();
-    tg.setHeaderColor?.('#141517');
-    tg.setBackgroundColor?.('#F3F2EE');
+    tg.setHeaderColor?.('#F4F3EE');
+    tg.setBackgroundColor?.('#F4F3EE');
     const user = tg.initDataUnsafe?.user;
     if (user?.id) state.tgUser = { id: user.id, username: user.username || '' };
   } catch { /* вне Telegram */ }
@@ -2499,8 +2445,8 @@ async function init() {
     }
   } catch { /* офлайн */ }
 
-  runAnimatedCounters(landingView || document);
-  staggerReveal(document.querySelectorAll('.landing-benefits-grid .benefit-item'), 3);
+  runAnimatedCounters($('#screen-home') || document);
+  staggerReveal(document.querySelectorAll('.home-benefits-grid .benefit-card'), 3);
   staggerReveal(document.querySelectorAll('#landing-clusters [data-landing-cluster]'), 5);
 
   loadMmtMl();
