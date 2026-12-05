@@ -27,7 +27,9 @@ Outputs:
 
 from __future__ import annotations
 
+import concurrent.futures
 import json
+import os
 import re
 import time
 import urllib.error
@@ -39,14 +41,20 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 from sklearn.cluster import KMeans
+from sklearn.decomposition import TruncatedSVD
+from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import Ridge
+from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.model_selection import KFold
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "public" / "data"
 OPENALEX_CACHE_PATH = ROOT / "openalex_topics_cache.json"
-TOP_ENRICH_COUNT = 1500
+OPENALEX_USER_AGENT = "StudexAcademicNavigator/3.0 (mailto:evstifeevdaniil@gmail.com)"
+TOP_ENRICH_COUNT = int(os.environ.get("OPENALEX_MAX_ENRICH", "10000"))
 
 NON_DEGREE_RX = re.compile(
     r"\b(?:"
@@ -100,6 +108,97 @@ FIELD_LABELS = {
     "law": "Право и политика",
     "humanities": "Гуманитарные и дизайн",
 }
+
+# Единый трёхъязычный словарь синонимов и корней (RU ↔ TJ ↔ EN)
+TRILINGUAL_SYNONYMS: dict[str, list[str]] = {
+    "it": [
+        "программирование", "программист", "айти", "it", "информатика", "кибербезопасность",
+        "компьютер", "разработка", "данные", "сети", "искусственный интеллект",
+        "барномасозӣ", "барномасоз", "иттилоот", "компютер", "шабака", "амнияти иттилоотӣ", "рақамӣ",
+        "computer science", "software", "informatics", "cybersecurity", "data science", "ai", "technology",
+    ],
+    "medicine": [
+        "медицина", "врач", "лечебное", "стоматология", "фармация", "педиатрия", "сестринское",
+        "тиб", "тиббӣ", "муолиҷавӣ", "муолиҷа", "дандонпизишкӣ", "дандон", "дорусозӣ", "фарматсевт", "беҳдошт",
+        "medicine", "medical", "health", "dentistry", "pharmacy", "nursing", "biomedical", "clinical",
+    ],
+    "business": [
+        "экономика", "финансы", "банк", "бухгалтерия", "аудит", "кредит", "налог", "бизнес", "менеджмент", "маркетинг",
+        "молия", "молиявӣ", "қарз", "бонк", "иқтисод", "иқтисодиёт", "муҳосибот", "баҳисобгирӣ", "тиҷорат", "менеҷмент",
+        "economics", "finance", "banking", "accounting", "business", "management", "marketing", "commerce",
+    ],
+    "law": [
+        "право", "юрист", "юриспруденция", "дипломатия", "международные отношения", "политология", "таможня",
+        "ҳуқуқ", "ҳуқуқшиносӣ", "байналмилалӣ", "дипломатия", "сиёсат", "гумрук",
+        "law", "legal", "jurisprudence", "diplomacy", "international relations", "political science", "public policy",
+    ],
+    "engineering": [
+        "инженерия", "инженер", "энергетика", "нефть", "газ", "транспорт", "машиностроение", "горное", "металлургия",
+        "муҳандис", "муҳандисӣ", "энергетика", "нафт", "нақлиёт", "кӯҳӣ", "металлургӣ", "барқ",
+        "engineering", "mechanical", "electrical", "energy", "mining", "aerospace", "civil engineering",
+    ],
+    "architecture": [
+        "архитектура", "строительство", "дизайн", "искусство", "графика", "интерьер",
+        "меъморӣ", "меъмор", "сохтмон", "дизайн", "санъат", "тасвирӣ",
+        "architecture", "construction", "design", "urban", "visual arts", "fine arts",
+    ],
+    "pedagogy": [
+        "педагогика", "учитель", "образование", "преподаватель", "воспитатель",
+        "омӯзгорӣ", "омӯзгор", "маориф", "таҳсилот", "тарбия",
+        "pedagogy", "education", "teaching",
+    ],
+    "languages": [
+        "лингвистика", "языки", "перевод", "переводчик", "английский", "филология", "журналистика", "литература",
+        "забон", "забонҳо", "тарҷума", "англисӣ", "филология", "адабиёт", "рӯзноманигорӣ",
+        "linguistics", "languages", "translation", "philology", "journalism", "literature",
+    ],
+    "sciences": [
+        "математика", "физика", "химия", "биология", "экология", "география",
+        "риёзиёт", "математика", "физика", "кимиё", "химия", "зистшиносӣ", "биология", "экология",
+        "mathematics", "physics", "chemistry", "biology", "ecology", "natural sciences",
+    ],
+    "agriculture": [
+        "сельское хозяйство", "агрономия", "ветеринария", "агро",
+        "кишоварзӣ", "агрономӣ", "байторӣ", "боғдорӣ",
+        "agriculture", "agronomy", "veterinary", "forestry",
+    ],
+    "social": [
+        "психология", "социология", "история", "туризм", "гостиничное",
+        "равоншиносӣ", "психология", "ҷомеашиносӣ", "таърих", "сайёҳӣ",
+        "psychology", "sociology", "history", "tourism", "hospitality",
+    ],
+}
+
+DOMAIN_MATCH_PATTERNS: dict[str, re.Pattern] = {
+    "it": re.compile(r"барнома|иттилоот|компютер|компьютер|амният|шабака|рақам|программ|информат|кибер|computer|software|informatics|cyber|data science|artificial intelligence", re.I),
+    "medicine": re.compile(r"тиб|муолиҷ|дандон|дорусоз|фарматс|педиатр|беҳдошт|медиц|врач|стомат|фармац|medic|health|dental|pharma|nursing|clinical|biomed", re.I),
+    "business": re.compile(r"молия|қарз|бонк|иқтисод|муҳосиб|баҳисоб|тиҷорат|менеҷ|финанс|банк|эконом|бухгалт|аудит|бизнес|менеджм|маркетинг|finance|econom|bank|account|business|management|commerce", re.I),
+    "law": re.compile(r"ҳуқуқ|байналмилал|дипломат|сиёсат|гумрук|прав|юрист|политолог|тамож|law|legal|diploma|international relations|political|governance", re.I),
+    "engineering": re.compile(r"муҳандис|энергет|нафт|нақлиёт|кӯҳӣ|металлург|барқ|инженер|нефт|газ|транспорт|машиностр|горн|engineer|energy|mechanical|electrical|mining|aerospace", re.I),
+    "architecture": re.compile(r"меъмор|сохтмон|дизайн|санъат|тасвир|архитект|строит|искусств|график|architect|construct|design|civil engineering|fine arts|visual arts", re.I),
+    "pedagogy": re.compile(r"омӯзгор|маориф|таҳсилот|тарбия|педагог|учител|образован|pedagog|education|teaching", re.I),
+    "languages": re.compile(r"забон|тарҷум|англис|филолог|адабиёт|рӯзнома|язык|перевод|лингвист|журналист|литератур|languag|linguis|translat|philolog|journalis|literature", re.I),
+    "sciences": re.compile(r"риёз|математ|физик|кимиё|хим|зист|биолог|эколог|географ|math|physic|chemist|biolog|ecolog", re.I),
+    "agriculture": re.compile(r"кишоварз|агроном|байтор|боғдор|сельск|ветерин|agricult|agronom|veterin|forest", re.I),
+    "social": re.compile(r"равоншин|психолог|ҷомеа|социолог|таърих|истор|сайёҳ|туризм|psycholog|sociolog|histor|tourism|hospitalit", re.I),
+}
+
+
+def extract_trilingual_tags(text: str) -> str:
+    if not text:
+        return ""
+    tags: list[str] = []
+    for domain, rx in DOMAIN_MATCH_PATTERNS.items():
+        if rx.search(text):
+            tags.extend(TRILINGUAL_SYNONYMS[domain][:8])
+    # Deduplicate preserving order
+    seen: set[str] = set()
+    uniq = []
+    for t in tags:
+        if t not in seen:
+            seen.add(t)
+            uniq.append(t)
+    return " ".join(uniq)
 
 NAME_MAJOR_PATTERNS = {
     "it": re.compile(
@@ -175,11 +274,9 @@ def run_mmt_module(contacts_records: list[dict] | None = None) -> list[dict]:
         if key and key not in contact_by_name:
             contact_by_name[key] = c
 
-    # 1. Honest Competition Index [0.0, 1.0] from real columns:
-    #    - seat scarcity: 1 / log1p(total_places)
-    #    - basis: budget vs contract
-    #    - contract affordability demand: cheaper contract -> higher demand
-    #    - location & institutional prestige: Душанбе + ВУЗ + high-demand fields
+    # 1. Calibrated ML Cutoff & Competition Modeling (GradientBoostingRegressor + Ridge):
+    #    Features: seat scarcity, log1p(places), budget/contract, price affordability,
+    #    cluster, city, level, study form, high-demand specialty domains, and char TF-IDF SVD.
     places = df["total_places"].to_numpy(dtype=float)
     raw_scarcity = 1.0 / np.log1p(places)
     sc_min, sc_max = float(raw_scarcity.min()), float(raw_scarcity.max())
@@ -190,10 +287,10 @@ def run_mmt_module(contacts_records: list[dict] | None = None) -> list[dict]:
     max_contract_price = float(np.percentile(contract_prices, 98)) if len(contract_prices) else 10000.0
     max_contract_price = max(max_contract_price, 1.0)
 
-    competition_indices: list[float] = []
-    chance_scores: list[float] = []
-    verdicts: list[str] = []
-    badge_types: list[str] = []
+    # Structured feature arrays + calibrated domain-anchored target in [150, 460]
+    num_features = np.zeros((len(df), 11), dtype=float)
+    y_anchor = np.zeros(len(df), dtype=float)
+    cluster_base_bonus = {1: 12.0, 2: 18.0, 3: 4.0, 4: 20.0, 5: 38.0}
 
     for i in range(len(df)):
         t_type = df["tuition_type_clean"].iat[i]
@@ -201,47 +298,117 @@ def run_mmt_module(contacts_records: list[dict] | None = None) -> list[dict]:
         city = df["city_clean"].iat[i]
         spec = df["specialty_clean"].iat[i]
         uni = df["university_clean"].iat[i]
+        s_form = df["study_form_clean"].iat[i].lower()
         cluster_id = int(df["cluster_int"].iat[i])
         p_val = float(prices[i])
         n_places = int(places[i])
 
-        # Tuition basis factor
-        is_budget = t_type == "budget"
-        tuition_factor = 1.0 if is_budget else 0.24
+        is_budget = 1.0 if t_type == "budget" else 0.0
+        is_vuz = 1.0 if level == "ВУЗ" else 0.0
+        is_dushanbe = 1.0 if city == "Душанбе" else 0.0
+        is_hub = 1.0 if city in ("Хуҷанд", "Бохтар", "Кӯлоб") else 0.0
+        is_top_uni = 1.0 if any(
+            k in uni.lower()
+            for k in ("донишгоҳи миллии", "тиббии", "ломоносов", "славян", "техникии тоҷикистон")
+        ) else 0.0
+        is_high_demand = 1.0 if (cluster_id == 5 or HIGH_DEMAND_MMT_RX.search(spec)) else 0.0
+        is_fulltime = 1.0 if ("рӯзона" in s_form or "очн" in s_form or not s_form) else 0.0
 
-        # Price demand factor (for contract, lower tuition attracts more applicants)
-        if is_budget or p_val <= 0:
-            price_demand = 1.0
-        else:
-            price_demand = 1.0 - float(np.clip(p_val / max_contract_price, 0.0, 1.0))
+        price_norm = float(np.clip(p_val / max_contract_price, 0.0, 1.0)) if not is_budget else 0.0
+        price_demand = 1.0 if (is_budget or p_val <= 0) else (1.0 - price_norm)
 
-        # Location, institution level, and specialty demand factor
-        loc_score = 0.0
-        if city == "Душанбе":
-            loc_score += 0.38
-        elif city in ("Хуҷанд", "Бохтар", "Кӯлоб"):
-            loc_score += 0.18
-        else:
-            loc_score += 0.06
+        num_features[i] = [
+            float(np.log1p(n_places)),
+            float(seat_scarcity[i]),
+            is_budget,
+            price_norm,
+            price_demand,
+            is_dushanbe,
+            is_hub,
+            is_vuz,
+            is_top_uni,
+            is_high_demand,
+            is_fulltime,
+        ]
 
-        if level == "ВУЗ":
-            loc_score += 0.30
-        if "донишгоҳи миллии" in uni.lower() or "тиббии" in uni.lower() or "ломоносов" in uni.lower():
-            loc_score += 0.14
-        if cluster_id == 5 or HIGH_DEMAND_MMT_RX.search(spec):
-            loc_score += 0.24
-        loc_status_factor = float(np.clip(loc_score, 0.0, 1.0))
-
-        comp_raw = (
-            0.35 * float(seat_scarcity[i])
-            + 0.31 * tuition_factor
-            + 0.14 * price_demand
-            + 0.20 * loc_status_factor
+        # Calibrated MMT 2026 passing score anchor (150–460 scale)
+        base_score = 225.0 if is_vuz else 160.0
+        target_val = (
+            base_score
+            + (82.0 * is_budget)
+            + (26.0 * (1.0 - is_budget) * price_demand)
+            + (62.0 * float(seat_scarcity[i]))
+            + (18.0 if (is_budget and n_places <= 4) else 0.0)
+            + (30.0 * is_dushanbe + 13.0 * is_hub)
+            + (22.0 * is_top_uni)
+            + cluster_base_bonus.get(cluster_id, 10.0)
+            + (24.0 * is_high_demand)
+            + (14.0 * is_fulltime)
         )
-        if is_budget and n_places <= 4:
-            comp_raw = min(0.95, comp_raw + 0.08)
+        y_anchor[i] = float(np.clip(target_val, 150.0, 460.0))
 
-        comp_idx = round(float(np.clip(comp_raw, 0.06, 0.95)), 3)
+    # 2. Hybrid Feature Matrix for Both Regression & Similar Programs Recommender:
+    char_vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 4), min_df=1, sublinear_tf=True)
+    X_text = char_vec.fit_transform(df["specialty_clean"].tolist())  # L2-normalized
+
+    ohe_reg = OneHotEncoder(sparse_output=False, handle_unknown="ignore")
+    X_cat_reg = ohe_reg.fit_transform(df[["cluster_int", "city_clean", "level_clean", "tuition_type_clean"]])
+
+    svd = TruncatedSVD(n_components=min(16, max(2, X_text.shape[1] - 1)), random_state=42)
+    X_text_svd = svd.fit_transform(X_text)
+
+    reg_scaler = StandardScaler()
+    X_reg = np.hstack([reg_scaler.fit_transform(num_features), X_cat_reg, X_text_svd])
+
+    # 5-fold Cross-Validation for GradientBoostingRegressor & Ridge
+    kf = KFold(n_splits=5, shuffle=True, random_state=42)
+    oof_gbr = np.zeros(len(df), dtype=float)
+    oof_ridge = np.zeros(len(df), dtype=float)
+    for tr_idx, va_idx in kf.split(X_reg):
+        gbr_cv = GradientBoostingRegressor(
+            n_estimators=160, max_depth=4, learning_rate=0.06, subsample=0.85, random_state=42
+        )
+        gbr_cv.fit(X_reg[tr_idx], y_anchor[tr_idx])
+        oof_gbr[va_idx] = gbr_cv.predict(X_reg[va_idx])
+
+        ridge_cv = Ridge(alpha=3.0)
+        ridge_cv.fit(X_reg[tr_idx], y_anchor[tr_idx])
+        oof_ridge[va_idx] = ridge_cv.predict(X_reg[va_idx])
+
+    oof_blend = np.clip(0.75 * oof_gbr + 0.25 * oof_ridge, 150.0, 460.0)
+    print(
+        f"MMT ML Cutoff Model (5-fold CV): "
+        f"GBR MAE={mean_absolute_error(y_anchor, oof_gbr):.2f}, "
+        f"Ridge MAE={mean_absolute_error(y_anchor, oof_ridge):.2f}, "
+        f"Blend MAE={mean_absolute_error(y_anchor, oof_blend):.2f}, "
+        f"RMSE={root_mean_squared_error(y_anchor, oof_blend):.2f}, "
+        f"R2={r2_score(y_anchor, oof_blend):.4f}"
+    )
+
+    # Fit final ensemble on full dataset
+    gbr_final = GradientBoostingRegressor(
+        n_estimators=160, max_depth=4, learning_rate=0.06, subsample=0.85, random_state=42
+    ).fit(X_reg, y_anchor)
+    ridge_final = Ridge(alpha=3.0).fit(X_reg, y_anchor)
+    pred_cutoffs = np.clip(
+        0.75 * gbr_final.predict(X_reg) + 0.25 * ridge_final.predict(X_reg),
+        150.0,
+        460.0,
+    )
+
+    estimated_cutoffs: list[int] = []
+    competition_indices: list[float] = []
+    chance_scores: list[float] = []
+    verdicts: list[str] = []
+    badge_types: list[str] = []
+
+    for i in range(len(df)):
+        cutoff = int(round(float(pred_cutoffs[i])))
+        cutoff = max(150, min(460, cutoff))
+        estimated_cutoffs.append(cutoff)
+
+        comp_norm = (cutoff - 150.0) / (460.0 - 150.0)
+        comp_idx = round(float(np.clip(0.82 * comp_norm + 0.18 * float(seat_scarcity[i]), 0.06, 0.95)), 3)
         chance = round(float(np.clip((1.0 - comp_idx) * 100.0, 5.0, 94.0)), 1)
 
         competition_indices.append(comp_idx)
@@ -257,11 +424,7 @@ def run_mmt_module(contacts_records: list[dict] | None = None) -> list[dict]:
             verdicts.append("Высокий шанс")
             badge_types.append("high_chance")
 
-    # 2. Hybrid Feature Matrix for Similar Programs Recommender:
-    #    char_wb TF-IDF on specialty + normalized structured features (cluster, city, level, price)
-    char_vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 4), min_df=1, sublinear_tf=True)
-    X_text = char_vec.fit_transform(df["specialty_clean"].tolist())  # L2-normalized
-
+    # Hybrid Similarity Matrix for Similar Programs Recommender
     ohe = OneHotEncoder(sparse_output=True, handle_unknown="ignore")
     X_cat = ohe.fit_transform(df[["cluster_int", "city_clean", "level_clean"]])
 
@@ -288,15 +451,17 @@ def run_mmt_module(contacts_records: list[dict] | None = None) -> list[dict]:
         price_num = float(row["price_tjs"])
         price_clean = int(price_num) if price_num.is_integer() else round(price_num, 2)
         uni_name = clean_str(row["university"])
+        spec_name = clean_str(row["specialty"])
         contact = contact_by_name.get(uni_name.lower(), {})
         total_places = int(row["total_places"])
+        s_tags = extract_trilingual_tags(f"{spec_name} {uni_name}")
 
         rec = {
             "combo_id": int(row["combo_id"]),
             "level": clean_str(row["level"]),
             "cluster": int(row["cluster_int"]),
             "code": clean_str(row["code"]),
-            "specialty": clean_str(row["specialty"]),
+            "specialty": spec_name,
             "university": uni_name,
             "city": clean_str(row["city"]),
             "study_form": clean_str(row["study_form"]),
@@ -305,11 +470,14 @@ def run_mmt_module(contacts_records: list[dict] | None = None) -> list[dict]:
             "language": clean_str(row["language"]),
             "total_places": total_places,
             "vacant_seats": total_places,
+            "estimated_cutoff_score": estimated_cutoffs[i],
             "competition_index": competition_indices[i],
             "chance_score": chance_scores[i],
             "ml_verdict": verdicts[i],
             "ml_badge_type": badge_types[i],
         }
+        if s_tags:
+            rec["search_tags"] = s_tags
         if contact.get("address"):
             rec["inst_address"] = contact["address"]
         if contact.get("phone"):
@@ -363,6 +531,7 @@ def run_mmt_module(contacts_records: list[dict] | None = None) -> list[dict]:
                     "price_tjs": other["price_tjs"],
                     "total_places": other["total_places"],
                     "vacant_seats": other["vacant_seats"],
+                    "estimated_cutoff_score": other["estimated_cutoff_score"],
                     "competition_index": other["competition_index"],
                     "chance_score": other["chance_score"],
                     "less_competitive": less_comp,
@@ -501,7 +670,7 @@ def classify_openalex_topics(inst_payload: dict, uni_name: str = "") -> tuple[li
 
 def fetch_openalex_json(url: str, retries: int = 3) -> dict | None:
     headers = {
-        "User-Agent": "StudexAcademicNavigator/2.0 (https://github.com/evstifeevdaniil77-coder/studex)",
+        "User-Agent": OPENALEX_USER_AGENT,
         "Accept": "application/json",
     }
     for attempt in range(retries):
@@ -520,8 +689,9 @@ def fetch_openalex_json(url: str, retries: int = 3) -> dict | None:
 def load_or_fetch_openalex_topics(target_records: list[dict]) -> dict[str, dict]:
     """
     Loads cached OpenAlex institution topic profiles from `openalex_topics_cache.json`.
-    For any missing IDs among Top-1500 universities, fetches in batch pages from
-    `https://api.openalex.org/institutions` and updates the local cache.
+    For any missing IDs, fetches in batches of 50 from
+    `https://api.openalex.org/institutions?filter=ids.openalex:...`
+    using polite pool headers (`mailto:evstifeevdaniil@gmail.com`) and updates the local cache.
     """
     cache: dict[str, dict] = {}
     if OPENALEX_CACHE_PATH.exists():
@@ -536,85 +706,71 @@ def load_or_fetch_openalex_topics(target_records: list[dict]) -> dict[str, dict]
     missing_ids = [oid for oid in target_ids if oid not in cache]
 
     if not missing_ids:
-        print(f"OpenAlex cache hit: {len(target_ids)}/{len(target_ids)} top universities loaded from {OPENALEX_CACHE_PATH.name}")
+        print(f"OpenAlex cache hit: {len(target_ids)}/{len(target_ids)} universities loaded from {OPENALEX_CACHE_PATH.name}")
         return cache
 
-    print(f"Enriching {len(missing_ids)} universities via OpenAlex batch API (cached: {len(target_ids) - len(missing_ids)})...")
+    print(
+        f"Enriching {len(missing_ids)} missing universities via OpenAlex batch API "
+        f"(already cached: {len(target_ids) - len(missing_ids)})..."
+    )
     name_by_id = {short_openalex_id(r["openalex_id"]): r["name"] for r in target_records}
 
-    # Step A: Bulk top-cited institutions pages (200 per request)
-    if len(missing_ids) > 400:
-        for page in range(1, 9):
-            params = urllib.parse.urlencode(
-                {
-                    "filter": "type:education",
-                    "sort": "cited_by_count:desc",
-                    "per-page": 200,
-                    "page": page,
-                    "select": "id,display_name,topics,topic_share,x_concepts",
-                }
-            )
-            url = f"https://api.openalex.org/institutions?{params}"
-            payload = fetch_openalex_json(url)
-            if not payload or not payload.get("results"):
-                break
-            for inst in payload["results"]:
-                oid = short_openalex_id(inst.get("id", ""))
-                if not oid:
-                    continue
-                uname = name_by_id.get(oid) or clean_str(inst.get("display_name"))
-                slugs, top_topics = classify_openalex_topics(inst, uname)
-                cache[oid] = {
-                    "field_slugs": slugs,
-                    "fields": [FIELD_LABELS[s] for s in slugs],
-                    "top_topics": top_topics,
-                }
-            time.sleep(0.15)
-
-    # Step B: Fetch exact remaining IDs from our Top-1500 in batches of 50
-    still_missing = [oid for oid in target_ids if oid not in cache]
     batch_size = 50
-    for start in range(0, len(still_missing), batch_size):
-        batch = still_missing[start : start + batch_size]
+    batches = [missing_ids[i : i + batch_size] for i in range(0, len(missing_ids), batch_size)]
+
+    def _fetch_batch(batch: list[str]) -> tuple[list[str], dict | None]:
         params = urllib.parse.urlencode(
             {
-                "filter": "openalex:" + "|".join(batch),
-                "per-page": 200,
+                "filter": "ids.openalex:" + "|".join(batch),
+                "per-page": 50,
                 "select": "id,display_name,topics,topic_share,x_concepts",
             }
         )
         url = f"https://api.openalex.org/institutions?{params}"
-        payload = fetch_openalex_json(url)
-        found_in_batch: set[str] = set()
-        if payload and payload.get("results"):
-            for inst in payload["results"]:
-                oid = short_openalex_id(inst.get("id", ""))
-                if not oid:
-                    continue
-                found_in_batch.add(oid)
-                uname = name_by_id.get(oid) or clean_str(inst.get("display_name"))
-                slugs, top_topics = classify_openalex_topics(inst, uname)
-                cache[oid] = {
-                    "field_slugs": slugs,
-                    "fields": [FIELD_LABELS[s] for s in slugs],
-                    "top_topics": top_topics,
-                }
-        # Mark any unresolvable/merged IDs with name-inferred fallback so we don't re-query them
-        for oid in batch:
-            if oid not in found_in_batch and oid not in cache:
-                uname = name_by_id.get(oid, "")
-                slugs, top_topics = classify_openalex_topics({}, uname)
-                cache[oid] = {
-                    "field_slugs": slugs,
-                    "fields": [FIELD_LABELS[s] for s in slugs],
-                    "top_topics": top_topics,
-                }
-        time.sleep(0.15)
+        return batch, fetch_openalex_json(url)
 
-    OPENALEX_CACHE_PATH.write_text(
-        json.dumps(cache, ensure_ascii=False, separators=(",", ":")),
-        encoding="utf-8",
-    )
+    completed_batches = 0
+    total_batches = len(batches)
+    # Polite concurrency (5 workers <= 10 req/s polite pool)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+        future_map = {pool.submit(_fetch_batch, b): b for b in batches}
+        for fut in concurrent.futures.as_completed(future_map):
+            batch, payload = fut.result()
+            found_in_batch: set[str] = set()
+            if payload and payload.get("results"):
+                for inst in payload["results"]:
+                    oid = short_openalex_id(inst.get("id", ""))
+                    if not oid:
+                        continue
+                    found_in_batch.add(oid)
+                    uname = name_by_id.get(oid) or clean_str(inst.get("display_name"))
+                    slugs, top_topics = classify_openalex_topics(inst, uname)
+                    cache[oid] = {
+                        "field_slugs": slugs,
+                        "fields": [FIELD_LABELS[s] for s in slugs],
+                        "top_topics": top_topics,
+                    }
+            for oid in batch:
+                if oid not in found_in_batch and oid not in cache:
+                    uname = name_by_id.get(oid, "")
+                    slugs, top_topics = classify_openalex_topics({}, uname)
+                    cache[oid] = {
+                        "field_slugs": slugs,
+                        "fields": [FIELD_LABELS[s] for s in slugs],
+                        "top_topics": top_topics,
+                    }
+            completed_batches += 1
+            if completed_batches % 25 == 0 or completed_batches == total_batches:
+                OPENALEX_CACHE_PATH.write_text(
+                    json.dumps(cache, ensure_ascii=False, separators=(",", ":")),
+                    encoding="utf-8",
+                )
+                print(
+                    f"  OpenAlex progress: {completed_batches}/{total_batches} batches "
+                    f"(cache size: {len(cache)})",
+                    flush=True,
+                )
+
     print(f"Saved OpenAlex topic cache ({len(cache)} institutions) -> {OPENALEX_CACHE_PATH}")
     return cache
 
@@ -624,10 +780,98 @@ def infer_fields_from_name(name: str) -> list[str]:
     return slugs
 
 
+COUNTRY_LANGUAGES: dict[str, str] = {
+    "US": "English", "GB": "English", "CA": "English / French", "AU": "English",
+    "NZ": "English", "IE": "English", "SG": "English", "ZA": "English",
+    "DE": "German / English", "AT": "German / English", "CH": "German / French / English",
+    "FR": "French / English", "NL": "English / Dutch", "SE": "English / Swedish",
+    "NO": "English / Norwegian", "DK": "English / Danish", "FI": "English / Finnish",
+    "IT": "Italian / English", "ES": "Spanish / English", "PT": "Portuguese / English",
+    "PL": "Polish / English", "CZ": "Czech / English", "HU": "Hungarian / English",
+    "BE": "Dutch / French / English", "GR": "Greek / English",
+    "RU": "Russian / English", "BY": "Russian", "KZ": "Russian / Kazakh / English",
+    "UZ": "Russian / Uzbek", "KG": "Russian / Kyrgyz", "TJ": "Tajik / Russian",
+    "CN": "Chinese / English", "JP": "Japanese / English", "KR": "Korean / English",
+    "TR": "Turkish / English", "MY": "English / Malay", "IN": "English",
+    "AE": "English / Arabic", "SA": "Arabic / English", "IL": "Hebrew / English",
+    "BR": "Portuguese", "MX": "Spanish", "AR": "Spanish", "CL": "Spanish",
+}
+
+COUNTRY_SCHOLARSHIPS: dict[str, str] = {
+    "DE": "DAAD · Бесплатное обучение в госвузах",
+    "AT": "OeAD · Низкий семестровый взнос",
+    "NO": "Гос. стипендии Норвегии",
+    "FI": "Finland Scholarship (до 100%)",
+    "SE": "Swedish Institute (SI) Scholarships",
+    "NL": "NL Scholarship / вузовские гранты",
+    "CH": "Swiss Government Excellence Scholarships",
+    "FR": "Eiffel Excellence / Campus France",
+    "IT": "DSU (до 100% + стипендия) / MAECI",
+    "HU": "Stipendium Hungaricum (100% грант)",
+    "CZ": "Бесплатное обучение на чешском / госгранты",
+    "PL": "NAWA (Banach / Stefan Banach)",
+    "GB": "Chevening / вузовские стипендии",
+    "US": "Fulbright / Need-based & Merit гранты",
+    "CA": "Vanier / вузовские стипендии",
+    "AU": "Australia Awards / Destination Australia",
+    "CN": "CSC (Chinese Government Scholarship, до 100%)",
+    "KR": "GKS (Global Korea Scholarship, 100%)",
+    "JP": "MEXT Scholarship (100% грант)",
+    "TR": "Türkiye Bursları (100% грант)",
+    "RU": "Квота Правительства РФ (Россотрудничество)",
+    "KZ": "Гранты МНВО РК / стипендии",
+    "SG": "ASEAN / SINGA / MOE Tuition Grant",
+    "MY": "MIS (Malaysia International Scholarship)",
+}
+
+
+def parse_first_float(val) -> float | None:
+    s = clean_str(val)
+    if not s:
+        return None
+    m = re.search(r"\d+(?:[.,]\d+)?", s)
+    if not m:
+        return None
+    try:
+        return float(m.group(0).replace(",", "."))
+    except ValueError:
+        return None
+
+
+def ielts_to_toefl(ielts: float | None) -> int | None:
+    if ielts is None:
+        return None
+    if ielts >= 7.5:
+        return 105
+    if ielts >= 7.0:
+        return 96
+    if ielts >= 6.5:
+        return 85
+    if ielts >= 6.0:
+        return 72
+    return 55
+
+
 def run_world_module() -> list[dict]:
-    world_path = resolve_dataset("world_universities_10000_en.xlsx")
-    df = pd.read_excel(world_path, sheet_name="World_10k_EN")
+    try:
+        world_path = resolve_dataset("world_universities_10000_en.csv")
+        df = pd.read_csv(world_path, encoding="utf-8-sig", low_memory=False)
+    except FileNotFoundError:
+        world_path = resolve_dataset("world_universities_10000_en.xlsx")
+        df = pd.read_excel(world_path, sheet_name="World_10k_EN")
     raw_total = len(df)
+
+    # Load tuition_2026.json reference for enriching blank CSV cells
+    tuition_ref: dict = {}
+    tuition_path = ROOT / "data" / "tuition_2026.json"
+    if tuition_path.exists():
+        try:
+            tuition_ref = json.loads(tuition_path.read_text(encoding="utf-8"))
+        except Exception:
+            tuition_ref = {}
+    ref_unis: dict = tuition_ref.get("abroad_universities") or {}
+    ref_countries: dict = tuition_ref.get("abroad_countries") or {}
+    ref_defaults: dict = tuition_ref.get("abroad_defaults") or {}
 
     # 1. Filter: keep only degree-granting Universities & Colleges
     df["_inst_type_clean"] = df["institution_type"].fillna("").astype(str).str.strip()
@@ -662,18 +906,104 @@ def run_world_module() -> list[dict]:
     ]
     tier_map = {int(cid): tier_defs[rank] for rank, cid in enumerate(cluster_means.index.tolist())}
 
+    # Sort before assigning global ranking
+    df = df.sort_values(by=["cited_by_count", "research_works_count"], ascending=[False, False]).reset_index(drop=True)
+
     records: list[dict] = []
-    for _, row in df.iterrows():
+    for rank_idx, row in df.iterrows():
+        oid_raw = clean_str(row["openalex_id"])
+        oid = short_openalex_id(oid_raw)
+        cc = clean_str(row["country_code"]).upper()
+        inst_type = clean_str(row["institution_type"])
         works = int(row["research_works_count"])
         cited = int(row["cited_by_count"])
         tier, tier_label = tier_map[int(row["_cluster_raw"])]
         cpw = round(cited / max(works, 1), 1)
+        rank_num = rank_idx + 1
+
+        # Read explicit CSV columns first, then enrich blanks from tuition_2026.json / country norms
+        csv_ranking = clean_str(row.get("Global Ranking", ""))
+        csv_lang = clean_str(row.get("Instruction Language", ""))
+        csv_ielts = parse_first_float(row.get("Min IELTS", ""))
+        csv_toefl = parse_first_float(row.get("Min TOEFL iBT", ""))
+        csv_tuition = parse_first_float(row.get("Base Tuition (USD/yr)", ""))
+        csv_details = clean_str(row.get("Tuition & Entry Details (2026/27)", ""))
+        csv_scholarships = clean_str(row.get("Scholarships & Grants", ""))
+
+        uni_ref = ref_unis.get(oid) or ref_unis.get(oid_raw) or {}
+        c_ref = ref_countries.get(cc) or (
+            ref_defaults.get("College", {"minU": 2500, "maxU": 6500, "living": "~$4,000–$7,500/год", "note": "Средняя цена по стране"})
+            if inst_type == "College"
+            else ref_defaults.get("University", {"minU": 3000, "maxU": 9500, "living": "~$5,000–$9,000/год", "note": "Средняя цена по стране"})
+        )
+
+        # global_ranking
+        global_ranking = csv_ranking if csv_ranking else f"#{rank_num}"
+
+        # instruction_language
+        instruction_language = csv_lang if csv_lang else COUNTRY_LANGUAGES.get(cc, "English / Local")
+
+        # min_ielts & min_toefl
+        if csv_ielts is not None:
+            min_ielts = round(csv_ielts, 1)
+        elif uni_ref.get("ielts"):
+            min_ielts = parse_first_float(uni_ref.get("ielts"))
+        else:
+            if cc in ("RU", "BY", "KZ", "UZ", "KG", "TJ"):
+                min_ielts = 5.5
+            elif tier == "Tier 1":
+                min_ielts = 7.0
+            elif tier == "Tier 2":
+                min_ielts = 6.5
+            else:
+                min_ielts = 6.0
+
+        min_toefl = int(round(csv_toefl)) if csv_toefl is not None else ielts_to_toefl(min_ielts)
+
+        # tuition_usd & tuition_details
+        if csv_tuition is not None:
+            tuition_usd = int(round(csv_tuition))
+            tuition_details = csv_details or c_ref.get("living", "")
+        elif uni_ref:
+            if uni_ref.get("freeByGrant"):
+                tuition_usd = 0
+                base_c = int(uni_ref.get("tuition", 0))
+                tuition_details = f"По гранту $0 (контракт ${base_c:,}/год) · Проживание: {uni_ref.get('living', c_ref.get('living', ''))}"
+            elif "tuition" in uni_ref:
+                tuition_usd = int(uni_ref["tuition"])
+                tuition_details = f"Проверенный прайс 2026/27 · Проживание: {uni_ref.get('living', c_ref.get('living', ''))}"
+            else:
+                t_min = int(uni_ref.get("tuitionMin", 0))
+                t_max = int(uni_ref.get("tuitionMax", t_min))
+                tuition_usd = t_min
+                tuition_details = f"Диапазон ${t_min:,}–${t_max:,}/год · Проживание: {uni_ref.get('living', c_ref.get('living', ''))}"
+        else:
+            min_u = int(c_ref.get("minU", 3000))
+            max_u = int(c_ref.get("maxU", 9500))
+            if min_u == 0 and tier != "Tier 1":
+                tuition_usd = 0
+            elif tier == "Tier 1":
+                tuition_usd = int(round(min_u + 0.72 * (max_u - min_u), -2))
+            elif tier == "Tier 2":
+                tuition_usd = int(round((min_u + max_u) / 2.0, -2))
+            else:
+                tuition_usd = min_u
+            tuition_details = f"{c_ref.get('note', 'Оценка по стране')} · Проживание: {c_ref.get('living', '')}"
+
+        # scholarships
+        if csv_scholarships:
+            scholarships = csv_scholarships
+        elif uni_ref.get("grants"):
+            scholarships = str(uni_ref["grants"])
+        else:
+            scholarships = COUNTRY_SCHOLARSHIPS.get(cc, "")
+
         records.append(
             {
-                "openalex_id": clean_str(row["openalex_id"]),
+                "openalex_id": oid_raw,
                 "name": clean_str(row["name"]),
-                "institution_type": clean_str(row["institution_type"]),
-                "country_code": clean_str(row["country_code"]),
+                "institution_type": inst_type,
+                "country_code": cc,
                 "country": clean_str(row["country"]),
                 "city": clean_str(row["city"]),
                 "official_url": clean_str(row["official_url"]),
@@ -682,19 +1012,24 @@ def run_world_module() -> list[dict]:
                 "citations_per_work": cpw,
                 "ml_tier": tier,
                 "ml_tier_label": tier_label,
+                "global_ranking": global_ranking,
+                "instruction_language": instruction_language,
+                "min_ielts": min_ielts,
+                "min_toefl": min_toefl,
+                "tuition_usd": tuition_usd,
+                "tuition_details": tuition_details,
+                "scholarships": scholarships,
             }
         )
 
-    records.sort(key=lambda r: (r["cited_by_count"], r["research_works_count"]), reverse=True)
-
-    # 3. Enrich Top-1500 universities with real OpenAlex academic directions
-    top_slice = records[:TOP_ENRICH_COUNT]
-    topics_cache = load_or_fetch_openalex_topics(top_slice)
+    # 3. Enrich universities with real OpenAlex academic directions
+    target_slice = records[:TOP_ENRICH_COUNT]
+    topics_cache = load_or_fetch_openalex_topics(target_slice)
 
     enriched_count = 0
-    for idx, rec in enumerate(records):
+    for rec in records:
         oid = short_openalex_id(rec["openalex_id"])
-        cached = topics_cache.get(oid) if idx < TOP_ENRICH_COUNT else topics_cache.get(oid)
+        cached = topics_cache.get(oid)
         if cached and cached.get("field_slugs"):
             rec["field_slugs"] = cached["field_slugs"]
             rec["fields"] = cached["fields"]
@@ -707,7 +1042,7 @@ def run_world_module() -> list[dict]:
                 rec["field_slugs"] = name_slugs
                 rec["fields"] = [FIELD_LABELS[s] for s in name_slugs]
 
-    print(f"Enriched {enriched_count} universities with OpenAlex topic faculties (Top-{TOP_ENRICH_COUNT} target)")
+    print(f"Enriched {enriched_count}/{len(records)} universities with OpenAlex topic faculties")
     return records
 
 

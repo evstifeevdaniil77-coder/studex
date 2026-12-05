@@ -170,8 +170,23 @@ const SYNONYMS_MAP = {
   ],
   engineering: [
     'инженерия', 'инженер', 'энергетика', 'нефть', 'газ', 'транспорт', 'машиностроение', 'горное', 'металлургия',
-    'муҳандис', 'муҳандисӣ', 'энергетика', 'нафт', 'нақлиёт', 'кӯҳӣ', 'металлургӣ',
+    'муҳандис', 'муҳандисӣ', 'энергетика', 'нафт', 'нақлиёт', 'кӯҳӣ', 'металлургӣ', 'барқ',
     'engineering', 'energy', 'mechanical', 'electrical', 'mining', 'aerospace',
+  ],
+  sciences: [
+    'математика', 'физика', 'химия', 'биология', 'экология', 'география',
+    'риёзиёт', 'математика', 'физика', 'кимиё', 'химия', 'зистшиносӣ', 'биология', 'экология',
+    'mathematics', 'physics', 'chemistry', 'biology', 'ecology', 'natural sciences',
+  ],
+  agriculture: [
+    'сельское хозяйство', 'агрономия', 'ветеринария', 'агро',
+    'кишоварзӣ', 'агрономӣ', 'байторӣ', 'боғдорӣ',
+    'agriculture', 'agronomy', 'veterinary', 'forestry',
+  ],
+  social: [
+    'психология', 'социология', 'история', 'туризм', 'гостиничное',
+    'равоншиносӣ', 'психология', 'ҷомеашиносӣ', 'таърих', 'сайёҳӣ',
+    'psychology', 'sociology', 'history', 'tourism', 'hospitality',
   ],
   countries: [
     'германия', 'germany',
@@ -209,6 +224,14 @@ const DIRECT_STEM_BOOSTS = [
   [/перевод|тарҷум|translat/, ['тарҷум', 'translation']],
   [/язык|забон|англис|английск|languag|linguis/, ['забон', 'англис', 'linguistics', 'language']],
   [/педагог|учител|омӯзгор|educat/, ['омӯзгор', 'education', 'pedagog']],
+  [/инженер|муҳандис|engineer/, ['муҳандис', 'engineering', 'энергет']],
+  [/математ|риёз|math/, ['математ', 'риёз', 'mathematics']],
+  [/физик|physic/, ['физик', 'physics']],
+  [/хим|кимиё|chemist/, ['кимиё', 'хим', 'chemistry']],
+  [/биолог|зист|biolog/, ['биолог', 'зист', 'biology']],
+  [/психолог|равоншин|psycholog/, ['психолог', 'равоншин', 'psychology']],
+  [/туризм|сайёҳ|tourism|hospitalit/, ['сайёҳ', 'туризм', 'tourism']],
+  [/сельск|агро|кишоварз|agricult/, ['кишоварз', 'агроном', 'agriculture']],
 ];
 
 const COUNTRY_PAIRS = [
@@ -280,7 +303,7 @@ function trigramScore(query, text) {
 const state = {
   screen: 'home',
   cluster: 1,
-  score: 185,
+  score: 240,
   mmtBudget: 5000,
   mmtShowOverBudget: false,
   level: '', // '' | 'ВУЗ' | 'Колледж'
@@ -292,6 +315,8 @@ const state = {
   mmtMlMap: new Map(),
   abroadGpa: 3.5,
   abroadBudget: 10000,
+  abroadGrantsOnly: false,
+  abroadStrictBudget: false,
   abroadDirection: 1,
   abroadCertType: 'IELTS',
   abroadIelts: '6.5',
@@ -617,10 +642,11 @@ function updateMobileSummaries() {
   const mmtSum = $('#mmt-mobile-summary');
   if (mmtSum) {
     const cityVal = $('#pick-city')?.value || '';
+    const scoreTxt = state.score === null || state.score === undefined ? 'Балл не указан' : `${state.score} баллов`;
     const budgetTxt = state.mmtBudget === 0 ? 'Только бюджет' : `до ${fmt.format(state.mmtBudget)} TJS`;
     mmtSum.textContent = cityVal
-      ? `${state.score} баллов · ${budgetTxt} · ${cityRu(cityVal)}`
-      : `${state.score} баллов · ${budgetTxt}`;
+      ? `${scoreTxt} · ${budgetTxt} · ${cityRu(cityVal)}`
+      : `${scoreTxt} · ${budgetTxt}`;
   }
   const abSum = $('#abroad-mobile-summary');
   if (abSum) {
@@ -722,7 +748,7 @@ function formatStepperVal(val, decimals) {
   return str.replace('.', ',');
 }
 
-function createStepperController({ containerSel, presetSel, min, max, step, decimals = 0, getValue, onChange }) {
+function createStepperController({ containerSel, presetSel, min, max, step, decimals = 0, allowEmpty = false, getValue, onChange }) {
   const wrap = $(containerSel);
   if (!wrap) return { sync: () => {} };
   const input = wrap.querySelector('.stepper-input');
@@ -732,22 +758,30 @@ function createStepperController({ containerSel, presetSel, min, max, step, deci
 
   function syncPresets(val) {
     for (const btn of presets) {
-      const pv = Number(btn.dataset.preset);
-      btn.setAttribute('aria-pressed', String(Math.abs(pv - val) < 1e-6));
+      const rawP = btn.dataset.preset;
+      if (rawP === '') {
+        btn.setAttribute('aria-pressed', String(val === null || val === undefined || val === ''));
+      } else {
+        const pv = Number(rawP);
+        btn.setAttribute('aria-pressed', String(val !== null && val !== undefined && Math.abs(pv - Number(val)) < 1e-6));
+      }
     }
   }
 
   function sync(val, updateInput = true) {
-    if (updateInput && input) input.value = formatStepperVal(val, decimals);
+    if (updateInput && input) {
+      input.value = (val === null || val === undefined || val === '') ? '' : formatStepperVal(val, decimals);
+    }
     syncPresets(val);
   }
 
   function stepBy(delta) {
-    const cur = getValue();
+    const curVal = getValue();
+    const cur = (curVal === null || curVal === undefined) ? Math.round((min + max) / 2) : curVal;
     const raw = cur + delta;
     const rounded = decimals > 0 ? Math.round(raw * 100) / 100 : Math.round(raw);
     const next = clamp(rounded, min, max);
-    if (next === cur) return;
+    if (next === curVal) return;
     sync(next, true);
     onChange(next);
   }
@@ -795,7 +829,14 @@ function createStepperController({ containerSel, presetSel, min, max, step, deci
 
     input.addEventListener('input', () => {
       const raw = input.value.replace(',', '.').replace(/\s+/g, '').trim();
-      if (raw === '' || raw === '.' || raw.endsWith('.')) return;
+      if (raw === '') {
+        if (allowEmpty) {
+          syncPresets(null);
+          onChange(null);
+        }
+        return;
+      }
+      if (raw === '.' || raw.endsWith('.')) return;
       const num = Number(raw);
       if (!Number.isFinite(num)) return;
       if (num >= min && num <= max) {
@@ -807,6 +848,11 @@ function createStepperController({ containerSel, presetSel, min, max, step, deci
 
     input.addEventListener('blur', () => {
       const raw = input.value.replace(',', '.').replace(/\s+/g, '').trim();
+      if (raw === '' && allowEmpty) {
+        sync(null, true);
+        onChange(null);
+        return;
+      }
       const num = Number(raw);
       const next = raw !== '' && Number.isFinite(num)
         ? clamp(decimals > 0 ? Math.round(num * 100) / 100 : Math.round(num), min, max)
@@ -818,7 +864,13 @@ function createStepperController({ containerSel, presetSel, min, max, step, deci
 
   for (const btn of presets) {
     btn.addEventListener('click', () => {
-      const val = clamp(Number(btn.dataset.preset), min, max);
+      const rawP = btn.dataset.preset;
+      if (rawP === '' && allowEmpty) {
+        sync(null, true);
+        onChange(null);
+        return;
+      }
+      const val = clamp(Number(rawP), min, max);
       sync(val, true);
       onChange(val);
     });
@@ -858,9 +910,10 @@ const mmtScoreStepper = createStepperController({
   containerSel: '#stepper-mmt-score',
   presetSel: '#pick-score-presets',
   min: 0,
-  max: 300,
+  max: 500,
   step: 5,
   decimals: 0,
+  allowEmpty: true,
   getValue: () => state.score,
   onChange: (v) => {
     state.score = v;
@@ -1008,22 +1061,41 @@ function getMmtMl(r) {
   return state.mmtMlMap.get(Number(r.combo_id)) || null;
 }
 
-function calcPersonalMmtChance(r) {
+function getMmtCutoff(r) {
   const ml = getMmtMl(r);
-  const compIdx = ml?.competition_index ?? r.competition_index ?? null;
-  const baseChance = compIdx !== null
-    ? (1 - compIdx) * 100
-    : (ml?.chance_score ?? r.chance_score ?? 50);
-  const scoreNorm = Math.max(0.05, Math.min(1, (state.score - 100) / 200));
-  if (r.tuition_type === 'budget') {
-    return Math.round(clamp(0.45 * baseChance + 0.55 * scoreNorm * 100, 5, 96));
-  }
-  return Math.round(clamp(0.62 * baseChance + 0.38 * scoreNorm * 100, 8, 98));
+  const c = ml?.estimated_cutoff_score ?? r.estimated_cutoff_score;
+  if (c !== null && c !== undefined && Number.isFinite(Number(c))) return Math.round(Number(c));
+  const compIdx = ml?.competition_index ?? r.competition_index ?? 0.45;
+  return Math.round(150 + compIdx * 310);
 }
 
-function mmtStatusBadge(pct) {
+function calcPersonalMmtChance(r) {
+  const ml = getMmtMl(r);
+  const compIdx = ml?.competition_index ?? r.competition_index ?? 0.45;
+  if (state.score === null || state.score === undefined || state.score === '') {
+    return Math.round(clamp((1 - compIdx) * 100, 5, 94));
+  }
+  const cutoff = getMmtCutoff(r);
+  const diff = Number(state.score) - cutoff;
+  // Логистическая функция вероятности поступления от (user_score - estimated_cutoff_score)
+  const scale = r.tuition_type === 'budget' ? 34 : 40;
+  const prob = 1 / (1 + Math.exp(-diff / scale));
+  return Math.round(clamp(prob * 100, 3, 97));
+}
+
+function mmtStatusBadge(pct, r = null) {
+  if (state.score === null || state.score === undefined || state.score === '') {
+    const ml = r ? getMmtMl(r) : null;
+    const compIdx = ml?.competition_index ?? r?.competition_index ?? (1 - pct / 100);
+    const cutoff = r ? getMmtCutoff(r) : null;
+    const type = compIdx >= 0.62 ? 'high_comp' : (compIdx >= 0.37 ? 'medium_comp' : 'high_chance');
+    const txt = cutoff
+      ? `Конкурс ${Math.round(compIdx * 100)}% · ~${cutoff} б.`
+      : `Конкурс ${Math.round(compIdx * 100)}%`;
+    return { text: txt, type };
+  }
   if (pct >= 70) return { text: `Высокий шанс · ${pct}%`, type: 'high_chance' };
-  if (pct >= 40) return { text: `Средний конкурс · ${pct}%`, type: 'medium_comp' };
+  if (pct >= 40) return { text: `Средний шанс · ${pct}%`, type: 'medium_comp' };
   return { text: `Высокий конкурс · ${pct}%`, type: 'high_comp' };
 }
 
@@ -1056,6 +1128,8 @@ function getMergedMmtRows({ ignoreCluster = false } = {}) {
         ? {
             ...r,
             ...extra,
+            estimated_cutoff_score: r.estimated_cutoff_score,
+            search_tags: r.search_tags,
             competition_index: r.competition_index,
             chance_score: r.chance_score,
             total_places: r.total_places ?? r.vacant_seats,
@@ -1080,7 +1154,7 @@ function filteredPick() {
     for (const r of rows) {
       const b = getShortTjUni(r.university);
       const specLow = (r.specialty || '').toLowerCase();
-      const hay = `${specLow} ${r.university || ''} ${b.short} ${b.aliases} ${r.city || ''} ${cityRu(r.city)} ${r.code || ''}`.toLowerCase();
+      const hay = `${specLow} ${r.search_tags || ''} ${r.university || ''} ${b.short} ${b.aliases} ${r.city || ''} ${cityRu(r.city)} ${r.code || ''}`.toLowerCase();
 
       const allGroupsMatch = tokenGroups.every((alts) => alts.some((term) => term.length >= 2 && hay.includes(term)));
       let rel = 0;
@@ -1323,11 +1397,15 @@ function renderPickList({ animate = true } = {}) {
     const shortBest = getShortTjUni(best.university).short;
     const isBudgetBest = best.tuition_type === 'budget';
     const bestChance = calcPersonalMmtChance(best);
+    const bestCutoff = getMmtCutoff(best);
+    const hasScore = state.score !== null && state.score !== undefined && state.score !== '';
     heroSlot.append(buildHeroMatchCard({
       tag: best.city ? `${shortBest} · ${cityRu(best.city)}` : shortBest,
-      mlBadge: mmtStatusBadge(bestChance),
+      mlBadge: mmtStatusBadge(bestChance, best),
       title: best.specialty,
-      advice: `Персональная оценка шанса при балле ${state.score}: ${bestChance}% · ${best.level || 'ВУЗ'}`,
+      advice: hasScore
+        ? `Персональный шанс при балле ${state.score}: ${bestChance}% · ориентир ML ~${bestCutoff} б. · ${best.level || 'ВУЗ'}`
+        : `Ориентир проходного порога ML: ~${bestCutoff} б. · ${best.level || 'ВУЗ'} (введи балл для расчёта шанса)`,
       ...mmtFacts(best),
       price: mmtPrice(best),
       priceFree: isBudgetBest,
@@ -1345,18 +1423,19 @@ function renderPickList({ animate = true } = {}) {
     const short = getShortTjUni(r.university).short;
     const isBudget = r.tuition_type === 'budget';
     const personalChance = calcPersonalMmtChance(r);
+    const cutoff = getMmtCutoff(r);
     const clusterSuffix = isCrossClusterSearch && Number(r.cluster) !== Number(state.cluster)
       ? ` · Кл. ${r.cluster}`
       : '';
     list.append(buildCard({
       tag: r.city ? `${short} · ${cityRu(r.city)}` : short,
-      statusBadge: mmtStatusBadge(personalChance),
+      statusBadge: mmtStatusBadge(personalChance, r),
       title: r.specialty,
       ariaTitle: `${r.specialty}, ${short}. Подробнее`,
       placesLine: mmtFacts(r).placesLine,
       price: mmtPrice(r),
       priceFree: isBudget,
-      tuitionLabel: `${r.level || 'ВУЗ'} · ${isBudget ? 'Бюджет' : 'Договор'}${clusterSuffix}`,
+      tuitionLabel: `${r.level || 'ВУЗ'} · ~${cutoff} б.${clusterSuffix}`,
       added: inSheet(r.combo_id),
       onOpen: () => openMmtDetail(r),
       onToggle: () => toggleSlot(r),
@@ -1436,6 +1515,10 @@ function updateAbroadProfileUI() {
   for (const b of document.querySelectorAll('#region-row .pill')) {
     b.setAttribute('aria-checked', String((b.dataset.region || '') === state.abroadRegion));
   }
+  const strictBtn = $('#ab-strict-budget');
+  if (strictBtn) strictBtn.setAttribute('aria-pressed', String(Boolean(state.abroadStrictBudget)));
+  const grantsBtn = $('#ab-grants-only');
+  if (grantsBtn) grantsBtn.setAttribute('aria-pressed', String(Boolean(state.abroadGrantsOnly)));
   updateMobileSummaries();
 }
 
@@ -1472,6 +1555,18 @@ for (const b of document.querySelectorAll('#region-row .pill')) {
   });
 }
 
+$('#ab-strict-budget')?.addEventListener('click', () => {
+  state.abroadStrictBudget = !state.abroadStrictBudget;
+  updateAbroadProfileUI();
+  fetchWorld(1);
+});
+
+$('#ab-grants-only')?.addEventListener('click', () => {
+  state.abroadGrantsOnly = !state.abroadGrantsOnly;
+  updateAbroadProfileUI();
+  fetchWorld(1);
+});
+
 $('#abroad-reset-profile')?.addEventListener('click', () => {
   state.abroadGpa = 3.5;
   state.abroadIelts = '6.5';
@@ -1480,6 +1575,8 @@ $('#abroad-reset-profile')?.addEventListener('click', () => {
   state.abroadMajor = '';
   state.abroadTier = '';
   state.abroadRegion = '';
+  state.abroadGrantsOnly = false;
+  state.abroadStrictBudget = false;
   if (abSearchInput) abSearchInput.value = '';
   if (globalSearch) globalSearch.value = '';
   updateAbroadProfileUI();
@@ -1511,55 +1608,76 @@ function evaluateAbroadFit(u) {
   const ieltsNum = noCert ? 0 : parseFloat(state.abroadIelts);
   const budget = state.abroadBudget;
 
-  const gpaScore = clamp((gpa - 2.0) / 2.0, 0, 1);
-  const ieltsScore = IELTS_STRENGTH_MAP[state.abroadIelts] ?? 0;
-  const budgetScore = budget === 0 ? 0.05 : clamp(budget / 40000, 0.05, 1.0);
-  const strength = 0.45 * gpaScore + 0.40 * ieltsScore + 0.15 * budgetScore;
+  const reqIelts = (u.min_ielts !== null && u.min_ielts !== undefined && Number.isFinite(Number(u.min_ielts)))
+    ? Number(u.min_ielts)
+    : (tier === 'Tier 1' ? 7.0 : tier === 'Tier 2' ? 6.5 : 6.0);
+  const tuition = (u.tuition_usd !== null && u.tuition_usd !== undefined && Number.isFinite(Number(u.tuition_usd)))
+    ? Number(u.tuition_usd)
+    : null;
+  const hasScholarships = Boolean((u.scholarships || '').trim());
 
-  let chance = 25;
-  let thresholdNote = '';
+  // 1. Академический фактор (GPA против селективности ml_tier)
+  const reqGpa = tier === 'Tier 1' ? 3.7 : tier === 'Tier 2' ? 3.2 : 2.7;
+  const gpaDiff = gpa - reqGpa;
+  const gpaFactor = 1 / (1 + Math.exp(-gpaDiff / 0.35));
 
-  if (tier === 'Tier 1') {
-    if (gpa < 3.5 || ieltsNum < 6.5) {
-      chance = Math.round(clamp(1 + strength * 8, 1, 5));
-      thresholdNote = 'Крайне высокий порог (нужен GPA 3.7+ и IELTS 7.0+)';
+  // 2. Языковой фактор (IELTS пользователя против min_ielts вуза)
+  let langFactor = 0.5;
+  let langNote = '';
+  if (noCert) {
+    const isRusOk = /russian/i.test(u.instruction_language || '');
+    langFactor = isRusOk ? 0.72 : 0.18;
+    if (!isRusOk) langNote = `Нужен IELTS ${reqIelts}+`;
+  } else {
+    const ieltsDiff = ieltsNum - reqIelts;
+    langFactor = 1 / (1 + Math.exp(-ieltsDiff / 0.55));
+    if (ieltsNum < reqIelts) langNote = `Ниже порога IELTS ${reqIelts}`;
+  }
+
+  // 3. Финансовый фактор (бюджет пользователя против tuition_usd)
+  let budgetFactor = 0.6;
+  let budgetNote = '';
+  if (tuition === 0) {
+    budgetFactor = 1.0;
+  } else if (tuition !== null) {
+    if (budget >= tuition) {
+      budgetFactor = 0.96;
+    } else if (budget === 0) {
+      budgetFactor = hasScholarships ? 0.36 : 0.12;
+      budgetNote = hasScholarships ? 'Нужен грант (есть стипендии)' : 'Превышает бюджет $0';
     } else {
-      chance = Math.round(clamp(strength * 35, 8, 32));
-      if (gpa < 3.7 || ieltsNum < 7.0) {
-        thresholdNote = 'Ориентир входа: GPA 3.7+ и IELTS 7.0+';
+      const ratio = budget / Math.max(tuition, 1);
+      budgetFactor = clamp(ratio * 0.85 + (hasScholarships ? 0.15 : 0), 0.12, 0.9);
+      if (ratio < 0.7) {
+        budgetNote = hasScholarships ? 'Дороже бюджета · есть гранты' : `Дороже бюджета ($${usd.format(tuition)}/год)`;
       }
     }
-  } else if (tier === 'Tier 2') {
-    if (gpa < 3.0 || ieltsNum < 6.0) {
-      chance = Math.round(clamp(5 + strength * 22, 5, 18));
-      thresholdNote = 'Ниже среднего порога (нужен GPA 3.2+ и IELTS 6.0+)';
-    } else {
-      chance = Math.round(clamp(20 + strength * 42, 25, 62));
-    }
-  } else {
-    chance = Math.round(clamp(22 + strength * 48, 25, 72));
   }
 
-  let grantNote = '';
-  if (budget === 0) {
-    chance = Math.max(1, Math.floor(chance * 0.55));
-    grantNote = 'С учётом высокой конкуренции за 100% грант';
+  // 4. Совпадение направления
+  let majorFactor = 0.75;
+  if (state.abroadMajor) {
+    if (u._isProfileMatch) majorFactor = 1.0;
+    else if (Array.isArray(u.field_slugs) && u.field_slugs.includes(state.abroadMajor)) majorFactor = 0.85;
+    else majorFactor = 0.45;
   }
 
-  chance = clamp(chance, 1, 75);
+  const tierCap = tier === 'Tier 1' ? 0.78 : tier === 'Tier 2' ? 0.90 : 0.96;
+  const rawMatch = (0.34 * gpaFactor + 0.28 * langFactor + 0.26 * budgetFactor + 0.12 * majorFactor) * 100 * tierCap;
+  const matchPct = Math.round(clamp(rawMatch, 4, 96));
 
-  let text = `Высокий конкурс · ~${chance}%`;
+  let text = `Match ${matchPct}% · Высокий конкурс`;
   let type = 'high_comp';
-  if (chance >= 55) {
-    text = `Хорошие шансы · ~${chance}%`;
+  if (matchPct >= 65) {
+    text = `Match ${matchPct}% · Высокий шанс`;
     type = 'high_chance';
-  } else if (chance >= 25) {
-    text = `Реалистичный вариант · ~${chance}%`;
+  } else if (matchPct >= 38) {
+    text = `Match ${matchPct}% · Средний шанс`;
     type = 'medium_comp';
   }
 
-  const note = [thresholdNote, grantNote].filter(Boolean).join(' · ');
-  return { fit: chance, text, type, grantNote: note };
+  const note = [langNote, budgetNote].filter(Boolean).join(' · ');
+  return { fit: matchPct, text, type, grantNote: note };
 }
 
 const MAJOR_PATTERNS = {
@@ -1605,13 +1723,21 @@ function classifyWorldMajor(u, major) {
   return { keep: true, isProfile: false };
 }
 
+function formatWorldTuition(u) {
+  const t = u.tuition_usd;
+  if (t === null || t === undefined || !Number.isFinite(Number(t))) return 'Уточняется';
+  if (Number(t) === 0) return '$0 / Бесплатно';
+  return `$${usd.format(Number(t))}/год`;
+}
+
 function buildWorldMlCard(u) {
   const li = el('li');
   const art = el('article', { class: 'uni-card' });
 
   const fitInfo = evaluateAbroadFit(u);
   const humanTier = TIER_HUMAN_LABELS[u.ml_tier] || 'Университет';
-  const locTag = [u.country, u.city, humanTier].filter(Boolean).join(' · ') || 'Мир';
+  const rankPart = u.global_ranking ? `Рейтинг ${u.global_ranking}` : '';
+  const locTag = [rankPart, u.country, u.city, humanTier].filter(Boolean).join(' · ') || 'Мир';
 
   const head = el('header');
   head.append(
@@ -1625,11 +1751,17 @@ function buildWorldMlCard(u) {
   h3.append(link);
 
   const metrics = el('div', { class: 'card-meta-line' });
-  const m1 = el('span');
-  m1.append(document.createTextNode('Публикаций: '), el('strong', {}, fmt.format(u.research_works_count || 0)));
-  const m2 = el('span');
-  m2.append(document.createTextNode('Цитирований: '), el('strong', {}, fmt.format(u.cited_by_count || 0)));
-  metrics.append(m1, m2);
+  const isFree = Number(u.tuition_usd) === 0;
+  const mPrice = el('span', { class: 'price' + (isFree ? ' is-free' : '') }, formatWorldTuition(u));
+  const ieltsPart = u.min_ielts
+    ? `IELTS ${String(u.min_ielts).replace('.', ',')}${u.min_toefl ? ` / TOEFL ${u.min_toefl}` : ''}`
+    : (u.min_toefl ? `TOEFL ${u.min_toefl}` : '');
+  const mIelts = ieltsPart ? el('span', {}, ieltsPart) : null;
+  const mLang = u.instruction_language ? el('span', {}, u.instruction_language) : null;
+
+  metrics.append(mPrice);
+  if (mIelts) metrics.append(mIelts);
+  if (mLang) metrics.append(mLang);
   if (state.abroadMajor && u._isProfileMatch) {
     metrics.append(el('span', { class: 'major-match-badge' }, 'Профильный вуз'));
   }
@@ -1639,6 +1771,11 @@ function buildWorldMlCard(u) {
     const fLine = el('p', { class: 'world-fields-line' });
     fLine.append(el('strong', {}, 'Факультеты: '), document.createTextNode(u.fields.slice(0, 3).join(' · ')));
     art.append(fLine);
+  }
+  if (u.scholarships) {
+    const sLine = el('p', { class: 'world-fields-line' });
+    sLine.append(el('strong', {}, 'Гранты: '), document.createTextNode(u.scholarships));
+    art.append(sLine);
   }
   if (fitInfo.grantNote) {
     art.append(el('p', { class: 'card-grant-note' }, fitInfo.grantNote));
@@ -1710,12 +1847,17 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
     for (const u of state.worldMlData) {
       if (tier && u.ml_tier !== tier) continue;
       if (regionSet && !regionSet.has((u.country_code || '').toUpperCase())) continue;
+      if (state.abroadGrantsOnly && !(u.scholarships || '').trim()) continue;
+      if (state.abroadStrictBudget) {
+        const tVal = (u.tuition_usd !== null && u.tuition_usd !== undefined) ? Number(u.tuition_usd) : null;
+        if (tVal === null || tVal > state.abroadBudget) continue;
+      }
 
       if (tokenGroups.length) {
         const fieldsTxt = Array.isArray(u.fields) ? u.fields.join(' ') : '';
         const topicsTxt = Array.isArray(u.top_topics) ? u.top_topics.join(' ') : '';
         const nameLow = (u.name || '').toLowerCase();
-        const hay = `${nameLow} ${u.country || ''} ${u.city || ''} ${u.country_code || ''} ${fieldsTxt} ${topicsTxt} ${u.ml_tier || ''} ${u.ml_tier_label || ''}`.toLowerCase();
+        const hay = `${nameLow} ${u.country || ''} ${u.city || ''} ${u.country_code || ''} ${fieldsTxt} ${topicsTxt} ${u.instruction_language || ''} ${u.scholarships || ''} ${u.global_ranking || ''} ${u.ml_tier || ''} ${u.ml_tier_label || ''}`.toLowerCase();
 
         if (!tokenGroups.every((alts) => alts.some((term) => term.length >= 2 && hay.includes(term)))) {
           continue;
@@ -2147,7 +2289,9 @@ function openMmtDetail(r) {
   const ml = getMmtMl(r);
 
   const personalChance = calcPersonalMmtChance(r);
-  const statusInfo = mmtStatusBadge(personalChance);
+  const statusInfo = mmtStatusBadge(personalChance, r);
+  const cutoff = getMmtCutoff(r);
+  const hasScore = state.score !== null && state.score !== undefined && state.score !== '';
 
   $('#ud-kicker').textContent = `${r.level || 'ВУЗ'} · КЛАСТЕР ${r.cluster} · КОД ${r.code}`;
   $('#ud-title').textContent = r.specialty;
@@ -2162,8 +2306,9 @@ function openMmtDetail(r) {
     section('Стоимость и оценка поступления',
       row(isBudget ? 'Основа' : 'Контракт', mmtPrice(r)),
       row('План приёма', nPlaces !== null ? `Мест: ${fmt.format(nPlaces)} · ${studyFormTxt}` : studyFormTxt),
+      row('Расчётный порог (ML)', `~${cutoff} баллов ММТ`),
       row('Индекс конкурса (ML)', `${Math.round(currComp * 100)}% (${ml?.ml_verdict || statusInfo.text.split(' · ')[0]})`),
-      row('Персональный расчёт', `${statusInfo.text} (при твоём балле ${state.score})`),
+      row('Персональный расчёт', hasScore ? `${statusInfo.text} (при твоём балле ${state.score})` : 'Введи свой балл ММТ для расчёта шанса'),
     ),
     section(`Предметы ММТ · Кластер ${r.cluster}`,
       row('После 11 класса', cl.compA),
@@ -2273,12 +2418,23 @@ function openAbroadDetail(u) {
 
   const body = $('#ud-body');
   body.replaceChildren(
-    section('Оценка по твоему профилю',
-      row('Статус', fitInfo.text),
-      ...(fitInfo.grantNote ? [row('Финансирование', fitInfo.grantNote)] : []),
+    section('Оценка по твоему профилю (Match Score)',
+      row('Совпадение', fitInfo.text),
+      ...(fitInfo.grantNote ? [row('Комментарий', fitInfo.grantNote)] : []),
       row('Твой профиль', `GPA ${formatStepperVal(state.abroadGpa, 1)} · ${state.abroadIelts === 'NONE' ? 'без IELTS' : `IELTS ${state.abroadIelts.replace('.', ',')}`} · бюджет $${usd.format(state.abroadBudget)}/год`),
     ),
+    section('Стоимость, требования и гранты (2026/27)',
+      row('Стоимость обучения', formatWorldTuition(u)),
+      ...(u.tuition_details ? [row('Детали и проживание', u.tuition_details)] : []),
+      row('Гранты и стипендии', u.scholarships || 'Уточняются на сайте университета'),
+      row('Язык обучения', u.instruction_language || 'English / Local'),
+      row('Требования к языку', [
+        u.min_ielts ? `IELTS ${String(u.min_ielts).replace('.', ',')}+` : null,
+        u.min_toefl ? `TOEFL iBT ${u.min_toefl}+` : null,
+      ].filter(Boolean).join(' · ') || 'Уточняются'),
+    ),
     section('Научный рейтинг и статистика',
+      ...(u.global_ranking ? [row('Мировой рейтинг', u.global_ranking)] : []),
       row('Категория вуза', tierLine),
       ...(Array.isArray(u.fields) && u.fields.length ? [row('Профильные направления', u.fields.join(' · '))] : []),
       ...(Array.isArray(u.top_topics) && u.top_topics.length ? [row('Ключевые темы (OpenAlex)', u.top_topics.join(', '))] : []),
@@ -2288,8 +2444,7 @@ function openAbroadDetail(u) {
     ),
     section('Общие сведения',
       row('Страна и город', [u.country, u.city].filter(Boolean).join(', ') || 'уточняется'),
-      row('Тип учреждения', u.institution_type || 'education'),
-      row('Условия поступления', 'Точные условия уточняй на официальном сайте университета'),
+      row('Тип учреждения', u.institution_type || 'University'),
     ),
   );
   const links = el('div', { class: 'ud-links-row' });

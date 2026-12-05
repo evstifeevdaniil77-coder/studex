@@ -1159,7 +1159,8 @@ a {
   background: var(--accent-yellow-soft);
 }
 
-.pill[aria-checked="true"] {
+.pill[aria-checked="true"],
+.pill[aria-pressed="true"] {
   background: var(--accent-yellow);
   color: var(--ink);
   font-weight: 700;

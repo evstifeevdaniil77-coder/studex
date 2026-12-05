@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=55">
+  <link rel="stylesheet" href="/style.css?v=56">
 </head>
 <body>
 
@@ -200,17 +200,18 @@
 
           <div class="profile-sliders-grid">
             <div class="score-block">
-              <label for="pick-score" class="field-label">Твой балл ММТ (0–300)</label>
+              <label for="pick-score" class="field-label">Твой балл ММТ (0–500)</label>
               <div class="stepper" id="stepper-mmt-score">
                 <button type="button" class="stepper-btn stepper-dec" aria-label="Уменьшить балл ММТ">−</button>
-                <input type="text" id="pick-score" class="stepper-input" inputmode="numeric" autocomplete="off" value="185" aria-label="Твой балл ММТ от 0 до 300">
+                <input type="text" id="pick-score" class="stepper-input" inputmode="numeric" autocomplete="off" value="240" placeholder="Не указан" aria-label="Твой балл ММТ от 0 до 500">
                 <button type="button" class="stepper-btn stepper-inc" aria-label="Увеличить балл ММТ">+</button>
               </div>
               <div class="preset-row" id="pick-score-presets" role="group" aria-label="Быстрый выбор балла ММТ">
-                <button type="button" class="preset-chip" data-preset="140" aria-pressed="false">140</button>
+                <button type="button" class="preset-chip" data-preset="" aria-pressed="false">Без балла</button>
                 <button type="button" class="preset-chip" data-preset="180" aria-pressed="false">180</button>
-                <button type="button" class="preset-chip" data-preset="220" aria-pressed="false">220</button>
-                <button type="button" class="preset-chip" data-preset="260" aria-pressed="false">260</button>
+                <button type="button" class="preset-chip" data-preset="240" aria-pressed="true">240</button>
+                <button type="button" class="preset-chip" data-preset="320" aria-pressed="false">320</button>
+                <button type="button" class="preset-chip" data-preset="400" aria-pressed="false">400</button>
               </div>
             </div>
 
@@ -402,6 +403,14 @@
               </div>
             </div>
           </div>
+
+          <div class="field-group">
+            <span class="field-label" id="ab-extra-filters-label">Фильтры по бюджету и грантам</span>
+            <div class="pill-row" id="ab-extra-filters" role="group" aria-labelledby="ab-extra-filters-label">
+              <button type="button" class="pill" id="ab-strict-budget" aria-pressed="false">Только в рамках бюджета ($/год)</button>
+              <button type="button" class="pill" id="ab-grants-only" aria-pressed="false">Только с грантами и стипендиями</button>
+            </div>
+          </div>
         </section>
 
         <!-- ЕДИНАЯ СТРОКА ПОИСКА ПО ЗАРУБЕЖНЫМ ВУЗАМ -->
@@ -577,7 +586,7 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=55" defer></script>
+<script src="/app.js?v=56" defer></script>
 </body>
 <!-- sync-check: new-laptop-ok -->
 </html>
