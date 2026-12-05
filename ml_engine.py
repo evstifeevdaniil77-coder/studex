@@ -61,8 +61,12 @@ NON_DEGREE_RX = re.compile(
     r"national institute of|"
     r"national institute for|"
     r"research institute|"
+    r"research center|"
+    r"research centre|"
     r"academy of sciences|"
     r"hospital|"
+    r"poliklinik|"
+    r"klinikum|"
     r"medical center|"
     r"laboratory|"
     r"observatory|"
@@ -171,7 +175,7 @@ TRILINGUAL_SYNONYMS: dict[str, list[str]] = {
 
 DOMAIN_MATCH_PATTERNS: dict[str, re.Pattern] = {
     "it": re.compile(r"барнома|иттилоот|компютер|компьютер|амният|шабака|рақам|программ|информат|кибер|computer|software|informatics|cyber|data science|artificial intelligence", re.I),
-    "medicine": re.compile(r"тиб|муолиҷ|дандон|дорусоз|фарматс|педиатр|беҳдошт|медиц|врач|стомат|фармац|medic|health|dental|pharma|nursing|clinical|biomed", re.I),
+    "medicine": re.compile(r"(?!.*(?:байтор|ветерин|veterin))(?:тиб|муолиҷ|дандон|дорусоз|фарматс|педиатр|медиц|врач|стомат|фармац|medic|health|dental|pharma|nursing|clinical|biomed)", re.I),
     "business": re.compile(r"молия|қарз|бонк|иқтисод|муҳосиб|баҳисоб|тиҷорат|менеҷ|финанс|банк|эконом|бухгалт|аудит|бизнес|менеджм|маркетинг|finance|econom|bank|account|business|management|commerce", re.I),
     "law": re.compile(r"ҳуқуқ|байналмилал|дипломат|сиёсат|гумрук|прав|юрист|политолог|тамож|law|legal|diploma|international relations|political|governance", re.I),
     "engineering": re.compile(r"муҳандис|энергет|нафт|нақлиёт|кӯҳӣ|металлург|барқ|инженер|нефт|газ|транспорт|машиностр|горн|engineer|energy|mechanical|electrical|mining|aerospace", re.I),

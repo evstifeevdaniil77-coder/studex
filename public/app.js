@@ -134,6 +134,17 @@ const IELTS_TOEFL_MAP = {
   '8.0': 'Эквивалент TOEFL iBT: 110–120',
 };
 
+// Узкие специальности (не размываются до широкой отрасли при поиске)
+const NARROW_SYNONYMS = {
+  dentistry: ['стоматология', 'стоматолог', 'дандонпизишкӣ', 'дандонпизишк', 'дандон', 'dental', 'dentistry', 'stomatology'],
+  pharmacy: ['фармация', 'фармацевт', 'дорусозӣ', 'дорусоз', 'фарматсевт', 'pharmacy', 'pharmacology'],
+  cybersecurity: ['кибербезопасность', 'кибер', 'амнияти иттилоотӣ', 'амният', 'cybersecurity', 'information security'],
+  architecture: ['архитектура', 'архитектор', 'меъморӣ', 'меъмор', 'architecture', 'architectural'],
+  finance: ['финансы', 'финансовый', 'финанс', 'банк', 'банковское', 'кредит', 'молия', 'молиявӣ', 'қарз', 'бонк', 'бонкӣ', 'finance', 'financial', 'banking'],
+  economics: ['экономика', 'экономический', 'экономик', 'иқтисод', 'иқтисодиёт', 'economics', 'economic', 'econometrics'],
+  accounting: ['бухгалтерия', 'бухгалтер', 'аудит', 'муҳосибот', 'баҳисобгирӣ', 'accounting', 'audit'],
+};
+
 // Двуязычный / трёхъязычный словарь синонимов (RU ↔ TJ ↔ EN) для умного поиска
 const SYNONYMS_MAP = {
   finance: [
@@ -146,11 +157,11 @@ const SYNONYMS_MAP = {
     'программирование', 'программист', 'программ', 'айти', 'it', 'информатика', 'информационные',
     'кибербезопасность', 'компьютер', 'компьютерные', 'сети', 'разработка', 'софт',
     'барномасозӣ', 'барномасоз', 'барномавӣ', 'иттилоот', 'иттилоотӣ', 'компютер', 'компютерӣ', 'шабака', 'амнияти иттилоотӣ', 'рақамӣ',
-    'computer', 'software', 'informatics', 'technology', 'cybersecurity', 'information systems', 'artificial intelligence', 'data science',
+    'computer', 'software', 'informatics', 'cybersecurity', 'information systems', 'artificial intelligence', 'data science',
   ],
   medicine: [
     'медицина', 'медицинский', 'врач', 'лечебное', 'стоматология', 'стоматолог', 'фармация', 'фармацевт', 'педиатрия', 'клиническая', 'сестринское',
-    'тиб', 'тиббӣ', 'муолиҷавӣ', 'муолиҷа', 'дандонпизишкӣ', 'дандон', 'дорусозӣ', 'фарматсевт', 'педиатрия', 'беҳдошт',
+    'тиб', 'тиббӣ', 'муолиҷавӣ', 'муолиҷа', 'дандонпизишкӣ', 'дандон', 'дорусозӣ', 'фарматсевт', 'педиатрия',
     'medicine', 'medical', 'health', 'pharmacy', 'pharmacology', 'dental', 'dentistry', 'clinical', 'nursing', 'biomedical',
   ],
   law: [
@@ -188,21 +199,6 @@ const SYNONYMS_MAP = {
     'равоншиносӣ', 'психология', 'ҷомеашиносӣ', 'таърих', 'сайёҳӣ',
     'psychology', 'sociology', 'history', 'tourism', 'hospitality',
   ],
-  countries: [
-    'германия', 'germany',
-    'сша', 'америка', 'united states',
-    'канада', 'canada',
-    'великобритания', 'англия', 'united kingdom',
-    'китай', 'china',
-    'россия', 'russia',
-    'казахстан', 'kazakhstan',
-    'турция', 'turkey',
-    'корея', 'south korea',
-    'япония', 'japan',
-    'италия', 'italy',
-    'франция', 'france',
-    'швейцария', 'switzerland',
-  ],
 };
 
 // Точечные прямые переводы для повышенного веса точного совпадения специальности
@@ -213,7 +209,7 @@ const DIRECT_STEM_BOOSTS = [
   [/бухгалт|учет|учёт|муҳосиб|баҳисоб|account/, ['баҳисобгир', 'муҳосиб', 'accounting']],
   [/программ|айти|\bit\b|барнома|software|computer/, ['барномасоз', 'компютер', 'иттилоот', 'computer', 'software', 'informatics']],
   [/кибер|безопасн|амният|cyber/, ['амнияти иттилоот', 'cyber']],
-  [/медиц|врач|лечеб|тиб|муолиҷ|medic/, ['муолиҷа', 'тиб', 'medicine', 'medical', 'clinical']],
+  [/медиц|врач|лечеб|тиб|муолиҷ|medic/, ['муолиҷа', 'тибб', 'medicine', 'medical', 'clinical']],
   [/стомат|дандон|dent/, ['дандон', 'dental', 'dentistry']],
   [/фармац|дору|pharma/, ['дорусоз', 'фарматс', 'pharmac']],
   [/прав|юрист|юриспр|ҳуқуқ|\blaw\b|legal/, ['ҳуқуқшинос', 'ҳуқуқ', 'law', 'legal']],
@@ -234,40 +230,160 @@ const DIRECT_STEM_BOOSTS = [
   [/сельск|агро|кишоварз|agricult/, ['кишоварз', 'агроном', 'agriculture']],
 ];
 
-const COUNTRY_PAIRS = [
-  ['герман', 'germany'], ['сша', 'united states'], ['америк', 'united states'],
-  ['канад', 'canada'], ['великобрит', 'united kingdom'], ['англи', 'united kingdom'],
-  ['кита', 'china'], ['росси', 'russia'], ['казахст', 'kazakhstan'],
-  ['турци', 'turkey'], ['коре', 'korea'], ['япони', 'japan'],
-  ['итали', 'italy'], ['франци', 'france'], ['швейцар', 'switzerland'],
-  ['австри', 'austria'], ['польш', 'poland'], ['чехи', 'czech'],
+// Полный словарь стран (RU / TJ / EN → английское название в world_ml.json)
+const COUNTRY_GROUPS = [
+  { en: 'germany', aliases: ['герман', 'олмон', 'germany'] },
+  { en: 'china', aliases: ['кита', 'хито', 'чин', 'china'] },
+  { en: 'united states', aliases: ['сша', 'америк', 'има', 'амрико', 'штат', 'usa', 'united states'] },
+  { en: 'russia', aliases: ['росси', 'руси', 'russia'] },
+  { en: 'united kingdom', aliases: ['великобрит', 'англи', 'британ', 'uk', 'united kingdom'] },
+  { en: 'france', aliases: ['франци', 'фаронс', 'france'] },
+  { en: 'japan', aliases: ['япони', 'ҷопон', 'чопон', 'japan'] },
+  { en: 'south korea', aliases: ['коре', 'south korea', 'korea'] },
+  { en: 'turkey', aliases: ['турци', 'турки', 'turkey'] },
+  { en: 'kazakhstan', aliases: ['казахст', 'қазоқист', 'казокист', 'kazakhstan'] },
+  { en: 'uzbekistan', aliases: ['узбекист', 'ӯзбекист', 'uzbekistan'] },
+  { en: 'canada', aliases: ['канад', 'canada'] },
+  { en: 'italy', aliases: ['итали', 'italy'] },
+  { en: 'spain', aliases: ['испани', 'spain'] },
+  { en: 'malaysia', aliases: ['малайз', 'malaysia'] },
+  { en: 'india', aliases: ['инди', 'ҳиндуст', 'хиндуст', 'india'] },
+  { en: 'switzerland', aliases: ['швейцар', 'switzerland'] },
+  { en: 'austria', aliases: ['австри', 'austria'] },
+  { en: 'poland', aliases: ['польш', 'лаҳист', 'poland'] },
+  { en: 'czechia', aliases: ['чехи', 'czech'] },
+  { en: 'netherlands', aliases: ['нидерланд', 'голланд', 'netherlands'] },
+  { en: 'sweden', aliases: ['швеци', 'sweden'] },
+  { en: 'norway', aliases: ['норвег', 'norway'] },
+  { en: 'finland', aliases: ['финлянд', 'finland'] },
+  { en: 'australia', aliases: ['австрал', 'australia'] },
+  { en: 'singapore', aliases: ['сингапур', 'singapore'] },
+  { en: 'hungary', aliases: ['венгр', 'маҷорист', 'hungary'] },
 ];
+
+// Кириллические алиасы мировых топ-вузов (RU/TJ → EN)
+const WORLD_UNI_ALIASES = [
+  ['гарвард', 'harvard'], ['оксфорд', 'oxford'], ['кембридж', 'cambridge'],
+  ['стэнфорд', 'stanford'], ['стенфорд', 'stanford'], ['мти', 'massachusetts institute of technology'],
+  ['мит', 'massachusetts institute of technology'], ['калтех', 'california institute of technology'],
+  ['йел', 'yale'], ['принстон', 'princeton'], ['колумбийск', 'columbia university'],
+  ['беркли', 'berkeley'], ['чикагск', 'university of chicago'], ['корнелл', 'cornell'],
+  ['пенсильван', 'university of pennsylvania'], ['мичиган', 'university of michigan'],
+  ['торонто', 'university of toronto'], ['мгу', 'lomonosov moscow state'],
+  ['ломоносов', 'lomonosov moscow state'], ['спбгу', 'saint petersburg state'],
+  ['вшэ', 'higher school of economics'], ['мфти', 'moscow institute of physics'],
+  ['бауман', 'bauman'], ['казну', 'al-farabi kazakh national'],
+  ['назарбаев', 'nazarbayev university'], ['цюрих', 'eth zurich'], ['етх', 'eth zurich'],
+  ['тум', 'technical university of munich'], ['сорбонн', 'sorbonne'],
+  ['пекинск', 'peking university'], ['цинхуа', 'tsinghua university'],
+  ['токийск', 'university of tokyo'], ['сеульск', 'seoul national university'],
+  ['империал', 'imperial college london'], ['эдинбург', 'university of edinburgh'],
+  ['манчестер', 'university of manchester'], ['гейдельберг', 'heidelberg university'],
+  ['болонск', 'university of bologna'], ['сингапурск', 'national university of singapore'],
+];
+
+// Города Таджикистана для точного интента города в ММТ
+const TJ_CITY_INTENTS = [
+  { city: 'Душанбе', stems: ['душанбе'] },
+  { city: 'Хуҷанд', stems: ['худжанд', 'хуҷанд', 'хучанд'] },
+  { city: 'Бохтар', stems: ['бохтар', 'кургантюб', 'қӯрғонтеппа'] },
+  { city: 'Кӯлоб', stems: ['куляб', 'кӯлоб', 'кулоб'] },
+  { city: 'Хоруғ', stems: ['хорог', 'хоруғ', 'хоруг'] },
+  { city: 'Данғара', stems: ['дангара', 'данғара'] },
+  { city: 'Панҷакент', stems: ['пенджикент', 'панҷакент', 'панчакент'] },
+  { city: 'Ёвон', stems: ['яван', 'ёвон'] },
+  { city: 'Ҳисор', stems: ['гиссар', 'ҳисор', 'хисор'] },
+  { city: 'Ваҳдат', stems: ['вахдат', 'ваҳдат'] },
+  { city: 'Турсунзода', stems: ['турсунзода', 'турсунзаде'] },
+  { city: 'Левакант', stems: ['левакант'] },
+  { city: 'Мастчоҳ', stems: ['матча', 'мастчоҳ', 'мастчох'] },
+];
+
+const BUDGET_INTENT_RX = /(?:^|\s)(бесплатн\S*|бюджет\S*|ройгон\S*|грант\S*|free|budget|grant\S*)(?=$|\s)/i;
+const VET_EXCLUDE_RX = /байтор|ветерин|veterinar/i;
+const HUMAN_MED_QUERY_RX = /медиц|врач|лечеб|стомат|фармац|педиатр|тиб|муолиҷ|дандон|дорусоз|medic|dental|dentistry|pharma/i;
+
+function normalizeTjStems(str) {
+  return (str || '')
+    .toLowerCase()
+    .replace(/ии(?=$|[^a-zа-яёҷқғӯҳӣ0-9])/gi, 'ӣ')
+    .replace(/ияи(?=$|[^a-zа-яёҷқғӯҳӣ0-9])/gi, 'ия')
+    .replace(/ё/g, 'е');
+}
+
+const WORD_CHAR_CLASS = '[a-zа-яёҷқғӯҳӣ0-9]';
+const shortTermRxCache = new Map();
+
+function matchTermInText(hay, term) {
+  if (!term || term.length < 2) return false;
+  if (term.length <= 3) {
+    let rx = shortTermRxCache.get(term);
+    if (!rx) {
+      const esc = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      rx = new RegExp(`(?:^|[^a-zа-яёҷқғӯҳӣ0-9])${esc}(?=$|[^a-zа-яёҷқғӯҳӣ0-9])`, 'i');
+      shortTermRxCache.set(term, rx);
+    }
+    return rx.test(hay);
+  }
+  return hay.includes(term);
+}
 
 function matchTermInGroup(word, groupTerms) {
   if (!word) return false;
-  if (word.length <= 2) return groupTerms.includes(word);
+  if (word.length <= 3) return groupTerms.includes(word);
   const stem = word.length >= 5 ? word.slice(0, Math.max(4, word.length - 2)) : word;
   return groupTerms.some((gt) => gt === word || (gt.length >= 4 && (gt.startsWith(stem) || word.startsWith(gt.slice(0, Math.max(4, gt.length - 2))))));
 }
 
 function expandSearchQuery(rawQuery) {
   const clean = (rawQuery || '').trim().toLowerCase();
-  if (!clean) return { raw: '', tokenGroups: [], directBoostTerms: [] };
+  if (!clean) {
+    return { raw: '', tokenGroups: [], directBoostTerms: [], countryMatch: null, uniAliasMatch: null, isHumanMed: false, isVetQuery: false };
+  }
 
   const words = clean.split(/\s+/).filter(Boolean);
+  let countryMatch = null;
+  let uniAliasMatch = null;
+
   const tokenGroups = words.map((w) => {
     const alts = new Set([w]);
-    for (const [ruStem, enName] of COUNTRY_PAIRS) {
-      if (w.startsWith(ruStem) || enName.includes(w)) {
-        alts.add(enName);
+    const wNorm = normalizeTjStems(w);
+    if (wNorm !== w) alts.add(wNorm);
+
+    // 1. Страны (RU / TJ / EN)
+    for (const cg of COUNTRY_GROUPS) {
+      if (cg.aliases.some((a) => (a.length <= 3 ? w === a : (w.startsWith(a) || cg.en === w)))) {
+        alts.add(cg.en);
+        countryMatch = cg.en;
       }
     }
-    for (const [key, terms] of Object.entries(SYNONYMS_MAP)) {
-      if (key === 'countries') continue;
+
+    // 2. Кириллические алиасы мировых топ-вузов
+    for (const [cyr, enUni] of WORLD_UNI_ALIASES) {
+      if (cyr.length <= 3 ? w === cyr : w.startsWith(cyr)) {
+        alts.add(enUni);
+        uniAliasMatch = enUni;
+      }
+    }
+
+    // 3. Сначала проверяем узкие специальности (не размываем стоматологию до всей медицины)
+    let matchedNarrow = false;
+    for (const terms of Object.values(NARROW_SYNONYMS)) {
       if (matchTermInGroup(w, terms)) {
         for (const t of terms) alts.add(t);
+        matchedNarrow = true;
       }
     }
+
+    // 4. Широкие группы — только если не сработала узкая специальность
+    if (!matchedNarrow) {
+      for (const terms of Object.values(SYNONYMS_MAP)) {
+        if (matchTermInGroup(w, terms)) {
+          for (const t of terms) alts.add(t);
+        }
+      }
+    }
+
     return Array.from(alts);
   });
 
@@ -275,8 +391,12 @@ function expandSearchQuery(rawQuery) {
   for (const [rx, boosts] of DIRECT_STEM_BOOSTS) {
     if (rx.test(clean)) directBoostTerms.push(...boosts);
   }
+  if (uniAliasMatch) directBoostTerms.push(uniAliasMatch);
 
-  return { raw: clean, tokenGroups, directBoostTerms };
+  const isVetQuery = VET_EXCLUDE_RX.test(clean);
+  const isHumanMed = !isVetQuery && HUMAN_MED_QUERY_RX.test(clean);
+
+  return { raw: clean, tokenGroups, directBoostTerms, countryMatch, uniAliasMatch, isHumanMed, isVetQuery };
 }
 
 function clamp(v, lo, hi) {
@@ -1140,51 +1260,105 @@ function getMergedMmtRows({ ignoreCluster = false } = {}) {
 }
 
 function filteredPick() {
-  const q = [pickSearchInput?.value.trim() || '', globalSearch?.value.trim() || ''].filter(Boolean).join(' ').trim().toLowerCase();
-  // При вводе поискового запроса ищем по всем 5 кластерам ММТ, чтобы абитуриент сразу находил нужную специальность (например «Молия ва қарз»)
+  const qRaw = [pickSearchInput?.value.trim() || '', globalSearch?.value.trim() || ''].filter(Boolean).join(' ').trim();
+  const q = qRaw.toLowerCase();
+  // При вводе поискового запроса ищем по всем 5 кластерам ММТ
   const rows = getMergedMmtRows({ ignoreCluster: Boolean(q) });
 
   let candidates = rows;
   const relevanceMap = new Map();
 
   if (q) {
-    const { tokenGroups, directBoostTerms } = expandSearchQuery(q);
-    const directMatches = [];
+    // 1. Интент «бюджет / бесплатно / грант / ройгон»
+    const wantsBudget = BUDGET_INTENT_RX.test(q);
+    let qClean = wantsBudget ? q.replace(BUDGET_INTENT_RX, ' ').replace(/\s+/g, ' ').trim() : q;
 
-    for (const r of rows) {
-      const b = getShortTjUni(r.university);
-      const specLow = (r.specialty || '').toLowerCase();
-      const hay = `${specLow} ${r.search_tags || ''} ${r.university || ''} ${b.short} ${b.aliases} ${r.city || ''} ${cityRu(r.city)} ${r.code || ''}`.toLowerCase();
-
-      const allGroupsMatch = tokenGroups.every((alts) => alts.some((term) => term.length >= 2 && hay.includes(term)));
-      let rel = 0;
-
-      if (allGroupsMatch) {
-        rel = 75;
-        // Прямое вхождение исходного запроса
-        if (hay.includes(q)) rel += 35;
-        // Точное попадание по ключевому термину в названии самой специальности (например «Молия ва қарз» для «финансы»)
-        let specHits = 0;
-        for (const bt of directBoostTerms) {
-          if (specLow.includes(bt)) specHits++;
+    // 2. Интент города Таджикистана (проверяем строго поле r.city)
+    let targetCity = null;
+    if (qClean) {
+      const qWords = qClean.split(/\s+/).filter(Boolean);
+      const remainWords = [];
+      for (const w of qWords) {
+        const hit = TJ_CITY_INTENTS.find((c) => c.stems.some((st) => w.startsWith(st)));
+        if (hit && !targetCity) {
+          targetCity = hit.city;
+        } else {
+          remainWords.push(w);
         }
-        if (specHits > 0) rel += 25 + Math.min(25, specHits * 10);
-        // Небольшой приоритет выбранному кластеру при равной релевантности
-        if (Number(r.cluster) === Number(state.cluster)) rel += 6;
-      } else {
-        const tri = trigramScore(q, `${r.specialty} ${r.university}`);
-        if (tri >= 0.28) rel = Math.round(tri * 65);
       }
+      qClean = remainWords.join(' ').trim();
+    }
 
-      if (rel > 0) {
+    const { tokenGroups, directBoostTerms, isHumanMed } = expandSearchQuery(qClean);
+    const wantsIt = /программ|айти|\bit\b|барнома|компютер|информат/i.test(qClean);
+    const wantsEcon = /эконом|иқтисод|econom/i.test(qClean);
+    const qNorm = normalizeTjStems(qClean);
+
+    const directMatches = [];
+    const poolRows = rows.filter((r) => {
+      if (wantsBudget && r.tuition_type !== 'budget') return false;
+      if (targetCity && (r.city || '') !== targetCity) return false;
+      if (isHumanMed && VET_EXCLUDE_RX.test(`${r.specialty || ''} ${r.university || ''}`)) return false;
+      return true;
+    });
+
+    if (!tokenGroups.length) {
+      // Чистый запрос по городу и/или бюджету (например «Душанбе», «бесплатно», «грант»)
+      for (const r of poolRows) {
+        const rel = 90 + (r.level === 'ВУЗ' ? 8 : 0) + (r.tuition_type === 'budget' ? 6 : 0);
         relevanceMap.set(Number(r.combo_id), rel);
         directMatches.push(r);
       }
+    } else {
+      for (const r of poolRows) {
+        const b = getShortTjUni(r.university);
+        const specLow = (r.specialty || '').toLowerCase();
+        const uniLow = (r.university || '').toLowerCase();
+        const hayRaw = `${specLow} ${r.search_tags || ''} ${uniLow} ${b.short} ${b.aliases} ${r.city || ''} ${cityRu(r.city)} ${r.code || ''}`.toLowerCase();
+        const hayNorm = normalizeTjStems(hayRaw);
+
+        const allGroupsMatch = tokenGroups.every((alts) =>
+          alts.some((term) => matchTermInText(hayRaw, term) || matchTermInText(hayNorm, term)),
+        );
+
+        if (allGroupsMatch) {
+          let rel = 80;
+          if (qClean && (matchTermInText(hayRaw, qClean) || matchTermInText(hayNorm, qNorm))) rel += 35;
+          if (qClean && (matchTermInText(uniLow, qClean) || matchTermInText(normalizeTjStems(uniLow), qNorm))) rel += 28;
+
+          let specHits = 0;
+          for (const bt of directBoostTerms) {
+            if (matchTermInText(specLow, bt)) specHits++;
+          }
+          if (specHits > 0) rel += 26 + Math.min(24, specHits * 10);
+
+          // Если искали экономику без IT — не поднимаем IT-обработку данных выше чистой экономики
+          if (wantsEcon && !wantsIt && /таъмини барномав/i.test(specLow)) rel -= 28;
+          // Если искали медицину — поднимаем лечебное дело/стоматологию выше медтехники
+          if (isHumanMed && /техника ва таҷҳизот/i.test(specLow)) rel -= 22;
+          if (r.level === 'ВУЗ') rel += 5;
+          if (Number(r.cluster) === Number(state.cluster)) rel += 4;
+
+          relevanceMap.set(Number(r.combo_id), rel);
+          directMatches.push(r);
+        }
+      }
+
+      // Триграммный fallback включаем ТОЛЬКО если не найдено ни одного точного совпадения по словам
+      if (directMatches.length === 0 && qClean.length >= 4) {
+        for (const r of poolRows) {
+          const tri = trigramScore(qClean, `${r.specialty} ${r.university}`);
+          if (tri >= 0.36) {
+            relevanceMap.set(Number(r.combo_id), Math.round(tri * 60));
+            directMatches.push(r);
+          }
+        }
+      }
     }
 
-    // Расширяем выдачу ближайшими программами из ML-графа только если прямых совпадений мало
-    if (directMatches.length > 0 && directMatches.length < 12) {
-      for (const m of directMatches.slice(0, 4)) {
+    // Расширяем выдачу ближайшими программами из ML-графа только если прямых совпадений совсем мало (< 5) и нет строгого фильтра по вузу/бюджету
+    if (directMatches.length > 0 && directMatches.length < 5 && !wantsBudget && !targetCity && !isHumanMed) {
+      for (const m of directMatches.slice(0, 3)) {
         const ml = getMmtMl(m);
         for (const s of (ml?.similar_programs || [])) {
           const sid = Number(s.combo_id);
@@ -1662,8 +1836,10 @@ function evaluateAbroadFit(u) {
     else majorFactor = 0.45;
   }
 
-  const tierCap = tier === 'Tier 1' ? 0.78 : tier === 'Tier 2' ? 0.90 : 0.96;
-  const rawMatch = (0.34 * gpaFactor + 0.28 * langFactor + 0.26 * budgetFactor + 0.12 * majorFactor) * 100 * tierCap;
+  // Убираем искусственное завышение Tier 3: честный Match % без перекоса в пользу хвоста рейтинга
+  const rankNum = parseInt(String(u.global_ranking || '').replace('#', ''), 10) || 9999;
+  const qualityAdj = rankNum <= 500 ? 1.0 : (rankNum <= 2000 ? 0.96 : 0.88);
+  const rawMatch = (0.35 * gpaFactor + 0.28 * langFactor + 0.25 * budgetFactor + 0.12 * majorFactor) * 100 * qualityAdj;
   const matchPct = Math.round(clamp(rawMatch, 4, 96));
 
   let text = `Match ${matchPct}% · Высокий конкурс`;
@@ -1836,7 +2012,7 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   if (!append) {
     const q = [abSearchInput ? abSearchInput.value.trim() : '', globalSearch ? globalSearch.value.trim() : '']
       .filter(Boolean).join(' ').trim().toLowerCase();
-    const { tokenGroups, directBoostTerms } = expandSearchQuery(q);
+    const { tokenGroups, directBoostTerms, countryMatch, uniAliasMatch, isHumanMed } = expandSearchQuery(q);
     const regionSet = state.abroadRegion ? WORLD_REGION_CODES[state.abroadRegion] : null;
     const tier = state.abroadTier;
     const major = state.abroadMajor;
@@ -1852,25 +2028,35 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
         const tVal = (u.tuition_usd !== null && u.tuition_usd !== undefined) ? Number(u.tuition_usd) : null;
         if (tVal === null || tVal > state.abroadBudget) continue;
       }
+      if (isHumanMed && VET_EXCLUDE_RX.test(u.name || '')) continue;
 
       if (tokenGroups.length) {
         const fieldsTxt = Array.isArray(u.fields) ? u.fields.join(' ') : '';
         const topicsTxt = Array.isArray(u.top_topics) ? u.top_topics.join(' ') : '';
         const nameLow = (u.name || '').toLowerCase();
-        const hay = `${nameLow} ${u.country || ''} ${u.city || ''} ${u.country_code || ''} ${fieldsTxt} ${topicsTxt} ${u.instruction_language || ''} ${u.scholarships || ''} ${u.global_ranking || ''} ${u.ml_tier || ''} ${u.ml_tier_label || ''}`.toLowerCase();
+        const countryLow = (u.country || '').toLowerCase();
+        const hay = `${nameLow} ${countryLow} ${u.city || ''} ${u.country_code || ''} ${fieldsTxt} ${topicsTxt} ${u.instruction_language || ''} ${u.scholarships || ''} ${u.global_ranking || ''} ${u.ml_tier || ''} ${u.ml_tier_label || ''}`.toLowerCase();
 
-        if (!tokenGroups.every((alts) => alts.some((term) => term.length >= 2 && hay.includes(term)))) {
+        if (!tokenGroups.every((alts) => alts.some((term) => matchTermInText(hay, term)))) {
           continue;
         }
 
         let qBonus = 0;
-        if (nameLow.includes(q)) qBonus += 30;
+        const primaryTarget = uniAliasMatch || q;
+        if (primaryTarget && matchTermInText(nameLow, primaryTarget)) {
+          qBonus += 42;
+          if (nameLow.startsWith(primaryTarget)) qBonus += 14;
+          if (/\b(division|branch|school of|faculty of|poliklinik)\b/i.test(nameLow)) qBonus -= 18;
+        }
+        if (countryMatch && countryLow === countryMatch) {
+          qBonus += 25;
+        }
         const specHay = `${nameLow} ${topicsTxt.toLowerCase()}`;
         for (const bt of directBoostTerms) {
-          if (nameLow.includes(bt)) qBonus += 24;
-          else if (specHay.includes(bt)) qBonus += 14;
+          if (matchTermInText(nameLow, bt)) qBonus += 24;
+          else if (matchTermInText(specHay, bt)) qBonus += 12;
         }
-        searchBonusMap.set(u.openalex_id, Math.min(45, qBonus));
+        searchBonusMap.set(u.openalex_id, Math.min(70, qBonus));
       }
 
       const cls = classifyWorldMajor(u, major);
@@ -1879,15 +2065,21 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
       filtered.push(u);
     }
 
-    // Автоматическое ранжирование: релевантность поискового запроса + профильность вуза + персональный шанс и цитируемость
+    // Сбалансированное ранжирование: релевантность + доступность (Fit) + глобальный рейтинг и академический тир
     const fitCache = new Map();
-    for (const u of filtered) fitCache.set(u.openalex_id, evaluateAbroadFit(u).fit);
+    const rankScoreCache = new Map();
+    for (const u of filtered) {
+      const fit = evaluateAbroadFit(u).fit;
+      fitCache.set(u.openalex_id, fit);
+      const rankNum = parseInt(String(u.global_ranking || '').replace('#', ''), 10) || 9999;
+      const prestige = Math.max(0, 40 - Math.log10(rankNum) * 10) + (u.ml_tier === 'Tier 1' ? 8 : u.ml_tier === 'Tier 2' ? 4 : 0);
+      const qBonus = searchBonusMap.get(u.openalex_id) || 0;
+      rankScoreCache.set(u.openalex_id, qBonus + fit * 0.65 + prestige + (u._isProfileMatch ? 12 : 0));
+    }
     filtered.sort((a, b) => {
-      const qa = searchBonusMap.get(a.openalex_id) || 0;
-      const qb = searchBonusMap.get(b.openalex_id) || 0;
-      const fa = (fitCache.get(a.openalex_id) || 0) + (a._isProfileMatch ? 15 : 0) + qa;
-      const fb = (fitCache.get(b.openalex_id) || 0) + (b._isProfileMatch ? 15 : 0) + qb;
-      if (fb !== fa) return fb - fa;
+      const sa = rankScoreCache.get(a.openalex_id) || 0;
+      const sb = rankScoreCache.get(b.openalex_id) || 0;
+      if (Math.abs(sb - sa) > 1e-6) return sb - sa;
       return (b.cited_by_count || 0) - (a.cited_by_count || 0);
     });
 
