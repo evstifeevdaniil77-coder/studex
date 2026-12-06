@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=57">
+  <link rel="stylesheet" href="/style.css?v=58">
 </head>
 <body>
 
@@ -72,8 +72,24 @@
             <span class="tactile-tag">ДЛЯ АБИТУРИЕНТОВ ТАДЖИКИСТАНА · 2026</span>
             <h1 class="home-hero-title" id="home-hero-title">Узнай, куда реально хватит твоих баллов</h1>
             <p class="home-hero-lead">
-              Собрали 808 специальностей вузов и колледжей ММТ и тысячи университетов мира. Выбери направление слева или нажми кнопку ниже, чтобы проверить свои шансы и собрать шпаргалку.
+              Собрали 808 специальностей вузов и колледжей ММТ<span class="info-tip-wrap"><button type="button" class="info-tip-btn" aria-label="Что такое ММТ?" aria-expanded="false">?</button><span class="info-tip-popover" role="tooltip">ММТ (Маркази миллии тестӣ) — Национальный центр тестирования при Президенте РТ (вступительные экзамены в вузы Таджикистана).</span></span> и тысячи университетов мира.
             </p>
+            <ol class="onboarding-steps" aria-label="Как пользоваться навигатором">
+              <li class="onboarding-step">
+                <span class="onboarding-num">1</span>
+                <span class="onboarding-text"><strong>Выберите цель</strong> — ММТ Таджикистана или Вуз за рубежом</span>
+              </li>
+              <li class="onboarding-arrow" aria-hidden="true">→</li>
+              <li class="onboarding-step">
+                <span class="onboarding-num">2</span>
+                <span class="onboarding-text"><strong>Введите свой балл и бюджет</strong> — подстроим выдачу под вас</span>
+              </li>
+              <li class="onboarding-arrow" aria-hidden="true">→</li>
+              <li class="onboarding-step">
+                <span class="onboarding-num">3</span>
+                <span class="onboarding-text"><strong>Получите список вузов</strong> — с расчётом шансов поступления</span>
+              </li>
+            </ol>
             <div class="home-hero-ctas">
               <button type="button" class="btn-coral btn-tactile-lg" id="landing-cta-mmt">Подобрать по баллам ММТ →</button>
               <button type="button" class="btn-solid btn-tactile-lg" id="landing-cta-abroad">Смотреть вузы за рубежом →</button>
@@ -145,7 +161,7 @@
       <!-- ===================== ЭКРАН 1: ТАДЖИКИСТАН (ММТ) ===================== -->
       <section class="screen" id="screen-pick" aria-labelledby="pick-title" hidden>
         <div class="first-screen-intro">
-          <p class="screen-eyebrow">ТАДЖИКИСТАН · БАЗА ММТ 2026 · 808 ПРОГРАММ</p>
+          <p class="screen-eyebrow">ТАДЖИКИСТАН · БАЗА ММТ<span class="info-tip-wrap"><button type="button" class="info-tip-btn" aria-label="Что такое ММТ?" aria-expanded="false">?</button><span class="info-tip-popover" role="tooltip">ММТ (Маркази миллии тестӣ) — Национальный центр тестирования при Президенте РТ (вступительные экзамены в вузы Таджикистана).</span></span> 2026 · 808 ПРОГРАММ</p>
           <h1 class="hero-display-title" id="pick-title">Подбор специальностей под твой профиль</h1>
           <p class="hero-display-lead">Введи балл ММТ, бюджет и предпочтения — выдача автоматически отсортируется по релевантности и персональному шансу поступления.</p>
         </div>
@@ -283,7 +299,13 @@
         </div>
 
         <div class="results-head">
-          <span class="results-count" id="pick-count" role="status">Загрузка…</span>
+          <div class="results-head-left">
+            <span class="results-count" id="pick-count" role="status">Загрузка…</span>
+            <span class="chance-hint-inline">
+              Как считается шанс
+              <span class="info-tip-wrap"><button type="button" class="info-tip-btn" aria-label="Как рассчитывается шанс поступления?" aria-expanded="false">?</button><span class="info-tip-popover" role="tooltip">Оценка рассчитывается по количеству мест, стоимости обучения и вашему баллу/профилю.</span></span>
+            </span>
+          </div>
           <button type="button" class="budget-override-btn" id="pick-over-budget-btn" hidden></button>
         </div>
 
@@ -376,6 +398,12 @@
               <button type="button" class="pill" role="radio" aria-checked="false" data-major="medicine">Медицина</button>
               <button type="button" class="pill" role="radio" aria-checked="false" data-major="law">Право и политика</button>
               <button type="button" class="pill" role="radio" aria-checked="false" data-major="humanities">Гуманитарные и дизайн</button>
+              <button type="button" class="pill pill-custom" role="radio" aria-checked="false" data-major="__custom__">Своё направление (ввести вручную)…</button>
+            </div>
+            <div class="custom-major-wrap" id="ab-custom-major-wrap" hidden>
+              <input type="text" id="ab-custom-major-input" class="field" autocomplete="off"
+                     aria-label="Введите своё направление или специальность"
+                     placeholder="Введите специальность (RU / TJ / EN): стоматология, кибербезопасность, дандонпизишкӣ…">
             </div>
             <p class="major-caption">Сначала показываем профильные вузы, затем классические университеты с этим факультетом.</p>
           </div>
@@ -425,7 +453,13 @@
         </div>
 
         <div class="results-head">
-          <span class="results-count" id="ab-count" role="status">Загрузка…</span>
+          <div class="results-head-left">
+            <span class="results-count" id="ab-count" role="status">Загрузка…</span>
+            <span class="chance-hint-inline">
+              Как считается Match %
+              <span class="info-tip-wrap"><button type="button" class="info-tip-btn" aria-label="Как рассчитывается Match %?" aria-expanded="false">?</button><span class="info-tip-popover" role="tooltip">Оценка рассчитывается по количеству мест, стоимости обучения и вашему баллу/профилю.</span></span>
+            </span>
+          </div>
         </div>
 
         <div id="abroad-hero-slot"></div>
@@ -586,7 +620,7 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=57" defer></script>
+<script src="/app.js?v=58" defer></script>
 </body>
 <!-- sync-check: new-laptop-ok -->
 </html>

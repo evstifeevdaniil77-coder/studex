@@ -442,7 +442,8 @@ const state = {
   abroadIelts: '6.5',
   abroadToefl: '90',
   abroadRegion: '',
-  abroadMajor: '', // '' | 'it' | 'business' | 'medicine' | 'law' | 'humanities'
+  abroadMajor: '', // '' | 'it' | 'business' | 'medicine' | 'law' | 'humanities' | '__custom__'
+  abroadCustomMajor: '',
   abroadTier: '', // '' | 'Tier 1' | 'Tier 2' | 'Tier 3'
   abroadLoaded: false,
   worldMlData: null,
@@ -1409,7 +1410,10 @@ function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuit
   const head = el('header');
   head.append(el('span', { class: 'uni-tag' }, tag));
   if (statusBadge) {
-    head.append(el('span', { class: `ml-pill ml-pill-${statusBadge.type}` }, statusBadge.text));
+    head.append(el('span', {
+      class: `ml-pill ml-pill-${statusBadge.type}`,
+      title: 'Оценка рассчитывается по количеству мест, стоимости обучения и вашему баллу/профилю',
+    }, statusBadge.text));
   }
 
   const h3 = el('h3');
@@ -1683,6 +1687,14 @@ function updateAbroadProfileUI() {
   for (const b of document.querySelectorAll('#ab-major-row .pill')) {
     b.setAttribute('aria-checked', String((b.dataset.major || '') === state.abroadMajor));
   }
+  const customWrap = $('#ab-custom-major-wrap');
+  const customInput = $('#ab-custom-major-input');
+  if (customWrap) {
+    customWrap.hidden = state.abroadMajor !== '__custom__';
+  }
+  if (customInput && customInput.value !== state.abroadCustomMajor) {
+    customInput.value = state.abroadCustomMajor;
+  }
   for (const b of document.querySelectorAll('#ab-tier-row .pill')) {
     b.setAttribute('aria-checked', String((b.dataset.tier || '') === state.abroadTier));
   }
@@ -1708,10 +1720,25 @@ for (const b of document.querySelectorAll('#ab-ielts-pills .pill')) {
 for (const b of document.querySelectorAll('#ab-major-row .pill')) {
   b.addEventListener('click', () => {
     state.abroadMajor = b.dataset.major || '';
+    if (state.abroadMajor !== '__custom__') {
+      state.abroadCustomMajor = '';
+    }
     updateAbroadProfileUI();
+    if (state.abroadMajor === '__custom__') {
+      const inp = $('#ab-custom-major-input');
+      if (inp) {
+        inp.focus();
+        inp.select?.();
+      }
+    }
     fetchWorld(1);
   });
 }
+
+$('#ab-custom-major-input')?.addEventListener('input', (e) => {
+  state.abroadCustomMajor = e.target.value.trim();
+  scheduleWorldRender();
+});
 
 for (const b of document.querySelectorAll('#ab-tier-row .pill')) {
   b.addEventListener('click', () => {
@@ -1747,6 +1774,7 @@ $('#abroad-reset-profile')?.addEventListener('click', () => {
   state.abroadCertType = 'IELTS';
   state.abroadBudget = 10000;
   state.abroadMajor = '';
+  state.abroadCustomMajor = '';
   state.abroadTier = '';
   state.abroadRegion = '';
   state.abroadGrantsOnly = false;
@@ -1918,7 +1946,10 @@ function buildWorldMlCard(u) {
   const head = el('header');
   head.append(
     el('span', { class: 'uni-tag' }, locTag),
-    el('span', { class: `ml-pill ml-pill-${fitInfo.type}` }, fitInfo.text),
+    el('span', {
+      class: `ml-pill ml-pill-${fitInfo.type}`,
+      title: 'Оценка рассчитывается по количеству мест, стоимости обучения и вашему баллу/профилю',
+    }, fitInfo.text),
   );
 
   const h3 = el('h3');
@@ -2010,12 +2041,13 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   if (myId !== state.worldFetchId) return;
 
   if (!append) {
-    const q = [abSearchInput ? abSearchInput.value.trim() : '', globalSearch ? globalSearch.value.trim() : '']
+    const customQ = state.abroadMajor === '__custom__' ? (state.abroadCustomMajor || '') : '';
+    const q = [abSearchInput ? abSearchInput.value.trim() : '', customQ, globalSearch ? globalSearch.value.trim() : '']
       .filter(Boolean).join(' ').trim().toLowerCase();
     const { tokenGroups, directBoostTerms, countryMatch, uniAliasMatch, isHumanMed } = expandSearchQuery(q);
     const regionSet = state.abroadRegion ? WORLD_REGION_CODES[state.abroadRegion] : null;
     const tier = state.abroadTier;
-    const major = state.abroadMajor;
+    const major = state.abroadMajor === '__custom__' ? '' : state.abroadMajor;
 
     const filtered = [];
     const searchBonusMap = new Map();
@@ -2755,9 +2787,74 @@ function initTelegramWebApp() {
   } catch { /* вне Telegram */ }
 }
 
+// ---------- Интерактивные подсказки (?) с защитой от выхода за край экрана ----------
+function initInfoTooltips() {
+  const wraps = Array.from(document.querySelectorAll('.info-tip-wrap'));
+  if (!wraps.length) return;
+
+  function clampPopover(wrap) {
+    const pop = wrap.querySelector('.info-tip-popover');
+    if (!pop) return;
+    pop.style.left = '';
+    pop.style.right = '';
+    pop.style.transform = '';
+    const rect = pop.getBoundingClientRect();
+    const pad = 12;
+    const vw = document.documentElement.clientWidth || window.innerWidth || 360;
+    if (rect.left < pad) {
+      const shift = pad - rect.left;
+      pop.style.transform = `translateX(calc(-50% + ${Math.round(shift)}px))`;
+    } else if (rect.right > vw - pad) {
+      const shift = rect.right - (vw - pad);
+      pop.style.transform = `translateX(calc(-50% - ${Math.round(shift)}px))`;
+    }
+  }
+
+  function closeAll(except = null) {
+    for (const w of wraps) {
+      if (w === except) continue;
+      w.classList.remove('is-open');
+      const b = w.querySelector('.info-tip-btn');
+      if (b) b.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  for (const w of wraps) {
+    const btn = w.querySelector('.info-tip-btn');
+    if (!btn) continue;
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const willOpen = !w.classList.contains('is-open');
+      closeAll(w);
+      w.classList.toggle('is-open', willOpen);
+      btn.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) requestAnimationFrame(() => clampPopover(w));
+    });
+    w.addEventListener('mouseenter', () => {
+      if (window.matchMedia('(hover: hover)').matches) {
+        requestAnimationFrame(() => clampPopover(w));
+      }
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.info-tip-wrap')) closeAll();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAll();
+  });
+  window.addEventListener('resize', () => {
+    for (const w of wraps) {
+      if (w.classList.contains('is-open')) clampPopover(w);
+    }
+  });
+}
+
 // ---------- Инициализация ----------
 async function init() {
   initTelegramWebApp();
+  initInfoTooltips();
   updateClusterUI();
   updateAbroadProfileUI();
   updateCounters();
