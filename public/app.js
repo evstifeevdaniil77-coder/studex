@@ -1039,6 +1039,7 @@ const mmtScoreStepper = createStepperController({
   onChange: (v) => {
     state.score = v;
     schedulePickRender();
+    scheduleScoreTrack(v);
   },
 });
 
@@ -1061,6 +1062,7 @@ if (pickSearchInput) {
   pickSearchInput.addEventListener('input', () => {
     state.pickShown = PAGE_SIZE;
     schedulePickRender();
+    scheduleSearchTrack('mmt', pickSearchInput.value.trim());
   });
 }
 
@@ -1738,6 +1740,7 @@ for (const b of document.querySelectorAll('#ab-major-row .pill')) {
 $('#ab-custom-major-input')?.addEventListener('input', (e) => {
   state.abroadCustomMajor = e.target.value.trim();
   scheduleWorldRender();
+  scheduleSearchTrack('abroad', state.abroadCustomMajor);
 });
 
 for (const b of document.querySelectorAll('#ab-tier-row .pill')) {
@@ -1786,7 +1789,10 @@ $('#abroad-reset-profile')?.addEventListener('click', () => {
 });
 
 if (abSearchInput) {
-  abSearchInput.addEventListener('input', () => scheduleWorldRender());
+  abSearchInput.addEventListener('input', () => {
+    scheduleWorldRender();
+    scheduleSearchTrack('abroad', abSearchInput.value.trim());
+  });
 }
 
 $('#ab-more-btn').addEventListener('click', () => {
@@ -2230,6 +2236,7 @@ function toggleSlot(row) {
       chance: row.chance, min_score_prev: row.min_score_prev,
     });
     syncAddSaved({ item_type: 'mmt', item_id: String(row.combo_id), title: row.specialty, institution: row.university, price_info: priceText });
+    trackEvent({ type: 'action', kind: 'shortlist', title: `${row.specialty} (${getShortTjUni(row.university).short})` });
   }
   saveSheet();
   updateCounters();
@@ -2258,6 +2265,7 @@ function toggleAbroadSaved(u) {
       citations_per_work: u.citations_per_work ?? null,
     });
     syncAddSaved({ item_type: 'abroad', item_id: u.openalex_id, title: u.name, institution: [u.country, u.city].filter(Boolean).join(', '), price_info: priceInfo });
+    trackEvent({ type: 'action', kind: 'shortlist', title: `${u.name} (${u.country || 'Мир'})` });
   }
   saveAbroadSaved();
   updateCounters();
@@ -2864,10 +2872,93 @@ function initInfoTooltips() {
   });
 }
 
+// ---------- Приватный трекер событий (/api/track) с защитой от флуда и admin-флагом ----------
+const ANALYTICS_IGNORE_KEY = 'studex_ignore_analytics';
+const ANALYTICS_VISIT_KEY = 'studex_visit_sent';
+let searchTrackTimer = null;
+let lastTrackedSearch = '';
+let scoreTrackTimer = null;
+let lastTrackedScore = null;
+
+function isAnalyticsIgnored() {
+  try {
+    if (navigator.webdriver) return true;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('admin') === '1') {
+      localStorage.setItem(ANALYTICS_IGNORE_KEY, '1');
+      return true;
+    }
+    return localStorage.getItem(ANALYTICS_IGNORE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function trackEvent(payload) {
+  if (isAnalyticsIgnored()) return;
+  try {
+    fetch('/api/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      keepalive: true,
+    }).catch(() => {});
+  } catch { /* ignore */ }
+}
+
+function scheduleSearchTrack(scope, rawQuery) {
+  clearTimeout(searchTrackTimer);
+  const q = (rawQuery || '').trim();
+  if (q.length < 2) return;
+  searchTrackTimer = setTimeout(() => {
+    const key = `${scope}:${q.toLowerCase()}`;
+    if (key === lastTrackedSearch) return;
+    lastTrackedSearch = key;
+    trackEvent({
+      type: 'action',
+      kind: 'search',
+      scope,
+      query: q,
+      score: scope === 'abroad' ? `GPA ${state.abroadGpa}` : state.score,
+      budget: scope === 'abroad' ? `$${state.abroadBudget}` : `${state.mmtBudget} TJS`,
+    });
+  }, 2500);
+}
+
+function scheduleScoreTrack(val) {
+  clearTimeout(scoreTrackTimer);
+  if (val === null || val === undefined || val === '') return;
+  scoreTrackTimer = setTimeout(() => {
+    if (val === lastTrackedScore) return;
+    lastTrackedScore = val;
+    trackEvent({
+      type: 'action',
+      kind: 'score',
+      score: val,
+      budget: `${state.mmtBudget} TJS`,
+    });
+  }, 2500);
+}
+
+function initAnalytics() {
+  if (isAnalyticsIgnored()) return;
+  try {
+    if (sessionStorage.getItem(ANALYTICS_VISIT_KEY) === '1') return;
+    sessionStorage.setItem(ANALYTICS_VISIT_KEY, '1');
+  } catch { /* ignore */ }
+  const isMobile = (window.innerWidth || 1024) <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  trackEvent({
+    type: 'visit',
+    device: isMobile ? 'Mobile' : 'Desktop',
+    referrer: document.referrer || '',
+  });
+}
+
 // ---------- Инициализация ----------
 async function init() {
   initTelegramWebApp();
   initInfoTooltips();
+  initAnalytics();
   updateClusterUI();
   updateAbroadProfileUI();
   updateCounters();

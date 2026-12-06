@@ -19,6 +19,8 @@ const PORT = Number(process.env.PORT || 8000);
 const DB_PATH = path.resolve(ROOT, process.env.DB_PATH || 'data/navigator.db');
 const BOT_TOKEN = process.env.BOT_TOKEN || '';
 const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID || '';
+const TG_BOT_TOKEN = (process.env.TG_BOT_TOKEN || '').trim();
+const TG_ADMIN_CHAT_ID = (process.env.TG_ADMIN_CHAT_ID || '').trim();
 const PARTNER_CHANNEL_ID = process.env.PARTNER_CHANNEL_ID || '';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const WEBAPP_URL = (process.env.WEBAPP_URL || 'https://studex-4myq.onrender.com').trim();
@@ -73,8 +75,123 @@ function makeRateLimiter(maxPerMinute = 10) {
 
 const limitLeads = makeRateLimiter(10);
 const limitShpar = makeRateLimiter(10);
+const limitTrack = makeRateLimiter(30);
 const limitApi = makeRateLimiter(80);
 const MAX_BODY_BYTES = 50 * 1024; // 50 KB
+
+// Очередь уведомлений владельцу в Telegram (троттлинг >= 2.2 сек, защита от 429)
+const BOT_UA_RX = /uptimerobot|bot\b|crawler|spider|curl|wget|headlesschrome|playwright|puppeteer|python-requests|go-http-client|axios|pingdom|statuscake|healthcheck/i;
+const tgNotifyQueue = [];
+let tgNotifyBusy = false;
+let tgLastSentAt = 0;
+const TG_MIN_GAP_MS = 2200;
+
+function enqueueTgNotify(text) {
+  if (!TG_BOT_TOKEN || !TG_ADMIN_CHAT_ID || !text) return;
+  if (tgNotifyQueue.length >= 50) tgNotifyQueue.shift();
+  tgNotifyQueue.push(String(text).slice(0, 1000));
+  if (!tgNotifyBusy) drainTgNotifyQueue();
+}
+
+async function drainTgNotifyQueue() {
+  if (tgNotifyBusy) return;
+  tgNotifyBusy = true;
+  try {
+    while (tgNotifyQueue.length > 0) {
+      const waitMs = Math.max(0, TG_MIN_GAP_MS - (Date.now() - tgLastSentAt));
+      if (waitMs > 0) await new Promise((r) => setTimeout(r, waitMs));
+      const msg = tgNotifyQueue.shift();
+      tgLastSentAt = Date.now();
+      try {
+        await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: TG_ADMIN_CHAT_ID,
+            text: msg,
+            disable_web_page_preview: true,
+          }),
+          signal: AbortSignal.timeout(8000),
+        });
+      } catch { /* не ломаем сервер при временной ошибке Telegram API */ }
+    }
+  } finally {
+    tgNotifyBusy = false;
+  }
+}
+
+async function apiTrack(req, res) {
+  const ip = getClientIp(req);
+  if (limitTrack(ip)) return sendJson(res, 429, { error: 'Слишком много событий.' });
+
+  const ua = String(req.headers['user-agent'] || '').trim();
+  if (!ua || BOT_UA_RX.test(ua)) {
+    return sendJson(res, 200, { ok: true, ignored: true });
+  }
+
+  let d;
+  try {
+    d = JSON.parse(await readBody(req, 4096));
+  } catch (e) {
+    if (e?.message === 'too_large') return sendJson(res, 413, { error: 'Слишком большой запрос.' });
+    return sendJson(res, 400, { error: 'Неверный JSON.' });
+  }
+
+  const type = String(d?.type || '').trim();
+  const cleanStr = (v, max = 120) => String(v ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, max);
+
+  if (type === 'visit') {
+    const device = d.device === 'Mobile' ? 'Mobile' : 'Desktop';
+    const country = cleanStr(
+      req.headers['cf-ipcountry'] || req.headers['x-vercel-ip-country'] || req.headers['x-country-code'] || '',
+      16,
+    );
+    const loc = country ? `${country} · ${ip}` : ip;
+    const refRaw = cleanStr(d.referrer || '', 180);
+    let source = 'Прямой заход';
+    if (refRaw) {
+      try {
+        source = new URL(refRaw).host || refRaw;
+      } catch {
+        source = refRaw;
+      }
+    }
+    enqueueTgNotify(
+      `👀 Новый гость на Studex\n` +
+      `Устройство: ${device} · Страна/IP: ${loc}\n` +
+      `Источник: ${source}`,
+    );
+    return sendJson(res, 200, { ok: true });
+  }
+
+  if (type === 'action') {
+    const kind = cleanStr(d.kind, 32);
+    if (kind === 'search') {
+      const qTxt = cleanStr(d.query, 80);
+      if (!qTxt) return sendJson(res, 200, { ok: true, ignored: true });
+      const scoreTxt = d.score !== null && d.score !== undefined && d.score !== '' ? cleanStr(d.score, 12) : '—';
+      const budgetTxt = d.budget !== null && d.budget !== undefined && d.budget !== '' ? cleanStr(d.budget, 16) : '—';
+      const scope = d.scope === 'abroad' ? 'За рубежом' : 'ММТ';
+      enqueueTgNotify(`🎯 Действие (${scope}): Поиск «${qTxt}» (Балл: ${scoreTxt}, Бюджет: ${budgetTxt})`);
+      return sendJson(res, 200, { ok: true });
+    }
+    if (kind === 'score') {
+      const scoreTxt = cleanStr(d.score, 12);
+      const budgetTxt = cleanStr(d.budget, 16);
+      if (!scoreTxt) return sendJson(res, 200, { ok: true, ignored: true });
+      enqueueTgNotify(`🎯 Действие: Ввод балла ММТ — ${scoreTxt} (Бюджет: ${budgetTxt})`);
+      return sendJson(res, 200, { ok: true });
+    }
+    if (kind === 'shortlist') {
+      const title = cleanStr(d.title, 140);
+      if (!title) return sendJson(res, 200, { ok: true, ignored: true });
+      enqueueTgNotify(`📌 Добавил в шпаргалку: ${title}`);
+      return sendJson(res, 200, { ok: true });
+    }
+  }
+
+  return sendJson(res, 400, { error: 'Неизвестный тип события.' });
+}
 
 const CSP_HEADER = [
   "default-src 'self'",
@@ -1711,6 +1828,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/saved') return await apiAddSaved(req, res);
     if (req.method === 'DELETE' && url.pathname === '/api/saved') return apiDeleteSaved(res, url.searchParams);
     if (req.method === 'POST' && url.pathname === '/api/saved/sync-telegram') return await apiSyncSavedTelegram(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/track') return await apiTrack(req, res);
     if (req.method === 'POST' && url.pathname === '/api/shpar/create-link') return await apiCreateShparLink(req, res);
     if (req.method === 'POST' && (url.pathname === '/api/abroad-leads' || url.pathname === '/api/abroad/lead')) return await apiLead(req, res);
     if (req.method === 'GET' && url.pathname === '/admin/stats') return apiAdminStats(req, res, url.searchParams);
