@@ -73,6 +73,29 @@ function makeRateLimiter(maxPerMinute = 10) {
 
 const limitLeads = makeRateLimiter(10);
 const limitShpar = makeRateLimiter(10);
+const limitApi = makeRateLimiter(80);
+const MAX_BODY_BYTES = 50 * 1024; // 50 KB
+
+const CSP_HEADER = [
+  "default-src 'self'",
+  "script-src 'self' https://telegram.org",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' data: https:",
+  "connect-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
+function applySecurityHeaders(res) {
+  res.removeHeader('X-Powered-By');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Content-Security-Policy', CSP_HEADER);
+}
 
 async function resolveBotUsername() {
   if (!BOT_TOKEN) return;
@@ -303,16 +326,32 @@ function sendJson(res, status, data) {
   res.end(body);
 }
 
-function readBody(req, limit = 10_000) {
+function readBody(req, limit = MAX_BODY_BYTES) {
+  const effectiveLimit = Math.min(limit, MAX_BODY_BYTES);
   return new Promise((resolve, reject) => {
+    const cl = Number(req.headers['content-length']);
+    if (Number.isFinite(cl) && cl > effectiveLimit) {
+      req.resume();
+      return reject(new Error('too_large'));
+    }
     let size = 0;
+    let exceeded = false;
     const chunks = [];
     req.on('data', (c) => {
+      if (exceeded) return;
       size += c.length;
-      if (size > limit) { reject(new Error('too_large')); req.destroy(); return; }
+      if (size > effectiveLimit) {
+        exceeded = true;
+        chunks.length = 0;
+        req.resume();
+        return;
+      }
       chunks.push(c);
     });
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('end', () => {
+      if (exceeded) return reject(new Error('too_large'));
+      resolve(Buffer.concat(chunks).toString('utf8'));
+    });
     req.on('error', reject);
   });
 }
@@ -1244,7 +1283,8 @@ async function apiLead(req, res) {
   let data;
   try {
     data = JSON.parse(await readBody(req));
-  } catch {
+  } catch (e) {
+    if (e?.message === 'too_large') return sendJson(res, 413, { error: 'Слишком большой запрос (максимум 50 КБ).' });
     return sendJson(res, 400, { error: 'Неверный формат заявки.' });
   }
   // Скрытое поле-ловушка для ботов.
@@ -1279,7 +1319,10 @@ function apiGetSaved(res, params) {
 
 async function apiAddSaved(req, res) {
   let d;
-  try { d = JSON.parse(await readBody(req)); } catch { return sendJson(res, 400, { error: 'Неверный JSON.' }); }
+  try { d = JSON.parse(await readBody(req)); } catch (e) {
+    if (e?.message === 'too_large') return sendJson(res, 413, { error: 'Слишком большой запрос (максимум 50 КБ).' });
+    return sendJson(res, 400, { error: 'Неверный JSON.' });
+  }
   const tgId = parseTgId(d.telegram_id);
   const itemType = d.item_type === 'mmt' || d.item_type === 'abroad' ? d.item_type : null;
   const itemId = String(d.item_id || '').trim();
@@ -1341,7 +1384,10 @@ async function apiSyncSavedTelegram(req, res) {
     return sendJson(res, 429, { error: 'Слишком много запросов (лимит 10 в минуту). Подождите минуту.' });
   }
   let d;
-  try { d = JSON.parse(await readBody(req, 40_000)); } catch { return sendJson(res, 400, { error: 'Неверный JSON.' }); }
+  try { d = JSON.parse(await readBody(req, 40_000)); } catch (e) {
+    if (e?.message === 'too_large') return sendJson(res, 413, { error: 'Слишком большой запрос (максимум 50 КБ).' });
+    return sendJson(res, 400, { error: 'Неверный JSON.' });
+  }
   const tgId = parseTgId(d.telegram_id);
   if (!tgId) {
     const botRef = BOT_USERNAME ? `@${BOT_USERNAME}` : 'Telegram-бота Studex';
@@ -1454,7 +1500,10 @@ async function apiCreateShparLink(req, res) {
     return sendJson(res, 429, { error: 'Слишком много запросов (лимит 10 в минуту). Подождите минуту.' });
   }
   let d;
-  try { d = JSON.parse(await readBody(req, 60_000)); } catch { return sendJson(res, 400, { error: 'Неверный формат данных.' }); }
+  try { d = JSON.parse(await readBody(req, 50_000)); } catch (e) {
+    if (e?.message === 'too_large') return sendJson(res, 413, { error: 'Слишком большой запрос (максимум 50 КБ).' });
+    return sendJson(res, 400, { error: 'Неверный формат данных.' });
+  }
   const rawItems = Array.isArray(d.items) ? d.items : [];
   const clean = [];
   let mmtCount = 0;
@@ -1599,9 +1648,25 @@ const MIME = {
 const PUBLIC = path.join(ROOT, 'public');
 
 function serveStatic(res, pathname) {
-  const rel = pathname === '/' ? 'index.html' : decodeURIComponent(pathname).replace(/^\/+/, '');
+  let decoded;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Некорректный путь');
+  }
+  // Блокируем доступ к скрытым файлам (.env, .git/*) и любым путям вне public/
+  const segments = decoded.split(/[\\/]+/).filter(Boolean);
+  if (segments.some((seg) => seg.startsWith('.') || seg === '..')) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Доступ запрещён');
+  }
+  const rel = pathname === '/' ? 'index.html' : decoded.replace(/^\/+/, '');
   const file = path.resolve(PUBLIC, rel);
-  if (!file.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
+  if (!file.startsWith(PUBLIC + path.sep)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Доступ запрещён');
+  }
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Не найдено'); }
     res.writeHead(200, {
@@ -1614,8 +1679,17 @@ function serveStatic(res, pathname) {
 
 // ---------- Маршруты ----------
 const server = http.createServer(async (req, res) => {
+  applySecurityHeaders(res);
   try {
     const url = new URL(req.url, 'http://localhost');
+    // Предварительная проверка размера тела входящего POST/PUT запроса (лимит 50 KB)
+    if (req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH') {
+      const cl = Number(req.headers['content-length']);
+      if (Number.isFinite(cl) && cl > MAX_BODY_BYTES) {
+        req.resume();
+        return sendJson(res, 413, { error: 'Слишком большой запрос (максимум 50 КБ).' });
+      }
+    }
     if (url.pathname.startsWith('/api/')) {
       const corsOk = applyCors(req, res);
       if (req.method === 'OPTIONS') {
@@ -1623,6 +1697,10 @@ const server = http.createServer(async (req, res) => {
         return res.end();
       }
       if (!corsOk) return sendJson(res, 403, { error: 'Origin не разрешён политикой CORS.' });
+      if (limitApi(getClientIp(req))) {
+        res.setHeader('Retry-After', '60');
+        return sendJson(res, 429, { error: 'Слишком много запросов. Подождите минуту.' });
+      }
     }
     if (req.method === 'GET' && url.pathname === '/api/stats') return apiStats(res, url.searchParams);
     if (req.method === 'GET' && url.pathname === '/api/specialties') return apiSearch(res, url.searchParams);
