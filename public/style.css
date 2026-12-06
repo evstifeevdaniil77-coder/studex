@@ -15,8 +15,8 @@ body {
   --surface-warm: #ECEAE2;
   --surface-soft: #F9F8F4;
   --ink: #141414;
-  --text-muted: #525252;
-  --border-subtle: #D5D2C8;
+  --text-muted: #3F3F46;
+  --border-subtle: #B8B4A8;
 
   --accent-coral: #E04F3E;
   --accent-coral-hover: #CC4131;
@@ -33,14 +33,14 @@ body {
   --bg: var(--bg-page);
   --text: var(--ink);
   --muted: var(--text-muted);
-  --border: rgba(20, 20, 20, 0.48);
+  --border: rgba(20, 20, 20, 0.72);
   --crimson: var(--accent-coral);
 
-  --shadow-card: 0 4px 12px rgba(20, 20, 20, 0.07), 2px 2px 0px rgba(20, 20, 20, 0.16);
-  --shadow-hero: 0 6px 18px rgba(20, 20, 20, 0.08), 2px 2px 0px rgba(20, 20, 20, 0.20);
-  --shadow-btn: 0 2px 8px rgba(20, 20, 20, 0.06), 2px 2px 0px rgba(20, 20, 20, 0.18);
-  --shadow-sm: 0 2px 6px rgba(20, 20, 20, 0.05), 1px 1px 0px rgba(20, 20, 20, 0.14);
-  --shadow-active: 0 1px 3px rgba(20, 20, 20, 0.08);
+  --shadow-card: 0 4px 12px rgba(20, 20, 20, 0.08), 2px 2px 0px rgba(20, 20, 20, 0.22);
+  --shadow-hero: 0 6px 18px rgba(20, 20, 20, 0.09), 2px 2px 0px rgba(20, 20, 20, 0.26);
+  --shadow-btn: 0 2px 8px rgba(20, 20, 20, 0.07), 2px 2px 0px rgba(20, 20, 20, 0.24);
+  --shadow-sm: 0 2px 6px rgba(20, 20, 20, 0.06), 1px 1px 0px rgba(20, 20, 20, 0.18);
+  --shadow-active: 0 1px 3px rgba(20, 20, 20, 0.10);
 
   --r-sm: 8px;
   --r-md: 10px;
@@ -2500,11 +2500,12 @@ a {
 
 .info-tip-popover {
   position: absolute;
-  bottom: calc(100% + 8px);
+  top: calc(100% + 8px);
+  bottom: auto;
   left: 50%;
   transform: translateX(-50%);
   width: max-content;
-  max-width: min(290px, calc(100vw - 24px));
+  max-width: min(290px, calc(100vw - 36px));
   padding: 9px 12px;
   border-radius: var(--r-sm);
   border: 1.5px solid var(--border);
@@ -2523,6 +2524,11 @@ a {
   visibility: hidden;
   pointer-events: none;
   transition: opacity 140ms var(--ease), visibility 140ms var(--ease);
+}
+
+.info-tip-wrap.is-above .info-tip-popover {
+  top: auto;
+  bottom: calc(100% + 8px);
 }
 
 @media (hover: hover) {

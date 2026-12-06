@@ -2794,10 +2794,23 @@ function initInfoTooltips() {
 
   function clampPopover(wrap) {
     const pop = wrap.querySelector('.info-tip-popover');
-    if (!pop) return;
+    const btn = wrap.querySelector('.info-tip-btn');
+    if (!pop || !btn) return;
     pop.style.left = '';
     pop.style.right = '';
     pop.style.transform = '';
+
+    const btnRect = btn.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    // По умолчанию открываем вниз; если до верхнего края < 120px — строго вниз; если до нижнего < 120px — вверх
+    if (btnRect.top < 120) {
+      wrap.classList.remove('is-above');
+    } else if (vh - btnRect.bottom < 120) {
+      wrap.classList.add('is-above');
+    } else {
+      wrap.classList.remove('is-above');
+    }
+
     const rect = pop.getBoundingClientRect();
     const pad = 12;
     const vw = document.documentElement.clientWidth || window.innerWidth || 360;
