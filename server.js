@@ -88,7 +88,7 @@ const limitApi = makeRateLimiter(80);
 const MAX_BODY_BYTES = 50 * 1024; // 50 KB
 
 // Очередь уведомлений владельцу в Telegram (троттлинг >= 2.2 сек, защита от 429)
-const BOT_UA_RX = /uptimerobot|bot\b|crawler|spider|curl|wget|headlesschrome|playwright|puppeteer|python-requests|go-http-client|axios|pingdom|statuscake|healthcheck/i;
+const BOT_UA_RX = /uptimerobot|telegrambot|whatsapp|facebookexternalhit|twitterbot|vkshare|discordbot|slackbot|bot\b|crawler|spider|curl|wget|headlesschrome|playwright|puppeteer|python-requests|go-http-client|axios|pingdom|statuscake|healthcheck/i;
 const tgNotifyQueue = [];
 let tgNotifyBusy = false;
 let tgLastSentAt = 0;
@@ -260,6 +260,50 @@ async function apiTrack(req, res) {
       enqueueTgNotify(`📌 Добавил в шпаргалку: ${title}`);
       return sendJson(res, 200, { ok: true });
     }
+  }
+
+  if (type === 'session_end') {
+    const durationSec = Math.max(0, Math.min(86400, Math.round(Number(d.duration_sec) || 0)));
+    if (durationSec < 5) return sendJson(res, 200, { ok: true, ignored: true });
+
+    const changedProfile = Boolean(d.changed_profile);
+    const searches = Array.isArray(d.searches)
+      ? d.searches.map((s) => cleanStr(s, 40)).filter(Boolean).slice(0, 5)
+      : [];
+    const cardsOpened = Math.max(0, Math.min(999, Math.round(Number(d.cards_opened) || 0)));
+    const shortlistAdded = Math.max(0, Math.min(99, Math.round(Number(d.shortlist_added) || 0)));
+    const scoreTxt = d.score !== null && d.score !== undefined && d.score !== '' ? cleanStr(d.score, 12) : '';
+
+    const mins = Math.floor(durationSec / 60);
+    const secs = durationSec % 60;
+    const timeStr = mins > 0 ? `${mins} мин ${secs} сек` : `${secs} сек`;
+
+    const actionParts = [];
+    if (changedProfile) actionParts.push(scoreTxt ? `Балл/профиль (${scoreTxt})` : 'Настройка профиля');
+    if (searches.length) actionParts.push(`Поиск: ${searches.map((q) => `«${q}»`).join(', ')}`);
+    if (cardsOpened > 0) actionParts.push(`Открыто карточек: ${cardsOpened}`);
+    if (shortlistAdded > 0) actionParts.push(`В шпаргалке: ${shortlistAdded}`);
+    const actionsStr = actionParts.length ? actionParts.join(' · ') : 'Без действий';
+
+    const hasMeaningfulAction = shortlistAdded > 0 || searches.length > 0 || changedProfile;
+    const totalActions = shortlistAdded + searches.length + cardsOpened + (changedProfile ? 1 : 0);
+
+    let verdict = '❌ Быстрый уход (Не зацепило)';
+    if (durationSec >= 30 && hasMeaningfulAction) {
+      verdict = '✅ Проблема решена (Заинтересован)';
+    } else if (durationSec >= 15 && totalActions > 0) {
+      verdict = '🤔 Изучал варианты (Без сохранения)';
+    } else if (totalActions > 0) {
+      verdict = '🤔 Изучал варианты (Без сохранения)';
+    }
+
+    enqueueTgNotify(
+      `📊 Итог визита на Studex\n` +
+      `⏱ Время на сайте: ${timeStr}\n` +
+      `🎯 Действия: ${actionsStr}\n` +
+      `💡 Вердикт: ${verdict}`,
+    );
+    return sendJson(res, 200, { ok: true });
   }
 
   return sendJson(res, 400, { error: 'Неизвестный тип события.' });

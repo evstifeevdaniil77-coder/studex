@@ -1038,6 +1038,7 @@ const mmtScoreStepper = createStepperController({
   getValue: () => state.score,
   onChange: (v) => {
     state.score = v;
+    sessionMetrics.changedProfile = true;
     schedulePickRender();
     scheduleScoreTrack(v);
   },
@@ -1054,6 +1055,7 @@ const mmtBudgetStepper = createStepperController({
   onChange: (v) => {
     state.mmtBudget = v;
     state.mmtShowOverBudget = false;
+    sessionMetrics.changedProfile = true;
     schedulePickRender();
   },
 });
@@ -1642,6 +1644,7 @@ const abGpaStepper = createStepperController({
   getValue: () => state.abroadGpa,
   onChange: (v) => {
     state.abroadGpa = v;
+    sessionMetrics.changedProfile = true;
     scheduleWorldRender();
   },
 });
@@ -1656,6 +1659,7 @@ const abBudgetStepper = createStepperController({
   getValue: () => state.abroadBudget,
   onChange: (v) => {
     state.abroadBudget = v;
+    sessionMetrics.changedProfile = true;
     scheduleWorldRender();
   },
 });
@@ -2236,6 +2240,7 @@ function toggleSlot(row) {
       chance: row.chance, min_score_prev: row.min_score_prev,
     });
     syncAddSaved({ item_type: 'mmt', item_id: String(row.combo_id), title: row.specialty, institution: row.university, price_info: priceText });
+    sessionMetrics.shortlistAdded += 1;
     trackEvent({ type: 'action', kind: 'shortlist', title: `${row.specialty} (${getShortTjUni(row.university).short})` });
   }
   saveSheet();
@@ -2265,6 +2270,7 @@ function toggleAbroadSaved(u) {
       citations_per_work: u.citations_per_work ?? null,
     });
     syncAddSaved({ item_type: 'abroad', item_id: u.openalex_id, title: u.name, institution: [u.country, u.city].filter(Boolean).join(', '), price_info: priceInfo });
+    sessionMetrics.shortlistAdded += 1;
     trackEvent({ type: 'action', kind: 'shortlist', title: `${u.name} (${u.country || 'Мир'})` });
   }
   saveAbroadSaved();
@@ -2515,6 +2521,7 @@ function linkBtn(text, href, official = false) {
 }
 
 function openMmtDetail(r) {
+  sessionMetrics.cardsOpened += 1;
   const cl = CLUSTERS[r.cluster] || CLUSTERS[1];
   const isBudget = r.tuition_type === 'budget';
   const cityTxt = cityRu(r.city) || r.inst_region || 'Таджикистан';
@@ -2641,6 +2648,7 @@ function openMmtDetail(r) {
 }
 
 function openAbroadDetail(u) {
+  sessionMetrics.cardsOpened += 1;
   const tierLine = TIER_HUMAN_LABELS[u.ml_tier] || 'Международный университет';
   const fitInfo = evaluateAbroadFit(u);
 
@@ -2872,13 +2880,32 @@ function initInfoTooltips() {
   });
 }
 
-// ---------- Приватный трекер событий (/api/track) с защитой от флуда и admin-флагом ----------
+// ---------- Приватный трекер событий (/api/track): 5с визит, активное время и вердикт ----------
 const ANALYTICS_IGNORE_KEY = 'studex_ignore_analytics';
 const ANALYTICS_VISIT_KEY = 'studex_visit_sent';
+const ANALYTICS_END_KEY = 'studex_session_end_sent';
 let searchTrackTimer = null;
 let lastTrackedSearch = '';
 let scoreTrackTimer = null;
 let lastTrackedScore = null;
+
+const sessionMetrics = {
+  activeMs: 0,
+  visibleSince: document.visibilityState === 'visible' ? Date.now() : null,
+  changedProfile: false,
+  searches: [],
+  cardsOpened: 0,
+  shortlistAdded: 0,
+  endSent: false,
+};
+
+function getActiveDurationSec() {
+  let total = sessionMetrics.activeMs;
+  if (sessionMetrics.visibleSince !== null && document.visibilityState === 'visible') {
+    total += Date.now() - sessionMetrics.visibleSince;
+  }
+  return Math.round(total / 1000);
+}
 
 function isAnalyticsIgnored() {
   try {
@@ -2916,6 +2943,9 @@ function scheduleSearchTrack(scope, rawQuery) {
     const key = `${scope}:${q.toLowerCase()}`;
     if (key === lastTrackedSearch) return;
     lastTrackedSearch = key;
+    if (sessionMetrics.searches.length < 5 && !sessionMetrics.searches.includes(q)) {
+      sessionMetrics.searches.push(q);
+    }
     trackEvent({
       type: 'action',
       kind: 'search',
@@ -2942,19 +2972,90 @@ function scheduleScoreTrack(val) {
   }, 2500);
 }
 
+function sendSessionEnd() {
+  if (isAnalyticsIgnored() || sessionMetrics.endSent) return;
+  try {
+    if (sessionStorage.getItem(ANALYTICS_END_KEY) === '1') return;
+  } catch { /* ignore */ }
+
+  if (sessionMetrics.visibleSince !== null) {
+    sessionMetrics.activeMs += Date.now() - sessionMetrics.visibleSince;
+    sessionMetrics.visibleSince = null;
+  }
+
+  const durationSec = Math.round(sessionMetrics.activeMs / 1000);
+  if (durationSec < 5) return;
+
+  sessionMetrics.endSent = true;
+  try { sessionStorage.setItem(ANALYTICS_END_KEY, '1'); } catch { /* ignore */ }
+
+  const payload = {
+    type: 'session_end',
+    duration_sec: durationSec,
+    changed_profile: sessionMetrics.changedProfile,
+    score: state.score,
+    searches: sessionMetrics.searches,
+    cards_opened: sessionMetrics.cardsOpened,
+    shortlist_added: sessionMetrics.shortlistAdded,
+  };
+
+  try {
+    const json = JSON.stringify(payload);
+    if (typeof navigator.sendBeacon === 'function') {
+      const blob = new Blob([json], { type: 'application/json' });
+      navigator.sendBeacon('/api/track', blob);
+    } else {
+      fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: json,
+        keepalive: true,
+      }).catch(() => {});
+    }
+  } catch { /* ignore */ }
+}
+
 function initAnalytics() {
   if (isAnalyticsIgnored()) return;
-  try {
-    if (sessionStorage.getItem(ANALYTICS_VISIT_KEY) === '1') return;
-    sessionStorage.setItem(ANALYTICS_VISIT_KEY, '1');
-  } catch { /* ignore */ }
-  const isMobile = (window.innerWidth || 1024) <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
-  const scr = (window.innerWidth && window.innerHeight) ? `${window.innerWidth}×${window.innerHeight}` : '';
-  trackEvent({
-    type: 'visit',
-    device: isMobile ? 'Mobile' : 'Desktop',
-    screen: scr,
-    referrer: document.referrer || '',
+
+  // Уведомление о входе через 5 секунд активного пребывания (строго 1 раз за сессию)
+  let visitTimer = null;
+  const scheduleVisit = () => {
+    try {
+      if (sessionStorage.getItem(ANALYTICS_VISIT_KEY) === '1') return;
+    } catch { /* ignore */ }
+    if (visitTimer || document.visibilityState !== 'visible') return;
+    visitTimer = setTimeout(() => {
+      visitTimer = null;
+      if (document.visibilityState !== 'visible' || isAnalyticsIgnored()) return;
+      try {
+        if (sessionStorage.getItem(ANALYTICS_VISIT_KEY) === '1') return;
+        sessionStorage.setItem(ANALYTICS_VISIT_KEY, '1');
+      } catch { /* ignore */ }
+      const isMobile = (window.innerWidth || 1024) <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+      const scr = (window.innerWidth && window.innerHeight) ? `${window.innerWidth}×${window.innerHeight}` : '';
+      trackEvent({
+        type: 'visit',
+        device: isMobile ? 'Mobile' : 'Desktop',
+        screen: scr,
+        referrer: document.referrer || '',
+      });
+    }, 5000);
+  };
+  scheduleVisit();
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      if (visitTimer) { clearTimeout(visitTimer); visitTimer = null; }
+      sendSessionEnd();
+    } else {
+      sessionMetrics.visibleSince = Date.now();
+      scheduleVisit();
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    if (visitTimer) { clearTimeout(visitTimer); visitTimer = null; }
+    sendSessionEnd();
   });
 }
 
