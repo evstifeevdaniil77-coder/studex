@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=62">
+  <link rel="stylesheet" href="/style.css?v=63">
 </head>
 <body>
 
@@ -39,6 +39,9 @@
         <button type="button" class="sidebar-nav-btn sidebar-nav-sheet" id="dock-sheet" data-nav="sheet" title="Выбрано 0 приоритетных программ из 12 возможных">
           <span>Шпаргалка</span>
           <span class="sidebar-sheet-badge tabular-num" id="dock-sheet-count">0/12</span>
+        </button>
+        <button type="button" class="sidebar-nav-btn" data-nav="guide">
+          <span>Как пользоваться</span>
         </button>
       </nav>
     </div>
@@ -90,6 +93,9 @@
                 <span class="onboarding-text"><strong>Получите список вузов</strong> — с расчётом шансов поступления</span>
               </li>
             </ol>
+            <div class="onboarding-guide-link-row">
+              <button type="button" class="inline-guide-link" data-nav="guide">Подробная инструкция →</button>
+            </div>
             <div class="home-hero-ctas">
               <button type="button" class="btn-coral btn-tactile-lg" id="landing-cta-mmt">Подобрать по баллам ММТ →</button>
               <button type="button" class="btn-solid btn-tactile-lg" id="landing-cta-abroad">Смотреть вузы за рубежом →</button>
@@ -515,6 +521,84 @@
           <p class="panel-sub" id="sheet-ad-text"></p>
         </aside>
       </section>
+
+      <!-- ===================== ЭКРАН 4: О ПРОЕКТЕ И ИНСТРУКЦИЯ ===================== -->
+      <section class="screen" id="screen-guide" aria-labelledby="guide-title" hidden>
+        <div class="first-screen-intro first-screen-intro-wide">
+          <p class="screen-eyebrow">О ПРОЕКТЕ И ИНСТРУКЦИЯ · STUDEX 2026</p>
+          <h1 class="hero-display-title" id="guide-title">Как пользоваться навигатором Studex</h1>
+          <p class="hero-display-lead">Простое руководство для абитуриентов и родителей: как за пару минут оценить реальные шансы, сравнить вузы и собрать идеальную шпаргалку для подачи документов.</p>
+        </div>
+
+        <article class="guide-card">
+          <span class="benefit-badge">ЗАЧЕМ НУЖЕН STUDEX</span>
+          <h2 class="guide-heading">От хаоса таблиц — к понятному плану поступления</h2>
+          <p class="guide-text">
+            Каждый год абитуриентам Таджикистана приходится вручную листать сотни страниц справочников ММТ, звонить в приёмные комиссии и вслепую угадывать, хватит ли баллов на бюджет или доступный договор.
+          </p>
+          <p class="guide-text">
+            <strong>Studex</strong> объединяет 808 специальностей вузов и колледжей Таджикистана (ММТ 2026) и более 9 800 университетов мира в одном окне. Вы вводите свой реальный балл и бюджет — алгоритм сразу показывает, куда вы проходите уверенно, где конкурс высокий, а где есть более доступные альтернативы.
+          </p>
+        </article>
+
+        <div class="home-section">
+          <h2 class="home-section-heading">Пошаговая инструкция (4 шага)</h2>
+          <ol class="guide-steps-grid">
+            <li class="guide-step-card">
+              <span class="benefit-badge">ШАГ 01</span>
+              <h3 class="guide-step-title">Выберите трек поступления</h3>
+              <p class="guide-text">В меню слева (или внизу на телефоне) выберите <strong>«Таджикистан (ММТ)»</strong> для поступления в вузы и колледжи РТ или <strong>«За рубежом»</strong> для поиска университетов Европы, Азии, США, Канады и СНГ.</p>
+            </li>
+            <li class="guide-step-card">
+              <span class="benefit-badge">ШАГ 02</span>
+              <h3 class="guide-step-title">Настройте свой профиль</h3>
+              <p class="guide-text">Для <strong>ММТ</strong> выберите один из 5 кластеров, введите ваш балл (0–500) и годовой бюджет в сомони (или 0 для только бюджетных мест). Для <strong>зарубежных вузов</strong> укажите GPA аттестата, балл IELTS и бюджет в долларах ($/год).</p>
+            </li>
+            <li class="guide-step-card">
+              <span class="benefit-badge">ШАГ 03</span>
+              <h3 class="guide-step-title">Используйте умный поиск и фильтры</h3>
+              <p class="guide-text">Ищите привычными словами на русском, таджикском или английском: по профессии (<em>«медицина»</em>, <em>«барномасозӣ»</em>, <em>«экономика»</em>), городу (<em>«Душанбе»</em>, <em>«Худжанд»</em>), стране (<em>«Германия»</em>, <em>«Олмон»</em>, <em>«Хитой»</em>) или условиям (<em>«грант»</em>, <em>«бесплатно»</em>). В зарубежных вузах можно выбрать <strong>«Своё направление (ввести вручную)…»</strong> для редких специальностей.</p>
+            </li>
+            <li class="guide-step-card">
+              <span class="benefit-badge">ШАГ 04</span>
+              <h3 class="guide-step-title">Соберите «Шпаргалку» (до 12 мест)</h3>
+              <p class="guide-text">Нажимайте красную кнопку <strong>«+ В шпаргалку»</strong> на понравившихся программах. В бланке ММТ можно выбрать до 12 приоритетных комбинаций — сохраните готовый список как PNG-картинку, скопируйте коды или отправьте его себе в Telegram-бот вместе с телефонами комиссий.</p>
+            </li>
+          </ol>
+        </div>
+
+        <div class="home-section">
+          <h2 class="home-section-heading">Частые вопросы и расшифровка терминов (FAQ)</h2>
+          <div class="guide-faq-list">
+            <details class="guide-faq-item" open>
+              <summary class="guide-faq-q">Что такое ММТ (Маркази миллии тестӣ) и как устроены 5 кластеров?</summary>
+              <div class="guide-faq-a">
+                <p><strong>ММТ (НЦТ)</strong> — Национальный центр тестирования при Президенте Республики Таджикистан, который проводит централизованные вступительные экзамены в вузы и колледжи страны.</p>
+                <p>Все специальности разделены на <strong>5 кластеров</strong> по профильным предметам: <strong>1</strong> — IT, техника и естественные науки; <strong>2</strong> — экономика и география; <strong>3</strong> — филология, языки, педагогика и дизайн; <strong>4</strong> — право, история и международные отношения; <strong>5</strong> — медицина, биология и спорт. Внутри одного кластера можно указать до 12 комбинаций «вуз + специальность» в порядке приоритета.</p>
+              </div>
+            </details>
+            <details class="guide-faq-item">
+              <summary class="guide-faq-q">Как рассчитывается персональный шанс (%) и индекс конкурса?</summary>
+              <div class="guide-faq-a">
+                <p>Для программ ММТ модель машинного обучения оценивает ориентировочный проходной порог и индекс конкурса на основе реального плана приёма: количества мест, основы обучения (бюджет/договор), стоимости контракта, статуса вуза, города и спроса на направление. Затем ваш балл сравнивается с этим порогом — так получается персональный процент шанса.</p>
+                <p>Для зарубежных вузов <strong>Match %</strong> учитывает академический уровень вуза, ваш GPA, требования по IELTS/TOEFL, соответствие стоимости вашему бюджету и наличие грантов.</p>
+              </div>
+            </details>
+            <details class="guide-faq-item">
+              <summary class="guide-faq-q">Насколько точны данные и где проверять официальные приказы?</summary>
+              <div class="guide-faq-a">
+                <p>База Studex собрана на основе плана приёма 2026 года и открытых академических справочников (включая OpenAlex). Все расчёты шансов и ориентировочные пороги носят информационно-справочный характер и помогают сузить выбор.</p>
+                <p>Перед окончательной подачей документов обязательно проверяйте актуальные правила приёма, коды специальностей, квоты и стоимость на официальном сайте <strong>НЦТ (ntc.tj)</strong> и в приёмных комиссиях выбранных университетов.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="guide-cta-bar">
+          <button type="button" class="btn-coral btn-tactile-lg" data-nav="pick">Перейти к подбору вузов →</button>
+          <button type="button" class="btn-solid btn-tactile-lg" data-nav="abroad">Смотреть вузы за рубежом →</button>
+        </div>
+      </section>
       </main>
 
       <footer class="site-footer" aria-label="Правовая информация и отказ от ответственности">
@@ -539,6 +623,9 @@
     </button>
     <button type="button" class="mobile-tab-btn" data-nav="sheet">
       <span>Шпаргалка (<span class="mobile-sheet-count" id="mobile-sheet-count">0</span>)</span>
+    </button>
+    <button type="button" class="mobile-tab-btn" data-nav="guide">
+      <span>Гид</span>
     </button>
   </nav>
 </div>
@@ -627,7 +714,7 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=62" defer></script>
+<script src="/app.js?v=63" defer></script>
 </body>
 <!-- sync-check: new-laptop-ok -->
 </html>

@@ -687,7 +687,7 @@ function runAnimatedCounters(root = document) {
 }
 
 // ---------- Единая навигация (левый сайдбар на ПК + нижнее меню на смартфоне) ----------
-const ALL_SCREENS = ['home', 'pick', 'abroad', 'sheet'];
+const ALL_SCREENS = ['home', 'pick', 'abroad', 'sheet', 'guide'];
 
 function showScreen(name) {
   const target = ALL_SCREENS.includes(name) ? name : 'home';
