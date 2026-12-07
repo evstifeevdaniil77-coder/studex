@@ -52,8 +52,16 @@ function applyCors(req, res) {
 
 function getClientIp(req) {
   const fwd = req.headers['x-forwarded-for'];
-  if (typeof fwd === 'string' && fwd.trim()) return fwd.split(',')[0].trim();
-  return req.socket.remoteAddress || 'unknown';
+  const raw = (typeof fwd === 'string' && fwd.trim())
+    ? fwd.split(',')[0].trim()
+    : (req.socket.remoteAddress || 'unknown');
+  return raw.replace(/^::ffff:/i, '').trim() || 'unknown';
+}
+
+function isLocalIp(ip) {
+  if (!ip || ip === 'unknown') return true;
+  const clean = ip.replace(/^::ffff:/i, '').trim().toLowerCase();
+  return clean === '::1' || clean === 'localhost' || clean === '1' || clean.startsWith('127.');
 }
 
 function makeRateLimiter(maxPerMinute = 10) {
@@ -120,9 +128,63 @@ async function drainTgNotifyQueue() {
   }
 }
 
+const geoCache = new Map();
+
+async function lookupGeo(ip) {
+  if (!ip || isLocalIp(ip)) return null;
+  const cached = geoCache.get(ip);
+  if (cached && Date.now() - cached.ts < 86_400_000) return cached.data;
+  try {
+    const r = await fetch(
+      `http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,city,isp&lang=ru`,
+      { signal: AbortSignal.timeout(1500) },
+    );
+    if (!r.ok) return null;
+    const d = await r.json();
+    if (d && d.status === 'success') {
+      const data = {
+        country: String(d.country || '').trim(),
+        city: String(d.city || '').trim(),
+        isp: String(d.isp || '').trim(),
+      };
+      if (geoCache.size > 500) geoCache.clear();
+      geoCache.set(ip, { ts: Date.now(), data });
+      return data;
+    }
+  } catch { /* таймаут 1.5 сек или недоступность ip-api.com — не ломаем ответ */ }
+  return null;
+}
+
+function parseUserAgent(ua) {
+  const s = String(ua || '');
+  let os = '💻 ПК';
+  if (/iPhone/i.test(s)) os = '📱 iPhone';
+  else if (/iPad/i.test(s)) os = '📱 iPad';
+  else if (/Android/i.test(s)) os = '📱 Android';
+  else if (/Windows/i.test(s)) os = '💻 Windows';
+  else if (/Macintosh|Mac OS X/i.test(s)) os = '💻 Mac';
+  else if (/Linux/i.test(s)) os = '💻 Linux';
+
+  let browser = 'Браузер';
+  if (/Telegram/i.test(s)) browser = 'Telegram';
+  else if (/YaBrowser/i.test(s)) browser = 'Яндекс';
+  else if (/Edg\//i.test(s)) browser = 'Edge';
+  else if (/OPR\/|Opera/i.test(s)) browser = 'Opera';
+  else if (/Firefox\//i.test(s)) browser = 'Firefox';
+  else if (/Chrome\/|CriOS\//i.test(s)) browser = 'Chrome';
+  else if (/Safari\//i.test(s)) browser = 'Safari';
+
+  return `${os} · ${browser}`;
+}
+
 async function apiTrack(req, res) {
   const ip = getClientIp(req);
   if (limitTrack(ip)) return sendJson(res, 429, { error: 'Слишком много событий.' });
+
+  const hostHdr = String(req.headers.host || '').toLowerCase();
+  if (isLocalIp(ip) || /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(hostHdr)) {
+    return sendJson(res, 200, { ok: true, ignored: true });
+  }
 
   const ua = String(req.headers['user-agent'] || '').trim();
   if (!ua || BOT_UA_RX.test(ua)) {
@@ -141,12 +203,17 @@ async function apiTrack(req, res) {
   const cleanStr = (v, max = 120) => String(v ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, max);
 
   if (type === 'visit') {
-    const device = d.device === 'Mobile' ? 'Mobile' : 'Desktop';
-    const country = cleanStr(
+    const deviceLabel = parseUserAgent(ua);
+    const geo = await lookupGeo(ip);
+    const cfCountry = cleanStr(
       req.headers['cf-ipcountry'] || req.headers['x-vercel-ip-country'] || req.headers['x-country-code'] || '',
       16,
     );
-    const loc = country ? `${country} · ${ip}` : ip;
+    const locationStr = geo
+      ? [geo.country, geo.city].filter(Boolean).join(', ') || 'Не определено'
+      : (cfCountry || 'Не определено');
+    const netStr = geo?.isp ? `${geo.isp} · ${ip}` : ip;
+
     const refRaw = cleanStr(d.referrer || '', 180);
     let source = 'Прямой заход';
     if (refRaw) {
@@ -156,9 +223,14 @@ async function apiTrack(req, res) {
         source = refRaw;
       }
     }
+    const screenSize = cleanStr(d.screen || '', 24);
+    const deviceFull = screenSize ? `${deviceLabel} (${screenSize})` : deviceLabel;
+
     enqueueTgNotify(
       `👀 Новый гость на Studex\n` +
-      `Устройство: ${device} · Страна/IP: ${loc}\n` +
+      `Устройство: ${deviceFull}\n` +
+      `Локация: ${locationStr}\n` +
+      `Сеть / IP: ${netStr}\n` +
       `Источник: ${source}`,
     );
     return sendJson(res, 200, { ok: true });

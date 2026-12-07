@@ -2882,6 +2882,8 @@ let lastTrackedScore = null;
 
 function isAnalyticsIgnored() {
   try {
+    const h = (window.location.hostname || '').toLowerCase();
+    if (h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]') return true;
     if (navigator.webdriver) return true;
     const params = new URLSearchParams(window.location.search);
     if (params.get('admin') === '1') {
@@ -2947,9 +2949,11 @@ function initAnalytics() {
     sessionStorage.setItem(ANALYTICS_VISIT_KEY, '1');
   } catch { /* ignore */ }
   const isMobile = (window.innerWidth || 1024) <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  const scr = (window.innerWidth && window.innerHeight) ? `${window.innerWidth}×${window.innerHeight}` : '';
   trackEvent({
     type: 'visit',
     device: isMobile ? 'Mobile' : 'Desktop',
+    screen: scr,
     referrer: document.referrer || '',
   });
 }
