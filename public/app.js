@@ -2440,7 +2440,7 @@ $('#copy-sheet-btn').addEventListener('click', async () => {
   if (!state.sheet.length) return showSheetMsg('Бланк ММТ пуст', true);
   const lines = state.sheet.map((it, i) => `${String(i + 1).padStart(2, '0')}. Код ${it.code} (ID ${it.combo_id}) | ${it.university} · ${it.specialty}`);
   try {
-    await navigator.clipboard.writeText('Studex — Шпаргалка ММТ:\n' + lines.join('\n'));
+    await navigator.clipboard.writeText('stud3x — Шпаргалка ММТ:\n' + lines.join('\n'));
     showSheetMsg('Коды скопированы в буфер обмена');
   } catch {
     showSheetMsg('Не удалось скопировать', true);
@@ -2462,7 +2462,7 @@ $('#download-png-btn').addEventListener('click', () => {
   ctx.fillStyle = '#111111';
   ctx.font = 'bold 26px Inter, sans-serif';
   ctx.textBaseline = 'middle';
-  ctx.fillText('STUDEX · Бланк ММТ (12 мест)', 36, 62);
+  ctx.fillText('STUD3X · Бланк ММТ (12 мест)', 36, 62);
 
   let y = 118;
   for (let i = 0; i < MAX_SLOTS; i++) {
@@ -2496,7 +2496,7 @@ $('#download-png-btn').addEventListener('click', () => {
   }
   ctx.fillStyle = '#475569';
   ctx.font = '15px sans-serif';
-  ctx.fillText('Studex · Навигатор поступления · ntc.tj', 32, H - 24);
+  ctx.fillText('stud3x · Навигатор поступления · ntc.tj', 32, H - 24);
 
   const link = document.createElement('a');
   link.download = 'studex-mmt.png';
