@@ -2917,6 +2917,9 @@ function isAnalyticsIgnored() {
       localStorage.setItem(ANALYTICS_IGNORE_KEY, '1');
       return true;
     }
+    if (params.get('admin') === '0') {
+      localStorage.removeItem(ANALYTICS_IGNORE_KEY);
+    }
     return localStorage.getItem(ANALYTICS_IGNORE_KEY) === '1';
   } catch {
     return false;

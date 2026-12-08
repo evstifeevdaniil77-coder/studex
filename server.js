@@ -17,14 +17,20 @@ if (fs.existsSync(path.join(ROOT, '.env'))) {
 
 const PORT = Number(process.env.PORT || 8000);
 const DB_PATH = path.resolve(ROOT, process.env.DB_PATH || 'data/navigator.db');
-const BOT_TOKEN = process.env.BOT_TOKEN || '';
-const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID || '';
-const TG_BOT_TOKEN = (process.env.TG_BOT_TOKEN || '').trim();
-const TG_ADMIN_CHAT_ID = (process.env.TG_ADMIN_CHAT_ID || '').trim();
+const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
+const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
+const TG_BOT_TOKEN = (process.env.TG_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || BOT_TOKEN || '').trim();
+const TG_ADMIN_CHAT_ID = (process.env.TG_ADMIN_CHAT_ID || process.env.TELEGRAM_CHAT_ID || ADMIN_CHAT_ID || '').trim();
 const PARTNER_CHANNEL_ID = process.env.PARTNER_CHANNEL_ID || '';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
-const WEBAPP_URL = (process.env.WEBAPP_URL || 'https://studex-4myq.onrender.com').trim();
+const WEBAPP_URL = (process.env.WEBAPP_URL || 'https://mystudex.top').trim();
 let BOT_USERNAME = (process.env.BOT_USERNAME || '').replace(/^@/, '').trim();
+
+const STATIC_ALLOWED_ORIGINS = new Set([
+  'https://mystudex.top',
+  'https://www.mystudex.top',
+  'https://studex-4myq.onrender.com',
+]);
 
 let ALLOWED_ORIGIN = '';
 if (WEBAPP_URL) {
@@ -33,6 +39,7 @@ if (WEBAPP_URL) {
 
 function isOriginAllowed(origin, req) {
   if (!origin) return true;
+  if (STATIC_ALLOWED_ORIGINS.has(origin)) return true;
   if (ALLOWED_ORIGIN && origin === ALLOWED_ORIGIN) return true;
   const host = req?.headers?.host;
   if (host && (origin === `https://${host}` || origin === `http://${host}`)) return true;
@@ -94,8 +101,17 @@ let tgNotifyBusy = false;
 let tgLastSentAt = 0;
 const TG_MIN_GAP_MS = 2200;
 
+let tgMissingEnvLogged = false;
+
 function enqueueTgNotify(text) {
-  if (!TG_BOT_TOKEN || !TG_ADMIN_CHAT_ID || !text) return;
+  if (!text) return;
+  if (!TG_BOT_TOKEN || !TG_ADMIN_CHAT_ID) {
+    if (!tgMissingEnvLogged) {
+      tgMissingEnvLogged = true;
+      console.error('[TG Notify] Пропущено: не заданы переменные TG_BOT_TOKEN / TG_ADMIN_CHAT_ID (или TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID).');
+    }
+    return;
+  }
   if (tgNotifyQueue.length >= 50) tgNotifyQueue.shift();
   tgNotifyQueue.push(String(text).slice(0, 1000));
   if (!tgNotifyBusy) drainTgNotifyQueue();
@@ -111,7 +127,7 @@ async function drainTgNotifyQueue() {
       const msg = tgNotifyQueue.shift();
       tgLastSentAt = Date.now();
       try {
-        await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
+        const resp = await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -121,7 +137,13 @@ async function drainTgNotifyQueue() {
           }),
           signal: AbortSignal.timeout(8000),
         });
-      } catch { /* не ломаем сервер при временной ошибке Telegram API */ }
+        if (!resp.ok) {
+          const errBody = await resp.text().catch(() => '');
+          console.error(`[TG Notify] Telegram API error HTTP ${resp.status}:`, errBody);
+        }
+      } catch (err) {
+        console.error('[TG Notify] Network/fetch error:', err?.message || err);
+      }
     }
   } finally {
     tgNotifyBusy = false;
@@ -315,7 +337,7 @@ const CSP_HEADER = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: https:",
-  "connect-src 'self'",
+  "connect-src 'self' https://mystudex.top https://www.mystudex.top",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -1962,5 +1984,10 @@ server.listen(PORT, () => {
   console.log(`Навигатор поступления: http://localhost:${PORT}`);
   console.log(`База: ${DB_PATH} (специальностей: ${q.count.get().n})`);
   if (!BOT_TOKEN || !ADMIN_CHAT_ID) console.log('Внимание: BOT_TOKEN / ADMIN_CHAT_ID не заданы — заявки сохраняются без уведомления.');
+  if (TG_BOT_TOKEN && TG_ADMIN_CHAT_ID) {
+    console.log('Telegram-аналитика (/api/track): активна.');
+  } else {
+    console.log('Внимание: TG_BOT_TOKEN / TG_ADMIN_CHAT_ID не заданы — уведомления /api/track отключены.');
+  }
   resolveBotUsername();
 });
