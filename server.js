@@ -836,6 +836,13 @@ function apiStats(res, params) {
 const TUITION_2026 = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'data', 'tuition_2026.json'), 'utf8')
 );
+const SPECIALTIES_RU = (() => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'specialties_ru.json'), 'utf8'));
+  } catch {
+    return {};
+  }
+})();
 const TJ_UNI_WEBSITES = TUITION_2026.tj_websites || {};
 const TJ_DEFAULTS = TUITION_2026.tj_defaults || {
   'ВУЗ': { minP: 2800, maxP: 5500, avgP: 4000 },
@@ -948,6 +955,8 @@ function apiSearch(res, params) {
     if (chance) {
       results.push({
         ...r,
+        name_tj: r.specialty,
+        name_ru: SPECIALTIES_RU[r.specialty] || r.specialty,
         chance,
         effective_price_tjs: tInfo.effectivePrice,
         price_is_estimate: tInfo.isEstimate,

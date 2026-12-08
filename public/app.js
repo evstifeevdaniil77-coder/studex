@@ -580,10 +580,12 @@ function formatUnisCount(n) {
 }
 
 function mmtPrice(r) {
-  if (r.price_display) return r.price_display;
-  if (r.tuition_type === 'budget') return 'Бюджет · 0 сомони/год';
-  if (r.price_tjs) return `${fmt.format(r.price_tjs)} сомони/год`;
-  return r.uni_contract_range ? `${r.uni_contract_range} сомони/год` : 'Цена уточняется';
+  if (r.tuition_type === 'budget') return uiT('priceBudget');
+  if (r.price_display && state.specLang === 'ru') return r.price_display;
+  if (r.price_tjs) return `${fmt.format(r.price_tjs)} ${state.specLang === 'tj' ? 'сомонӣ/сол' : 'сомони/год'}`;
+  return r.uni_contract_range
+    ? `${r.uni_contract_range} ${state.specLang === 'tj' ? 'сомонӣ/сол' : 'сомони/год'}`
+    : (state.specLang === 'tj' ? 'Нарх аниқ карда мешавад' : 'Цена уточняется');
 }
 
 function abroadCostUsd(u) {
@@ -1171,7 +1173,7 @@ async function fetchPrograms() {
 
 async function loadMmtMl() {
   try {
-    const r = await fetch('/data/mmt_ml.json');
+    const r = await fetch('/data/mmt_ml.json?v=72');
     if (!r.ok) return;
     const rows = await r.json();
     if (!Array.isArray(rows)) return;
@@ -1181,6 +1183,69 @@ async function loadMmtMl() {
     state.mmtMlMap = map;
     renderPickList();
   } catch { /* fallback */ }
+}
+
+const UI_STRINGS = {
+  ru: {
+    seats: 'Мест',
+    budget: 'Бюджет',
+    contract: 'Договор',
+    detail: 'Подробнее',
+    addSheet: '+ В шпаргалку',
+    inSheet: 'В списке',
+    removeSheet: 'Убрать из списка',
+    highChance: 'Высокий шанс',
+    midChance: 'Средний шанс',
+    highComp: 'Высокий конкурс',
+    comp: 'Конкурс',
+    pts: 'б.',
+    cluster: 'Кластер',
+    cutoffLabel: 'Расчётный порог (ML)',
+    levelVuz: 'ВУЗ',
+    levelCol: 'Колледж',
+    priceBudget: 'Бюджет · 0 сомони/год',
+    basisLabel: 'Основа',
+    planLabel: 'План приёма',
+    compMlLabel: 'Индекс конкурса (ML)',
+    personalLabel: 'Персональный расчёт',
+  },
+  tj: {
+    seats: 'Ҷойҳо',
+    budget: 'Буҷет',
+    contract: 'Шартнома',
+    detail: 'Муфассал',
+    addSheet: '+ Ба варақа',
+    inSheet: 'Дар рӯйхат',
+    removeSheet: 'Аз рӯйхат гирифтан',
+    highChance: 'Имкони баланд',
+    midChance: 'Имкони миёна',
+    highComp: 'Озмуни баланд',
+    comp: 'Озмун',
+    pts: 'хол',
+    cluster: 'Кластер',
+    cutoffLabel: 'Холи гузариши тахминӣ (ML)',
+    levelVuz: 'Донишгоҳ',
+    levelCol: 'Коллеҷ',
+    priceBudget: 'Буҷет · 0 сомонӣ/сол',
+    basisLabel: 'Асоси таҳсил',
+    planLabel: 'Нақшаи қабул',
+    compMlLabel: 'Индекси озмун (ML)',
+    personalLabel: 'Ҳисоби шахсӣ',
+  },
+};
+
+function uiT(key) {
+  return (UI_STRINGS[state.specLang] || UI_STRINGS.ru)[key] || UI_STRINGS.ru[key] || '';
+}
+
+function mmtCityLabel(city) {
+  if (!city) return '';
+  return state.specLang === 'tj' ? city : cityRu(city);
+}
+
+function mmtLevelLabel(level) {
+  if (level === 'Колледж') return uiT('levelCol');
+  return uiT('levelVuz');
 }
 
 function mmtSpecName(r) {
@@ -1242,17 +1307,20 @@ function mmtStatusBadge(pct, r = null) {
     const cutoff = r ? getMmtCutoff(r) : null;
     const type = compIdx >= 0.62 ? 'high_comp' : (compIdx >= 0.37 ? 'medium_comp' : 'high_chance');
     const txt = cutoff
-      ? `Конкурс ${Math.round(compIdx * 100)}% · ~${cutoff} б.`
-      : `Конкурс ${Math.round(compIdx * 100)}%`;
+      ? `${uiT('comp')} ${Math.round(compIdx * 100)}% · ~${cutoff} ${uiT('pts')}`
+      : `${uiT('comp')} ${Math.round(compIdx * 100)}%`;
     return { text: txt, type };
   }
-  if (pct >= 70) return { text: `Высокий шанс · ${pct}%`, type: 'high_chance' };
-  if (pct >= 40) return { text: `Средний шанс · ${pct}%`, type: 'medium_comp' };
-  return { text: `Высокий конкурс · ${pct}%`, type: 'high_comp' };
+  if (pct >= 70) return { text: `${uiT('highChance')} · ${pct}%`, type: 'high_chance' };
+  if (pct >= 40) return { text: `${uiT('midChance')} · ${pct}%`, type: 'medium_comp' };
+  return { text: `${uiT('highComp')} · ${pct}%`, type: 'high_comp' };
 }
 
 function mmtStudyFormRu(r) {
   const raw = (r?.study_form || '').trim();
+  if (state.specLang === 'tj') {
+    return raw ? (raw.charAt(0).toUpperCase() + raw.slice(1)) : 'Рӯзона';
+  }
   return STUDY_FORM_LABELS[raw] || raw || 'Очная';
 }
 
@@ -1456,22 +1524,22 @@ function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuit
 
   const meta = el('div', { class: 'card-meta-line' });
   const mSeats = el('span');
-  mSeats.append(document.createTextNode('Мест: '), el('strong', {}, placesLine));
+  mSeats.append(document.createTextNode(`${uiT('seats')}: `), el('strong', {}, placesLine));
   const mPrice = el('span', { class: 'price' + (priceFree ? ' is-free' : '') }, price);
   const mType = el('span', {}, tuitionLabel);
   meta.append(mSeats, mPrice, mType);
 
   const foot = el('footer');
-  const detailBtn = el('button', { type: 'button', class: 'btn-detail-link' }, 'Подробнее');
+  const detailBtn = el('button', { type: 'button', class: 'btn-detail-link' }, uiT('detail'));
   detailBtn.addEventListener('click', onOpen);
 
   const btn = el('button', { type: 'button', class: 'btn-add' + (added ? ' is-in' : ''), 'aria-pressed': String(added) },
-    added ? 'В списке' : '+ В шпаргалку');
+    added ? uiT('inSheet') : uiT('addSheet'));
   btn.addEventListener('click', () => {
     const nowIn = onToggle();
     btn.classList.toggle('is-in', nowIn);
     btn.setAttribute('aria-pressed', String(nowIn));
-    btn.textContent = nowIn ? 'В списке' : '+ В шпаргалку';
+    btn.textContent = nowIn ? uiT('inSheet') : uiT('addSheet');
   });
   foot.append(detailBtn, btn);
 
@@ -1611,12 +1679,16 @@ function renderPickList({ animate = true } = {}) {
     const bestCutoff = getMmtCutoff(best);
     const hasScore = state.score !== null && state.score !== undefined && state.score !== '';
     heroSlot.append(buildHeroMatchCard({
-      tag: best.city ? `${shortBest} · ${cityRu(best.city)}` : shortBest,
+      tag: best.city ? `${shortBest} · ${mmtCityLabel(best.city)}` : shortBest,
       mlBadge: mmtStatusBadge(bestChance, best),
       title: mmtSpecName(best),
       advice: hasScore
-        ? `Персональный шанс при балле ${state.score}: ${bestChance}% · ориентир ML ~${bestCutoff} б. · ${best.level || 'ВУЗ'}`
-        : `Ориентир проходного порога ML: ~${bestCutoff} б. · ${best.level || 'ВУЗ'} (введи балл для расчёта шанса)`,
+        ? (state.specLang === 'tj'
+          ? `Имкони шахсӣ бо холи ${state.score}: ${bestChance}% · холи тахминии ML ~${bestCutoff} ${uiT('pts')} · ${mmtLevelLabel(best.level)}`
+          : `Персональный шанс при балле ${state.score}: ${bestChance}% · ориентир ML ~${bestCutoff} б. · ${mmtLevelLabel(best.level)}`)
+        : (state.specLang === 'tj'
+          ? `Холи гузариши тахминии ML: ~${bestCutoff} ${uiT('pts')} · ${mmtLevelLabel(best.level)}`
+          : `Ориентир проходного порога ML: ~${bestCutoff} б. · ${mmtLevelLabel(best.level)} (введи балл для расчёта шанса)`),
       ...mmtFacts(best),
       price: mmtPrice(best),
       priceFree: isBudgetBest,
@@ -1636,17 +1708,17 @@ function renderPickList({ animate = true } = {}) {
     const personalChance = calcPersonalMmtChance(r);
     const cutoff = getMmtCutoff(r);
     const clusterSuffix = isCrossClusterSearch && Number(r.cluster) !== Number(state.cluster)
-      ? ` · Кл. ${r.cluster}`
+      ? ` · ${uiT('cluster')} ${r.cluster}`
       : '';
     list.append(buildCard({
-      tag: r.city ? `${short} · ${cityRu(r.city)}` : short,
+      tag: r.city ? `${short} · ${mmtCityLabel(r.city)}` : short,
       statusBadge: mmtStatusBadge(personalChance, r),
       title: mmtSpecName(r),
-      ariaTitle: `${mmtSpecName(r)}, ${short}. Подробнее`,
+      ariaTitle: `${mmtSpecName(r)}, ${short}. ${uiT('detail')}`,
       placesLine: mmtFacts(r).placesLine,
       price: mmtPrice(r),
       priceFree: isBudget,
-      tuitionLabel: `${r.level || 'ВУЗ'} · ~${cutoff} б.${clusterSuffix}`,
+      tuitionLabel: `${mmtLevelLabel(r.level)} · ~${cutoff} ${uiT('pts')}${clusterSuffix}`,
       added: inSheet(r.combo_id),
       onOpen: () => openMmtDetail(r),
       onToggle: () => toggleSlot(r),
@@ -2562,7 +2634,7 @@ function openMmtDetail(r) {
   const cutoff = getMmtCutoff(r);
   const hasScore = state.score !== null && state.score !== undefined && state.score !== '';
 
-  $('#ud-kicker').textContent = `${r.level || 'ВУЗ'} · КЛАСТЕР ${r.cluster} · КОД ${r.code}`;
+  $('#ud-kicker').textContent = `${mmtLevelLabel(r.level).toUpperCase()} · ${uiT('cluster').toUpperCase()} ${r.cluster} · КОД ${r.code}`;
   $('#ud-title').textContent = mmtSpecName(r);
   $('#ud-subtitle').textContent = r.university;
 
@@ -2572,12 +2644,12 @@ function openMmtDetail(r) {
 
   const body = $('#ud-body');
   body.replaceChildren(
-    section('Стоимость и оценка поступления',
-      row(isBudget ? 'Основа' : 'Контракт', mmtPrice(r)),
-      row('План приёма', nPlaces !== null ? `Мест: ${fmt.format(nPlaces)} · ${studyFormTxt}` : studyFormTxt),
-      row('Расчётный порог (ML)', `~${cutoff} баллов ММТ`),
-      row('Индекс конкурса (ML)', `${Math.round(currComp * 100)}% (${ml?.ml_verdict || statusInfo.text.split(' · ')[0]})`),
-      row('Персональный расчёт', hasScore ? `${statusInfo.text} (при твоём балле ${state.score})` : 'Введи свой балл ММТ для расчёта шанса'),
+    section(state.specLang === 'tj' ? 'Арзиш ва арзёбии қабул' : 'Стоимость и оценка поступления',
+      row(isBudget ? uiT('basisLabel') : uiT('contract'), mmtPrice(r)),
+      row(uiT('planLabel'), nPlaces !== null ? `${uiT('seats')}: ${fmt.format(nPlaces)} · ${studyFormTxt}` : studyFormTxt),
+      row(uiT('cutoffLabel'), `~${cutoff} ${uiT('pts')}`),
+      row(uiT('compMlLabel'), `${Math.round(currComp * 100)}% (${ml?.ml_verdict || statusInfo.text.split(' · ')[0]})`),
+      row(uiT('personalLabel'), hasScore ? `${statusInfo.text} (${state.score} ${uiT('pts')})` : (state.specLang === 'tj' ? 'Холи ММТ-ро ворид кунед' : 'Введи свой балл ММТ для расчёта шанса')),
     ),
     section(`Предметы ММТ · Кластер ${r.cluster}`,
       row('После 11 класса', cl.compA),
