@@ -2897,6 +2897,60 @@ a {
   color: var(--ink);
 }
 
+/* Unified Saved Universities Badges & Empty State */
+.sheet-row-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.saved-cat-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  border: 1.5px solid var(--border-btn);
+}
+
+.saved-cat-mmt {
+  background: var(--accent-yellow);
+  color: var(--ink);
+}
+
+.saved-cat-abroad {
+  background: #DBEAFE;
+  color: #1E3A8A;
+  border-color: #2563EB;
+}
+
+.sheet-empty-box {
+  padding: 18px !important;
+}
+
+.sheet-empty-inner {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sheet-empty-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.sheet-empty-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;

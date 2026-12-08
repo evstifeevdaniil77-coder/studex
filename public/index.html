@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=72">
+  <link rel="stylesheet" href="/style.css?v=73">
 </head>
 <body>
 
@@ -51,9 +51,9 @@
         <button type="button" class="sidebar-nav-btn" data-nav="abroad">
           <span>За рубежом</span>
         </button>
-        <button type="button" class="sidebar-nav-btn sidebar-nav-sheet" id="dock-sheet" data-nav="sheet" title="Выбрано 0 приоритетных программ из 12 возможных">
-          <span>Шпаргалка</span>
-          <span class="sidebar-sheet-badge tabular-num" id="dock-sheet-count">0/12</span>
+        <button type="button" class="sidebar-nav-btn sidebar-nav-sheet" id="dock-sheet" data-nav="sheet" title="Мои сохранённые университеты">
+          <span id="dock-sheet-label">Мои сохранённые</span>
+          <span class="sidebar-sheet-badge tabular-num" id="dock-sheet-count">0</span>
         </button>
         <button type="button" class="sidebar-nav-btn" data-nav="guide">
           <span>Как пользоваться</span>
@@ -500,14 +500,14 @@
         </p>
       </section>
 
-      <!-- ===================== ЭКРАН 3: ШПАРГАЛКА / БЛАНК ПОСТУПЛЕНИЯ ===================== -->
+      <!-- ===================== ЭКРАН 3: МОИ СОХРАНЁННЫЕ УНИВЕРСИТЕТЫ ===================== -->
       <section class="screen" id="screen-sheet" aria-labelledby="sheet-title" hidden>
         <div class="profile-panel">
           <div class="panel-head-row">
-            <h1 class="panel-title" id="sheet-title">Бланк поступления (12 мест)</h1>
+            <h1 class="panel-title" id="sheet-title">Мои сохранённые университеты</h1>
             <button type="button" class="btn-solid btn-small" id="sheet-clear-btn">Очистить</button>
           </div>
-          <p class="panel-sub">Выбранные специальности ММТ и зарубежные вузы для сохранения и экспорта.</p>
+          <p class="panel-sub" id="sheet-sub">Все выбранные программы Таджикистана (ММТ) и зарубежные вузы в одном списке.</p>
 
           <div class="strip-head">
             <span id="strip-title">ММТ · 0 из 12</span>
@@ -519,14 +519,14 @@
             <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
           </div>
 
-          <div class="segmented-switch sheet-switch" role="tablist" aria-label="Разделы бланка">
-            <button type="button" role="tab" class="seg-opt" id="sheet-tab-mmt" aria-selected="true">ММТ (<span id="sheet-mmt-count">0</span>/12)</button>
-            <button type="button" role="tab" class="seg-opt" id="sheet-tab-abroad" aria-selected="false">За рубежом (<span id="sheet-abroad-count">0</span>)</button>
+          <div class="segmented-switch sheet-switch" role="tablist" aria-label="Фильтр сохранённых университетов">
+            <button type="button" role="tab" class="seg-opt" id="sheet-tab-all" aria-selected="true"><span id="sheet-tab-all-label">Все</span> (<span id="sheet-all-count">0</span>)</button>
+            <button type="button" role="tab" class="seg-opt" id="sheet-tab-mmt" aria-selected="false"><span id="sheet-tab-mmt-label">Таджикистан</span> (<span id="sheet-mmt-count">0</span>)</button>
+            <button type="button" role="tab" class="seg-opt" id="sheet-tab-abroad" aria-selected="false"><span id="sheet-tab-abroad-label">За рубежом</span> (<span id="sheet-abroad-count">0</span>)</button>
           </div>
         </div>
 
         <ol class="sheet-rows" id="sheet-rows"></ol>
-        <ol class="sheet-rows" id="sheet-abroad-rows" hidden></ol>
 
         <div class="control-panel sheet-actions">
           <button type="button" class="btn-primary" id="sync-tg-btn">Отправить шпаргалку в Telegram-бот</button>
@@ -637,7 +637,7 @@
       <span>За рубеж</span>
     </button>
     <button type="button" class="mobile-tab-btn" data-nav="sheet">
-      <span>Шпаргалка (<span class="mobile-sheet-count" id="mobile-sheet-count">0</span>)</span>
+      <span><span id="mobile-sheet-label">Сохранённые</span> (<span class="mobile-sheet-count" id="mobile-sheet-count">0</span>)</span>
     </button>
     <button type="button" class="mobile-tab-btn" data-nav="guide">
       <span>Гид</span>
@@ -729,7 +729,7 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=72" defer></script>
+<script src="/app.js?v=73" defer></script>
 </body>
 <!-- sync-check: new-laptop-ok -->
 </html>

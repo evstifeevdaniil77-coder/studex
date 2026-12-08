@@ -454,7 +454,7 @@ const state = {
   worldPage: 1,
   worldTotalPages: 1,
   worldFetchId: 0,
-  sheetTab: 'mmt',
+  sheetTab: 'all',
   sheet: loadSheet(),
   abroadSaved: loadAbroadSaved(),
   messenger: 'Telegram',
@@ -616,25 +616,49 @@ function updateCounters() {
   const abN = state.abroadSaved.length;
   const total = mmtN + abN;
 
-  const badgeStr = `${total}/${MAX_SLOTS}`;
-  const titleTip = `Выбрано ${total} ${pluralizeRu(total, 'приоритетная программа', 'приоритетные программы', 'приоритетных программ')} из ${MAX_SLOTS} возможных`;
+  const titleTip = `${uiT('savedTitle')}: ${total}`;
 
   const dockCount = $('#dock-sheet-count');
-  if (dockCount) dockCount.textContent = badgeStr;
+  if (dockCount) dockCount.textContent = String(total);
   const dockBtn = $('#dock-sheet');
   if (dockBtn) dockBtn.title = titleTip;
+  const dockLabel = $('#dock-sheet-label');
+  if (dockLabel) dockLabel.textContent = uiT('savedNav');
 
   const mobileCount = $('#mobile-sheet-count');
   if (mobileCount) mobileCount.textContent = String(total);
+  const mobileLabel = $('#mobile-sheet-label');
+  if (mobileLabel) mobileLabel.textContent = uiT('savedMobile');
 
   lastSavedTotal = total;
 
-  $('#sheet-mmt-count').textContent = String(mmtN);
-  $('#sheet-abroad-count').textContent = String(abN);
+  const allEl = $('#sheet-all-count');
+  if (allEl) allEl.textContent = String(total);
+  const mmtEl = $('#sheet-mmt-count');
+  if (mmtEl) mmtEl.textContent = String(mmtN);
+  const abEl = $('#sheet-abroad-count');
+  if (abEl) abEl.textContent = String(abN);
+
+  const sTitle = $('#sheet-title');
+  if (sTitle) sTitle.textContent = uiT('savedTitle');
+  const sSub = $('#sheet-sub');
+  if (sSub) sSub.textContent = uiT('savedSub');
+  const sClear = $('#sheet-clear-btn');
+  if (sClear) sClear.textContent = uiT('clearBtn');
+  const lAll = $('#sheet-tab-all-label');
+  if (lAll) lAll.textContent = uiT('filterAll');
+  const lMmt = $('#sheet-tab-mmt-label');
+  if (lMmt) lMmt.textContent = uiT('filterTj');
+  const lAb = $('#sheet-tab-abroad-label');
+  if (lAb) lAb.textContent = uiT('filterAbroad');
 
   $('#strip-12').setAttribute('aria-valuenow', String(mmtN));
-  $('#strip-title').textContent = `ММТ · ${mmtN} из ${MAX_SLOTS}`;
-  $('#strip-hint').textContent = mmtN === 0 ? 'Пусто' : (mmtN === MAX_SLOTS ? 'Заполнен' : `Свободно: ${MAX_SLOTS - mmtN}`);
+  $('#strip-title').textContent = state.specLang === 'tj'
+    ? `ММТ · ${mmtN} аз ${MAX_SLOTS}`
+    : `ММТ · ${mmtN} из ${MAX_SLOTS}`;
+  $('#strip-hint').textContent = state.specLang === 'tj'
+    ? (mmtN === 0 ? 'Холӣ' : (mmtN === MAX_SLOTS ? 'Пур шуд' : `Озод: ${MAX_SLOTS - mmtN}`))
+    : (mmtN === 0 ? 'Пусто' : (mmtN === MAX_SLOTS ? 'Заполнен' : `Свободно: ${MAX_SLOTS - mmtN}`));
   document.querySelectorAll('#strip-12 .seg').forEach((s, i) => {
     const it = state.sheet[i];
     s.className = it ? 'seg ' + chanceInfo(it.chance).seg : 'seg';
@@ -1208,6 +1232,22 @@ const UI_STRINGS = {
     planLabel: 'План приёма',
     compMlLabel: 'Индекс конкурса (ML)',
     personalLabel: 'Персональный расчёт',
+    savedNav: 'Мои сохранённые',
+    savedMobile: 'Сохранённые',
+    savedTitle: 'Мои сохранённые университеты',
+    savedSub: 'Все выбранные программы Таджикистана (ММТ) и зарубежные вузы в одном списке.',
+    filterAll: 'Все',
+    filterTj: 'Таджикистан',
+    filterAbroad: 'За рубежом',
+    badgeTj: 'Таджикистан · ММТ',
+    badgeAbroad: 'За рубежом',
+    clearBtn: 'Очистить',
+    removeBtn: 'Убрать',
+    emptySavedAll: 'Пока ничего не сохранено — добавь программы Таджикистана или зарубежные вузы.',
+    emptySavedTj: 'В разделе Таджикистан (ММТ) пока нет сохранённых программ.',
+    emptySavedAbroad: 'В разделе «За рубежом» пока нет сохранённых вузов.',
+    addTjCta: '+ Подобрать в Таджикистане (ММТ)',
+    addAbroadCta: '+ Подобрать за рубежом',
   },
   tj: {
     seats: 'Ҷойҳо',
@@ -1231,6 +1271,22 @@ const UI_STRINGS = {
     planLabel: 'Нақшаи қабул',
     compMlLabel: 'Индекси озмун (ML)',
     personalLabel: 'Ҳисоби шахсӣ',
+    savedNav: 'Захиракардаам',
+    savedMobile: 'Захира',
+    savedTitle: 'Донишгоҳҳои захиракардаам',
+    savedSub: 'Ҳамаи ихтисосҳои Тоҷикистон (ММТ) ва донишгоҳҳои хориҷӣ дар як рӯйхат.',
+    filterAll: 'Ҳама',
+    filterTj: 'Тоҷикистон',
+    filterAbroad: 'Хориҷа',
+    badgeTj: 'Тоҷикистон · ММТ',
+    badgeAbroad: 'Хориҷа',
+    clearBtn: 'Тоза кардан',
+    removeBtn: 'Нест кардан',
+    emptySavedAll: 'Ҳоло чизе захира нашудааст — барномаҳои ММТ ё донишгоҳҳои хориҷиро илова кунед.',
+    emptySavedTj: 'Дар бахши Тоҷикистон (ММТ) ҳоло ихтисосҳои захирашуда нестанд.',
+    emptySavedAbroad: 'Дар бахши «Хориҷа» ҳоло донишгоҳҳои захирашуда нестанд.',
+    addTjCta: '+ Интихоб дар Тоҷикистон (ММТ)',
+    addAbroadCta: '+ Интихоб дар хориҷа',
   },
 };
 
@@ -1265,6 +1321,7 @@ function setSpecLang(lang) {
   state.specLang = lang === 'tj' ? 'tj' : 'ru';
   try { localStorage.setItem(SPEC_LANG_KEY, state.specLang); } catch { /* ignore */ }
   updateSpecLangUI();
+  updateCounters();
   renderPickList({ animate: false });
   if (state.screen === 'sheet') renderSheet();
 }
@@ -2362,8 +2419,11 @@ function toggleAbroadSaved(u) {
       openalex_id: u.openalex_id, name: u.name, country: u.country, country_code: u.country_code || '',
       city: u.city || '', institution_type: u.institution_type, official_url: u.official_url || null,
       instruction_language: u.instruction_language || null, min_ielts: u.min_ielts || null,
-      min_toefl_ibt: u.min_toefl_ibt || null, base_tuition_usd: u.base_tuition_usd ?? null,
-      tuition_info: u.tuition_info || null, scholarships_grants: u.scholarships_grants || null,
+      min_toefl: u.min_toefl ?? u.min_toefl_ibt ?? null, min_toefl_ibt: u.min_toefl_ibt ?? u.min_toefl ?? null,
+      tuition_usd: u.tuition_usd ?? null, base_tuition_usd: u.base_tuition_usd ?? u.tuition_usd ?? null,
+      tuition_details: u.tuition_details || null, tuition_info: u.tuition_info || null,
+      scholarships: u.scholarships || u.scholarships_grants || null, scholarships_grants: u.scholarships_grants || u.scholarships || null,
+      global_ranking: u.global_ranking || null,
       ml_tier: u.ml_tier || null, ml_tier_label: u.ml_tier_label || null,
       fields: Array.isArray(u.fields) ? u.fields : null,
       field_slugs: Array.isArray(u.field_slugs) ? u.field_slugs : null,
@@ -2381,27 +2441,31 @@ function toggleAbroadSaved(u) {
   return inAbroadSaved(u.openalex_id);
 }
 
-// ---------- Экран: Бланк поступления ----------
+// ---------- Экран: Мои сохранённые университеты (единый список: Таджикистан + За рубежом) ----------
 function selectSheetTab(tab) {
-  state.sheetTab = tab;
-  $('#sheet-tab-mmt').setAttribute('aria-selected', String(tab === 'mmt'));
-  $('#sheet-tab-abroad').setAttribute('aria-selected', String(tab === 'abroad'));
-  $('#sheet-rows').hidden = tab !== 'mmt';
-  $('#sheet-abroad-rows').hidden = tab !== 'abroad';
-  $('#download-png-btn').hidden = tab !== 'mmt';
-  $('#copy-sheet-btn').hidden = tab !== 'mmt';
-  $('#sheet-agency-btn').hidden = tab !== 'abroad';
+  state.sheetTab = (tab === 'mmt' || tab === 'abroad') ? tab : 'all';
+  $('#sheet-tab-all')?.setAttribute('aria-selected', String(state.sheetTab === 'all'));
+  $('#sheet-tab-mmt')?.setAttribute('aria-selected', String(state.sheetTab === 'mmt'));
+  $('#sheet-tab-abroad')?.setAttribute('aria-selected', String(state.sheetTab === 'abroad'));
+  const hasMmt = state.sheet.length > 0;
+  const hasAbroad = state.abroadSaved.length > 0;
+  $('#download-png-btn').hidden = !hasMmt || state.sheetTab === 'abroad';
+  $('#copy-sheet-btn').hidden = !hasMmt || state.sheetTab === 'abroad';
+  $('#sheet-agency-btn').hidden = !hasAbroad || state.sheetTab === 'mmt';
 }
-$('#sheet-tab-mmt').addEventListener('click', () => selectSheetTab('mmt'));
-$('#sheet-tab-abroad').addEventListener('click', () => selectSheetTab('abroad'));
+$('#sheet-tab-all')?.addEventListener('click', () => { selectSheetTab('all'); renderSheet(); });
+$('#sheet-tab-mmt')?.addEventListener('click', () => { selectSheetTab('mmt'); renderSheet(); });
+$('#sheet-tab-abroad')?.addEventListener('click', () => { selectSheetTab('abroad'); renderSheet(); });
 
-function sheetRow(num, title, sub, onOpen, onDelete, delLabel) {
+function sheetRow(num, title, sub, badgeText, badgeType, onOpen, onDelete, delLabel) {
   const li = el('li', { class: 'sheet-row' });
   li.append(el('span', { class: 'sheet-num' }, num));
   const body = el('button', { type: 'button', class: 'sheet-body' });
-  body.append(el('span', { class: 'sheet-prog' }, title), el('span', { class: 'sheet-sub' }, sub));
+  const head = el('span', { class: 'sheet-row-head' });
+  head.append(el('span', { class: `saved-cat-badge saved-cat-${badgeType}` }, badgeText));
+  body.append(head, el('span', { class: 'sheet-prog' }, title), el('span', { class: 'sheet-sub' }, sub));
   body.addEventListener('click', onOpen);
-  const del = el('button', { type: 'button', class: 'sheet-del-btn', 'aria-label': delLabel }, 'Убрать');
+  const del = el('button', { type: 'button', class: 'sheet-del-btn', 'aria-label': delLabel }, uiT('removeBtn'));
   del.addEventListener('click', onDelete);
   li.append(body, del);
   return li;
@@ -2412,64 +2476,101 @@ function renderSheet() {
   $('#sheet-status').hidden = true;
   selectSheetTab(state.sheetTab);
 
-  const olMmt = $('#sheet-rows');
-  olMmt.replaceChildren();
-  for (let i = 0; i < MAX_SLOTS; i++) {
-    const num = String(i + 1).padStart(2, '0');
-    const it = state.sheet[i];
-    if (!it) {
-      const li = el('li', { class: 'sheet-row is-empty' });
-      li.append(el('span', { class: 'sheet-num' }, num));
-      const add = el('button', { type: 'button', class: 'sheet-add-btn' }, '+ Выбрать программу в подборе');
-      add.addEventListener('click', () => showScreen('pick'));
-      li.append(add);
-      olMmt.append(li);
-      continue;
-    }
-    olMmt.append(sheetRow(
-      num, mmtSpecName(it),
-      `${getShortTjUni(it.university).short} · Код ${it.code} · ${it.price_display || mmtPrice(it)}`,
-      () => openMmtDetail(it),
-      () => {
-        const [rem] = state.sheet.splice(i, 1);
-        if (rem) syncRemoveSaved('mmt', String(rem.combo_id));
-        saveSheet();
-        renderSheet();
-        renderPickList();
-      },
-      'Убрать место ' + num,
-    ));
+  const ol = $('#sheet-rows');
+  ol.replaceChildren();
+
+  const unified = [];
+  if (state.sheetTab === 'all' || state.sheetTab === 'mmt') {
+    state.sheet.forEach((it, idx) => unified.push({ kind: 'mmt', item: it, idx }));
+  }
+  if (state.sheetTab === 'all' || state.sheetTab === 'abroad') {
+    state.abroadSaved.forEach((u, idx) => unified.push({ kind: 'abroad', item: u, idx }));
   }
 
-  const olAb = $('#sheet-abroad-rows');
-  olAb.replaceChildren();
-  if (!state.abroadSaved.length) {
-    const li = el('li', { class: 'sheet-row is-empty' });
-    const add = el('button', { type: 'button', class: 'sheet-add-btn' }, '+ Добавить вузы во вкладке «За рубежом»');
-    add.addEventListener('click', () => showScreen('abroad'));
-    li.append(add);
-    olAb.append(li);
-  } else {
-    state.abroadSaved.forEach((u, i) => {
-      olAb.append(sheetRow(
-        String(i + 1).padStart(2, '0'), u.name,
-        `${[u.country, u.city].filter(Boolean).join(', ')} · ${abroadPrice(u)}`,
+  if (!unified.length) {
+    const emptyMsg = state.sheetTab === 'mmt'
+      ? uiT('emptySavedTj')
+      : (state.sheetTab === 'abroad' ? uiT('emptySavedAbroad') : uiT('emptySavedAll'));
+    const li = el('li', { class: 'sheet-row is-empty sheet-empty-box' });
+    const wrap = el('div', { class: 'sheet-empty-inner' });
+    wrap.append(el('p', { class: 'sheet-empty-text' }, emptyMsg));
+    const btns = el('div', { class: 'sheet-empty-btns' });
+    if (state.sheetTab !== 'abroad') {
+      const b1 = el('button', { type: 'button', class: 'sheet-add-btn' }, uiT('addTjCta'));
+      b1.addEventListener('click', () => showScreen('pick'));
+      btns.append(b1);
+    }
+    if (state.sheetTab !== 'mmt') {
+      const b2 = el('button', { type: 'button', class: 'sheet-add-btn' }, uiT('addAbroadCta'));
+      b2.addEventListener('click', () => showScreen('abroad'));
+      btns.append(b2);
+    }
+    wrap.append(btns);
+    li.append(wrap);
+    ol.append(li);
+    return;
+  }
+
+  unified.forEach((entry, order) => {
+    const num = String(order + 1).padStart(2, '0');
+    if (entry.kind === 'mmt') {
+      const it = entry.item;
+      ol.append(sheetRow(
+        num,
+        mmtSpecName(it),
+        `${getShortTjUni(it.university).short} · ${mmtCityLabel(it.city) || ''} · Код ${it.code} · ${mmtPrice(it)}`.replace(' ·  · ', ' · '),
+        uiT('badgeTj'),
+        'mmt',
+        () => openMmtDetail(it),
+        () => {
+          const [rem] = state.sheet.splice(entry.idx, 1);
+          if (rem) syncRemoveSaved('mmt', String(rem.combo_id));
+          saveSheet();
+          renderSheet();
+          renderPickList();
+        },
+        `${uiT('removeBtn')} ${mmtSpecName(it)}`,
+      ));
+    } else {
+      const u = entry.item;
+      const badgeTxt = u.country ? `${uiT('badgeAbroad')} · ${u.country}` : uiT('badgeAbroad');
+      const priceTxt = (u.tuition_usd !== null && u.tuition_usd !== undefined)
+        ? formatWorldTuition(u)
+        : abroadPrice(u);
+      ol.append(sheetRow(
+        num,
+        u.name,
+        `${[u.country, u.city].filter(Boolean).join(', ')} · ${priceTxt}`,
+        badgeTxt,
+        'abroad',
         () => openAbroadDetail(u),
         () => {
-          const [rem] = state.abroadSaved.splice(i, 1);
+          const [rem] = state.abroadSaved.splice(entry.idx, 1);
           if (rem) syncRemoveSaved('abroad', rem.openalex_id);
           saveAbroadSaved();
           renderSheet();
         },
-        'Удалить ' + u.name,
+        `${uiT('removeBtn')} ${u.name}`,
       ));
-    });
-  }
+    }
+  });
 }
 
 $('#sheet-clear-btn').addEventListener('click', () => {
-  if (state.sheetTab === 'mmt') { state.sheet = []; saveSheet(); renderPickList(); }
-  else { state.abroadSaved = []; saveAbroadSaved(); }
+  if (state.sheetTab === 'mmt') {
+    state.sheet = [];
+    saveSheet();
+    renderPickList();
+  } else if (state.sheetTab === 'abroad') {
+    state.abroadSaved = [];
+    saveAbroadSaved();
+  } else {
+    state.sheet = [];
+    state.abroadSaved = [];
+    saveSheet();
+    saveAbroadSaved();
+    renderPickList();
+  }
   renderSheet();
 });
 
