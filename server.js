@@ -90,9 +90,35 @@ function makeRateLimiter(maxPerMinute = 10) {
 
 const limitLeads = makeRateLimiter(10);
 const limitShpar = makeRateLimiter(10);
-const limitTrack = makeRateLimiter(30);
+const limitTrack = makeRateLimiter(45);
 const limitApi = makeRateLimiter(80);
 const MAX_BODY_BYTES = 50 * 1024; // 50 KB
+
+// Онлайн-трекинг активных вкладок (онлайн = активен за последние 2 минуты)
+const ONLINE_TTL_MS = 120_000;
+const onlineVisitors = new Map();
+
+function touchOnlineVisitor(vid) {
+  const key = String(vid || '').trim().slice(0, 64);
+  if (!key) return;
+  const now = Date.now();
+  onlineVisitors.set(key, now);
+  if (onlineVisitors.size > 2000) {
+    for (const [k, ts] of onlineVisitors) {
+      if (now - ts > ONLINE_TTL_MS) onlineVisitors.delete(k);
+    }
+  }
+}
+
+function getOnlineCount() {
+  const now = Date.now();
+  let count = 0;
+  for (const [k, ts] of onlineVisitors) {
+    if (now - ts <= ONLINE_TTL_MS) count += 1;
+    else onlineVisitors.delete(k);
+  }
+  return count;
+}
 
 // Очередь уведомлений владельцу в Telegram (троттлинг >= 2.2 сек, защита от 429)
 const BOT_UA_RX = /uptimerobot|telegrambot|facebookexternalhit|twitterbot|vkshare|discordbot|slackbot|bot\b|crawler|spider|curl|wget|headlesschrome|playwright|puppeteer|python-requests|go-http-client|axios|pingdom|statuscake|healthcheck/i;
@@ -227,7 +253,16 @@ async function apiTrack(req, res) {
   const type = String(d?.type || '').trim();
   const cleanStr = (v, max = 120) => String(v ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, max);
 
+  if (type === 'heartbeat') {
+    const vid = cleanStr(d.visitor_id || ip, 64);
+    touchOnlineVisitor(vid);
+    return sendJson(res, 200, { ok: true });
+  }
+
   if (type === 'visit') {
+    const vid = cleanStr(d.visitor_id || ip, 64);
+    touchOnlineVisitor(vid);
+    try { q.insertAnalyticsVisit.run(vid, Date.now()); } catch { /* ignore */ }
     const deviceLabel = parseUserAgent(ua);
     const geo = await lookupGeo(ip);
     const cfCountry = cleanStr(
@@ -555,7 +590,137 @@ const q = {
                             FROM world_institutions
                            WHERE openalex_id = ?`),
   insertDraft: db.prepare('INSERT INTO shpar_drafts (token, items_json) VALUES (?, ?)'),
+  insertAnalyticsVisit: null,
+  countAnalyticsVisits: null,
 };
+
+// Таблица визитов для команды /stats в StudexInfo Bot (сохраняется между рестартами)
+db.exec(`
+  CREATE TABLE IF NOT EXISTS analytics_visits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    visitor_id TEXT NOT NULL DEFAULT '',
+    ts INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_analytics_visits_ts ON analytics_visits(ts);
+`);
+q.insertAnalyticsVisit = db.prepare('INSERT INTO analytics_visits (visitor_id, ts) VALUES (?, ?)');
+q.countAnalyticsVisits = db.prepare('SELECT COUNT(*) AS n FROM analytics_visits WHERE ts >= ? AND ts < ?');
+
+function formatDeltaPct(curr, prev) {
+  if (prev <= 0) return curr > 0 ? '+100%' : '0%';
+  const pct = Math.round(((curr - prev) / prev) * 100);
+  return pct > 0 ? `+${pct}%` : `${pct}%`;
+}
+
+function formatTrendTag(curr, prev) {
+  if (curr === prev) return 'ровно';
+  if (prev <= 0 && curr > 0) return 'стрельнул';
+  const ratio = prev > 0 ? curr / prev : 1;
+  if (ratio >= 1.25) return 'стрельнул';
+  if (ratio > 1.0) return 'растёт';
+  return 'просел';
+}
+
+function buildInfoBotStatsHtml() {
+  const now = Date.now();
+  const onlineNow = getOnlineCount();
+
+  // Текущий день и вчера (сдвиг UTC+5 — Душанбе)
+  const TZ_OFFSET_MS = 5 * 3600 * 1000;
+  const localNow = now + TZ_OFFSET_MS;
+  const startOfTodayLocal = localNow - (localNow % 86_400_000);
+  const todayStart = startOfTodayLocal - TZ_OFFSET_MS;
+  const yesterdayStart = todayStart - 86_400_000;
+
+  const hourMs = 3_600_000;
+  const lastHourStart = now - hourMs;
+  const prevHourStart = now - 2 * hourMs;
+
+  const todayVisits = q.countAnalyticsVisits.get(todayStart, now + 1).n;
+  const yesterdayVisits = q.countAnalyticsVisits.get(yesterdayStart, todayStart).n;
+  const lastHourVisits = q.countAnalyticsVisits.get(lastHourStart, now + 1).n;
+  const prevHourVisits = q.countAnalyticsVisits.get(prevHourStart, lastHourStart).n;
+
+  const dayDelta = formatDeltaPct(todayVisits, yesterdayVisits);
+  const hourDelta = formatDeltaPct(lastHourVisits, prevHourVisits);
+  const hourTrend = formatTrendTag(lastHourVisits, prevHourVisits);
+
+  const table = [
+    'Метрика        | Сейчас | Было  | Итог',
+    '---------------+--------+-------+-----------',
+    `Онлайн (2 мин) | ${String(onlineNow).padEnd(6)} | —     | активны`,
+    `Сегодня/Вчера  | ${String(todayVisits).padEnd(6)} | ${String(yesterdayVisits).padEnd(5)} | ${dayDelta}`,
+    `Час / Прошлый  | ${String(lastHourVisits).padEnd(6)} | ${String(prevHourVisits).padEnd(5)} | ${hourDelta} (${hourTrend})`,
+  ].join('\n');
+
+  return (
+    `<b>📊 Статистика MyStudex</b>\n\n` +
+    `<b>1) Онлайн прямо сейчас:</b> ${onlineNow}\n` +
+    `<b>2) Динамика актива:</b>\n` +
+    `<pre>${escHtml(table)}</pre>`
+  );
+}
+
+// Long-polling обработчик команды /stats в приватном StudexInfo Bot (только TG_BOT_TOKEN и TG_ADMIN_CHAT_ID)
+const INFO_BOT_TOKEN = (process.env.TG_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || '').trim();
+
+function startInfoBotPoller() {
+  if (!INFO_BOT_TOKEN || !TG_ADMIN_CHAT_ID) return;
+  if (BOT_TOKEN && INFO_BOT_TOKEN === BOT_TOKEN) {
+    console.log('[InfoBot] Пропуск polling /stats: TG_BOT_TOKEN совпадает с основным BOT_TOKEN.');
+    return;
+  }
+  let offset = 0;
+  console.log('[InfoBot] Команда /stats активна для TG_ADMIN_CHAT_ID.');
+
+  const loop = async () => {
+    while (true) {
+      try {
+        const url = `https://api.telegram.org/bot${INFO_BOT_TOKEN}/getUpdates?timeout=25&offset=${offset}&allowed_updates=${encodeURIComponent('["message"]')}`;
+        const r = await fetch(url, { signal: AbortSignal.timeout(35_000) });
+        if (!r.ok) {
+          const txt = await r.text().catch(() => '');
+          console.error(`[InfoBot] getUpdates HTTP ${r.status}: ${txt.slice(0, 160)}`);
+          await new Promise((res) => setTimeout(res, 5000));
+          continue;
+        }
+        const data = await r.json();
+        if (data?.ok && Array.isArray(data.result)) {
+          for (const upd of data.result) {
+            offset = Math.max(offset, Number(upd.update_id || 0) + 1);
+            const msg = upd.message;
+            if (!msg || !msg.text) continue;
+            const chatId = String(msg.chat?.id || '');
+            if (chatId !== String(TG_ADMIN_CHAT_ID)) continue;
+            const cmd = msg.text.trim().split(/\s+/)[0].toLowerCase();
+            if (cmd === '/stats' || cmd.startsWith('/stats@')) {
+              const html = buildInfoBotStatsHtml();
+              const sr = await fetch(`https://api.telegram.org/bot${INFO_BOT_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  chat_id: TG_ADMIN_CHAT_ID,
+                  text: html,
+                  parse_mode: 'HTML',
+                  disable_web_page_preview: true,
+                }),
+                signal: AbortSignal.timeout(8000),
+              });
+              if (!sr.ok) {
+                console.error(`[InfoBot] /stats sendMessage HTTP ${sr.status}:`, await sr.text().catch(() => ''));
+              }
+            }
+          }
+        }
+      } catch (err) {
+        if (err?.name !== 'TimeoutError') {
+          await new Promise((res) => setTimeout(res, 4000));
+        }
+      }
+    }
+  };
+  loop();
+}
 
 function logEvent(type, value = '', tgId = null) {
   try { q.logEvent.run(type, String(value || ''), tgId); } catch { /* ignore */ }
@@ -1990,4 +2155,5 @@ server.listen(PORT, () => {
   console.log(`TG_TOKEN_SET: ${Boolean(TG_BOT_TOKEN)} (len=${TG_BOT_TOKEN.length})`);
   console.log(`TG_CHAT_ID_SET: ${Boolean(TG_ADMIN_CHAT_ID)} (chat_id=${TG_ADMIN_CHAT_ID || 'unset'})`);
   resolveBotUsername();
+  startInfoBotPoller();
 });

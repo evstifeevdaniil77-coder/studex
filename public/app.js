@@ -3048,8 +3048,23 @@ function sendSessionEnd() {
   } catch { /* ignore */ }
 }
 
+function getVisitorId() {
+  const key = 'studex_visitor_id';
+  try {
+    let vid = sessionStorage.getItem(key);
+    if (!vid) {
+      vid = 'v_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      sessionStorage.setItem(key, vid);
+    }
+    return vid;
+  } catch {
+    return 'v_' + Math.random().toString(36).slice(2, 10);
+  }
+}
+
 function initAnalytics() {
   if (isAnalyticsIgnored()) return;
+  const visitorId = getVisitorId();
 
   // Уведомление о входе сразу при открытии страницы (строго 1 раз за сессию через sessionStorage)
   const sendVisitOnce = () => {
@@ -3061,6 +3076,7 @@ function initAnalytics() {
     const scr = (window.innerWidth && window.innerHeight) ? `${window.innerWidth}×${window.innerHeight}` : '';
     trackEvent({
       type: 'visit',
+      visitor_id: visitorId,
       device: isMobile ? 'Mobile' : 'Desktop',
       screen: scr,
       referrer: document.referrer || '',
@@ -3068,11 +3084,19 @@ function initAnalytics() {
   };
   sendVisitOnce();
 
+  // Heartbeat раз в 30 секунд для точного онлайна в /stats (только пока вкладка открыта)
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && !isAnalyticsIgnored()) {
+      trackEvent({ type: 'heartbeat', visitor_id: visitorId });
+    }
+  }, 30_000);
+
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
       sendSessionEnd();
     } else {
       sessionMetrics.visibleSince = Date.now();
+      trackEvent({ type: 'heartbeat', visitor_id: visitorId });
     }
   });
   window.addEventListener('pagehide', () => {

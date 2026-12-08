@@ -1,14 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#2563EB"/>
-      <stop offset="100%" stop-color="#4338CA"/>
-    </linearGradient>
-  </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)"/>
-  <rect x="3" y="3" width="58" height="58" rx="15" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2"/>
-  <path d="M32 16L10 27L32 38L54 27L32 16Z" fill="#FFFFFF"/>
-  <path d="M19 33.5V43.5C19 46.8 24.8 49.5 32 49.5C39.2 49.5 45 46.8 45 43.5V33.5L32 40.2L19 33.5Z" fill="#FFFFFF" fill-opacity="0.92"/>
-  <path d="M50 29V41" stroke="#FACC15" stroke-width="3.2" stroke-linecap="round"/>
-  <circle cx="50" cy="43" r="2.6" fill="#FACC15"/>
+  <!-- Tactile bottom shadow matching MyStudex button/wordmark style -->
+  <rect x="4" y="7" width="56" height="53" rx="14" fill="#1F2937"/>
+  <!-- Brand amber-yellow tile (#FACC15) with crisp charcoal border (#1F2937) -->
+  <rect x="4" y="4" width="56" height="53" rx="14" fill="#FACC15" stroke="#1F2937" stroke-width="3.5"/>
+  <!-- Bold ink letter "S" (#111827) legible at 16x16 -->
+  <path d="M40.5 22.2C39.2 19.6 36.2 18 32 18C26.5 18 22.8 20.8 22.8 25C22.8 29.1 26 31.1 31.3 32.1L34.2 32.7C37.2 33.3 38.4 34.4 38.4 36.3C38.4 38.6 36 40.2 32.2 40.2C28.3 40.2 25.7 38.6 24.4 35.8L19.6 38.2C21.5 42.6 25.8 45.2 32.2 45.2C39.1 45.2 44 41.7 44 36.1C44 31.5 40.8 29.1 35.1 28L32.3 27.4C29.4 26.8 28.4 25.9 28.4 24.5C28.4 22.8 30 21.8 32.1 21.8C34.5 21.8 36.2 22.8 37.1 24.6L40.5 22.2Z" fill="#111827"/>
+  <!-- Accent coral-red brand dot (#DC2626) -->
+  <circle cx="48.5" cy="15.5" r="5" fill="#DC2626" stroke="#1F2937" stroke-width="2.2"/>
 </svg>
