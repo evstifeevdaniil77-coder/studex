@@ -3021,43 +3021,31 @@ function sendSessionEnd() {
 function initAnalytics() {
   if (isAnalyticsIgnored()) return;
 
-  // Уведомление о входе через 5 секунд активного пребывания (строго 1 раз за сессию)
-  let visitTimer = null;
-  const scheduleVisit = () => {
+  // Уведомление о входе сразу при открытии страницы (строго 1 раз за сессию через sessionStorage)
+  const sendVisitOnce = () => {
     try {
       if (sessionStorage.getItem(ANALYTICS_VISIT_KEY) === '1') return;
+      sessionStorage.setItem(ANALYTICS_VISIT_KEY, '1');
     } catch { /* ignore */ }
-    if (visitTimer || document.visibilityState !== 'visible') return;
-    visitTimer = setTimeout(() => {
-      visitTimer = null;
-      if (document.visibilityState !== 'visible' || isAnalyticsIgnored()) return;
-      try {
-        if (sessionStorage.getItem(ANALYTICS_VISIT_KEY) === '1') return;
-        sessionStorage.setItem(ANALYTICS_VISIT_KEY, '1');
-      } catch { /* ignore */ }
-      const isMobile = (window.innerWidth || 1024) <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
-      const scr = (window.innerWidth && window.innerHeight) ? `${window.innerWidth}×${window.innerHeight}` : '';
-      trackEvent({
-        type: 'visit',
-        device: isMobile ? 'Mobile' : 'Desktop',
-        screen: scr,
-        referrer: document.referrer || '',
-      });
-    }, 5000);
+    const isMobile = (window.innerWidth || 1024) <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+    const scr = (window.innerWidth && window.innerHeight) ? `${window.innerWidth}×${window.innerHeight}` : '';
+    trackEvent({
+      type: 'visit',
+      device: isMobile ? 'Mobile' : 'Desktop',
+      screen: scr,
+      referrer: document.referrer || '',
+    });
   };
-  scheduleVisit();
+  sendVisitOnce();
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
-      if (visitTimer) { clearTimeout(visitTimer); visitTimer = null; }
       sendSessionEnd();
     } else {
       sessionMetrics.visibleSince = Date.now();
-      scheduleVisit();
     }
   });
   window.addEventListener('pagehide', () => {
-    if (visitTimer) { clearTimeout(visitTimer); visitTimer = null; }
     sendSessionEnd();
   });
 }

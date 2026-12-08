@@ -95,7 +95,7 @@ const limitApi = makeRateLimiter(80);
 const MAX_BODY_BYTES = 50 * 1024; // 50 KB
 
 // Очередь уведомлений владельцу в Telegram (троттлинг >= 2.2 сек, защита от 429)
-const BOT_UA_RX = /uptimerobot|telegrambot|whatsapp|facebookexternalhit|twitterbot|vkshare|discordbot|slackbot|bot\b|crawler|spider|curl|wget|headlesschrome|playwright|puppeteer|python-requests|go-http-client|axios|pingdom|statuscake|healthcheck/i;
+const BOT_UA_RX = /uptimerobot|telegrambot|facebookexternalhit|twitterbot|vkshare|discordbot|slackbot|bot\b|crawler|spider|curl|wget|headlesschrome|playwright|puppeteer|python-requests|go-http-client|axios|pingdom|statuscake|healthcheck/i;
 const tgNotifyQueue = [];
 let tgNotifyBusy = false;
 let tgLastSentAt = 0;
@@ -137,9 +137,11 @@ async function drainTgNotifyQueue() {
           }),
           signal: AbortSignal.timeout(8000),
         });
+        const respText = await resp.text().catch(() => '');
         if (!resp.ok) {
-          const errBody = await resp.text().catch(() => '');
-          console.error(`[TG Notify] Telegram API error HTTP ${resp.status}:`, errBody);
+          console.error(`[TG Notify] FAILED HTTP ${resp.status} -> ${respText}`);
+        } else {
+          console.log(`[TG Notify] Sent OK HTTP ${resp.status} -> ${respText.slice(0, 160)}`);
         }
       } catch (err) {
         console.error('[TG Notify] Network/fetch error:', err?.message || err);
@@ -205,12 +207,13 @@ async function apiTrack(req, res) {
 
   const hostHdr = String(req.headers.host || '').toLowerCase();
   if (isLocalIp(ip) || /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(hostHdr)) {
-    return sendJson(res, 200, { ok: true, ignored: true });
+    return sendJson(res, 200, { ok: true, ignored: true, reason: 'local' });
   }
 
   const ua = String(req.headers['user-agent'] || '').trim();
   if (!ua || BOT_UA_RX.test(ua)) {
-    return sendJson(res, 200, { ok: true, ignored: true });
+    console.log(`[Track] Ignored bot/empty UA: ip=${ip}, ua="${ua.slice(0, 80)}"`);
+    return sendJson(res, 200, { ok: true, ignored: true, reason: 'bot_ua' });
   }
 
   let d;
@@ -1984,10 +1987,7 @@ server.listen(PORT, () => {
   console.log(`Навигатор поступления: http://localhost:${PORT}`);
   console.log(`База: ${DB_PATH} (специальностей: ${q.count.get().n})`);
   if (!BOT_TOKEN || !ADMIN_CHAT_ID) console.log('Внимание: BOT_TOKEN / ADMIN_CHAT_ID не заданы — заявки сохраняются без уведомления.');
-  if (TG_BOT_TOKEN && TG_ADMIN_CHAT_ID) {
-    console.log('Telegram-аналитика (/api/track): активна.');
-  } else {
-    console.log('Внимание: TG_BOT_TOKEN / TG_ADMIN_CHAT_ID не заданы — уведомления /api/track отключены.');
-  }
+  console.log(`TG_TOKEN_SET: ${Boolean(TG_BOT_TOKEN)} (len=${TG_BOT_TOKEN.length})`);
+  console.log(`TG_CHAT_ID_SET: ${Boolean(TG_ADMIN_CHAT_ID)} (chat_id=${TG_ADMIN_CHAT_ID || 'unset'})`);
   resolveBotUsername();
 });
