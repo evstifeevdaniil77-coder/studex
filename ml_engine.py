@@ -449,16 +449,29 @@ def run_mmt_module(contacts_records: list[dict] | None = None) -> list[dict]:
     hybrid_sim_matrix = cosine_similarity(X_hybrid)
     text_sim_matrix = cosine_similarity(X_text)
 
+    # Load Tajik -> Russian specialty translation dictionary (data/specialties_ru.json)
+    spec_ru_map: dict[str, str] = {}
+    spec_ru_path = ROOT / "data" / "specialties_ru.json"
+    if spec_ru_path.exists():
+        try:
+            spec_ru_map = json.loads(spec_ru_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            print(f"  [MMT warn] could not load specialties_ru.json: {exc}")
+
     # 3. Build base records
     base_records: list[dict] = []
+    translated_count = 0
     for i, row in df.iterrows():
         price_num = float(row["price_tjs"])
         price_clean = int(price_num) if price_num.is_integer() else round(price_num, 2)
         uni_name = clean_str(row["university"])
         spec_name = clean_str(row["specialty"])
+        spec_ru = spec_ru_map.get(spec_name, spec_name)
+        if spec_name in spec_ru_map:
+            translated_count += 1
         contact = contact_by_name.get(uni_name.lower(), {})
         total_places = int(row["total_places"])
-        s_tags = extract_trilingual_tags(f"{spec_name} {uni_name}")
+        s_tags = extract_trilingual_tags(f"{spec_name} {spec_ru} {uni_name}")
 
         rec = {
             "combo_id": int(row["combo_id"]),
@@ -466,6 +479,8 @@ def run_mmt_module(contacts_records: list[dict] | None = None) -> list[dict]:
             "cluster": int(row["cluster_int"]),
             "code": clean_str(row["code"]),
             "specialty": spec_name,
+            "name_tj": spec_name,
+            "name_ru": spec_ru,
             "university": uni_name,
             "city": clean_str(row["city"]),
             "study_form": clean_str(row["study_form"]),
@@ -528,6 +543,8 @@ def run_mmt_module(contacts_records: list[dict] | None = None) -> list[dict]:
                     "code": other["code"],
                     "level": other["level"],
                     "specialty": other["specialty"],
+                    "name_tj": other["name_tj"],
+                    "name_ru": other["name_ru"],
                     "university": other["university"],
                     "city": other["city"],
                     "study_form": other["study_form"],

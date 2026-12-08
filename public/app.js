@@ -4,6 +4,7 @@ const MAX_SLOTS = 12;
 const PAGE_SIZE = 20;
 const STORAGE_KEY = 'mmt_12mest_sheet_v1';
 const ABROAD_STORAGE_KEY = 'mmt_12mest_abroad_v1';
+const SPEC_LANG_KEY = 'studex_spec_lang_v1';
 
 // Официальные 5 кластеров ММТ НТЦ
 const CLUSTERS = {
@@ -422,6 +423,7 @@ function trigramScore(query, text) {
 
 const state = {
   screen: 'home',
+  specLang: (() => { try { return localStorage.getItem(SPEC_LANG_KEY) === 'tj' ? 'tj' : 'ru'; } catch { return 'ru'; } })(),
   cluster: 1,
   score: 240,
   mmtBudget: 5000,
@@ -1181,6 +1183,31 @@ async function loadMmtMl() {
   } catch { /* fallback */ }
 }
 
+function mmtSpecName(r) {
+  if (!r) return '';
+  return state.specLang === 'tj'
+    ? (r.name_tj || r.specialty || r.name_ru || '')
+    : (r.name_ru || r.specialty || r.name_tj || '');
+}
+
+function updateSpecLangUI() {
+  for (const btn of document.querySelectorAll('[data-spec-lang]')) {
+    btn.setAttribute('aria-checked', String(btn.dataset.specLang === state.specLang));
+  }
+}
+
+function setSpecLang(lang) {
+  state.specLang = lang === 'tj' ? 'tj' : 'ru';
+  try { localStorage.setItem(SPEC_LANG_KEY, state.specLang); } catch { /* ignore */ }
+  updateSpecLangUI();
+  renderPickList({ animate: false });
+  if (state.screen === 'sheet') renderSheet();
+}
+
+for (const btn of document.querySelectorAll('[data-spec-lang]')) {
+  btn.addEventListener('click', () => setSpecLang(btn.dataset.specLang));
+}
+
 function getMmtMl(r) {
   if (!r || !state.mmtMlMap.size) return null;
   return state.mmtMlMap.get(Number(r.combo_id)) || null;
@@ -1253,6 +1280,8 @@ function getMergedMmtRows({ ignoreCluster = false } = {}) {
         ? {
             ...r,
             ...extra,
+            name_tj: r.name_tj || r.specialty,
+            name_ru: r.name_ru || r.specialty,
             estimated_cutoff_score: r.estimated_cutoff_score,
             search_tags: r.search_tags,
             competition_index: r.competition_index,
@@ -1317,7 +1346,7 @@ function filteredPick() {
     } else {
       for (const r of poolRows) {
         const b = getShortTjUni(r.university);
-        const specLow = (r.specialty || '').toLowerCase();
+        const specLow = `${r.name_tj || r.specialty || ''} ${r.name_ru || ''}`.toLowerCase();
         const uniLow = (r.university || '').toLowerCase();
         const hayRaw = `${specLow} ${r.search_tags || ''} ${uniLow} ${b.short} ${b.aliases} ${r.city || ''} ${cityRu(r.city)} ${r.code || ''}`.toLowerCase();
         const hayNorm = normalizeTjStems(hayRaw);
@@ -1584,7 +1613,7 @@ function renderPickList({ animate = true } = {}) {
     heroSlot.append(buildHeroMatchCard({
       tag: best.city ? `${shortBest} · ${cityRu(best.city)}` : shortBest,
       mlBadge: mmtStatusBadge(bestChance, best),
-      title: best.specialty,
+      title: mmtSpecName(best),
       advice: hasScore
         ? `Персональный шанс при балле ${state.score}: ${bestChance}% · ориентир ML ~${bestCutoff} б. · ${best.level || 'ВУЗ'}`
         : `Ориентир проходного порога ML: ~${bestCutoff} б. · ${best.level || 'ВУЗ'} (введи балл для расчёта шанса)`,
@@ -1612,8 +1641,8 @@ function renderPickList({ animate = true } = {}) {
     list.append(buildCard({
       tag: r.city ? `${short} · ${cityRu(r.city)}` : short,
       statusBadge: mmtStatusBadge(personalChance, r),
-      title: r.specialty,
-      ariaTitle: `${r.specialty}, ${short}. Подробнее`,
+      title: mmtSpecName(r),
+      ariaTitle: `${mmtSpecName(r)}, ${short}. Подробнее`,
       placesLine: mmtFacts(r).placesLine,
       price: mmtPrice(r),
       priceFree: isBudget,
@@ -2232,7 +2261,8 @@ function toggleSlot(row) {
     }
     state.sheet.push({
       combo_id: row.combo_id, level: row.level, cluster: row.cluster, code: row.code,
-      specialty: row.specialty, university: row.university, city: row.city,
+      specialty: row.specialty, name_tj: row.name_tj || row.specialty, name_ru: row.name_ru || row.specialty,
+      university: row.university, city: row.city,
       study_form: row.study_form, language: row.language, tuition_type: row.tuition_type,
       price_tjs: row.price_tjs, price_display: priceText, uni_contract_range: row.uni_contract_range,
       vacant_seats: row.vacant_seats, inst_region: row.inst_region, inst_address: row.inst_address,
@@ -2325,7 +2355,7 @@ function renderSheet() {
       continue;
     }
     olMmt.append(sheetRow(
-      num, it.specialty,
+      num, mmtSpecName(it),
       `${getShortTjUni(it.university).short} · Код ${it.code} · ${it.price_display || mmtPrice(it)}`,
       () => openMmtDetail(it),
       () => {
@@ -2438,7 +2468,7 @@ $('#sync-tg-btn').addEventListener('click', async () => {
 
 $('#copy-sheet-btn').addEventListener('click', async () => {
   if (!state.sheet.length) return showSheetMsg('Бланк ММТ пуст', true);
-  const lines = state.sheet.map((it, i) => `${String(i + 1).padStart(2, '0')}. Код ${it.code} (ID ${it.combo_id}) | ${it.university} · ${it.specialty}`);
+  const lines = state.sheet.map((it, i) => `${String(i + 1).padStart(2, '0')}. Код ${it.code} (ID ${it.combo_id}) | ${it.university} · ${mmtSpecName(it)}`);
   try {
     await navigator.clipboard.writeText('Studex — Шпаргалка ММТ:\n' + lines.join('\n'));
     showSheetMsg('Коды скопированы в буфер обмена');
@@ -2533,7 +2563,7 @@ function openMmtDetail(r) {
   const hasScore = state.score !== null && state.score !== undefined && state.score !== '';
 
   $('#ud-kicker').textContent = `${r.level || 'ВУЗ'} · КЛАСТЕР ${r.cluster} · КОД ${r.code}`;
-  $('#ud-title').textContent = r.specialty;
+  $('#ud-title').textContent = mmtSpecName(r);
   $('#ud-subtitle').textContent = r.university;
 
   const currComp = ml?.competition_index ?? r.competition_index ?? 0.45;
@@ -2593,7 +2623,7 @@ function openMmtDetail(r) {
         headLine.append(el('span', { class: 'ml-less-comp-badge' }, 'Меньше конкурс'));
       }
 
-      const titleBtn = el('button', { type: 'button', class: 'ml-sim-title' }, s.specialty);
+      const titleBtn = el('button', { type: 'button', class: 'ml-sim-title' }, mmtSpecName(fullSim));
       titleBtn.addEventListener('click', () => openMmtDetail(fullSim));
 
       const metaParts = [simShort, simCity];
@@ -3055,6 +3085,7 @@ async function init() {
   initTelegramWebApp();
   initInfoTooltips();
   initAnalytics();
+  updateSpecLangUI();
   updateClusterUI();
   updateAbroadProfileUI();
   updateCounters();

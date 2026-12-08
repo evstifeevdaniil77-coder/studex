@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=69">
+  <link rel="stylesheet" href="/style.css?v=70">
 </head>
 <body>
 
@@ -29,9 +29,15 @@
   <aside class="app-sidebar" id="app-sidebar" aria-label="Боковая панель Studex">
     <div class="sidebar-top">
       <div class="sidebar-brand-wrap">
-        <button type="button" class="sidebar-brand-btn" id="brand-home" data-nav="home" aria-label="STUDEX — перейти на главную">
-          <span class="wordmark">STUDEX</span>
-        </button>
+        <div class="sidebar-brand-row">
+          <button type="button" class="sidebar-brand-btn" id="brand-home" data-nav="home" aria-label="STUDEX — перейти на главную">
+            <span class="wordmark">STUDEX</span>
+          </button>
+          <div class="lang-switch-mini" role="radiogroup" aria-label="Язык специальностей">
+            <button type="button" class="lang-opt" role="radio" aria-checked="true" data-spec-lang="ru">RU</button>
+            <button type="button" class="lang-opt" role="radio" aria-checked="false" data-spec-lang="tj">TJ</button>
+          </div>
+        </div>
         <p class="sidebar-brand-sub">Навигатор абитуриента · 2026</p>
       </div>
 
@@ -70,9 +76,15 @@
       <button type="button" class="mobile-brand-btn" data-nav="home" aria-label="STUDEX — перейти на главную">
         <span class="wordmark">STUDEX</span>
       </button>
-      <a href="https://t.me/Stud3x_bot" target="_blank" rel="noopener noreferrer" class="tg-header-btn" data-tg-bot-link>
-        <span>Telegram-бот ↗</span>
-      </a>
+      <div class="mobile-top-right">
+        <div class="lang-switch-mini" role="radiogroup" aria-label="Язык специальностей">
+          <button type="button" class="lang-opt" role="radio" aria-checked="true" data-spec-lang="ru">RU</button>
+          <button type="button" class="lang-opt" role="radio" aria-checked="false" data-spec-lang="tj">TJ</button>
+        </div>
+        <a href="https://t.me/Stud3x_bot" target="_blank" rel="noopener noreferrer" class="tg-header-btn" data-tg-bot-link>
+          <span>Telegram-бот ↗</span>
+        </a>
+      </div>
     </header>
 
     <div class="app-shell">
@@ -717,7 +729,7 @@
   </form>
 </dialog>
 
-<script src="/app.js?v=69" defer></script>
+<script src="/app.js?v=70" defer></script>
 </body>
 <!-- sync-check: new-laptop-ok -->
 </html>
