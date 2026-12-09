@@ -446,6 +446,7 @@ const state = {
   pickFetchId: 0,
   mmtAllRows: [],
   mmtMlMap: new Map(),
+  mmtBuilder12: null,
   abroadBudget: 60000,
   abroadFunding: '', // '' | 'gov' | 'uni' | 'contract'
   abroadLangFilter: '', // '' | 'no_ielts' | 'ielts' | 'other'
@@ -1344,6 +1345,7 @@ function setSpecLang(lang) {
   updateAbroadProfileUI();
   updateCounters();
   renderPickList({ animate: false });
+  if (state.mmtBuilder12) renderMmt12Builder();
   if (state.abroadLoaded) fetchWorld(1, false, { animate: false });
   if (state.screen === 'sheet') renderSheet();
 }
@@ -1582,8 +1584,24 @@ function filteredPick() {
   return { items: finalRows, overBudgetCount, isCrossClusterSearch: Boolean(q) };
 }
 
-// Чистая карточка программы (Вуз + Город -> Специальность -> Мест: N · Форма · Цена -> Подробнее + В шпаргалку)
-function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuitionLabel, added, onOpen, onToggle, ariaTitle }) {
+function mmtLangLabel(rawLang) {
+  const s = String(rawLang || '').trim().toLowerCase();
+  const isTj = state.specLang === 'tj';
+  if (!s) return isTj ? 'Тоҷикӣ / русӣ' : 'Таджикский / русский';
+  const parts = s.split(/[,/]+/).map((p) => p.trim()).filter(Boolean);
+  const mapRu = { 'русӣ': 'Русский', 'тоҷикӣ': 'Таджикский', 'англисӣ': 'Английский', 'ӯзбекӣ': 'Узбекский' };
+  const mapTj = { 'русӣ': 'Русӣ', 'тоҷикӣ': 'Тоҷикӣ', 'англисӣ': 'Англисӣ', 'ӯзбекӣ': 'Ӯзбекӣ' };
+  const dict = isTj ? mapTj : mapRu;
+  return parts.map((p) => dict[p] || (p.charAt(0).toUpperCase() + p.slice(1))).join(', ');
+}
+
+function mmtClusterSubjectsShort(cluster) {
+  const k = `mmt_cl_subj_${Number(cluster) || 1}`;
+  return window.t(k) || '';
+}
+
+// Чистая карточка программы с 5 ключевыми требованиями ММТ
+function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuitionLabel, mmtReq, added, onOpen, onToggle, ariaTitle }) {
   const li = el('li');
   const art = el('article', { class: 'uni-card' });
 
@@ -1608,6 +1626,23 @@ function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuit
   const mType = el('span', {}, tuitionLabel);
   meta.append(mSeats, mPrice, mType);
 
+  let reqGrid = null;
+  if (mmtReq) {
+    reqGrid = el('dl', { class: 'mmt-card-reqs' });
+    const addReq = (labelKey, val, extraClass = '') => {
+      const box = el('div', { class: 'mmt-req-row' + (extraClass ? ` ${extraClass}` : '') });
+      box.append(
+        el('dt', { class: 'mmt-req-label' }, window.t(labelKey)),
+        el('dd', { class: 'mmt-req-val' }, val),
+      );
+      reqGrid.append(box);
+    };
+    addReq('mmt_req_subjects', mmtReq.subjects);
+    addReq('mmt_req_form_lang', `${mmtReq.form} · ${mmtReq.lang}`);
+    addReq('mmt_req_cutoff', mmtReq.cutoff);
+    addReq('mmt_req_price', mmtReq.price, mmtReq.isBudget ? 'is-free-val' : '');
+  }
+
   const foot = el('footer');
   const detailBtn = el('button', { type: 'button', class: 'btn-detail-link' }, uiT('detail'));
   detailBtn.addEventListener('click', onOpen);
@@ -1622,7 +1657,8 @@ function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuit
   });
   foot.append(detailBtn, btn);
 
-  art.append(head, h3, meta, foot);
+  if (reqGrid) art.append(head, h3, reqGrid, meta, foot);
+  else art.append(head, h3, meta, foot);
   li.append(art);
   return li;
 }
@@ -1809,6 +1845,14 @@ function renderPickList({ animate = true } = {}) {
       price: mmtPrice(r),
       priceFree: isBudget,
       tuitionLabel: `${mmtLevelLabel(r.level)} · ~${cutoff} ${uiT('pts')}${clusterSuffix}`,
+      mmtReq: {
+        subjects: mmtClusterSubjectsShort(r.cluster),
+        form: mmtStudyFormRu(r),
+        lang: mmtLangLabel(r.language),
+        cutoff: `~${cutoff} ${uiT('pts')}`,
+        price: isBudget ? window.t('mmt_req_budget_zero') : mmtPrice(r),
+        isBudget,
+      },
       added: inSheet(r.combo_id),
       onOpen: () => openMmtDetail(r),
       onToggle: () => toggleSlot(r),
@@ -1821,6 +1865,251 @@ function renderPickList({ animate = true } = {}) {
   if (animate) staggerReveal(list.children, 16);
 }
 $('#pick-more-btn').addEventListener('click', () => { state.pickShown += PAGE_SIZE; renderPickList({ animate: false }); });
+
+// ---------- Конструктор 12 комбинаций ММТ в 1 клик (3 Мечта · 6 Оптимум · 3 Страховка) ----------
+function buildMmt12Plan() {
+  const clusterNum = Number(state.cluster || 1);
+  const userScore = (state.score !== null && state.score !== undefined && Number.isFinite(Number(state.score)))
+    ? Number(state.score)
+    : 240;
+  const maxBudget = Number.isFinite(Number(state.mmtBudget)) ? Number(state.mmtBudget) : 5000;
+  const cityFilter = $('#pick-city')?.value || '';
+  const levelFilter = state.level || '';
+
+  const withinBudget = (r) => {
+    if (r.tuition_type === 'budget') return true;
+    const p = Number(r.price_tjs);
+    if (!Number.isFinite(p)) return maxBudget > 0;
+    return p <= maxBudget;
+  };
+
+  let pool = state.mmtAllRows.filter((r) => Number(r.cluster) === clusterNum && withinBudget(r));
+  if (cityFilter) {
+    const cityPool = pool.filter((r) => r.city === cityFilter);
+    if (cityPool.length >= 12) pool = cityPool;
+  }
+  if (levelFilter) {
+    const lvlPool = pool.filter((r) => r.level === levelFilter);
+    if (lvlPool.length >= 12) pool = lvlPool;
+  }
+  if (pool.length < 12) {
+    pool = state.mmtAllRows.filter((r) => Number(r.cluster) === clusterNum);
+  }
+
+  const usedIds = new Set();
+  const usedUniSpec = new Set();
+
+  const pickFrom = (candidates, limit) => {
+    const chosen = [];
+    // Сначала берём уникальные пары (вуз + специальность) для разнообразия
+    for (const r of candidates) {
+      if (chosen.length >= limit) break;
+      const cid = Number(r.combo_id);
+      const usKey = `${r.university}::${r.code}`;
+      if (usedIds.has(cid) || usedUniSpec.has(usKey)) continue;
+      usedIds.add(cid);
+      usedUniSpec.add(usKey);
+      chosen.push(r);
+    }
+    // Если уникальных пар не хватило, добираем по combo_id
+    if (chosen.length < limit) {
+      for (const r of candidates) {
+        if (chosen.length >= limit) break;
+        const cid = Number(r.combo_id);
+        if (usedIds.has(cid)) continue;
+        usedIds.add(cid);
+        chosen.push(r);
+      }
+    }
+    return chosen;
+  };
+
+  // 1) 3 варианта «Мечта» (Риск): проходной на 10–35 баллов выше балла пользователя
+  const dreamStrict = pool
+    .filter((r) => {
+      const c = getMmtCutoff(r);
+      return c >= userScore + 10 && c <= userScore + 35;
+    })
+    .sort((a, b) => {
+      const pa = (a.level === 'ВУЗ' ? 12 : 0) + (a.tuition_type === 'budget' ? 8 : 0) + getMmtCutoff(a) * 0.2;
+      const pb = (b.level === 'ВУЗ' ? 12 : 0) + (b.tuition_type === 'budget' ? 8 : 0) + getMmtCutoff(b) * 0.2;
+      return pb - pa;
+    });
+  const dreamFallback = pool
+    .filter((r) => !usedIds.has(Number(r.combo_id)))
+    .sort((a, b) => {
+      const da = Math.abs(getMmtCutoff(a) - (userScore + 22));
+      const db = Math.abs(getMmtCutoff(b) - (userScore + 22));
+      return da - db;
+    });
+  const dreams = pickFrom([...dreamStrict, ...dreamFallback], 3).map((r) => ({ tier: 'dream', row: r }));
+
+  // 2) 6 вариантов «Рабочий выбор» (Оптимум): проходит по баллам прошлого года с запасом
+  const optStrict = pool
+    .filter((r) => {
+      const c = getMmtCutoff(r);
+      return c <= userScore && c >= userScore - 45;
+    })
+    .sort((a, b) => {
+      const sa = (a.level === 'ВУЗ' ? 15 : 0) + (a.tuition_type === 'budget' ? 10 : 0) + Math.min(20, (mmtPlacesCount(a) || 0) * 0.3) - Math.abs(getMmtCutoff(a) - (userScore - 15)) * 0.25;
+      const sb = (b.level === 'ВУЗ' ? 15 : 0) + (b.tuition_type === 'budget' ? 10 : 0) + Math.min(20, (mmtPlacesCount(b) || 0) * 0.3) - Math.abs(getMmtCutoff(b) - (userScore - 15)) * 0.25;
+      return sb - sa;
+    });
+  const optFallback = pool
+    .filter((r) => !usedIds.has(Number(r.combo_id)))
+    .sort((a, b) => {
+      const da = Math.abs(getMmtCutoff(a) - (userScore - 15));
+      const db = Math.abs(getMmtCutoff(b) - (userScore - 15));
+      return da - db;
+    });
+  const optimums = pickFrom([...optStrict, ...optFallback], 6).map((r) => ({ tier: 'optimum', row: r }));
+
+  // 3) 3 варианта «Железная страховка» (100% проход): минимальный проходной порог и максимум мест
+  const safetyPool = pool
+    .filter((r) => !usedIds.has(Number(r.combo_id)))
+    .sort((a, b) => {
+      const ca = getMmtCutoff(a);
+      const cb = getMmtCutoff(b);
+      if (ca !== cb) return ca - cb;
+      return (mmtPlacesCount(b) || 0) - (mmtPlacesCount(a) || 0);
+    });
+  const safeties = pickFrom(safetyPool, 3).map((r) => ({ tier: 'safety', row: r }));
+
+  return {
+    cluster: clusterNum,
+    score: userScore,
+    budget: maxBudget,
+    items: [...dreams, ...optimums, ...safeties],
+  };
+}
+
+function formatMmt12ParentText(plan) {
+  const isTj = state.specLang === 'tj';
+  const tierLabels = {
+    dream: window.t('mmt_b12_tier_dream'),
+    optimum: window.t('mmt_b12_tier_optimum'),
+    safety: window.t('mmt_b12_tier_safety'),
+  };
+  const header = isTj
+    ? `STUDEX — Варақаи 12 ихтисоси ММТ (Кластер ${plan.cluster} · Хол: ${plan.score} · Буҷа: то ${fmt.format(plan.budget)} сомонӣ/сол)`
+    : `STUDEX — Шпаргалка 12 комбинаций для бланка НЦТ (Кластер ${plan.cluster} · Балл: ${plan.score} · Бюджет: до ${fmt.format(plan.budget)} сомони/год)`;
+  const lines = plan.items.map(({ tier, row }, idx) => {
+    const num = String(idx + 1).padStart(2, '0');
+    const cutoff = getMmtCutoff(row);
+    const priceTxt = row.tuition_type === 'budget' ? window.t('mmt_req_budget_zero') : mmtPrice(row);
+    const phonePart = row.inst_phone ? ` | ${window.t('modal_phone')}: ${row.inst_phone}` : '';
+    return `${num}. [${tierLabels[tier]}] ${window.t('code_word')} ${row.code} — ${mmtSpecName(row)}\n    ${row.university} (${mmtCityLabel(row.city) || window.t('tj_country')}) · ~${cutoff} ${uiT('pts')} · ${priceTxt}${phonePart}`;
+  });
+  return `${header}\n\n${lines.join('\n\n')}\n\nhttps://mystudex.top`;
+}
+
+function renderMmt12Builder() {
+  const box = $('#mmt-builder-result');
+  if (!box) return;
+  const plan = state.mmtBuilder12;
+  if (!plan || !plan.items.length) {
+    box.hidden = true;
+    box.replaceChildren();
+    return;
+  }
+
+  const head = el('div', { class: 'mmt-builder-head' });
+  const headText = el('div', { class: 'mmt-builder-head-text' });
+  headText.append(
+    el('h2', { class: 'mmt-builder-title', id: 'mmt-builder-title' }, window.t('mmt_b12_res_title')),
+    el('p', { class: 'mmt-builder-sub' },
+      `${uiT('cluster')} 0${plan.cluster} · ${window.t('mmt_b12_score_word')}: ${plan.score} · ${window.t('mmt_b12_budget_word')}: ${fmt.format(plan.budget)} TJS`,
+    ),
+  );
+  const closeBtn = el('button', { type: 'button', class: 'btn-solid btn-small' }, window.t('mmt_b12_close'));
+  closeBtn.addEventListener('click', () => {
+    state.mmtBuilder12 = null;
+    box.hidden = true;
+  });
+  head.append(headText, closeBtn);
+
+  const legend = el('div', { class: 'mmt-builder-legend' });
+  legend.append(
+    el('span', { class: 'b12-pill b12-pill-dream' }, `1–3 · ${window.t('mmt_b12_tier_dream_full')}`),
+    el('span', { class: 'b12-pill b12-pill-optimum' }, `4–9 · ${window.t('mmt_b12_tier_optimum_full')}`),
+    el('span', { class: 'b12-pill b12-pill-safety' }, `10–12 · ${window.t('mmt_b12_tier_safety_full')}`),
+  );
+
+  const ol = el('ol', { class: 'mmt-builder-list' });
+  plan.items.forEach(({ tier, row }, idx) => {
+    const li = el('li', { class: `mmt-builder-item b12-tier-${tier}` });
+    const numEl = el('span', { class: 'b12-num' }, String(idx + 1).padStart(2, '0'));
+    const tierBadge = el('span', { class: `b12-pill b12-pill-${tier}` }, window.t(`mmt_b12_tier_${tier}`));
+
+    const main = el('div', { class: 'b12-main' });
+    const topLine = el('div', { class: 'b12-top' });
+    topLine.append(tierBadge, el('span', { class: 'b12-code' }, `${window.t('code_word')} ${row.code}`));
+
+    const titleBtn = el('button', { type: 'button', class: 'b12-title' }, mmtSpecName(row));
+    titleBtn.addEventListener('click', () => openMmtDetail(row));
+
+    const cutoff = getMmtCutoff(row);
+    const priceTxt = row.tuition_type === 'budget' ? window.t('mmt_req_budget_zero') : mmtPrice(row);
+    const metaTxt = `${getShortTjUni(row.university).short} (${mmtCityLabel(row.city) || window.t('tj_country')}) · ~${cutoff} ${uiT('pts')} · ${priceTxt}`;
+    main.append(topLine, titleBtn, el('div', { class: 'b12-meta' }, metaTxt));
+
+    li.append(numEl, main);
+    ol.append(li);
+  });
+
+  const statusEl = el('p', { class: 'status-msg', hidden: true });
+  const showB12Status = (msg, isErr = false) => {
+    statusEl.className = 'status-msg' + (isErr ? ' is-err' : '');
+    statusEl.textContent = msg;
+    statusEl.hidden = false;
+  };
+
+  const actions = el('div', { class: 'mmt-builder-actions' });
+  const saveAllBtn = el('button', { type: 'button', class: 'btn-primary' }, window.t('mmt_b12_save_all'));
+  saveAllBtn.addEventListener('click', () => {
+    state.sheet = plan.items.slice(0, MAX_SLOTS).map(({ row }) => ({
+      combo_id: row.combo_id,
+      level: row.level,
+      cluster: row.cluster,
+      code: row.code,
+      specialty: row.specialty,
+      name_tj: row.name_tj || row.specialty,
+      name_ru: row.name_ru || row.specialty,
+      university: row.university,
+      city: row.city,
+      tuition_type: row.tuition_type,
+      price_tjs: row.price_tjs,
+      chance: calcPersonalMmtChance(row) >= 65 ? 'pass' : calcPersonalMmtChance(row) >= 35 ? 'risk' : 'low',
+    }));
+    saveState();
+    updateCounters();
+    renderPickList({ animate: false });
+    showB12Status(window.t('mmt_b12_saved_ok'));
+    trackEvent({ type: 'action', kind: 'shortlist', title: `12 комбинаций ММТ (Кластер ${plan.cluster})` });
+  });
+
+  const copyBtn = el('button', { type: 'button', class: 'btn-solid' }, window.t('mmt_b12_copy'));
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(formatMmt12ParentText(plan));
+      showB12Status(window.t('mmt_b12_copied_ok'));
+    } catch {
+      showB12Status(window.t('copy_err'), true);
+    }
+  });
+
+  actions.append(saveAllBtn, copyBtn);
+  box.replaceChildren(head, legend, ol, actions, statusEl);
+  box.hidden = false;
+}
+
+$('#mmt-build-12-btn')?.addEventListener('click', async () => {
+  if (!state.mmtAllRows.length) await loadMmtData();
+  state.mmtBuilder12 = buildMmt12Plan();
+  renderMmt12Builder();
+  const box = $('#mmt-builder-result');
+  if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
 // ---------- Фильтры и честные 5 аспектов раздела «За рубежом» ----------
 const abSearchInput = $('#ab-search');
