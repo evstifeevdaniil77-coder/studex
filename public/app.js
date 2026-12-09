@@ -2158,26 +2158,40 @@ function matchesAbroadLangFilter(u, filter) {
   return true;
 }
 
+function isValidDeepAdmissionsUrl(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  if (!/^https?:\/\//i.test(s)) return false;
+  try {
+    const parsed = new URL(s);
+    if (!parsed.hostname || !parsed.hostname.includes('.')) return false;
+    const cleanPath = parsed.pathname.replace(/\/+$/, '');
+    return cleanPath.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 function getAbroadLinks(u) {
-  const direct = (u.admissions_url || u.scholarships_url || '').trim();
-  const homepageUrl = (u.official_url || '').trim() || null;
+  const directCandidates = [u.admissions_url, u.scholarships_url];
+  const direct = directCandidates.find((cand) => isValidDeepAdmissionsUrl(cand)) || '';
+  let homepageUrl = null;
+  const rawHome = String(u.official_url || '').trim();
+  if (/^https?:\/\//i.test(rawHome)) {
+    try {
+      const p = new URL(rawHome);
+      if (p.hostname && p.hostname.includes('.')) homepageUrl = p.href;
+    } catch { /* ignore */ }
+  }
   if (direct) {
     return {
-      admissionsUrl: direct,
+      admissionsUrl: direct.trim(),
       isDirect: true,
       homepageUrl,
       admissionsHint: window.t('ab_btn_admissions_direct_tip'),
     };
   }
-  let domain = '';
-  if (homepageUrl) {
-    try {
-      domain = new URL(homepageUrl).hostname.replace(/^www\./i, '');
-    } catch { /* ignore */ }
-  }
-  const admissionsUrl = domain
-    ? `https://www.google.com/search?q=${encodeURIComponent(`site:${domain} admissions scholarships international`)}`
-    : `https://www.google.com/search?q=${encodeURIComponent(`${u.name || ''} admissions scholarships international`)}`;
+  const searchQuery = [u.name || '', u.country || '', 'official admissions scholarships'].filter(Boolean).join(' ');
+  const admissionsUrl = `https://www.google.com/search?q=${encodeURIComponent(searchQuery)}`;
   return {
     admissionsUrl,
     isDirect: false,
@@ -3639,24 +3653,17 @@ function getVisitorId() {
 function initAnalytics() {
   if (isAnalyticsIgnored()) return;
   const visitorId = getVisitorId();
-  let visitSent = false;
-  let visitTimer = null;
+  const VISIT_24H_KEY = 'studex_visit_ts_24h';
+  const DAY_MS = 24 * 60 * 60 * 1000;
 
-  // Клиентский маячок POST /api/track-visit: срабатывает ТОЛЬКО после 4 секунд на странице или первого клика (1 раз за сессию)
-  const sendRealVisitOnce = (trigger) => {
-    if (visitSent) return;
+  // Строго 1 уведомление на уникального посетителя за 24 часа и только после > 5 секунд на сайте
+  const sendRealVisitOnce24h = () => {
     try {
-      if (sessionStorage.getItem(ANALYTICS_VISIT_KEY) === '1') {
-        visitSent = true;
-        return;
-      }
-      sessionStorage.setItem(ANALYTICS_VISIT_KEY, '1');
+      const lastTs = Number(localStorage.getItem(VISIT_24H_KEY) || '0');
+      if (lastTs && Date.now() - lastTs < DAY_MS) return;
+      localStorage.setItem(VISIT_24H_KEY, String(Date.now()));
     } catch { /* ignore */ }
-    visitSent = true;
-    if (visitTimer) {
-      clearTimeout(visitTimer);
-      visitTimer = null;
-    }
+
     const isMobile = (window.innerWidth || 1024) <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
     const scr = (window.innerWidth && window.innerHeight) ? `${window.innerWidth}×${window.innerHeight}` : '';
     let tz = '';
@@ -3673,7 +3680,7 @@ function initAnalytics() {
       screen: scr,
       referrer: document.referrer || '',
       path: window.location.pathname || '/',
-      trigger: trigger || '4s',
+      dwell_sec: 5,
     };
     try {
       fetch('/api/track-visit', {
@@ -3685,17 +3692,11 @@ function initAnalytics() {
     } catch { /* ignore */ }
   };
 
-  visitTimer = setTimeout(() => {
-    if (document.visibilityState === 'visible') sendRealVisitOnce('4s');
-  }, 4000);
+  setTimeout(() => {
+    if (document.visibilityState === 'visible') sendRealVisitOnce24h();
+  }, 5200);
 
-  const onFirstClick = () => {
-    sendRealVisitOnce('click');
-    document.removeEventListener('click', onFirstClick, true);
-  };
-  document.addEventListener('click', onFirstClick, true);
-
-  // Heartbeat раз в 30 секунд для точного онлайна в /stats (только пока вкладка открыта)
+  // Heartbeat раз в 30 секунд для точного онлайна в /stats (в чат не шлёт)
   setInterval(() => {
     if (document.visibilityState === 'visible' && !isAnalyticsIgnored()) {
       trackEvent({ type: 'heartbeat', visitor_id: visitorId });
@@ -3703,15 +3704,10 @@ function initAnalytics() {
   }, 30_000);
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') {
-      sendSessionEnd();
-    } else {
+    if (document.visibilityState === 'visible') {
       sessionMetrics.visibleSince = Date.now();
       trackEvent({ type: 'heartbeat', visitor_id: visitorId });
     }
-  });
-  window.addEventListener('pagehide', () => {
-    sendSessionEnd();
   });
 }
 

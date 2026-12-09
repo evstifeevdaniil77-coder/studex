@@ -277,73 +277,14 @@ async function apiTrack(req, res) {
   }
 
   if (type === 'action') {
-    const kind = cleanStr(d.kind, 32);
-    if (kind === 'search') {
-      const qTxt = cleanStr(d.query, 80);
-      if (!qTxt) return sendJson(res, 200, { ok: true, ignored: true });
-      const scoreTxt = d.score !== null && d.score !== undefined && d.score !== '' ? cleanStr(d.score, 12) : '—';
-      const budgetTxt = d.budget !== null && d.budget !== undefined && d.budget !== '' ? cleanStr(d.budget, 16) : '—';
-      const scope = d.scope === 'abroad' ? 'За рубежом' : 'ММТ';
-      enqueueTgNotify(`🎯 Действие (${scope}): Поиск «${qTxt}» (Балл: ${scoreTxt}, Бюджет: ${budgetTxt})`);
-      return sendJson(res, 200, { ok: true });
-    }
-    if (kind === 'score') {
-      const scoreTxt = cleanStr(d.score, 12);
-      const budgetTxt = cleanStr(d.budget, 16);
-      if (!scoreTxt) return sendJson(res, 200, { ok: true, ignored: true });
-      enqueueTgNotify(`🎯 Действие: Ввод балла ММТ — ${scoreTxt} (Бюджет: ${budgetTxt})`);
-      return sendJson(res, 200, { ok: true });
-    }
-    if (kind === 'shortlist') {
-      const title = cleanStr(d.title, 140);
-      if (!title) return sendJson(res, 200, { ok: true, ignored: true });
-      enqueueTgNotify(`📌 Добавил в шпаргалку: ${title}`);
-      return sendJson(res, 200, { ok: true });
-    }
+    // Действия (поиск, балл, 12 комбинаций, сохранения) НЕ шлём в чат — только инкрементируем счётчик для /stats
+    try { q.insertAnalyticsAction.run(cleanStr(d.kind || 'action', 32), Date.now()); } catch { /* ignore */ }
+    return sendJson(res, 200, { ok: true });
   }
 
   if (type === 'session_end') {
-    const durationSec = Math.max(0, Math.min(86400, Math.round(Number(d.duration_sec) || 0)));
-    if (durationSec < 5) return sendJson(res, 200, { ok: true, ignored: true });
-
-    const changedProfile = Boolean(d.changed_profile);
-    const searches = Array.isArray(d.searches)
-      ? d.searches.map((s) => cleanStr(s, 40)).filter(Boolean).slice(0, 5)
-      : [];
-    const cardsOpened = Math.max(0, Math.min(999, Math.round(Number(d.cards_opened) || 0)));
-    const shortlistAdded = Math.max(0, Math.min(99, Math.round(Number(d.shortlist_added) || 0)));
-    const scoreTxt = d.score !== null && d.score !== undefined && d.score !== '' ? cleanStr(d.score, 12) : '';
-
-    const mins = Math.floor(durationSec / 60);
-    const secs = durationSec % 60;
-    const timeStr = mins > 0 ? `${mins} мин ${secs} сек` : `${secs} сек`;
-
-    const actionParts = [];
-    if (changedProfile) actionParts.push(scoreTxt ? `Балл/профиль (${scoreTxt})` : 'Настройка профиля');
-    if (searches.length) actionParts.push(`Поиск: ${searches.map((q) => `«${q}»`).join(', ')}`);
-    if (cardsOpened > 0) actionParts.push(`Открыто карточек: ${cardsOpened}`);
-    if (shortlistAdded > 0) actionParts.push(`В шпаргалке: ${shortlistAdded}`);
-    const actionsStr = actionParts.length ? actionParts.join(' · ') : 'Без действий';
-
-    const hasMeaningfulAction = shortlistAdded > 0 || searches.length > 0 || changedProfile;
-    const totalActions = shortlistAdded + searches.length + cardsOpened + (changedProfile ? 1 : 0);
-
-    let verdict = '❌ Быстрый уход (Не зацепило)';
-    if (durationSec >= 30 && hasMeaningfulAction) {
-      verdict = '✅ Проблема решена (Заинтересован)';
-    } else if (durationSec >= 15 && totalActions > 0) {
-      verdict = '🤔 Изучал варианты (Без сохранения)';
-    } else if (totalActions > 0) {
-      verdict = '🤔 Изучал варианты (Без сохранения)';
-    }
-
-    enqueueTgNotify(
-      `📊 Итог визита на Studex\n` +
-      `⏱ Время на сайте: ${timeStr}\n` +
-      `🎯 Действия: ${actionsStr}\n` +
-      `💡 Вердикт: ${verdict}`,
-    );
-    return sendJson(res, 200, { ok: true });
+    // Итоги сессий не спамят в Telegram-чат
+    return sendJson(res, 200, { ok: true, ignored: true });
   }
 
   return sendJson(res, 400, { error: 'Неизвестный тип события.' });
@@ -574,7 +515,24 @@ const q = {
   countAnalyticsVisits: null,
 };
 
-// Клиентский маячок реального визита (только JS-браузер после 4с или первого клика)
+// Серверная дедупликация Telegram-уведомлений: строго 1 уведомление на IP/visitor_id за 24 часа
+const TG_DEDUP_TTL_MS = 24 * 60 * 60 * 1000;
+const tgVisitDedupMap = new Map();
+
+function checkAndMarkTgDedup24h(key) {
+  const now = Date.now();
+  const prev = tgVisitDedupMap.get(key);
+  if (prev && now - prev < TG_DEDUP_TTL_MS) return false;
+  tgVisitDedupMap.set(key, now);
+  if (tgVisitDedupMap.size > 5000) {
+    for (const [k, ts] of tgVisitDedupMap) {
+      if (now - ts >= TG_DEDUP_TTL_MS) tgVisitDedupMap.delete(k);
+    }
+  }
+  return true;
+}
+
+// Клиентский маячок реального визита (только JS-браузер, > 5с на сайте, дедупликация 24ч)
 async function apiTrackVisit(req, res) {
   const ip = getClientIp(req);
   if (limitTrack(ip)) return sendJson(res, 429, { error: 'Слишком много событий.' });
@@ -604,11 +562,20 @@ async function apiTrackVisit(req, res) {
   const deviceType = cleanStr(d?.device || '', 24) || 'Desktop';
   const siteLang = cleanStr(d?.site_lang || 'RU', 8).toUpperCase();
   const screenSize = cleanStr(d?.screen || '', 24);
-  const trigger = cleanStr(d?.trigger || '4s', 16);
-  const isRealTj = timezone.toLowerCase() === 'asia/dushanbe';
+  const dwellSec = Number(d?.dwell_sec || 0);
+  const isRealTj = timezone.toLowerCase() === 'asia/dushanbe' || /^tg\b/i.test(sysLang);
 
   touchOnlineVisitor(vid, isRealTj);
   try { q.insertAnalyticsVisit.run(vid, Date.now(), isRealTj ? 1 : 0); } catch { /* ignore */ }
+
+  // В Telegram шлём СТРОГО если: живой браузер (> 5с), пользователь в РТ (Asia/Dushanbe или tg), и не чаще 1 раза за 24ч на IP
+  if (dwellSec < 5 || !isRealTj) {
+    return sendJson(res, 200, { ok: true, is_tj: isRealTj, notified: false });
+  }
+  const dedupKey = ip || vid;
+  if (!checkAndMarkTgDedup24h(dedupKey)) {
+    return sendJson(res, 200, { ok: true, is_tj: isRealTj, notified: false, reason: 'dedup_24h' });
+  }
 
   const deviceLabel = parseUserAgent(ua);
   const geo = await lookupGeo(ip);
@@ -634,24 +601,20 @@ async function apiTrackVisit(req, res) {
     ? `${deviceLabel} · ${deviceType} (${screenSize})`
     : `${deviceLabel} · ${deviceType}`;
 
-  const headerLine = isRealTj
-    ? '🇹🇯 Реальный пользователь из Таджикистана (даже если IP под VPN)'
-    : '🌐 Реальный посетитель на Studex';
-
   enqueueTgNotify(
-    `${headerLine}\n` +
+    `🇹🇯 Реальный пользователь из Таджикистана (даже если IP под VPN)\n` +
     `Устройство: ${deviceFull}\n` +
     `Часовой пояс: ${timezone || 'не определён'}\n` +
     `Язык: ${sysLang || '—'} · сайт ${siteLang}\n` +
     `IP-локация: ${locationStr}\n` +
     `Сеть / IP: ${netStr}\n` +
-    `Источник: ${source} (${trigger === 'click' ? 'клик' : '4с'})`,
+    `Источник: ${source}`,
   );
 
-  return sendJson(res, 200, { ok: true, is_tj: isRealTj });
+  return sendJson(res, 200, { ok: true, is_tj: true, notified: true });
 }
 
-// Таблица визитов для команды /stats в StudexInfo Bot (сохраняется между рестартами)
+// Таблицы визитов и действий для команды /stats в StudexInfo Bot (сохраняются между рестартами)
 db.exec(`
   CREATE TABLE IF NOT EXISTS analytics_visits (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -660,11 +623,19 @@ db.exec(`
     is_tj INTEGER NOT NULL DEFAULT 0
   );
   CREATE INDEX IF NOT EXISTS idx_analytics_visits_ts ON analytics_visits(ts);
+  CREATE TABLE IF NOT EXISTS analytics_actions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL DEFAULT '',
+    ts INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_analytics_actions_ts ON analytics_actions(ts);
 `);
 try { db.exec('ALTER TABLE analytics_visits ADD COLUMN is_tj INTEGER NOT NULL DEFAULT 0'); } catch { /* уже существует */ }
 q.insertAnalyticsVisit = db.prepare('INSERT INTO analytics_visits (visitor_id, ts, is_tj) VALUES (?, ?, ?)');
 q.countAnalyticsVisits = db.prepare('SELECT COUNT(*) AS n FROM analytics_visits WHERE ts >= ? AND ts < ?');
 q.countAnalyticsVisitsTj = db.prepare('SELECT COUNT(*) AS n FROM analytics_visits WHERE ts >= ? AND ts < ? AND is_tj = 1');
+q.insertAnalyticsAction = db.prepare('INSERT INTO analytics_actions (kind, ts) VALUES (?, ?)');
+q.countAnalyticsActions = db.prepare('SELECT COUNT(*) AS n FROM analytics_actions WHERE ts >= ? AND ts < ?');
 
 function formatDeltaPct(curr, prev) {
   if (prev <= 0) return curr > 0 ? '+100%' : '0%';
@@ -703,9 +674,12 @@ function buildInfoBotStatsHtml() {
 
   const todayTj = q.countAnalyticsVisitsTj.get(todayStart, now + 1).n;
   const yesterdayTj = q.countAnalyticsVisitsTj.get(yesterdayStart, todayStart).n;
+  const todayActions = q.countAnalyticsActions.get(todayStart, now + 1).n;
+  const yesterdayActions = q.countAnalyticsActions.get(yesterdayStart, todayStart).n;
 
   const dayDelta = formatDeltaPct(todayVisits, yesterdayVisits);
   const tjDayDelta = formatDeltaPct(todayTj, yesterdayTj);
+  const actDelta = formatDeltaPct(todayActions, yesterdayActions);
   const hourDelta = formatDeltaPct(lastHourVisits, prevHourVisits);
   const hourTrend = formatTrendTag(lastHourVisits, prevHourVisits);
 
@@ -715,6 +689,7 @@ function buildInfoBotStatsHtml() {
     `Онлайн (2 мин)  | ${String(onlineNow).padEnd(6)} | —     | 🇹🇯 РТ: ${onlineTj}`,
     `Сегодня / Вчера | ${String(todayVisits).padEnd(6)} | ${String(yesterdayVisits).padEnd(5)} | ${dayDelta}`,
     `🇹🇯 РТ (Dushanbe)| ${String(todayTj).padEnd(6)} | ${String(yesterdayTj).padEnd(5)} | ${tjDayDelta}`,
+    `Действия (24ч)  | ${String(todayActions).padEnd(6)} | ${String(yesterdayActions).padEnd(5)} | ${actDelta}`,
     `Час / Прошлый   | ${String(lastHourVisits).padEnd(6)} | ${String(prevHourVisits).padEnd(5)} | ${hourDelta} (${hourTrend})`,
   ].join('\n');
 
