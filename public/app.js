@@ -1578,7 +1578,7 @@ function mmtClusterSubjectsShort(cluster) {
   return window.t(k) || '';
 }
 
-// Чистая карточка программы с 5 ключевыми требованиями ММТ
+// Чистая карточка программы ММТ без «коробок внутри коробок» и дублей
 function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuitionLabel, mmtReq, added, onOpen, onToggle, ariaTitle }) {
   const li = el('li');
   const art = el('article', { class: 'uni-card' });
@@ -1598,28 +1598,22 @@ function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuit
   h3.append(link);
 
   const meta = el('div', { class: 'card-meta-line' });
-  const mSeats = el('span');
-  mSeats.append(document.createTextNode(`${uiT('seats')}: `), el('strong', {}, placesLine));
   const mPrice = el('span', { class: 'price' + (priceFree ? ' is-free' : '') }, price);
-  const mType = el('span', {}, tuitionLabel);
-  meta.append(mSeats, mPrice, mType);
-
-  let reqGrid = null;
   if (mmtReq) {
-    reqGrid = el('dl', { class: 'mmt-card-reqs' });
-    const addReq = (labelKey, val, extraClass = '') => {
-      const box = el('div', { class: 'mmt-req-row' + (extraClass ? ` ${extraClass}` : '') });
-      box.append(
-        el('dt', { class: 'mmt-req-label' }, window.t(labelKey)),
-        el('dd', { class: 'mmt-req-val' }, val),
-      );
-      reqGrid.append(box);
-    };
-    addReq('mmt_req_subjects', mmtReq.subjects);
-    addReq('mmt_req_form_lang', `${mmtReq.form} · ${mmtReq.lang}`);
-    addReq('mmt_req_cutoff', mmtReq.cutoff);
-    addReq('mmt_req_price', mmtReq.price, mmtReq.isBudget ? 'is-free-val' : '');
+    const mCutoff = el('span', { class: 'tabular-num' }, mmtReq.cutoff);
+    const mFormLang = el('span', {}, `${mmtReq.form} · ${mmtReq.lang}`);
+    const mSeats = el('span', { class: 'tabular-num' }, `${uiT('seats')}: ${placesLine}`);
+    meta.append(mPrice, mCutoff, mFormLang, mSeats);
+  } else {
+    const mSeats = el('span');
+    mSeats.append(document.createTextNode(`${uiT('seats')}: `), el('strong', {}, placesLine));
+    const mType = el('span', {}, tuitionLabel);
+    meta.append(mSeats, mPrice, mType);
   }
+
+  const subjLine = mmtReq
+    ? el('p', { class: 'mmt-card-subjects' }, `${window.t('mmt_req_subjects')}: ${mmtReq.subjects}`)
+    : null;
 
   const foot = el('footer');
   const detailBtn = el('button', { type: 'button', class: 'btn-detail-link' }, uiT('detail'));
@@ -1635,7 +1629,7 @@ function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuit
   });
   foot.append(detailBtn, btn);
 
-  if (reqGrid) art.append(head, h3, reqGrid, meta, foot);
+  if (subjLine) art.append(head, h3, meta, subjLine, foot);
   else art.append(head, h3, meta, foot);
   li.append(art);
   return li;

@@ -3968,3 +3968,97 @@ dialog.agency-dialog::backdrop {
     animation: none;
   }
 }
+
+
+/* ==========================================================================
+   VERCEL / LINEAR EDITORIAL REFINEMENT (ZERO BOX-IN-BOX, HAIRLINE DIVIDERS)
+   ========================================================================== */
+.mmt-card-subjects {
+  margin: 0;
+  font-size: 12px;
+  color: #57534E;
+  line-height: 1.4;
+}
+
+/* World cards: clean hairline specification list instead of nested gray box */
+.uni-card-abroad .abroad-aspects-grid {
+  background: transparent;
+  border: none;
+  border-top: 1px solid rgba(28, 25, 23, 0.08);
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+  border-radius: 0;
+  padding: 10px 0;
+  margin: 8px 0 6px;
+  gap: 8px;
+}
+
+.abroad-aspect-item {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+}
+
+.abroad-aspect-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #78716C;
+}
+
+.abroad-aspect-val {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1C1917;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .abroad-aspect-item {
+    grid-template-columns: 1fr;
+    gap: 1px;
+  }
+}
+
+/* 12-Combination Builder: hairline editorial list (no 12 boxes inside a modal) */
+.b12-list {
+  gap: 0;
+  border-top: 1px solid rgba(28, 25, 23, 0.08);
+}
+
+.b12-row {
+  border: none;
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+  border-radius: 0;
+  padding: 12px 4px;
+  background: transparent;
+}
+
+.b12-row:hover {
+  background: #FAF9F6;
+  border-color: rgba(28, 25, 23, 0.08);
+}
+
+.b12-row-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  margin-top: 1px;
+}
+
+/* Calm sidebar hairline separation */
+.app-sidebar {
+  border-right: 1px solid rgba(28, 25, 23, 0.09);
+}
+
+.sidebar-nav-btn {
+  border: 1px solid transparent;
+  box-shadow: none;
+  border-radius: 10px;
+}
+
+.sidebar-nav-btn.is-active {
+  background: #FFFFFF;
+  border-color: rgba(28, 25, 23, 0.1);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
