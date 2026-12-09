@@ -620,32 +620,22 @@ function hasGrant(u) {
 let lastSavedTotal = null;
 
 function updateCounters() {
-  const mmtN = state.sheet.length;
   const abN = state.abroadSaved.length;
-  const total = mmtN + abN;
-
-  const titleTip = `${uiT('savedTitle')}: ${total}`;
+  const titleTip = `${uiT('savedTitle')}: ${abN}`;
 
   const dockCount = $('#dock-sheet-count');
-  if (dockCount) dockCount.textContent = String(total);
+  if (dockCount) dockCount.textContent = String(abN);
   const dockBtn = $('#dock-sheet');
   if (dockBtn) dockBtn.title = titleTip;
   const dockLabel = $('#dock-sheet-label');
   if (dockLabel) dockLabel.textContent = uiT('savedNav');
 
   const mobileCount = $('#mobile-sheet-count');
-  if (mobileCount) mobileCount.textContent = String(total);
+  if (mobileCount) mobileCount.textContent = String(abN);
   const mobileLabel = $('#mobile-sheet-label');
   if (mobileLabel) mobileLabel.textContent = uiT('savedMobile');
 
-  lastSavedTotal = total;
-
-  const allEl = $('#sheet-all-count');
-  if (allEl) allEl.textContent = String(total);
-  const mmtEl = $('#sheet-mmt-count');
-  if (mmtEl) mmtEl.textContent = String(mmtN);
-  const abEl = $('#sheet-abroad-count');
-  if (abEl) abEl.textContent = String(abN);
+  lastSavedTotal = abN;
 
   const sTitle = $('#sheet-title');
   if (sTitle) sTitle.textContent = uiT('savedTitle');
@@ -653,24 +643,6 @@ function updateCounters() {
   if (sSub) sSub.textContent = uiT('savedSub');
   const sClear = $('#sheet-clear-btn');
   if (sClear) sClear.textContent = uiT('clearBtn');
-  const lAll = $('#sheet-tab-all-label');
-  if (lAll) lAll.textContent = uiT('filterAll');
-  const lMmt = $('#sheet-tab-mmt-label');
-  if (lMmt) lMmt.textContent = uiT('filterTj');
-  const lAb = $('#sheet-tab-abroad-label');
-  if (lAb) lAb.textContent = uiT('filterAbroad');
-
-  $('#strip-12').setAttribute('aria-valuenow', String(mmtN));
-  $('#strip-title').textContent = state.specLang === 'tj'
-    ? `ММТ · ${mmtN} аз ${MAX_SLOTS}`
-    : `ММТ · ${mmtN} из ${MAX_SLOTS}`;
-  $('#strip-hint').textContent = state.specLang === 'tj'
-    ? (mmtN === 0 ? 'Холӣ' : (mmtN === MAX_SLOTS ? 'Пур шуд' : `Озод: ${MAX_SLOTS - mmtN}`))
-    : (mmtN === 0 ? 'Пусто' : (mmtN === MAX_SLOTS ? 'Заполнен' : `Свободно: ${MAX_SLOTS - mmtN}`));
-  document.querySelectorAll('#strip-12 .seg').forEach((s, i) => {
-    const it = state.sheet[i];
-    s.className = it ? 'seg ' + chanceInfo(it.chance).seg : 'seg';
-  });
 }
 
 // ---------- Лёгкий JS-контроллер анимаций и переходов (Apple / Linear) ----------
@@ -1234,9 +1206,12 @@ const UI_STRINGS = {
     budget: 'Бюджет',
     contract: 'Договор',
     detail: 'Подробнее',
-    addSheet: '+ В шпаргалку',
-    inSheet: 'В списке',
-    removeSheet: 'Убрать из списка',
+    addSheet: '+ В избранное',
+    inSheet: 'В избранном',
+    removeSheet: 'Убрать из избранного',
+    addMmt12: '+ В 12 комбинаций',
+    inMmt12: 'В 12 комбинациях',
+    removeMmt12: 'Убрать из 12 комбинаций',
     highChance: 'Высокий шанс',
     midChance: 'Средний шанс',
     highComp: 'Высокий конкурс',
@@ -1251,31 +1226,34 @@ const UI_STRINGS = {
     planLabel: 'План приёма',
     compMlLabel: 'Индекс конкурса (ML)',
     personalLabel: 'Персональный расчёт',
-    savedNav: 'Мои сохранённые',
-    savedMobile: 'Сохранённые',
-    savedTitle: 'Мои сохранённые университеты',
-    savedSub: 'Все выбранные программы Таджикистана (ММТ) и зарубежные вузы в одном списке.',
+    savedNav: 'Избранные вузы мира',
+    savedMobile: 'Избранное',
+    savedTitle: 'Избранные вузы мира',
+    savedSub: 'Твой личный шорт-лист мировых университетов для сравнения и отправки родителям.',
     filterAll: 'Все',
     filterTj: 'Таджикистан',
-    filterAbroad: 'За рубежом',
+    filterAbroad: 'Мировые вузы',
     badgeTj: 'Таджикистан · ММТ',
-    badgeAbroad: 'За рубежом',
+    badgeAbroad: 'Мировые вузы',
     clearBtn: 'Очистить',
     removeBtn: 'Убрать',
-    emptySavedAll: 'Пока ничего не сохранено — добавь программы Таджикистана или зарубежные вузы.',
-    emptySavedTj: 'В разделе Таджикистан (ММТ) пока нет сохранённых программ.',
-    emptySavedAbroad: 'В разделе «За рубежом» пока нет сохранённых вузов.',
+    emptySavedAll: 'Пока нет избранных вузов мира — добавь интересные университеты из каталога.',
+    emptySavedTj: 'В разделе Таджикистан (ММТ) используй «Конструктор 12 комбинаций ММТ».',
+    emptySavedAbroad: 'Пока нет избранных вузов мира — добавь интересные университеты из каталога.',
     addTjCta: '+ Подобрать в Таджикистане (ММТ)',
-    addAbroadCta: '+ Подобрать за рубежом',
+    addAbroadCta: '+ Подобрать мировые вузы',
   },
   tj: {
     seats: 'Ҷойҳо',
     budget: 'Буҷет',
     contract: 'Шартнома',
     detail: 'Муфассал',
-    addSheet: '+ Ба варақа',
-    inSheet: 'Дар рӯйхат',
-    removeSheet: 'Аз рӯйхат гирифтан',
+    addSheet: '+ Ба интихобшуда',
+    inSheet: 'Дар интихобшуда',
+    removeSheet: 'Аз интихобшуда гирифтан',
+    addMmt12: '+ Ба 12 ихтисос',
+    inMmt12: 'Дар 12 ихтисос',
+    removeMmt12: 'Аз 12 ихтисос гирифтан',
     highChance: 'Имкони баланд',
     midChance: 'Имкони миёна',
     highComp: 'Озмуни баланд',
@@ -1290,22 +1268,22 @@ const UI_STRINGS = {
     planLabel: 'Нақшаи қабул',
     compMlLabel: 'Индекси озмун (ML)',
     personalLabel: 'Ҳисоби шахсӣ',
-    savedNav: 'Захиракардаам',
-    savedMobile: 'Захира',
-    savedTitle: 'Донишгоҳҳои захиракардаам',
-    savedSub: 'Ҳамаи ихтисосҳои Тоҷикистон (ММТ) ва донишгоҳҳои хориҷӣ дар як рӯйхат.',
+    savedNav: 'Донишгоҳҳои интихобшудаи ҷаҳон',
+    savedMobile: 'Интихоб',
+    savedTitle: 'Донишгоҳҳои интихобшудаи ҷаҳон',
+    savedSub: 'Рӯйхати шахсии донишгоҳҳои ҷаҳон барои муқоиса ва фиристодан ба волидайн.',
     filterAll: 'Ҳама',
     filterTj: 'Тоҷикистон',
-    filterAbroad: 'Хориҷа',
+    filterAbroad: 'Донишгоҳҳои ҷаҳон',
     badgeTj: 'Тоҷикистон · ММТ',
-    badgeAbroad: 'Хориҷа',
+    badgeAbroad: 'Донишгоҳҳои ҷаҳон',
     clearBtn: 'Тоза кардан',
     removeBtn: 'Нест кардан',
-    emptySavedAll: 'Ҳоло чизе захира нашудааст — барномаҳои ММТ ё донишгоҳҳои хориҷиро илова кунед.',
-    emptySavedTj: 'Дар бахши Тоҷикистон (ММТ) ҳоло ихтисосҳои захирашуда нестанд.',
-    emptySavedAbroad: 'Дар бахши «Хориҷа» ҳоло донишгоҳҳои захирашуда нестанд.',
+    emptySavedAll: 'Ҳоло донишгоҳҳои интихобшуда нестанд — донишгоҳҳои ҷолибро аз феҳрист илова кун.',
+    emptySavedTj: 'Барои Тоҷикистон (ММТ) «Созандаи 12 ихтисоси ММТ»-ро истифода бар.',
+    emptySavedAbroad: 'Ҳоло донишгоҳҳои интихобшуда нестанд — донишгоҳҳои ҷолибро аз феҳрист илова кун.',
     addTjCta: '+ Интихоб дар Тоҷикистон (ММТ)',
-    addAbroadCta: '+ Интихоб дар хориҷа',
+    addAbroadCta: '+ Интихоби донишгоҳҳои ҷаҳон',
   },
 };
 
@@ -1648,12 +1626,12 @@ function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuit
   detailBtn.addEventListener('click', onOpen);
 
   const btn = el('button', { type: 'button', class: 'btn-add' + (added ? ' is-in' : ''), 'aria-pressed': String(added) },
-    added ? uiT('inSheet') : uiT('addSheet'));
+    added ? uiT('inMmt12') : uiT('addMmt12'));
   btn.addEventListener('click', () => {
     const nowIn = onToggle();
     btn.classList.toggle('is-in', nowIn);
     btn.setAttribute('aria-pressed', String(nowIn));
-    btn.textContent = nowIn ? uiT('inSheet') : uiT('addSheet');
+    btn.textContent = nowIn ? uiT('inMmt12') : uiT('addMmt12');
   });
   foot.append(detailBtn, btn);
 
@@ -1705,12 +1683,12 @@ function buildHeroMatchCard({ tag, mlBadge, title, advice, placesLine, compFact,
     type: 'button',
     class: 'btn-add' + (added ? ' is-in' : ''),
     'aria-pressed': String(added),
-  }, added ? uiT('inSheet') : uiT('addSheet'));
+  }, added ? uiT('inMmt12') : uiT('addMmt12'));
   addBtn.addEventListener('click', () => {
     const nowIn = onToggle();
     addBtn.classList.toggle('is-in', nowIn);
     addBtn.setAttribute('aria-pressed', String(nowIn));
-    addBtn.textContent = nowIn ? uiT('inSheet') : uiT('addSheet');
+    addBtn.textContent = nowIn ? uiT('inMmt12') : uiT('addMmt12');
   });
 
   actions.append(openBtn, addBtn);
@@ -2908,22 +2886,7 @@ function toggleAbroadSaved(u) {
   return inAbroadSaved(u.openalex_id);
 }
 
-// ---------- Экран: Мои сохранённые университеты (единый список: Таджикистан + За рубежом) ----------
-function selectSheetTab(tab) {
-  state.sheetTab = (tab === 'mmt' || tab === 'abroad') ? tab : 'all';
-  $('#sheet-tab-all')?.setAttribute('aria-selected', String(state.sheetTab === 'all'));
-  $('#sheet-tab-mmt')?.setAttribute('aria-selected', String(state.sheetTab === 'mmt'));
-  $('#sheet-tab-abroad')?.setAttribute('aria-selected', String(state.sheetTab === 'abroad'));
-  const hasMmt = state.sheet.length > 0;
-  const hasAbroad = state.abroadSaved.length > 0;
-  $('#download-png-btn').hidden = !hasMmt || state.sheetTab === 'abroad';
-  $('#copy-sheet-btn').hidden = !hasMmt || state.sheetTab === 'abroad';
-  $('#sheet-agency-btn').hidden = !hasAbroad || state.sheetTab === 'mmt';
-}
-$('#sheet-tab-all')?.addEventListener('click', () => { selectSheetTab('all'); renderSheet(); });
-$('#sheet-tab-mmt')?.addEventListener('click', () => { selectSheetTab('mmt'); renderSheet(); });
-$('#sheet-tab-abroad')?.addEventListener('click', () => { selectSheetTab('abroad'); renderSheet(); });
-
+// ---------- Экран: Избранные вузы мира (только мировые университеты) ----------
 function sheetRow(num, title, sub, badgeText, badgeType, onOpen, onDelete, delLabel) {
   const li = el('li', { class: 'sheet-row' });
   li.append(el('span', { class: 'sheet-num' }, num));
@@ -2941,103 +2904,50 @@ function sheetRow(num, title, sub, badgeText, badgeType, onOpen, onDelete, delLa
 function renderSheet() {
   updateCounters();
   $('#sheet-status').hidden = true;
-  selectSheetTab(state.sheetTab);
 
   const ol = $('#sheet-rows');
   ol.replaceChildren();
 
-  const unified = [];
-  if (state.sheetTab === 'all' || state.sheetTab === 'mmt') {
-    state.sheet.forEach((it, idx) => unified.push({ kind: 'mmt', item: it, idx }));
-  }
-  if (state.sheetTab === 'all' || state.sheetTab === 'abroad') {
-    state.abroadSaved.forEach((u, idx) => unified.push({ kind: 'abroad', item: u, idx }));
-  }
-
-  if (!unified.length) {
-    const emptyMsg = state.sheetTab === 'mmt'
-      ? uiT('emptySavedTj')
-      : (state.sheetTab === 'abroad' ? uiT('emptySavedAbroad') : uiT('emptySavedAll'));
+  const items = state.abroadSaved;
+  if (!items.length) {
     const li = el('li', { class: 'sheet-row is-empty sheet-empty-box' });
     const wrap = el('div', { class: 'sheet-empty-inner' });
-    wrap.append(el('p', { class: 'sheet-empty-text' }, emptyMsg));
+    wrap.append(el('p', { class: 'sheet-empty-text' }, uiT('emptySavedAbroad')));
     const btns = el('div', { class: 'sheet-empty-btns' });
-    if (state.sheetTab !== 'abroad') {
-      const b1 = el('button', { type: 'button', class: 'sheet-add-btn' }, uiT('addTjCta'));
-      b1.addEventListener('click', () => showScreen('pick'));
-      btns.append(b1);
-    }
-    if (state.sheetTab !== 'mmt') {
-      const b2 = el('button', { type: 'button', class: 'sheet-add-btn' }, uiT('addAbroadCta'));
-      b2.addEventListener('click', () => showScreen('abroad'));
-      btns.append(b2);
-    }
+    const b2 = el('button', { type: 'button', class: 'sheet-add-btn' }, uiT('addAbroadCta'));
+    b2.addEventListener('click', () => showScreen('abroad'));
+    btns.append(b2);
     wrap.append(btns);
     li.append(wrap);
     ol.append(li);
     return;
   }
 
-  unified.forEach((entry, order) => {
-    const num = String(order + 1).padStart(2, '0');
-    if (entry.kind === 'mmt') {
-      const it = entry.item;
-      ol.append(sheetRow(
-        num,
-        mmtSpecName(it),
-        `${getShortTjUni(it.university).short} · ${mmtCityLabel(it.city) || ''} · Код ${it.code} · ${mmtPrice(it)}`.replace(' ·  · ', ' · '),
-        uiT('badgeTj'),
-        'mmt',
-        () => openMmtDetail(it),
-        () => {
-          const [rem] = state.sheet.splice(entry.idx, 1);
-          if (rem) syncRemoveSaved('mmt', String(rem.combo_id));
-          saveSheet();
-          renderSheet();
-          renderPickList();
-        },
-        `${uiT('removeBtn')} ${mmtSpecName(it)}`,
-      ));
-    } else {
-      const u = entry.item;
-      const badgeTxt = u.country ? `${uiT('badgeAbroad')} · ${u.country}` : uiT('badgeAbroad');
-      const priceTxt = (u.tuition_usd !== null && u.tuition_usd !== undefined)
-        ? formatWorldTuition(u)
-        : abroadPrice(u);
-      ol.append(sheetRow(
-        num,
-        u.name,
-        `${[u.country, u.city].filter(Boolean).join(', ')} · ${priceTxt}`,
-        badgeTxt,
-        'abroad',
-        () => openAbroadDetail(u),
-        () => {
-          const [rem] = state.abroadSaved.splice(entry.idx, 1);
-          if (rem) syncRemoveSaved('abroad', rem.openalex_id);
-          saveAbroadSaved();
-          renderSheet();
-        },
-        `${uiT('removeBtn')} ${u.name}`,
-      ));
-    }
+  items.forEach((u, idx) => {
+    const num = String(idx + 1).padStart(2, '0');
+    const aspects = getAbroadFiveAspects(u);
+    const badgeTxt = u.country ? `${aspects.fundingBadge} · ${u.country}` : aspects.fundingBadge;
+    ol.append(sheetRow(
+      num,
+      u.name,
+      `${[u.country, u.city].filter(Boolean).join(', ')} · ${aspects.costText}`,
+      badgeTxt,
+      'abroad',
+      () => openAbroadDetail(u),
+      () => {
+        const [rem] = state.abroadSaved.splice(idx, 1);
+        if (rem) syncRemoveSaved('abroad', rem.openalex_id);
+        saveAbroadSaved();
+        renderSheet();
+      },
+      `${uiT('removeBtn')} ${u.name}`,
+    ));
   });
 }
 
-$('#sheet-clear-btn').addEventListener('click', () => {
-  if (state.sheetTab === 'mmt') {
-    state.sheet = [];
-    saveSheet();
-    renderPickList();
-  } else if (state.sheetTab === 'abroad') {
-    state.abroadSaved = [];
-    saveAbroadSaved();
-  } else {
-    state.sheet = [];
-    state.abroadSaved = [];
-    saveSheet();
-    saveAbroadSaved();
-    renderPickList();
-  }
+$('#sheet-clear-btn')?.addEventListener('click', () => {
+  state.abroadSaved = [];
+  saveAbroadSaved();
   renderSheet();
 });
 
@@ -3049,18 +2959,39 @@ function showSheetMsg(text, isErr = false) {
 }
 
 function collectAllSavedItems() {
-  return [
-    ...state.sheet.map((it) => ({
-      item_type: 'mmt', item_id: String(it.combo_id), title: it.specialty,
-      institution: it.university, price_info: it.price_display || mmtPrice(it),
-    })),
-    ...state.abroadSaved.map((u) => ({
-      item_type: 'abroad', item_id: u.openalex_id, title: u.name,
-      institution: [u.country, u.city].filter(Boolean).join(', '),
-      price_info: [abroadPrice(u), u.min_ielts ? `IELTS ${u.min_ielts}` : ''].filter(Boolean).join(' · '),
-    })),
-  ];
+  return state.abroadSaved.map((u) => ({
+    item_type: 'abroad',
+    item_id: u.openalex_id,
+    title: u.name,
+    institution: [u.country, u.city].filter(Boolean).join(', '),
+    price_info: getAbroadFiveAspects(u).costText,
+  }));
 }
+
+function formatWorldSavedParentText() {
+  const isTj = state.specLang === 'tj';
+  const header = isTj
+    ? `STUDEX — Донишгоҳҳои интихобшудаи ҷаҳон (${state.abroadSaved.length})`
+    : `STUDEX — Избранные вузы мира (${state.abroadSaved.length})`;
+  const lines = state.abroadSaved.map((u, idx) => {
+    const num = String(idx + 1).padStart(2, '0');
+    const aspects = getAbroadFiveAspects(u);
+    const links = getAbroadLinks(u);
+    const sitePart = links.homepageUrl ? `\n    ${window.t('official_site')}: ${links.homepageUrl}` : '';
+    return `${num}. ${u.name} (${[u.country, u.city].filter(Boolean).join(', ')})\n    ${aspects.costText} · ${aspects.fundingBadge}\n    ${aspects.languageText} · ${aspects.deadlineText}${sitePart}\n    Admissions: ${links.admissionsUrl}`;
+  });
+  return `${header}\n\n${lines.join('\n\n')}\n\nhttps://mystudex.top`;
+}
+
+$('#copy-world-saved-btn')?.addEventListener('click', async () => {
+  if (!state.abroadSaved.length) return showToast(window.t('ab_empty_req'), true);
+  try {
+    await navigator.clipboard.writeText(formatWorldSavedParentText());
+    showToast(window.t('world_saved_copied'));
+  } catch {
+    showToast(window.t('copy_err'), true);
+  }
+});
 
 $('#sync-tg-btn').addEventListener('click', async () => {
   const btn = $('#sync-tg-btn');
@@ -3106,7 +3037,7 @@ $('#sync-tg-btn').addEventListener('click', async () => {
   }
 });
 
-$('#copy-sheet-btn').addEventListener('click', async () => {
+$('#copy-sheet-btn')?.addEventListener('click', async () => {
   if (!state.sheet.length) return showSheetMsg(window.t('mmt_sheet_empty'), true);
   const lines = state.sheet.map((it, i) => `${String(i + 1).padStart(2, '0')}. ${window.t('code_word')} ${it.code} (ID ${it.combo_id}) | ${it.university} · ${mmtSpecName(it)}`);
   try {
@@ -3122,7 +3053,7 @@ $('#sheet-agency-btn').addEventListener('click', () => {
   openAgencyDialog(state.abroadSaved.map((u) => `${u.name} (${u.country})`).join('; ').slice(0, 200));
 });
 
-$('#download-png-btn').addEventListener('click', () => {
+$('#download-png-btn')?.addEventListener('click', () => {
   const W = 780, H = 1320;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -3307,10 +3238,10 @@ function openMmtDetail(r) {
   body.append(loc);
 
   const foot = $('#ud-foot');
-  const btn = el('button', { type: 'button', class: 'btn-primary' }, inSheet(r.combo_id) ? uiT('removeSheet') : uiT('addSheet'));
+  const btn = el('button', { type: 'button', class: 'btn-primary' }, inSheet(r.combo_id) ? uiT('removeMmt12') : uiT('addMmt12'));
   btn.addEventListener('click', () => {
     const nowIn = toggleSlot(r);
-    btn.textContent = nowIn ? uiT('removeSheet') : uiT('addSheet');
+    btn.textContent = nowIn ? uiT('removeMmt12') : uiT('addMmt12');
     renderPickList();
   });
   foot.replaceChildren(btn);

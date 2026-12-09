@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=20261209_fix">
+  <link rel="stylesheet" href="/style.css?v=20261209_launch">
 </head>
 <body>
 
@@ -49,10 +49,10 @@
           <span data-i18n="nav_pick">Таджикистан (ММТ)</span>
         </button>
         <button type="button" class="sidebar-nav-btn" data-nav="abroad">
-          <span data-i18n="nav_abroad">За рубежом</span>
+          <span data-i18n="nav_abroad">Мировые вузы</span>
         </button>
-        <button type="button" class="sidebar-nav-btn sidebar-nav-sheet" id="dock-sheet" data-nav="sheet" title="Мои сохранённые университеты">
-          <span id="dock-sheet-label" data-i18n="nav_saved">Мои сохранённые</span>
+        <button type="button" class="sidebar-nav-btn sidebar-nav-sheet" id="dock-sheet" data-nav="sheet" title="Избранные вузы мира">
+          <span id="dock-sheet-label" data-i18n="nav_saved">Избранные вузы мира</span>
           <span class="sidebar-sheet-badge tabular-num" id="dock-sheet-count">0</span>
         </button>
         <button type="button" class="sidebar-nav-btn" data-nav="guide">
@@ -101,7 +101,7 @@
             <ol class="onboarding-steps" aria-label="Как пользоваться навигатором">
               <li class="onboarding-step">
                 <span class="onboarding-num">1</span>
-                <span class="onboarding-text" data-i18n-html="onb_1"><strong>Выберите цель</strong> — ММТ Таджикистана или Вуз за рубежом</span>
+                <span class="onboarding-text" data-i18n-html="onb_1"><strong>Выберите цель</strong> — ММТ Таджикистана или Мировые вузы</span>
               </li>
               <li class="onboarding-arrow" aria-hidden="true">→</li>
               <li class="onboarding-step">
@@ -119,7 +119,7 @@
             </div>
             <div class="home-hero-ctas">
               <button type="button" class="btn-coral btn-tactile-lg" id="landing-cta-mmt" data-i18n="home_cta_mmt">Подобрать по баллам ММТ →</button>
-              <button type="button" class="btn-solid btn-tactile-lg" id="landing-cta-abroad" data-i18n="home_cta_abroad">Смотреть вузы за рубежом →</button>
+              <button type="button" class="btn-solid btn-tactile-lg" id="landing-cta-abroad" data-i18n="home_cta_abroad">Смотреть мировые вузы →</button>
             </div>
             <div class="home-stats-row" aria-label="Статистика базы Studex">
               <div class="home-stat-pill">
@@ -357,7 +357,7 @@
       <section class="screen" id="screen-abroad" aria-labelledby="abroad-title" hidden>
         <div class="first-screen-intro first-screen-intro-wide">
           <p class="screen-eyebrow" data-i18n="abroad_eyebrow">МЕЖДУНАРОДНАЯ БАЗА · УНИВЕРСИТЕТЫ МИРА</p>
-          <h1 class="hero-display-title" id="abroad-title" data-i18n="abroad_title">Шансы поступления за рубеж</h1>
+          <h1 class="hero-display-title" id="abroad-title" data-i18n="abroad_title">Мировые вузы</h1>
           <p class="hero-display-lead" data-i18n="abroad_lead">Например, абитуриент из Душанбе с GPA 3,2 и IELTS 6,5 может рассчитывать на десятки вузов в Европе и Азии. Введи свои данные — покажем честную картину без завышенных обещаний.</p>
         </div>
 
@@ -485,40 +485,23 @@
         </p>
       </section>
 
-      <!-- ===================== ЭКРАН 3: МОИ СОХРАНЁННЫЕ УНИВЕРСИТЕТЫ ===================== -->
+      <!-- ===================== ЭКРАН 3: ИЗБРАННЫЕ ВУЗЫ МИРА ===================== -->
       <section class="screen" id="screen-sheet" aria-labelledby="sheet-title" hidden>
         <div class="profile-panel">
           <div class="panel-head-row">
-            <h1 class="panel-title" id="sheet-title" data-i18n="saved_title">Мои сохранённые университеты</h1>
+            <h1 class="panel-title" id="sheet-title" data-i18n="saved_title">Избранные вузы мира</h1>
             <button type="button" class="btn-solid btn-small" id="sheet-clear-btn" data-i18n="btn_clear">Очистить</button>
           </div>
-          <p class="panel-sub" id="sheet-sub" data-i18n="saved_sub">Все выбранные программы Таджикистана (ММТ) и зарубежные вузы в одном списке.</p>
-
-          <div class="strip-head">
-            <span id="strip-title">ММТ · 0 из 12</span>
-            <span id="strip-hint">Пусто</span>
-          </div>
-          <div class="strip-12" id="strip-12" role="progressbar" aria-label="Заполнение бланка ММТ" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0">
-            <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
-            <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
-            <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
-          </div>
-
-          <div class="segmented-switch sheet-switch" role="tablist" aria-label="Фильтр сохранённых университетов">
-            <button type="button" role="tab" class="seg-opt" id="sheet-tab-all" aria-selected="true"><span id="sheet-tab-all-label" data-i18n="filter_all">Все</span> (<span id="sheet-all-count">0</span>)</button>
-            <button type="button" role="tab" class="seg-opt" id="sheet-tab-mmt" aria-selected="false"><span id="sheet-tab-mmt-label" data-i18n="filter_tj">Таджикистан</span> (<span id="sheet-mmt-count">0</span>)</button>
-            <button type="button" role="tab" class="seg-opt" id="sheet-tab-abroad" aria-selected="false"><span id="sheet-tab-abroad-label" data-i18n="filter_abroad">За рубежом</span> (<span id="sheet-abroad-count">0</span>)</button>
-          </div>
+          <p class="panel-sub" id="sheet-sub" data-i18n="saved_sub">Твой личный шорт-лист мировых университетов для сравнения и отправки родителям.</p>
         </div>
 
         <ol class="sheet-rows" id="sheet-rows"></ol>
 
         <div class="control-panel sheet-actions">
-          <button type="button" class="btn-primary" id="sync-tg-btn" data-i18n="btn_sync_tg">Отправить шпаргалку в Telegram-бот</button>
+          <button type="button" class="btn-primary" id="copy-world-saved-btn" data-i18n="btn_copy_world_parents">Скопировать список для родителей</button>
           <div class="sheet-secondary-row">
-            <button type="button" class="btn-solid" id="download-png-btn" data-i18n="btn_dl_png">Скачать PNG</button>
-            <button type="button" class="btn-solid" id="copy-sheet-btn" data-i18n="btn_copy_codes">Скопировать коды</button>
-            <button type="button" class="btn-solid" id="sheet-agency-btn" hidden data-i18n="btn_find_grant">Подобрать грант</button>
+            <button type="button" class="btn-solid" id="sync-tg-btn" data-i18n="btn_sync_tg">Отправить список в Telegram-бот</button>
+            <button type="button" class="btn-solid" id="sheet-agency-btn" data-i18n="btn_find_grant">Подобрать грант</button>
           </div>
           <div class="status-msg" id="sheet-status" role="status" aria-live="polite" hidden></div>
         </div>
@@ -550,7 +533,7 @@
             <li class="guide-step-card">
               <span class="benefit-badge" data-i18n="guide_step_1_b">ШАГ 01</span>
               <h3 class="guide-step-title" data-i18n="guide_step_1_t">1. Выбери, куда поступаешь</h3>
-              <p class="guide-text" data-i18n-html="guide_step_1_p">В меню слева нажми <strong>«Таджикистан (ММТ)»</strong>, если сдаёшь экзамены через НЦТ, или <strong>«За рубежом»</strong>, если смотришь вузы в других странах.</p>
+              <p class="guide-text" data-i18n-html="guide_step_1_p">В меню слева нажми <strong>«Таджикистан (ММТ)»</strong>, если сдаёшь экзамены через НЦТ, или <strong>«Мировые вузы»</strong>, если смотришь университеты в других странах.</p>
             </li>
             <li class="guide-step-card">
               <span class="benefit-badge" data-i18n="guide_step_2_b">ШАГ 02</span>
@@ -596,7 +579,7 @@
 
         <div class="guide-cta-bar">
           <button type="button" class="btn-coral btn-tactile-lg" data-nav="pick" data-i18n="guide_cta_pick">Понятно, перейти к подбору →</button>
-          <button type="button" class="btn-solid btn-tactile-lg" data-nav="abroad" data-i18n="guide_cta_abroad">Смотреть вузы за рубежом →</button>
+          <button type="button" class="btn-solid btn-tactile-lg" data-nav="abroad" data-i18n="guide_cta_abroad">Смотреть мировые вузы →</button>
         </div>
       </section>
       </main>
@@ -619,7 +602,7 @@
       <span data-i18n="nav_mob_pick">ММТ</span>
     </button>
     <button type="button" class="mobile-tab-btn" data-nav="abroad">
-      <span data-i18n="nav_mob_abroad">За рубеж</span>
+      <span data-i18n="nav_mob_abroad">Мир</span>
     </button>
     <button type="button" class="mobile-tab-btn" data-nav="sheet">
       <span><span id="mobile-sheet-label" data-i18n="nav_mob_saved">Сохранённые</span> (<span class="mobile-sheet-count" id="mobile-sheet-count">0</span>)</span>
@@ -742,7 +725,7 @@
 
 <div class="studex-toast" id="studex-toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/i18n.js?v=20261209_fix" defer></script>
-<script src="/app.js?v=20261209_fix" defer></script>
+<script src="/i18n.js?v=20261209_launch" defer></script>
+<script src="/app.js?v=20261209_launch" defer></script>
 </body>
 </html>
