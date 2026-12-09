@@ -2003,112 +2003,168 @@ function formatMmt12ParentText(plan) {
   return `${header}\n\n${lines.join('\n\n')}\n\nhttps://mystudex.top`;
 }
 
+let toastTimer = null;
+function showToast(msg, isErr = false) {
+  const toast = $('#studex-toast');
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.className = 'studex-toast' + (isErr ? ' is-err' : '');
+  toast.hidden = false;
+  requestAnimationFrame(() => toast.classList.add('is-visible'));
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('is-visible');
+    setTimeout(() => { toast.hidden = true; }, 220);
+  }, 2600);
+}
+
+const b12Dialog = $('#mmt-builder-dialog');
+let b12ActiveTab = 'all';
+
+function closeB12Dialog() {
+  if (!b12Dialog || !b12Dialog.open) return;
+  b12Dialog.classList.add('is-closing');
+  setTimeout(() => {
+    b12Dialog.classList.remove('is-closing');
+    if (b12Dialog.open) b12Dialog.close();
+  }, 180);
+}
+
+if (b12Dialog) {
+  b12Dialog.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    closeB12Dialog();
+  });
+  b12Dialog.addEventListener('click', (e) => {
+    if (e.target === b12Dialog) closeB12Dialog();
+  });
+}
+$('#b12-close-btn')?.addEventListener('click', closeB12Dialog);
+
+for (const tabBtn of document.querySelectorAll('#b12-tabs [data-b12-tab]')) {
+  tabBtn.addEventListener('click', () => {
+    b12ActiveTab = tabBtn.dataset.b12Tab || 'all';
+    renderMmt12Builder();
+  });
+}
+
 function renderMmt12Builder() {
-  const box = $('#mmt-builder-result');
-  if (!box) return;
+  const body = $('#b12-dialog-body');
+  const paramsRow = $('#b12-params-row');
+  if (!body || !paramsRow) return;
   const plan = state.mmtBuilder12;
-  if (!plan || !plan.items.length) {
-    box.hidden = true;
-    box.replaceChildren();
-    return;
+  if (!plan || !plan.items.length) return;
+
+  paramsRow.replaceChildren(
+    el('span', { class: 'b12-param-chip' }, `${uiT('cluster')} 0${plan.cluster}`),
+    el('span', { class: 'b12-param-chip' }, `${window.t('mmt_b12_score_word')}: ${plan.score}`),
+    el('span', { class: 'b12-param-chip' }, `${window.t('mmt_b12_budget_word')}: ${fmt.format(plan.budget)} TJS`),
+  );
+
+  for (const tabBtn of document.querySelectorAll('#b12-tabs [data-b12-tab]')) {
+    tabBtn.setAttribute('aria-selected', String((tabBtn.dataset.b12Tab || 'all') === b12ActiveTab));
   }
 
-  const head = el('div', { class: 'mmt-builder-head' });
-  const headText = el('div', { class: 'mmt-builder-head-text' });
-  headText.append(
-    el('h2', { class: 'mmt-builder-title', id: 'mmt-builder-title' }, window.t('mmt_b12_res_title')),
-    el('p', { class: 'mmt-builder-sub' },
-      `${uiT('cluster')} 0${plan.cluster} · ${window.t('mmt_b12_score_word')}: ${plan.score} · ${window.t('mmt_b12_budget_word')}: ${fmt.format(plan.budget)} TJS`,
-    ),
-  );
-  const closeBtn = el('button', { type: 'button', class: 'btn-solid btn-small' }, window.t('mmt_b12_close'));
-  closeBtn.addEventListener('click', () => {
-    state.mmtBuilder12 = null;
-    box.hidden = true;
-  });
-  head.append(headText, closeBtn);
+  const tiers = [
+    { key: 'dream', titleKey: 'mmt_b12_tier_dream_full' },
+    { key: 'optimum', titleKey: 'mmt_b12_tier_optimum_full' },
+    { key: 'safety', titleKey: 'mmt_b12_tier_safety_full' },
+  ];
 
-  const legend = el('div', { class: 'mmt-builder-legend' });
-  legend.append(
-    el('span', { class: 'b12-pill b12-pill-dream' }, `1–3 · ${window.t('mmt_b12_tier_dream_full')}`),
-    el('span', { class: 'b12-pill b12-pill-optimum' }, `4–9 · ${window.t('mmt_b12_tier_optimum_full')}`),
-    el('span', { class: 'b12-pill b12-pill-safety' }, `10–12 · ${window.t('mmt_b12_tier_safety_full')}`),
-  );
+  const frag = document.createDocumentFragment();
+  for (const tDef of tiers) {
+    if (b12ActiveTab !== 'all' && b12ActiveTab !== tDef.key) continue;
+    const groupItems = plan.items
+      .map((entry, idx) => ({ ...entry, idx }))
+      .filter((entry) => entry.tier === tDef.key);
+    if (!groupItems.length) continue;
 
-  const ol = el('ol', { class: 'mmt-builder-list' });
-  plan.items.forEach(({ tier, row }, idx) => {
-    const li = el('li', { class: `mmt-builder-item b12-tier-${tier}` });
-    const numEl = el('span', { class: 'b12-num' }, String(idx + 1).padStart(2, '0'));
-    const tierBadge = el('span', { class: `b12-pill b12-pill-${tier}` }, window.t(`mmt_b12_tier_${tier}`));
+    const sec = el('section', { class: `b12-section b12-sec-${tDef.key}` });
+    const secHead = el('div', { class: 'b12-sec-head' });
+    secHead.append(el('span', { class: `b12-tier-badge b12-tier-${tDef.key}` }, window.t(tDef.titleKey)));
+    sec.append(secHead);
 
-    const main = el('div', { class: 'b12-main' });
-    const topLine = el('div', { class: 'b12-top' });
-    topLine.append(tierBadge, el('span', { class: 'b12-code' }, `${window.t('code_word')} ${row.code}`));
+    const ol = el('ol', { class: 'b12-list' });
+    for (const { row, idx } of groupItems) {
+      const li = el('li', { class: 'b12-row' });
+      const numEl = el('span', { class: `b12-row-num b12-num-${tDef.key}` }, String(idx + 1).padStart(2, '0'));
 
-    const titleBtn = el('button', { type: 'button', class: 'b12-title' }, mmtSpecName(row));
-    titleBtn.addEventListener('click', () => openMmtDetail(row));
+      const content = el('div', { class: 'b12-row-content' });
+      const titleBtn = el('button', { type: 'button', class: 'b12-row-title' }, mmtSpecName(row));
+      titleBtn.addEventListener('click', () => {
+        closeB12Dialog();
+        setTimeout(() => openMmtDetail(row), 190);
+      });
 
-    const cutoff = getMmtCutoff(row);
-    const priceTxt = row.tuition_type === 'budget' ? window.t('mmt_req_budget_zero') : mmtPrice(row);
-    const metaTxt = `${getShortTjUni(row.university).short} (${mmtCityLabel(row.city) || window.t('tj_country')}) · ~${cutoff} ${uiT('pts')} · ${priceTxt}`;
-    main.append(topLine, titleBtn, el('div', { class: 'b12-meta' }, metaTxt));
+      const uniLine = el('div', { class: 'b12-row-uni' },
+        `${getShortTjUni(row.university).short} · ${mmtCityLabel(row.city) || window.t('tj_country')}`,
+      );
 
-    li.append(numEl, main);
-    ol.append(li);
-  });
+      const cutoff = getMmtCutoff(row);
+      const priceStr = row.tuition_type === 'budget'
+        ? window.t('mmt_b12_meta_budget')
+        : `${window.t('mmt_b12_meta_contract')}: ${fmt.format(Number(row.price_tjs) || 0)} TJS${window.t('per_year_short')}`;
+      const langStr = `${window.t('mmt_b12_meta_lang')}: ${mmtLangLabel(row.language)}`;
+      const metaLine = el('div', { class: 'b12-row-meta' },
+        `${window.t('mmt_b12_meta_cutoff')}: ${cutoff} • ${priceStr} • ${langStr}`,
+      );
 
-  const statusEl = el('p', { class: 'status-msg', hidden: true });
-  const showB12Status = (msg, isErr = false) => {
-    statusEl.className = 'status-msg' + (isErr ? ' is-err' : '');
-    statusEl.textContent = msg;
-    statusEl.hidden = false;
-  };
-
-  const actions = el('div', { class: 'mmt-builder-actions' });
-  const saveAllBtn = el('button', { type: 'button', class: 'btn-primary' }, window.t('mmt_b12_save_all'));
-  saveAllBtn.addEventListener('click', () => {
-    state.sheet = plan.items.slice(0, MAX_SLOTS).map(({ row }) => ({
-      combo_id: row.combo_id,
-      level: row.level,
-      cluster: row.cluster,
-      code: row.code,
-      specialty: row.specialty,
-      name_tj: row.name_tj || row.specialty,
-      name_ru: row.name_ru || row.specialty,
-      university: row.university,
-      city: row.city,
-      tuition_type: row.tuition_type,
-      price_tjs: row.price_tjs,
-      chance: calcPersonalMmtChance(row) >= 65 ? 'pass' : calcPersonalMmtChance(row) >= 35 ? 'risk' : 'low',
-    }));
-    saveState();
-    updateCounters();
-    renderPickList({ animate: false });
-    showB12Status(window.t('mmt_b12_saved_ok'));
-    trackEvent({ type: 'action', kind: 'shortlist', title: `12 комбинаций ММТ (Кластер ${plan.cluster})` });
-  });
-
-  const copyBtn = el('button', { type: 'button', class: 'btn-solid' }, window.t('mmt_b12_copy'));
-  copyBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(formatMmt12ParentText(plan));
-      showB12Status(window.t('mmt_b12_copied_ok'));
-    } catch {
-      showB12Status(window.t('copy_err'), true);
+      content.append(titleBtn, uniLine, metaLine);
+      li.append(numEl, content);
+      ol.append(li);
     }
-  });
+    sec.append(ol);
+    frag.append(sec);
+  }
 
-  actions.append(saveAllBtn, copyBtn);
-  box.replaceChildren(head, legend, ol, actions, statusEl);
-  box.hidden = false;
+  body.replaceChildren(frag);
 }
+
+$('#b12-save-all-btn')?.addEventListener('click', () => {
+  const plan = state.mmtBuilder12;
+  if (!plan || !plan.items.length) return;
+  state.sheet = plan.items.slice(0, MAX_SLOTS).map(({ row }) => ({
+    combo_id: row.combo_id,
+    level: row.level,
+    cluster: row.cluster,
+    code: row.code,
+    specialty: row.specialty,
+    name_tj: row.name_tj || row.specialty,
+    name_ru: row.name_ru || row.specialty,
+    university: row.university,
+    city: row.city,
+    tuition_type: row.tuition_type,
+    price_tjs: row.price_tjs,
+    chance: calcPersonalMmtChance(row) >= 65 ? 'pass' : calcPersonalMmtChance(row) >= 35 ? 'risk' : 'low',
+  }));
+  saveState();
+  updateCounters();
+  renderPickList({ animate: false });
+  showToast(window.t('mmt_b12_saved_ok'));
+  trackEvent({ type: 'action', kind: 'shortlist', title: `12 комбинаций ММТ (Кластер ${plan.cluster})` });
+});
+
+$('#b12-copy-btn')?.addEventListener('click', async () => {
+  const plan = state.mmtBuilder12;
+  if (!plan || !plan.items.length) return;
+  try {
+    await navigator.clipboard.writeText(formatMmt12ParentText(plan));
+    showToast(window.t('mmt_b12_copied_ok'));
+  } catch {
+    showToast(window.t('copy_err'), true);
+  }
+});
 
 $('#mmt-build-12-btn')?.addEventListener('click', async () => {
   if (!state.mmtAllRows.length) await loadMmtData();
+  b12ActiveTab = 'all';
   state.mmtBuilder12 = buildMmt12Plan();
   renderMmt12Builder();
-  const box = $('#mmt-builder-result');
-  if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (b12Dialog && !b12Dialog.open) {
+    b12Dialog.showModal();
+    const body = $('#b12-dialog-body');
+    if (body) body.scrollTop = 0;
+  }
 });
 
 // ---------- Фильтры и честные 5 аспектов раздела «За рубежом» ----------

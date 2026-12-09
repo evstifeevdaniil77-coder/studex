@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=78">
+  <link rel="stylesheet" href="/style.css?v=79">
 </head>
 <body>
 
@@ -313,17 +313,14 @@
             </div>
           </div>
 
-          <div class="mmt-builder-cta-bar">
-            <div class="mmt-builder-cta-copy">
-              <strong data-i18n="mmt_b12_cta_title">Умный конструктор бланка НЦТ (правило светофора 3 + 6 + 3)</strong>
-              <span data-i18n="mmt_b12_cta_sub">3 «Мечты» · 6 «Оптимумов» · 3 «Железные страховки» под твой кластер, балл и бюджет</span>
+          <div class="mmt-builder-banner">
+            <div class="mmt-builder-banner-copy">
+              <strong class="mmt-builder-banner-title" data-i18n="mmt_b12_cta_title">Конструктор 12 комбинаций ММТ</strong>
+              <span class="mmt-builder-banner-sub" data-i18n="mmt_b12_cta_sub">Автоподбор по правилам НЦТ: 3 мечты, 6 рабочих, 3 страховки</span>
             </div>
-            <button type="button" class="btn-builder-accent" id="mmt-build-12-btn" data-i18n="mmt_b12_btn">Собрать мои 12 комбинаций ММТ</button>
+            <button type="button" class="btn-b12-launch" id="mmt-build-12-btn" data-i18n="mmt_b12_btn">Собрать список</button>
           </div>
         </section>
-
-        <!-- КОНСТРУКТОР 12 КОМБИНАЦИЙ ММТ (РЕЗУЛЬТАТ) -->
-        <section class="mmt-builder-panel" id="mmt-builder-result" aria-labelledby="mmt-builder-title" hidden></section>
 
         <!-- ЕДИНАЯ СТРОКА ПОИСКА ПО СПЕЦИАЛЬНОСТЯМ -->
         <div class="inline-search-bar">
@@ -717,7 +714,35 @@
   </form>
 </dialog>
 
-<script src="/i18n.js?v=78" defer></script>
-<script src="/app.js?v=78" defer></script>
+<!-- Модальное окно / Bottom Sheet: Конструктор 12 комбинаций ММТ -->
+<dialog id="mmt-builder-dialog" class="b12-dialog" aria-labelledby="b12-dialog-title">
+  <div class="b12-sheet-handle" aria-hidden="true"><span></span></div>
+  <header class="b12-dialog-head">
+    <div class="b12-head-info">
+      <h2 class="b12-dialog-title" id="b12-dialog-title" data-i18n="mmt_b12_cta_title">Конструктор 12 комбинаций ММТ</h2>
+      <div class="b12-params-row" id="b12-params-row"></div>
+    </div>
+    <button type="button" class="b12-close-btn" id="b12-close-btn" aria-label="Закрыть">✕</button>
+  </header>
+
+  <div class="b12-tabs" id="b12-tabs" role="tablist" aria-label="Категории светофора">
+    <button type="button" class="b12-tab" role="tab" aria-selected="true" data-b12-tab="all" data-i18n="mmt_b12_tab_all">Все 12</button>
+    <button type="button" class="b12-tab b12-tab-dream" role="tab" aria-selected="false" data-b12-tab="dream" data-i18n="mmt_b12_tab_dream">1–3 · Мечта</button>
+    <button type="button" class="b12-tab b12-tab-optimum" role="tab" aria-selected="false" data-b12-tab="optimum" data-i18n="mmt_b12_tab_optimum">4–9 · Оптимум</button>
+    <button type="button" class="b12-tab b12-tab-safety" role="tab" aria-selected="false" data-b12-tab="safety" data-i18n="mmt_b12_tab_safety">10–12 · Страховка</button>
+  </div>
+
+  <div class="b12-dialog-body" id="b12-dialog-body"></div>
+
+  <footer class="b12-dialog-foot">
+    <button type="button" class="btn-b12-primary" id="b12-save-all-btn" data-i18n="mmt_b12_save_all">Сохранить все 12</button>
+    <button type="button" class="btn-b12-secondary" id="b12-copy-btn" data-i18n="mmt_b12_copy">Скопировать шпаргалку</button>
+  </footer>
+</dialog>
+
+<div class="studex-toast" id="studex-toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/i18n.js?v=79" defer></script>
+<script src="/app.js?v=79" defer></script>
 </body>
 </html>
