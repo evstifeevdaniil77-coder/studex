@@ -4062,3 +4062,99 @@ dialog.agency-dialog::backdrop {
   border-color: rgba(28, 25, 23, 0.1);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 }
+
+
+/* ==========================================================================
+   4-TAB NAVIGATION, INLINE WORLD FAVORITES SWITCH & MMT «МОЙ БЛАНК» BUTTON
+   ========================================================================== */
+.mobile-bottom-bar {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.mmt-builder-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-b12-my-sheet {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(28, 25, 23, 0.2);
+  background: #FFFFFF;
+  color: #1C1917;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 140ms var(--ease);
+}
+
+.btn-b12-my-sheet:hover {
+  background: #F4F3EE;
+  border-color: rgba(28, 25, 23, 0.35);
+}
+
+.btn-b12-my-sheet:active {
+  transform: scale(0.97);
+}
+
+.ab-search-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.ab-search-flex {
+  flex: 1 1 260px;
+  margin-bottom: 0;
+}
+
+.ab-view-switch {
+  flex: 0 0 auto;
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.ab-saved-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid rgba(28, 25, 23, 0.1);
+}
+
+.btn-ab-copy-inline {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .mmt-builder-banner-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .btn-b12-my-sheet {
+    width: 100%;
+    text-align: center;
+  }
+
+  .ab-view-switch {
+    width: 100%;
+  }
+
+  .ab-view-switch .seg-opt {
+    flex: 1 1 0;
+  }
+}

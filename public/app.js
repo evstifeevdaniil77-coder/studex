@@ -453,6 +453,7 @@ const state = {
   abroadRegion: '',
   abroadMajor: '', // '' | 'it' | 'business' | 'medicine' | 'law' | 'humanities' | '__custom__'
   abroadCustomMajor: '',
+  abroadView: 'all', // 'all' | 'saved'
   abroadLoaded: false,
   worldMlData: null,
   worldMlFiltered: [],
@@ -621,19 +622,15 @@ let lastSavedTotal = null;
 
 function updateCounters() {
   const abN = state.abroadSaved.length;
-  const titleTip = `${uiT('savedTitle')}: ${abN}`;
+  const mmtN = state.sheet.length;
 
-  const dockCount = $('#dock-sheet-count');
-  if (dockCount) dockCount.textContent = String(abN);
-  const dockBtn = $('#dock-sheet');
-  if (dockBtn) dockBtn.title = titleTip;
-  const dockLabel = $('#dock-sheet-label');
-  if (dockLabel) dockLabel.textContent = uiT('savedNav');
+  const abTabCount = $('#ab-saved-tab-count');
+  if (abTabCount) abTabCount.textContent = String(abN);
 
-  const mobileCount = $('#mobile-sheet-count');
-  if (mobileCount) mobileCount.textContent = String(abN);
-  const mobileLabel = $('#mobile-sheet-label');
-  if (mobileLabel) mobileLabel.textContent = uiT('savedMobile');
+  const mySheetBtn = $('#mmt-my-sheet-btn');
+  const mySheetCount = $('#mmt-my-sheet-count');
+  if (mySheetCount) mySheetCount.textContent = String(mmtN);
+  if (mySheetBtn) mySheetBtn.hidden = mmtN === 0;
 
   lastSavedTotal = abN;
 
@@ -2139,6 +2136,33 @@ $('#mmt-build-12-btn')?.addEventListener('click', async () => {
   }
 });
 
+$('#mmt-my-sheet-btn')?.addEventListener('click', async () => {
+  if (!state.sheet.length) return;
+  if (!state.mmtAllRows.length) await loadMmtData();
+  const userScore = (state.score !== null && state.score !== undefined && Number.isFinite(Number(state.score)))
+    ? Number(state.score)
+    : 240;
+  const items = state.sheet.slice(0, MAX_SLOTS).map((saved) => {
+    const fullRow = state.mmtMlMap.get(Number(saved.combo_id)) || saved;
+    const cutoff = getMmtCutoff(fullRow);
+    const tier = cutoff > userScore + 8 ? 'dream' : (cutoff >= userScore - 40 ? 'optimum' : 'safety');
+    return { tier, row: fullRow };
+  });
+  b12ActiveTab = 'all';
+  state.mmtBuilder12 = {
+    cluster: Number(state.cluster || items[0]?.row?.cluster || 1),
+    score: userScore,
+    budget: Number(state.mmtBudget ?? 5000),
+    items,
+  };
+  renderMmt12Builder();
+  if (b12Dialog && !b12Dialog.open) {
+    b12Dialog.showModal();
+    const body = $('#b12-dialog-body');
+    if (body) body.scrollTop = 0;
+  }
+});
+
 // ---------- Фильтры и честные 5 аспектов раздела «За рубежом» ----------
 const abSearchInput = $('#ab-search');
 
@@ -2403,6 +2427,35 @@ $('#ab-more-btn').addEventListener('click', () => {
   fetchWorld(state.worldPage + 1, true, { animate: false });
 });
 
+function setAbroadView(view) {
+  state.abroadView = view === 'saved' ? 'saved' : 'all';
+  for (const b of document.querySelectorAll('#ab-view-switch [data-ab-view]')) {
+    b.setAttribute('aria-selected', String(b.dataset.abView === state.abroadView));
+  }
+  fetchWorld(1, false, { animate: false });
+}
+
+for (const b of document.querySelectorAll('#ab-view-switch [data-ab-view]')) {
+  b.addEventListener('click', () => setAbroadView(b.dataset.abView));
+}
+
+$('#ab-copy-saved-btn')?.addEventListener('click', async () => {
+  if (!state.abroadSaved.length) return showToast(window.t('ab_empty_req'), true);
+  try {
+    await navigator.clipboard.writeText(formatWorldSavedParentText());
+    showToast(window.t('world_saved_copied'));
+  } catch {
+    showToast(window.t('copy_err'), true);
+  }
+});
+
+$('#ab-clear-saved-btn')?.addEventListener('click', () => {
+  state.abroadSaved = [];
+  saveAbroadSaved();
+  updateCounters();
+  fetchWorld(1, false, { animate: false });
+});
+
 const IELTS_STRENGTH_MAP = {
   NONE: 0.0,
   '5.5': 0.25,
@@ -2642,6 +2695,35 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   const list = $('#abroad-list');
   const heroSlot = $('#abroad-hero-slot');
   const more = $('#ab-more-btn');
+  const savedBar = $('#ab-saved-actions-bar');
+
+  if (state.abroadView === 'saved') {
+    if (heroSlot) heroSlot.replaceChildren();
+    more.hidden = true;
+    const saved = state.abroadSaved || [];
+    if (savedBar) savedBar.hidden = saved.length === 0;
+    $('#ab-count').textContent = saved.length
+      ? `${window.t('ab_tab_saved')}: ${fmt.format(saved.length)}`
+      : `${window.t('ab_tab_saved')}: 0`;
+    list.replaceChildren();
+    if (!saved.length) {
+      const li = el('li');
+      const box = el('div', { class: 'uni-card empty-card' });
+      box.append(el('p', { class: 'sheet-empty-text' }, uiT('emptySavedAbroad')));
+      const backBtn = el('button', { type: 'button', class: 'btn-solid btn-small' }, window.t('ab_tab_all'));
+      backBtn.addEventListener('click', () => setAbroadView('all'));
+      box.append(backBtn);
+      li.append(box);
+      list.append(li);
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    for (const u of saved) frag.append(buildWorldMlCard(u));
+    list.append(frag);
+    return;
+  }
+
+  if (savedBar) savedBar.hidden = true;
 
   if (!state.worldMlData) {
     if (!append) $('#ab-count').textContent = window.t('ab_loading');
@@ -2877,6 +2959,7 @@ function toggleAbroadSaved(u) {
   saveAbroadSaved();
   updateCounters();
   if (state.screen === 'sheet') renderSheet();
+  if (state.screen === 'abroad' && state.abroadView === 'saved') fetchWorld(1, false, { animate: false });
   return inAbroadSaved(u.openalex_id);
 }
 
