@@ -34,23 +34,23 @@ body {
   --bg: var(--bg-page);
   --text: var(--ink);
   --muted: var(--text-muted);
-  --border: rgba(17, 24, 39, 0.35);
-  --border-btn: #1F2937;
+  --border: rgba(28, 25, 23, 0.12);
+  --border-btn: rgba(28, 25, 23, 0.18);
   --crimson: var(--accent-coral);
 
-  --shadow-card: 0 4px 12px rgba(17, 24, 39, 0.08), 0 2px 0 rgba(17, 24, 39, 0.14);
-  --shadow-hero: 0 6px 18px rgba(17, 24, 39, 0.09), 0 3px 0 rgba(17, 24, 39, 0.18);
-  --shadow-btn: 0 2px 0 rgba(17, 24, 39, 0.25);
-  --shadow-sm: 0 2px 0 rgba(17, 24, 39, 0.20);
-  --shadow-active: 0 1px 0 rgba(17, 24, 39, 0.20);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px -6px rgba(15, 23, 42, 0.06);
+  --shadow-hero: 0 2px 4px rgba(15, 23, 42, 0.05), 0 10px 28px -8px rgba(15, 23, 42, 0.08);
+  --shadow-btn: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-active: none;
 
   --r-sm: 8px;
-  --r-md: 10px;
-  --r-lg: 12px;
+  --r-md: 12px;
+  --r-lg: 14px;
 
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *, *::before, *::after {
@@ -3601,14 +3601,15 @@ a {
   }
 
   .b12-dialog {
-    width: 100vw;
-    max-width: 100vw;
+    width: 100%;
+    max-width: 100%;
     max-height: 90dvh;
     margin: auto 0 0 0;
     border-radius: 20px 20px 0 0;
     border-bottom: none;
     border-left: none;
     border-right: none;
+    box-sizing: border-box;
   }
 
   .b12-dialog[open] {
@@ -3646,6 +3647,14 @@ a {
 
   .b12-tabs {
     padding: 8px 16px;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 6px;
+  }
+
+  .b12-tab {
+    padding: 5px 10px;
+    font-size: 12px;
   }
 
   .b12-dialog-body {
@@ -3738,5 +3747,224 @@ a {
 @media (max-width: 600px) {
   .mmt-card-reqs {
     grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================================================
+   IMPECCABLE POLISH & EMIL KOWALSKI MOTION SYSTEM
+   Hairline dividers · Calm status tints · Natural deceleration · Tactile press
+   ========================================================================== */
+::selection {
+  background: rgba(28, 25, 23, 0.12);
+  color: #1C1917;
+}
+
+h1, h2 {
+  text-wrap: balance;
+}
+
+/* Remove harsh 1.5px/2px dark borders & hard offset shadows across cards & panels */
+.profile-panel,
+.uni-card,
+.hero-match-card,
+.sheet-row,
+.guide-card,
+.guide-step-card,
+.benefit-card,
+.control-panel,
+.solid-panel {
+  border-width: 1px;
+  border-color: rgba(28, 25, 23, 0.1);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 14px -6px rgba(15, 23, 42, 0.05);
+}
+
+.uni-card {
+  border-radius: 14px;
+  transition: border-color 180ms var(--ease), box-shadow 200ms var(--ease);
+}
+
+.uni-card:hover {
+  border-color: rgba(28, 25, 23, 0.2);
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04), 0 10px 24px -10px rgba(15, 23, 42, 0.09);
+}
+
+/* Soften inner requirement blocks so they never look like nested cards */
+.mmt-card-reqs,
+.uni-card-abroad .abroad-aspects-grid {
+  background: #F8F7F4;
+  border: 1px solid rgba(28, 25, 23, 0.06);
+  border-radius: 10px;
+}
+
+/* Quiet hairline status badges (no acid colors, >= 4.5:1 contrast) */
+.ml-pill,
+.funding-pill,
+.major-match-badge,
+.ml-less-comp-badge {
+  border-width: 1px;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ml-pill-high_chance,
+.ml-less-comp-badge,
+.funding-pill-gov {
+  background: #ECFDF5;
+  color: #065F46;
+  border-color: #A7F3D0;
+}
+
+.ml-pill-medium_comp,
+.funding-pill-uni {
+  background: #FFFBEB;
+  color: #92400E;
+  border-color: #FDE68A;
+}
+
+.ml-pill-high_comp {
+  background: #FEF2F2;
+  color: #991B1B;
+  border-color: #FECACA;
+}
+
+.funding-pill-contract {
+  background: #F4F3EE;
+  color: #44403C;
+  border-color: #E2DFD5;
+}
+
+.price.is-free {
+  border-width: 1px;
+  border-color: #A7F3D0;
+  background: #ECFDF5;
+  color: #065F46;
+  border-radius: 6px;
+}
+
+/* Restrained, high-trust card buttons with tactile scale(0.97) */
+.btn-detail-link,
+.btn-site-ext {
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  background: #FFFFFF;
+  color: #1C1917;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  font-weight: 600;
+  border-radius: 8px;
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 140ms var(--ease);
+}
+
+.btn-detail-link:hover,
+.btn-site-ext:hover {
+  background: #F7F6F2;
+  border-color: rgba(28, 25, 23, 0.25);
+}
+
+.btn-add {
+  border: 1px solid #1C1917;
+  background: #1C1917;
+  color: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  font-weight: 600;
+  border-radius: 8px;
+  transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease), transform 140ms var(--ease);
+}
+
+.btn-add:hover {
+  background: #292524;
+  border-color: #292524;
+  color: #FFFFFF;
+}
+
+.btn-add.is-in {
+  background: #ECFDF5;
+  border-color: #6EE7B7;
+  color: #065F46;
+}
+
+.btn-add.is-in:hover {
+  background: #D1FAE5;
+  border-color: #34D399;
+  color: #065F46;
+}
+
+.btn-admissions-primary {
+  border-width: 1px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  transition: background-color 140ms var(--ease), transform 140ms var(--ease), opacity 140ms ease;
+}
+
+.btn-admissions-primary:hover {
+  background: #292524;
+  transform: none;
+  opacity: 1;
+}
+
+/* Tactile micro-response across all interactive controls (Emil Kowalski) */
+.btn-detail-link:active,
+.btn-site-ext:active,
+.btn-add:active,
+.btn-admissions-primary:active,
+.btn-primary:active,
+.btn-solid:active,
+.pill:active,
+.preset-chip:active,
+.seg-opt:active,
+.sidebar-nav-btn:active {
+  transform: scale(0.97);
+}
+
+/* Calm hairline pills, chips & segmented controls */
+.pill,
+.preset-chip {
+  border-width: 1px;
+  border-color: rgba(28, 25, 23, 0.14);
+  box-shadow: none;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease), transform 140ms var(--ease);
+}
+
+.pill[aria-checked="true"],
+.pill[aria-pressed="true"],
+.preset-chip[aria-pressed="true"] {
+  background: #1C1917;
+  color: #FFFFFF;
+  border-color: #1C1917;
+}
+
+/* Smooth spring-deceleration entrance for ALL native dialogs */
+dialog.detail-dialog[open],
+dialog.agency-dialog[open] {
+  animation: b12ModalIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  border: 1px solid rgba(28, 25, 23, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 24px 64px -16px rgba(15, 23, 42, 0.22), 0 4px 16px -4px rgba(15, 23, 42, 0.08);
+}
+
+dialog.detail-dialog::backdrop,
+dialog.agency-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: b12BackdropIn 0.2s ease-out both;
+}
+
+@media (max-width: 640px) {
+  dialog.detail-dialog[open],
+  dialog.agency-dialog[open] {
+    animation: b12SheetIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.detail-dialog[open],
+  dialog.agency-dialog[open],
+  dialog.detail-dialog::backdrop,
+  dialog.agency-dialog::backdrop {
+    animation: none;
   }
 }
