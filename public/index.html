@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=20261209_chips">
+  <link rel="stylesheet" href="/style.css?v=20261209_masonry">
 </head>
 <body>
 
@@ -358,8 +358,8 @@
       <section class="screen" id="screen-abroad" aria-labelledby="abroad-title" hidden>
         <div class="first-screen-intro first-screen-intro-wide">
           <p class="screen-eyebrow" data-i18n="abroad_eyebrow">МЕЖДУНАРОДНАЯ БАЗА · УНИВЕРСИТЕТЫ МИРА</p>
-          <h1 class="hero-display-title" id="abroad-title" data-i18n="abroad_title">Мировые вузы</h1>
-          <p class="hero-display-lead" data-i18n="abroad_lead">Например, абитуриент из Душанбе с GPA 3,2 и IELTS 6,5 может рассчитывать на десятки вузов в Европе и Азии. Введи свои данные — покажем честную картину без завышенных обещаний.</p>
+          <h1 class="hero-display-title" id="abroad-title" data-i18n="abroad_title">Мировые вузы и гранты 2026</h1>
+          <p class="hero-display-lead" data-i18n="abroad_lead">Более 9 800 университетов мира и 117+ вузов с проверенными прямыми ссылками на официальные страницы грантов и стипендий.</p>
           <p class="ab-verified-trust" id="ab-verified-line" hidden></p>
         </div>
 
@@ -478,6 +478,11 @@
               <span data-i18n="ab_tab_saved">Избранные</span> (<span id="ab-saved-tab-count" class="tabular-num">0</span>)
             </button>
           </div>
+          <select id="ab-sort-select" class="ab-sort-select" aria-label="Сортировка мировых вузов">
+            <option value="rank" data-i18n="ab_sort_rank">По рейтингу</option>
+            <option value="grants" data-i18n="ab_sort_grants">Сначала с грантами</option>
+            <option value="price" data-i18n="ab_sort_price">Сначала дешевле</option>
+          </select>
         </div>
 
         <div class="ab-saved-actions-bar" id="ab-saved-actions-bar" hidden>
@@ -743,7 +748,7 @@
 
 <div class="studex-toast" id="studex-toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/i18n.js?v=20261209_chips" defer></script>
-<script src="/app.js?v=20261209_chips" defer></script>
+<script src="/i18n.js?v=20261209_masonry" defer></script>
+<script src="/app.js?v=20261209_masonry" defer></script>
 </body>
 </html>

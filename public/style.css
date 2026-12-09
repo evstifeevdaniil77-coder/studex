@@ -5104,3 +5104,137 @@ button,
   color: #065F46;
   font-weight: 600;
 }
+
+
+/* ==========================================================================
+   EDITORIAL 2-COLUMN MASONRY FLOW, GOLDEN LEADER CARD, CRESTS & CAMPUS THUMBS
+   ========================================================================== */
+#pick-list.card-grid,
+#abroad-list.card-grid {
+  display: block;
+  columns: 2;
+  column-gap: 16px;
+}
+
+@media (max-width: 768px) {
+  #pick-list.card-grid,
+  #abroad-list.card-grid {
+    columns: 1;
+  }
+}
+
+.ed-card-li {
+  display: block;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  margin-bottom: 16px;
+}
+
+.ed-card-li.is-spotlight {
+  column-span: all;
+}
+
+.ed-card-spotlight {
+  background: linear-gradient(135deg, #FFFDF5 0%, #F8EED1 100%);
+  border: 1px solid rgba(212, 168, 67, 0.35);
+  box-shadow: 0 10px 30px -12px rgba(180, 130, 30, 0.16), 0 2px 6px rgba(24, 23, 21, 0.04);
+}
+
+.ed-link-btn.is-grants-solid {
+  background: #065F46;
+  border-color: #065F46;
+  color: #FFFFFF;
+}
+
+.ed-link-btn.is-grants-solid:hover {
+  background: #047857;
+  border-color: #047857;
+  color: #FFFFFF;
+}
+
+.ed-status-pill.is-budget {
+  background: #ECFDF5;
+  border: 1px solid rgba(6, 95, 70, 0.16);
+  color: #065F46;
+}
+
+.ed-status-pill.is-contract {
+  background: #F4F3EE;
+  border: 1px solid rgba(24, 23, 21, 0.08);
+  color: #57534E;
+}
+
+.ed-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(24, 23, 21, 0.055);
+  color: #44403C;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Visual cluster: university crest (36px circle) + campus thumbnail (56x56, r=12px) */
+.ed-visual-cluster {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ed-crest-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: #FAF9F5;
+  border: 1px solid rgba(24, 23, 21, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.ed-crest-img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.ed-crest-mono {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #44403C;
+}
+
+.ed-campus-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid rgba(24, 23, 21, 0.08);
+  background: #F4F3EE;
+  flex-shrink: 0;
+}
+
+.ed-world-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ab-sort-select {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(24, 23, 21, 0.09);
+  background: rgba(255, 255, 255, 0.8);
+  color: #1C1917;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}

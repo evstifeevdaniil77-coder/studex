@@ -454,6 +454,7 @@ const state = {
   abroadMajor: '', // '' | 'it' | 'business' | 'medicine' | 'law' | 'humanities' | '__custom__'
   abroadCustomMajor: '',
   abroadView: 'all', // 'all' | 'saved'
+  abroadSort: 'rank', // 'rank' | 'grants' | 'price'
   abroadDirectGrantsOnly: false,
   grantsVerifiedAt: '',
   abroadLoaded: false,
@@ -1590,13 +1591,17 @@ function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuit
   const li = el('li', { class: liCls });
   const art = el('article', { class: cardCls });
 
-  // Верх карточки: бейджи («Топ-выбор» / «Высокий шанс») + Название + ВУЗ/Город слева; крупный якорный балл справа
+  // Верх карточки: бейджи («ТОП-ВЫБОР · ВЫСОКИЙ ШАНС» / «Высокий шанс» / «Бюджет» / «Контракт») + Название + ВУЗ/Город слева; крупный якорный балл справа
   const top = el('div', { class: 'ed-card-top' });
   const headLeft = el('div', { class: 'ed-card-head-left' });
   const badgeRow = el('div', { class: 'ed-badge-row' });
-  if (isSpotlight) badgeRow.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_top')));
-  if (isHighChance) badgeRow.append(el('span', { class: 'ed-status-pill is-grant' }, uiT('highChance')));
-  if (badgeRow.childNodes.length) headLeft.append(badgeRow);
+  if (isSpotlight) {
+    badgeRow.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_top_mmt')));
+  } else if (isHighChance) {
+    badgeRow.append(el('span', { class: 'ed-status-pill is-grant' }, uiT('highChance')));
+  }
+  badgeRow.append(el('span', { class: 'ed-status-pill ' + (priceFree ? 'is-budget' : 'is-contract') }, priceFree ? uiT('budget') : uiT('contract')));
+  headLeft.append(badgeRow);
 
   const titleBtn = el('button', {
     type: 'button',
@@ -1828,7 +1833,7 @@ function renderPickList({ animate = true } = {}) {
     const clusterSuffix = isCrossClusterSearch && Number(r.cluster) !== Number(state.cluster)
       ? ` · ${uiT('cluster')} ${r.cluster}`
       : '';
-    const isWide = idx > 0 && idx % 5 === 4;
+    const isSpotlight = idx === 0;
     list.append(buildCard({
       tag: r.city ? `${short} · ${mmtCityLabel(r.city)}` : short,
       statusBadge: mmtStatusBadge(personalChance, r),
@@ -1846,7 +1851,7 @@ function renderPickList({ animate = true } = {}) {
         price: isBudget ? window.t('mmt_req_budget_zero') : mmtPrice(r),
         isBudget,
       },
-      isWide,
+      isSpotlight,
       added: inSheet(r.combo_id),
       onOpen: () => openMmtDetail(r),
       onToggle: () => toggleSlot(r),
@@ -2440,6 +2445,11 @@ $('#ab-direct-grants-only')?.addEventListener('change', (e) => {
   fetchWorld(1);
 });
 
+$('#ab-sort-select')?.addEventListener('change', (e) => {
+  state.abroadSort = e.target.value || 'rank';
+  fetchWorld(1);
+});
+
 $('#abroad-reset-profile')?.addEventListener('click', () => {
   state.abroadBudget = 60000;
   state.abroadFunding = '';
@@ -2655,35 +2665,169 @@ function createStarIcon(filled) {
   return svg;
 }
 
-function buildWorldFactLine(u, hasActiveGrant) {
-  const parts = [];
-  if (u.global_ranking) parts.push(`${window.t('modal_ab_rank')} ${u.global_ranking}`);
-  if (u.country) parts.push(u.country);
-  if (hasActiveGrant) parts.push(window.t('ed_fact_grants_avail'));
-  else if (u.instruction_language) parts.push(u.instruction_language);
-  return parts.join(' · ');
+const CAMPUS_PHOTOS = {
+  'harvard university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Harvard_University_Memorial_Hall.jpg/240px-Harvard_University_Memorial_Hall.jpg',
+  'stanford university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Stanford_Oval_May_2011_panorama.jpg/240px-Stanford_Oval_May_2011_panorama.jpg',
+  'massachusetts institute of technology': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/MIT_Building_10_and_the_Great_Dome%2C_Cambridge_MA.jpg/240px-MIT_Building_10_and_the_Great_Dome%2C_Cambridge_MA.jpg',
+  'university of washington': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Suzzallo_Library_UW_Seattle.jpg/240px-Suzzallo_Library_UW_Seattle.jpg',
+  'university of oxford': 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Radcliffe_Camera%2C_Oxford_-_Oct_2006.jpg/240px-Radcliffe_Camera%2C_Oxford_-_Oct_2006.jpg',
+  'university of cambridge': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/KingsCollegeChapelWest.jpg/240px-KingsCollegeChapelWest.jpg',
+  'yale university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Sterling_Memorial_Library_Yale.jpg/240px-Sterling_Memorial_Library_Yale.jpg',
+  'princeton university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Nassau_Hall%2C_Princeton_University.jpg/240px-Nassau_Hall%2C_Princeton_University.jpg',
+  'columbia university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Low_Memorial_Library_Columbia_University_College_Walk.jpg/240px-Low_Memorial_Library_Columbia_University_College_Walk.jpg',
+  'university of california, berkeley': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Sather_Tower_from_Faculty_Glade.jpg/240px-Sather_Tower_from_Faculty_Glade.jpg',
+  'university of tokyo': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Yasuda_Auditorium_-_Tokyo_University_3.jpg/240px-Yasuda_Auditorium_-_Tokyo_University_3.jpg',
+  'kaist': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/KAIST_Main_Building.jpg/240px-KAIST_Main_Building.jpg',
+  'korea advanced institute of science and technology': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/KAIST_Main_Building.jpg/240px-KAIST_Main_Building.jpg',
+  'tsinghua university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Tsinghua_University_Gate.jpg/240px-Tsinghua_University_Gate.jpg',
+  'peking university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Peking_University_West_Gate.jpg/240px-Peking_University_West_Gate.jpg',
+  'eth zurich': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/ETH_Z%C3%BCrich_Hauptgeb%C3%A4ude_2012.jpg/240px-ETH_Z%C3%BCrich_Hauptgeb%C3%A4ude_2012.jpg',
+  'university of toronto': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/University_College%2C_University_of_Toronto.jpg/240px-University_College%2C_University_of_Toronto.jpg',
+  'nazarbayev university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Nazarbayev_University_campus.jpg/240px-Nazarbayev_University_campus.jpg',
+  'lomonosov moscow state university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Moscow_State_University_crop.jpg/240px-Moscow_State_University_crop.jpg',
+};
+
+const UNI_LIVING_BIOS = {
+  'harvard university': {
+    ru: 'Старейший университет США в Кембридже. Политика Need-blind покрывает до 100% стоимости обучения и проживания для семей с низким доходом.',
+    tj: 'Қадимтарин донишгоҳи ИМА дар Кембриҷ. Барномаи Need-blind то 100% арзиши таҳсил ва зистро барои донишҷӯёни боистеъдод мепӯшонад.',
+  },
+  'stanford university': {
+    ru: 'Центр технологий и предпринимательства в Кремниевой долине. Щедрая финансовая помощь иностранцам на основе потребностей семьи.',
+    tj: 'Маркази технология ва соҳибкорӣ дар Водии Силикон. Кӯмаки васеи молиявӣ барои донишҷӯёни хориҷӣ дастрас аст.',
+  },
+  'massachusetts institute of technology': {
+    ru: 'Мировой лидер в инженерии, ИИ и точных науках. Полная Need-blind поддержка для абитуриентов из любой страны мира.',
+    tj: 'Пешсафи ҷаҳонӣ дар муҳандисӣ, ИИ ва илмҳои дақиқ. Дастгирии пурраи Need-blind барои довталабони ҳамаи кишварҳо.',
+  },
+  'university of washington': {
+    ru: 'Крупный государственный исследовательский центр в Сиэтле рядом с Amazon и Microsoft. Сильные программы в медицине, CS и биотехнологиях.',
+    tj: 'Донишгоҳи бузурги давлатии таҳқиқотӣ дар Сиэтл. Барномаҳои қавӣ дар тиб, барномасозӣ ва биотехнология.',
+  },
+  'university of oxford': {
+    ru: 'Легендарный британский университет с индивидуальной системой тьюториалов. Доступны полные стипендии Reach Oxford и Clarendon.',
+    tj: 'Донишгоҳи машҳури Британия бо низоми инфиродии омӯзиш. Бурсияҳои пурраи Reach Oxford ва Clarendon дастрасанд.',
+  },
+  'university of cambridge': {
+    ru: 'Один из сильнейших научных центров Европы с колледжным укладом и грантами Cambridge Trust для иностранных бакалавров.',
+    tj: 'Яке аз марказҳои қавитарини илмии Аврупо бо бурсияҳои Cambridge Trust барои донишҷӯёни хориҷӣ.',
+  },
+  'eth zurich': {
+    ru: 'Главный технический университет Швейцарии с символической платой за обучение за счёт государственной субсидии.',
+    tj: 'Донишгоҳи асосии техникии Швейтсария бо пардохти хеле паст ба шарофати субсидияи давлатӣ.',
+  },
+  'university of tokyo': {
+    ru: 'Флагман японской науки с англоязычными программами PEAK и полным государственным финансированием MEXT.',
+    tj: 'Пешсафи илми Ҷопон бо барномаҳои англисии PEAK ва маблағгузории пурраи давлатии MEXT.',
+  },
+  'kaist': {
+    ru: 'Ведущий технологический вуз Южной Кореи. Большинство иностранных студентов учатся бесплатно с ежемесячной стипендией.',
+    tj: 'Донишгоҳи пешсафи технологии Кореяи Ҷанубӣ. Аксари донишҷӯёни хориҷӣ ройгон ва бо стипендияи моҳона таҳсил мекунанд.',
+  },
+};
+
+function getUniDomain(url) {
+  if (!url) return '';
+  try {
+    return new URL(url).hostname.replace(/^www\./i, '');
+  } catch {
+    return '';
+  }
 }
 
-function buildWorldMlCard(u, { isSpotlight = false, isWide = false } = {}) {
+function getUniInitials(name) {
+  const words = String(name || 'U').replace(/[^A-Za-zА-Яа-яЁё\s]/g, ' ').trim().split(/\s+/).filter((w) => w.length > 2 && !/^(of|the|and|for|in|at|de|la|du)$/i.test(w));
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  return String(name || 'U').trim().slice(0, 2).toUpperCase();
+}
+
+function buildWorldLivingBio(u, hasActiveGrant) {
+  const key = String(u.name || '').trim().toLowerCase();
+  const lang = state.specLang === 'tj' ? 'tj' : 'ru';
+  if (UNI_LIVING_BIOS[key]) return UNI_LIVING_BIOS[key][lang];
+  if (u.description && String(u.description).trim()) return String(u.description).trim();
+  const place = [u.city, u.country].filter(Boolean).join(', ');
+  const langTxt = u.instruction_language || 'English';
+  if (lang === 'tj') {
+    const grantSentence = hasActiveGrant
+      ? 'Барои донишҷӯёни хориҷӣ саҳифаи расмии грантҳо ва дастгирии молиявӣ фаъол аст.'
+      : `Таҳсил бо забони ${langTxt}, қабул аз рӯйи озмуни байналмилалӣ.`;
+    return `Донишгоҳи байналмилалӣ дар ${place || 'ҷаҳон'}. ${grantSentence}`;
+  }
+  const grantSentence = hasActiveGrant
+    ? 'Открыта официальная программа финансовой помощи и стипендий для иностранных абитуриентов.'
+    : `Обучение на языке ${langTxt}, приём по международному конкурсу аттестатов.`;
+  return `Университет в ${place || 'мире'}${u.global_ranking ? ` (${u.global_ranking} в мировом рейтинге)` : ''}. ${grantSentence}`;
+}
+
+function buildWorldVisualCluster(u, homepageUrl) {
+  const wrap = el('div', { class: 'ed-visual-cluster' });
+
+  // 1) Герб / логотип вуза в круглом контейнере с фолбэком на монограмму
+  const crestBox = el('div', { class: 'ed-crest-circle', 'aria-hidden': 'true' });
+  const monogram = el('span', { class: 'ed-crest-mono' }, getUniInitials(u.name));
+  const domain = getUniDomain(homepageUrl);
+  if (domain) {
+    const icon = el('img', {
+      class: 'ed-crest-img',
+      src: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`,
+      alt: '',
+      loading: 'lazy',
+      decoding: 'async',
+    });
+    icon.addEventListener('error', () => {
+      icon.remove();
+      crestBox.append(monogram);
+    });
+    crestBox.append(icon);
+  } else {
+    crestBox.append(monogram);
+  }
+  wrap.append(crestBox);
+
+  // 2) Миниатюра фото кампуса (56x56px, скругление 12px) — только если есть в словаре, скрывается при ошибке
+  const photoUrl = CAMPUS_PHOTOS[String(u.name || '').trim().toLowerCase()];
+  if (photoUrl) {
+    const thumb = el('img', {
+      class: 'ed-campus-thumb',
+      src: photoUrl,
+      alt: u.name || '',
+      loading: 'lazy',
+      decoding: 'async',
+    });
+    thumb.addEventListener('error', () => { thumb.style.display = 'none'; });
+    wrap.append(thumb);
+  }
+  return wrap;
+}
+
+function buildWorldMlCard(u, { isSpotlight = false } = {}) {
   const aspects = getAbroadFiveAspects(u);
   const links = getAbroadLinks(u);
   const hasActiveGrant = Boolean(links.grantsUrl && u.grants_status !== 'closed_for_season');
 
-  const liCls = 'ed-card-li' + (isSpotlight ? ' is-spotlight' : '') + (isWide ? ' is-wide' : '');
+  const liCls = 'ed-card-li' + (isSpotlight ? ' is-spotlight' : '');
   const cardCls = 'ed-card ed-card-world'
-    + (isSpotlight ? ' ed-card-spotlight' : (isWide ? ' ed-card-wide' : ''))
+    + (isSpotlight ? ' ed-card-spotlight' : '')
     + (!isSpotlight && hasActiveGrant ? ' ed-card-accent' : '')
     + (!isSpotlight && !hasActiveGrant ? ' ed-card-calm' : '');
 
   const li = el('li', { class: liCls });
   const art = el('article', { class: cardCls });
 
-  // Верх карточки: бейджи («Топ-выбор» / «Есть гранты») + Название + Город/Страна слева; крупная якорная цена справа
+  // Верх карточки: смысловые бейджи + Название + Город/Страна слева; герб + миниатюра кампуса справа
   const top = el('div', { class: 'ed-card-top' });
   const headLeft = el('div', { class: 'ed-card-head-left' });
   const badgeRow = el('div', { class: 'ed-badge-row' });
-  if (isSpotlight) badgeRow.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_top')));
-  if (hasActiveGrant) badgeRow.append(el('span', { class: 'ed-status-pill is-grant' }, window.t('ed_status_has_grants')));
+  if (isSpotlight) {
+    badgeRow.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_top_grant')));
+  } else if (hasActiveGrant) {
+    const grantLabel = (u.scholarships && u.scholarships.length <= 42) ? u.scholarships : window.t('ed_status_has_grants');
+    badgeRow.append(el('span', { class: 'ed-status-pill is-grant' }, grantLabel));
+  }
+  if (u.global_ranking) {
+    badgeRow.append(el('span', { class: 'ed-rank-pill tabular-num' }, u.global_ranking));
+  }
   if (badgeRow.childNodes.length) headLeft.append(badgeRow);
 
   const titleBtn = el('button', {
@@ -2695,27 +2839,26 @@ function buildWorldMlCard(u, { isSpotlight = false, isWide = false } = {}) {
   const locStr = [u.city, u.country].filter(Boolean).join(', ');
   headLeft.append(titleBtn, el('div', { class: 'ed-card-loc' }, locStr || 'World'));
 
-  const priceWrap = el('div', { class: 'ed-price-anchor-wrap' });
-  if (hasActiveGrant) {
-    priceWrap.append(el('span', { class: 'chance-dot chance-dot-high_chance', title: window.t('ed_status_has_grants'), 'aria-hidden': 'true' }));
-  }
-  priceWrap.append(el('span', {
-    class: 'ed-anchor-num tabular-num' + (aspects.isFree ? ' is-free-anchor' : ''),
-  }, formatWorldTuition(u)));
-  top.append(headLeft, priceWrap);
+  top.append(headLeft, buildWorldVisualCluster(u, links.homepageUrl));
 
-  // Середина карточки: чипы направлений + лаконичная 1-строчная живая справка (без шаблонных фраз!)
+  // Середина карточки: живое 2-строчное описание + чипы направлений + крупная цена
   const mid = el('div', { class: 'ed-card-mid' });
+  mid.append(el('p', { class: 'ed-card-desc' + (isSpotlight ? ' is-spotlight-desc' : '') }, buildWorldLivingBio(u, hasActiveGrant)));
+
+  const metaBottom = el('div', { class: 'ed-world-meta-bar' });
   if (Array.isArray(u.fields) && u.fields.length) {
     const chips = el('div', { class: 'ed-chips-row' });
     for (const f of u.fields.slice(0, 3)) {
       chips.append(el('span', { class: 'ed-chip' }, f));
     }
-    mid.append(chips);
+    metaBottom.append(chips);
   }
-  mid.append(el('p', { class: 'ed-card-factline' }, buildWorldFactLine(u, hasActiveGrant)));
+  metaBottom.append(el('span', {
+    class: 'ed-anchor-num tabular-num' + (aspects.isFree ? ' is-free-anchor' : ''),
+  }, formatWorldTuition(u)));
+  mid.append(metaBottom);
 
-  // Низ карточки: разделитель + «Сайт ↗» + активные «Гранты ↗» + звёздочка избранного
+  // Низ карточки: разделитель + «Сайт ↗» + акцентные «Гранты вуза ↗» + звёздочка избранного
   const foot = el('footer', { class: 'ed-card-foot' });
   const linkGroup = el('div', { class: 'ed-card-links' });
   if (links.homepageUrl) {
@@ -2730,12 +2873,12 @@ function buildWorldMlCard(u, { isSpotlight = false, isWide = false } = {}) {
   }
   if (links.grantsUrl) {
     const grantsA = el('a', {
-      class: 'ed-link-btn is-grants',
+      class: 'ed-link-btn ' + (isSpotlight ? 'is-grants-solid' : 'is-grants'),
       href: links.grantsUrl,
       target: '_blank',
       rel: 'noopener noreferrer',
       title: u.grants_status === 'closed_for_season' ? window.t('ab_grants_closed') : window.t('ab_btn_grants'),
-    }, window.t('ab_short_grants'));
+    }, window.t('ab_btn_grants'));
     grantsA.addEventListener('click', (e) => e.stopPropagation());
     linkGroup.append(grantsA);
     if (u.grants_status === 'closed_for_season') {
@@ -2903,6 +3046,15 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
       rankScoreCache.set(u.openalex_id, qBonus + prestige + fundBonus + (u._isProfileMatch ? 12 : 0));
     }
     filtered.sort((a, b) => {
+      if (state.abroadSort === 'price') {
+        const pa = (a.tuition_usd !== null && a.tuition_usd !== undefined) ? Number(a.tuition_usd) : 999999;
+        const pb = (b.tuition_usd !== null && b.tuition_usd !== undefined) ? Number(b.tuition_usd) : 999999;
+        if (pa !== pb) return pa - pb;
+      } else if (state.abroadSort === 'grants') {
+        const ga = getScholarshipUrl(a) ? 1 : 0;
+        const gb = getScholarshipUrl(b) ? 1 : 0;
+        if (gb !== ga) return gb - ga;
+      }
       const sa = rankScoreCache.get(a.openalex_id) || 0;
       const sb = rankScoreCache.get(b.openalex_id) || 0;
       if (Math.abs(sb - sa) > 1e-6) return sb - sa;
