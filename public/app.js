@@ -2214,21 +2214,17 @@ function matchesAbroadLangFilter(u, filter) {
   return true;
 }
 
-function isValidDeepAdmissionsUrl(rawUrl) {
-  const s = String(rawUrl || '').trim();
-  if (!/^https?:\/\//i.test(s)) return false;
-  try {
-    const parsed = new URL(s);
-    if (!parsed.hostname || !parsed.hostname.includes('.')) return false;
-    const cleanPath = parsed.pathname.replace(/\/+$/, '');
-    return cleanPath.length > 0;
-  } catch {
-    return false;
+function getScholarshipUrl(uni) {
+  const raw = String(uni?.grants_url || uni?.admissions_url || uni?.scholarships_url || '').trim();
+  if (raw.startsWith('http://') || raw.startsWith('https://')) {
+    return raw;
   }
+  const query = `${String(uni?.name || '').trim()} ${String(uni?.country || '').trim()} admissions scholarships`.trim();
+  return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
 }
 
-function normalizeExternalUrl(rawUrl) {
-  const s = String(rawUrl || '').trim();
+function getOfficialSiteUrl(uni) {
+  const s = String(uni?.official_url || uni?.website || uni?.url || '').trim();
   if (!s) return null;
   const withProto = /^https?:\/\//i.test(s) ? s : `https://${s.replace(/^\/+/, '')}`;
   try {
@@ -2243,24 +2239,13 @@ function normalizeExternalUrl(rawUrl) {
 }
 
 function getAbroadLinks(u) {
-  const directCandidates = [u.grants_url, u.admissions_url, u.scholarships_url];
-  const direct = directCandidates.find((cand) => isValidDeepAdmissionsUrl(cand)) || '';
-  const homepageUrl = normalizeExternalUrl(u.official_url || u.website || u.url || '');
-  if (direct) {
-    return {
-      admissionsUrl: direct.trim(),
-      isDirect: true,
-      homepageUrl,
-      admissionsHint: window.t('ab_btn_admissions_direct_tip'),
-    };
-  }
-  const searchQuery = `${String(u.name || '').trim()} official admissions scholarships`.trim();
-  const admissionsUrl = `https://www.google.com/search?q=${encodeURIComponent(searchQuery)}`;
+  const rawDirect = String(u?.grants_url || u?.admissions_url || u?.scholarships_url || '').trim();
+  const isDirect = rawDirect.startsWith('http://') || rawDirect.startsWith('https://');
   return {
-    admissionsUrl,
-    isDirect: false,
-    homepageUrl,
-    admissionsHint: window.t('ab_btn_admissions_search_tip'),
+    admissionsUrl: getScholarshipUrl(u),
+    isDirect,
+    homepageUrl: getOfficialSiteUrl(u),
+    admissionsHint: isDirect ? window.t('ab_btn_admissions_direct_tip') : window.t('ab_btn_admissions_search_tip'),
   };
 }
 
@@ -2636,24 +2621,24 @@ function buildWorldMlCard(u) {
 
   const foot = el('footer', { class: 'world-card-actions world-card-actions-smart' });
   const smartLinks = el('div', { class: 'card-smart-links' });
-  smartLinks.append(
-    el('a', {
-      class: 'btn-admissions-primary',
-      href: links.admissionsUrl,
+  const admLink = el('a', {
+    class: 'btn-admissions-primary',
+    href: links.admissionsUrl,
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    title: links.admissionsHint,
+  }, window.t('ab_btn_admissions'));
+  admLink.addEventListener('click', (e) => e.stopPropagation());
+  smartLinks.append(admLink);
+  if (links.homepageUrl) {
+    const homeLink = el('a', {
+      class: 'btn-site-ext',
+      href: links.homepageUrl,
       target: '_blank',
       rel: 'noopener noreferrer',
-      title: links.admissionsHint,
-    }, window.t('ab_btn_admissions')),
-  );
-  if (links.homepageUrl) {
-    smartLinks.append(
-      el('a', {
-        class: 'btn-site-ext',
-        href: links.homepageUrl,
-        target: '_blank',
-        rel: 'noopener noreferrer',
-      }, window.t('official_site')),
-    );
+    }, window.t('official_site'));
+    homeLink.addEventListener('click', (e) => e.stopPropagation());
+    smartLinks.append(homeLink);
   }
 
   const footRight = el('div', { class: 'card-foot-right' });
@@ -3368,8 +3353,13 @@ function openAbroadDetail(u) {
   const linksRow = el('div', { class: 'ud-links-row' });
   const admBtn = linkBtn(window.t('ab_btn_admissions'), links.admissionsUrl, true);
   admBtn.title = links.admissionsHint;
+  admBtn.addEventListener('click', (e) => e.stopPropagation());
   linksRow.append(admBtn);
-  if (links.homepageUrl) linksRow.append(linkBtn(window.t('official_site'), links.homepageUrl));
+  if (links.homepageUrl) {
+    const homeBtn = linkBtn(window.t('official_site'), links.homepageUrl);
+    homeBtn.addEventListener('click', (e) => e.stopPropagation());
+    linksRow.append(homeBtn);
+  }
   linksRow.append(linkBtn('Google Maps ↗', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${u.name} ${u.city || ''} ${u.country || ''}`)));
   const loc = section(window.t('modal_ab_site_map'));
   loc.append(linksRow);
