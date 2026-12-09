@@ -4158,3 +4158,156 @@ dialog.agency-dialog::backdrop {
     flex: 1 1 0;
   }
 }
+
+
+/* ==========================================================================
+   STUDIO FINISHING LAYER (KINFOLK / LINEAR / STRIPE ON #F4F3EE PAPER)
+   Tonal separation · Hairline 0.06 dividers · Tight display tracking · Tabular nums
+   ========================================================================== */
+:root {
+  --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
+  --hairline: rgba(24, 23, 21, 0.06);
+  --hairline-hover: rgba(24, 23, 21, 0.13);
+  --surface-paper: #FAF9F5;
+  --surface-glass-paper: rgba(255, 255, 255, 0.68);
+}
+
+/* 1. Tonal separation instead of dark borders */
+.profile-panel,
+.control-panel,
+.solid-panel,
+.guide-card,
+.guide-step-card,
+.benefit-card,
+.ab-saved-actions-bar {
+  background: var(--surface-paper);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 1px 2px rgba(24, 23, 21, 0.025), 0 8px 24px -12px rgba(24, 23, 21, 0.05);
+}
+
+.uni-card,
+.hero-match-card,
+.sheet-row {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 1px 2px rgba(24, 23, 21, 0.02), 0 6px 20px -10px rgba(24, 23, 21, 0.05);
+  transition: background-color 0.28s var(--ease-studio), border-color 0.28s var(--ease-studio), box-shadow 0.28s var(--ease-studio);
+}
+
+.uni-card:hover,
+.hero-match-card:hover {
+  background: #FFFFFF;
+  border-color: var(--hairline-hover);
+  box-shadow: 0 2px 6px rgba(24, 23, 21, 0.03), 0 14px 30px -14px rgba(24, 23, 21, 0.09);
+}
+
+.mmt-builder-banner {
+  background: var(--surface-glass-paper);
+  border: 1px solid var(--hairline);
+}
+
+.app-sidebar {
+  background: #F4F3EE;
+  border-right: 1px solid var(--hairline);
+}
+
+.pill,
+.preset-chip,
+.segmented-switch,
+.stepper,
+.field,
+.cselect-trigger,
+.btn-detail-link,
+.btn-site-ext,
+.btn-b12-my-sheet,
+.btn-solid,
+.btn-b12-secondary {
+  border-color: var(--hairline);
+}
+
+.pill,
+.preset-chip {
+  background: var(--surface-glass-paper);
+}
+
+.pill:hover,
+.preset-chip:hover {
+  background: #FFFFFF;
+  border-color: var(--hairline-hover);
+}
+
+.uni-card-abroad .abroad-aspects-grid,
+.b12-list,
+.b12-row,
+.b12-dialog-head,
+.b12-tabs,
+.b12-dialog-foot {
+  border-color: var(--hairline);
+}
+
+/* 2. Confident editorial typography & strict tabular-nums */
+h1,
+h2,
+.hero-display-title,
+.panel-title,
+.home-section-heading,
+.b12-dialog-title,
+.guide-heading {
+  letter-spacing: -0.025em;
+}
+
+.stepper-input,
+.price,
+.card-meta-line,
+.abroad-aspect-val,
+.b12-row-num,
+.b12-row-meta,
+.b12-param-chip,
+.tjs-equiv-badge,
+.results-count,
+.ml-pill,
+.btn-b12-my-sheet,
+.preset-chip,
+.mobile-profile-vals {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3. Smooth studio physics (0.28s cubic-bezier(0.22, 1, 0.36, 1)) */
+.b12-dialog[open],
+dialog.detail-dialog[open],
+dialog.agency-dialog[open] {
+  border-color: var(--hairline);
+  animation: b12ModalIn 0.28s var(--ease-studio) both;
+}
+
+@media (max-width: 640px) {
+  .b12-dialog[open],
+  dialog.detail-dialog[open],
+  dialog.agency-dialog[open] {
+    animation: b12SheetIn 0.28s var(--ease-studio) both;
+  }
+}
+
+button,
+.btn-primary,
+.btn-solid,
+.btn-add,
+.btn-detail-link,
+.btn-site-ext,
+.btn-admissions-primary,
+.btn-b12-launch,
+.btn-b12-my-sheet,
+.btn-b12-primary,
+.btn-b12-secondary,
+.pill,
+.preset-chip,
+.seg-opt,
+.b12-tab,
+.sidebar-nav-btn {
+  transition:
+    background-color 0.28s var(--ease-studio),
+    border-color 0.28s var(--ease-studio),
+    color 0.28s var(--ease-studio),
+    box-shadow 0.28s var(--ease-studio),
+    transform 0.28s var(--ease-studio);
+}
