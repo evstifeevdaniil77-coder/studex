@@ -1578,14 +1578,24 @@ function mmtClusterSubjectsShort(cluster) {
   return window.t(k) || '';
 }
 
-// Минималистичная редакционная карточка ММТ (Linear / Kinfolk)
-function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuitionLabel, mmtReq, added, onOpen, onToggle, ariaTitle }) {
-  const li = el('li', { class: 'ed-card-li' });
-  const art = el('article', { class: 'ed-card' });
+// Минималистичная редакционная карточка ММТ (Spotlight #1 + Broken-Grid ритм + семантические акценты)
+function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuitionLabel, mmtReq, added, onOpen, onToggle, ariaTitle, isSpotlight = false, isWide = false }) {
+  const isHighChance = statusBadge?.type === 'high_chance';
+  const liCls = 'ed-card-li' + (isSpotlight ? ' is-spotlight' : '') + (isWide ? ' is-wide' : '');
+  const cardCls = 'ed-card'
+    + (isSpotlight ? ' ed-card-spotlight' : (isWide ? ' ed-card-wide' : ''))
+    + (!isSpotlight && isHighChance ? ' ed-card-accent' : '')
+    + (!isSpotlight && !isHighChance ? ' ed-card-calm' : '');
 
-  // Верх карточки: Название специальности + ВУЗ/Город слева; проходной балл с точкой шанса справа
+  const li = el('li', { class: liCls });
+  const art = el('article', { class: cardCls });
+
+  // Верх карточки: бейдж (для Spotlight) + Название специальности + ВУЗ/Город слева; крупный якорный балл справа
   const top = el('div', { class: 'ed-card-top' });
   const headLeft = el('div', { class: 'ed-card-head-left' });
+  if (isSpotlight) {
+    headLeft.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_best')));
+  }
   const titleBtn = el('button', {
     type: 'button',
     class: 'ed-card-title',
@@ -1595,20 +1605,21 @@ function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuit
   headLeft.append(titleBtn, el('div', { class: 'ed-card-loc' }, tag));
 
   const metric = el('div', {
-    class: 'ed-card-metric',
+    class: 'ed-card-metric' + (isHighChance ? ' is-high' : ''),
     title: statusBadge ? `${statusBadge.text} — ${window.t('card_eval_tip')}` : window.t('card_eval_tip'),
   });
   if (statusBadge) {
     metric.append(el('span', { class: `chance-dot chance-dot-${statusBadge.type}`, 'aria-hidden': 'true' }));
   }
-  metric.append(el('span', { class: 'ed-metric-val tabular-num' }, mmtReq ? mmtReq.cutoff : (tuitionLabel || '')));
+  metric.append(el('span', { class: 'ed-anchor-num tabular-num' }, mmtReq ? mmtReq.cutoff : (tuitionLabel || '')));
   top.append(headLeft, metric);
 
-  // Середина карточки: 1–2 понятные строки о форме, цене и языке обучения
+  // Середина карточки: живая понятная справка о форме, цене и языке обучения
   const basisWord = priceFree ? uiT('budget') : uiT('contract');
   const descParts = [basisWord, price];
   if (mmtReq?.form) descParts.push(mmtReq.form);
   if (mmtReq?.lang) descParts.push(mmtReq.lang);
+  if (isSpotlight && mmtReq?.subjects) descParts.push(`${window.t('mmt_req_subjects')}: ${mmtReq.subjects}`);
   const descEl = el('p', { class: 'ed-card-desc' + (priceFree ? ' is-free-desc' : '') }, descParts.filter(Boolean).join(' · '));
 
   // Низ карточки: деликатная линия-разделитель + «Подробнее» и «+ В 12 комбинаций»
@@ -1800,7 +1811,7 @@ function renderPickList({ animate = true } = {}) {
     }));
   }
 
-  for (const r of restItems.slice(0, state.pickShown)) {
+  restItems.slice(0, state.pickShown).forEach((r, idx) => {
     const short = getShortTjUni(r.university).short;
     const isBudget = r.tuition_type === 'budget';
     const personalChance = calcPersonalMmtChance(r);
@@ -1808,6 +1819,7 @@ function renderPickList({ animate = true } = {}) {
     const clusterSuffix = isCrossClusterSearch && Number(r.cluster) !== Number(state.cluster)
       ? ` · ${uiT('cluster')} ${r.cluster}`
       : '';
+    const isWide = idx > 0 && idx % 5 === 4;
     list.append(buildCard({
       tag: r.city ? `${short} · ${mmtCityLabel(r.city)}` : short,
       statusBadge: mmtStatusBadge(personalChance, r),
@@ -1825,11 +1837,12 @@ function renderPickList({ animate = true } = {}) {
         price: isBudget ? window.t('mmt_req_budget_zero') : mmtPrice(r),
         isBudget,
       },
+      isWide,
       added: inSheet(r.combo_id),
       onOpen: () => openMmtDetail(r),
       onToggle: () => toggleSlot(r),
     }));
-  }
+  });
 
   const rest = restItems.length - state.pickShown;
   more.hidden = rest <= 0;
@@ -2649,16 +2662,28 @@ function buildWorldDescription(u) {
   return `${tierIntro}${countryPart}${langPart}.`;
 }
 
-function buildWorldMlCard(u) {
-  const li = el('li', { class: 'ed-card-li' });
-  const art = el('article', { class: 'ed-card ed-card-world' });
-
+function buildWorldMlCard(u, { isSpotlight = false, isWide = false } = {}) {
   const aspects = getAbroadFiveAspects(u);
   const links = getAbroadLinks(u);
+  const hasActiveGrant = Boolean(links.grantsUrl && u.grants_status !== 'closed_for_season');
 
-  // Верх карточки: Название университета + Страна/Город слева; стоимость обучения в год справа
+  const liCls = 'ed-card-li' + (isSpotlight ? ' is-spotlight' : '') + (isWide ? ' is-wide' : '');
+  const cardCls = 'ed-card ed-card-world'
+    + (isSpotlight ? ' ed-card-spotlight' : (isWide ? ' ed-card-wide' : ''))
+    + (!isSpotlight && hasActiveGrant ? ' ed-card-accent' : '')
+    + (!isSpotlight && !hasActiveGrant ? ' ed-card-calm' : '');
+
+  const li = el('li', { class: liCls });
+  const art = el('article', { class: cardCls });
+
+  // Верх карточки: бейдж (для Spotlight / активного гранта) + Название + Страна/Город слева; крупная якорная цена справа
   const top = el('div', { class: 'ed-card-top' });
   const headLeft = el('div', { class: 'ed-card-head-left' });
+  if (isSpotlight) {
+    headLeft.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_best')));
+  } else if (isWide && hasActiveGrant) {
+    headLeft.append(el('span', { class: 'ed-wide-badge' }, window.t('ed_badge_featured')));
+  }
   const titleBtn = el('button', {
     type: 'button',
     class: 'ed-card-title',
@@ -2668,15 +2693,19 @@ function buildWorldMlCard(u) {
   const locStr = [u.country, u.city].filter(Boolean).join(' · ');
   headLeft.append(titleBtn, el('div', { class: 'ed-card-loc' }, locStr || 'World'));
 
-  const priceEl = el('span', {
-    class: 'ed-card-price tabular-num' + (aspects.isFree ? ' is-free' : ''),
-  }, formatWorldTuition(u));
-  top.append(headLeft, priceEl);
+  const priceWrap = el('div', { class: 'ed-price-anchor-wrap' });
+  if (hasActiveGrant) {
+    priceWrap.append(el('span', { class: 'chance-dot chance-dot-high_chance', title: window.t('ab_btn_grants'), 'aria-hidden': 'true' }));
+  }
+  priceWrap.append(el('span', {
+    class: 'ed-anchor-num tabular-num' + (aspects.isFree ? ' is-free-anchor' : ''),
+  }, formatWorldTuition(u)));
+  top.append(headLeft, priceWrap);
 
-  // Середина карточки: живое понятное описание в 1–2 строки
-  const descEl = el('p', { class: 'ed-card-desc' }, buildWorldDescription(u));
+  // Середина карточки: живое понятное описание в 2–3 строки
+  const descEl = el('p', { class: 'ed-card-desc' + (isSpotlight ? ' is-spotlight-desc' : '') }, buildWorldDescription(u));
 
-  // Низ карточки: разделитель + «Официальный сайт ↗» + активные «Гранты вуза ↗» + звёздочка избранного
+  // Низ карточки: разделитель + «Сайт ↗» + активные «Гранты ↗» + звёздочка избранного
   const foot = el('footer', { class: 'ed-card-foot' });
   const linkGroup = el('div', { class: 'ed-card-links' });
   if (links.homepageUrl) {
@@ -2923,11 +2952,14 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   const slice = state.worldMlFiltered.slice(startIdx, state.worldMlShown);
   const newCards = [];
   const frag = document.createDocumentFragment();
-  for (const u of slice) {
-    const node = buildWorldMlCard(u);
+  slice.forEach((u, offset) => {
+    const globalIdx = startIdx + offset;
+    const isSpotlight = globalIdx === 0;
+    const isWide = globalIdx > 0 && globalIdx % 5 === 0;
+    const node = buildWorldMlCard(u, { isSpotlight, isWide });
     newCards.push(node);
     frag.append(node);
-  }
+  });
   list.append(frag);
   if (animate) staggerReveal(newCards, 16);
 
