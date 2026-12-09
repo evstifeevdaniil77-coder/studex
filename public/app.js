@@ -2685,7 +2685,7 @@ function buildWorldMlCard(u) {
       href: links.homepageUrl,
       target: '_blank',
       rel: 'noopener noreferrer',
-    }, window.t('official_site'));
+    }, window.t('ab_short_site'));
     siteA.addEventListener('click', (e) => e.stopPropagation());
     linkGroup.append(siteA);
   }
@@ -2696,7 +2696,7 @@ function buildWorldMlCard(u) {
       target: '_blank',
       rel: 'noopener noreferrer',
       title: u.grants_status === 'closed_for_season' ? window.t('ab_grants_closed') : window.t('ab_btn_grants'),
-    }, window.t('ab_btn_grants'));
+    }, window.t('ab_short_grants'));
     grantsA.addEventListener('click', (e) => e.stopPropagation());
     linkGroup.append(grantsA);
     if (u.grants_status === 'closed_for_season') {
