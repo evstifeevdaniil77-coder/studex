@@ -1591,13 +1591,13 @@ function buildCard({ tag, uniShort, statusBadge, title, placesLine, compFact, cl
   const li = el('li', { class: liCls });
   const art = el('article', { class: cardCls });
 
-  // Верх: сверху на всю ширину плашка лидера (#1), затем flex-строка (Название + ВУЗ·Город слева; герб 44x44 + плитка балла 64x64 справа), ниже на всю ширину Цена + цветная таблетка шанса
-  if (isSpotlight) {
-    art.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_top_mmt')));
-  }
-
+  // Верх: flex-строка (слева плашка #1 + Название + ВУЗ·Город; справа герб 44x44 + плитка балла 64x64), ниже на всю ширину Цена + цветная таблетка шанса
   const top = el('div', { class: 'ed-card-top' });
   const headLeft = el('div', { class: 'ed-card-head-left' });
+
+  if (isSpotlight) {
+    headLeft.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_top_mmt')));
+  }
 
   const titleBtn = el('button', {
     type: 'button',
@@ -2874,13 +2874,13 @@ function buildWorldMlCard(u, { isSpotlight = false } = {}) {
   const li = el('li', { class: liCls });
   const art = el('article', { class: cardCls });
 
-  // Верх: сверху на всю ширину плашка лидера (#1), затем flex-строка (Название + Страна·Город слева; герб 44x44 + фото кампуса 64x64 справа), ниже на всю ширину Цена + цветная таблетка гранта
-  if (isSpotlight) {
-    art.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_top_grant')));
-  }
-
+  // Верх: flex-строка (слева плашка #1 + Название + Страна·Город; справа герб 44x44 + фото кампуса 64x64), ниже на всю ширину Цена + цветная таблетка гранта
   const top = el('div', { class: 'ed-card-top' });
   const headLeft = el('div', { class: 'ed-card-head-left' });
+
+  if (isSpotlight) {
+    headLeft.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_top_grant')));
+  }
 
   const titleBtn = el('button', {
     type: 'button',

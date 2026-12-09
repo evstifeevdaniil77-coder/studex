@@ -5107,34 +5107,33 @@ button,
 
 
 /* ==========================================================================
-   EXACT MOCKUP: 2-COLUMN MASONRY FLOW, GOLDEN LEADER #1, CRESTS & CAMPUS THUMBS
+   EXACT MOCKUP: 2-COLUMN CSS GRID (ALIGN-ITEMS: START), GOLDEN LEADER #1, CRESTS & CAMPUS THUMBS
    ========================================================================== */
 #pick-list.card-grid,
 #abroad-list.card-grid {
-  display: block;
-  column-count: 2;
-  column-gap: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+  column-count: initial;
 }
 
-@media (max-width: 1020px) {
+@media (max-width: 960px) {
   #pick-list.card-grid,
   #abroad-list.card-grid {
-    column-count: 1;
+    grid-template-columns: 1fr;
   }
 }
 
 .ed-card-li {
-  display: inline-block;
+  display: block;
   width: 100%;
-  break-inside: avoid;
-  page-break-inside: avoid;
-  -webkit-column-break-inside: avoid;
-  margin-bottom: 18px;
+  min-width: 0;
+  margin: 0;
 }
 
-/* Card #1 stays at top-left of column 1 so Masonry flows in a real uneven staircase */
+/* Card #1 stays strictly in column 1 top-left (left-to-right rating order) */
 .ed-card-li.is-spotlight {
-  column-span: none;
   grid-column: auto;
 }
 
@@ -5187,13 +5186,13 @@ button,
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
-  margin-bottom: 0;
-  padding: 4px 11px;
+  margin-bottom: 7px;
+  padding: 4px 10px;
   border-radius: 7px;
   background: #EED99C;
   border: 1px solid rgba(180, 132, 34, 0.28);
   color: #5C4308;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.025em;
   text-transform: uppercase;
@@ -5456,7 +5455,7 @@ button,
 
 /* Bottom Footer: Official Site + Grants Button + Star Button (bottom-right) */
 .ed-card-foot {
-  margin-top: 2px;
+  margin-top: 4px;
   padding-top: 12px;
   border-top: 1px solid rgba(24, 23, 21, 0.07);
   display: flex;
