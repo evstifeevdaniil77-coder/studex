@@ -96,32 +96,45 @@ const MAX_BODY_BYTES = 50 * 1024; // 50 KB
 
 // Онлайн-трекинг активных вкладок (онлайн = активен за последние 2 минуты)
 const ONLINE_TTL_MS = 120_000;
-const onlineVisitors = new Map();
+const onlineVisitors = new Map(); // vid -> { ts, isTj }
 
-function touchOnlineVisitor(vid) {
+function touchOnlineVisitor(vid, isTj = null) {
   const key = String(vid || '').trim().slice(0, 64);
   if (!key) return;
   const now = Date.now();
-  onlineVisitors.set(key, now);
+  const prev = onlineVisitors.get(key);
+  const tjFlag = isTj === null ? Boolean(prev?.isTj) : Boolean(isTj);
+  onlineVisitors.set(key, { ts: now, isTj: tjFlag });
   if (onlineVisitors.size > 2000) {
-    for (const [k, ts] of onlineVisitors) {
-      if (now - ts > ONLINE_TTL_MS) onlineVisitors.delete(k);
+    for (const [k, rec] of onlineVisitors) {
+      if (now - rec.ts > ONLINE_TTL_MS) onlineVisitors.delete(k);
     }
   }
 }
 
-function getOnlineCount() {
+function getOnlineCounts() {
   const now = Date.now();
-  let count = 0;
-  for (const [k, ts] of onlineVisitors) {
-    if (now - ts <= ONLINE_TTL_MS) count += 1;
-    else onlineVisitors.delete(k);
+  let total = 0;
+  let tj = 0;
+  for (const [k, rec] of onlineVisitors) {
+    if (now - rec.ts <= ONLINE_TTL_MS) {
+      total += 1;
+      if (rec.isTj) tj += 1;
+    } else {
+      onlineVisitors.delete(k);
+    }
   }
-  return count;
+  return { total, tj };
 }
 
-// Очередь уведомлений владельцу в Telegram (троттлинг >= 2.2 сек, защита от 429)
-const BOT_UA_RX = /uptimerobot|telegrambot|facebookexternalhit|twitterbot|vkshare|discordbot|slackbot|bot\b|crawler|spider|curl|wget|headlesschrome|playwright|puppeteer|python-requests|go-http-client|axios|pingdom|statuscake|healthcheck/i;
+// Жёсткий фильтр поисковых краулеров, автосканеров и HTTP-клиентов без браузера
+const BOT_UA_RX = /bot|crawler|spider|slurp|google|yandex|bing|baidu|duckduck|curl|wget|python|axios|node-fetch|headless|lighthouse|uptime|playwright|puppeteer|facebookexternalhit|vkshare|go-http-client|pingdom|statuscake|healthcheck|ahrefs|semrush|mj12|scrapy|bytespider|petalbot|gptbot|claudebot|anthropic/i;
+
+function isBotUserAgent(ua) {
+  const s = String(ua || '').trim();
+  if (!s) return true;
+  return BOT_UA_RX.test(s);
+}
 const tgNotifyQueue = [];
 let tgNotifyBusy = false;
 let tgLastSentAt = 0;
@@ -237,8 +250,7 @@ async function apiTrack(req, res) {
   }
 
   const ua = String(req.headers['user-agent'] || '').trim();
-  if (!ua || BOT_UA_RX.test(ua)) {
-    console.log(`[Track] Ignored bot/empty UA: ip=${ip}, ua="${ua.slice(0, 80)}"`);
+  if (isBotUserAgent(ua)) {
     return sendJson(res, 200, { ok: true, ignored: true, reason: 'bot_ua' });
   }
 
@@ -260,40 +272,8 @@ async function apiTrack(req, res) {
   }
 
   if (type === 'visit') {
-    const vid = cleanStr(d.visitor_id || ip, 64);
-    touchOnlineVisitor(vid);
-    try { q.insertAnalyticsVisit.run(vid, Date.now()); } catch { /* ignore */ }
-    const deviceLabel = parseUserAgent(ua);
-    const geo = await lookupGeo(ip);
-    const cfCountry = cleanStr(
-      req.headers['cf-ipcountry'] || req.headers['x-vercel-ip-country'] || req.headers['x-country-code'] || '',
-      16,
-    );
-    const locationStr = geo
-      ? [geo.country, geo.city].filter(Boolean).join(', ') || 'Не определено'
-      : (cfCountry || 'Не определено');
-    const netStr = geo?.isp ? `${geo.isp} · ${ip}` : ip;
-
-    const refRaw = cleanStr(d.referrer || '', 180);
-    let source = 'Прямой заход';
-    if (refRaw) {
-      try {
-        source = new URL(refRaw).host || refRaw;
-      } catch {
-        source = refRaw;
-      }
-    }
-    const screenSize = cleanStr(d.screen || '', 24);
-    const deviceFull = screenSize ? `${deviceLabel} (${screenSize})` : deviceLabel;
-
-    enqueueTgNotify(
-      `👀 Новый гость на Studex\n` +
-      `Устройство: ${deviceFull}\n` +
-      `Локация: ${locationStr}\n` +
-      `Сеть / IP: ${netStr}\n` +
-      `Источник: ${source}`,
-    );
-    return sendJson(res, 200, { ok: true });
+    // Визиты обрабатываются через клиентский маячок POST /api/track-visit (после 4с или клика)
+    return sendJson(res, 200, { ok: true, ignored: true, reason: 'use_track_visit' });
   }
 
   if (type === 'action') {
@@ -594,17 +574,97 @@ const q = {
   countAnalyticsVisits: null,
 };
 
+// Клиентский маячок реального визита (только JS-браузер после 4с или первого клика)
+async function apiTrackVisit(req, res) {
+  const ip = getClientIp(req);
+  if (limitTrack(ip)) return sendJson(res, 429, { error: 'Слишком много событий.' });
+
+  const hostHdr = String(req.headers.host || '').toLowerCase();
+  if (isLocalIp(ip) || /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(hostHdr)) {
+    return sendJson(res, 200, { ok: true, ignored: true, reason: 'local' });
+  }
+
+  const ua = String(req.headers['user-agent'] || '').trim();
+  if (isBotUserAgent(ua)) {
+    return sendJson(res, 200, { ok: true, ignored: true, reason: 'bot_ua' });
+  }
+
+  let d;
+  try {
+    d = JSON.parse(await readBody(req, 4096));
+  } catch (e) {
+    if (e?.message === 'too_large') return sendJson(res, 413, { error: 'Слишком большой запрос.' });
+    return sendJson(res, 400, { error: 'Неверный JSON.' });
+  }
+
+  const cleanStr = (v, max = 120) => String(v ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, max);
+  const vid = cleanStr(d?.visitor_id || ip, 64);
+  const timezone = cleanStr(d?.timezone || '', 64);
+  const sysLang = cleanStr(d?.language || '', 32);
+  const deviceType = cleanStr(d?.device || '', 24) || 'Desktop';
+  const siteLang = cleanStr(d?.site_lang || 'RU', 8).toUpperCase();
+  const screenSize = cleanStr(d?.screen || '', 24);
+  const trigger = cleanStr(d?.trigger || '4s', 16);
+  const isRealTj = timezone.toLowerCase() === 'asia/dushanbe';
+
+  touchOnlineVisitor(vid, isRealTj);
+  try { q.insertAnalyticsVisit.run(vid, Date.now(), isRealTj ? 1 : 0); } catch { /* ignore */ }
+
+  const deviceLabel = parseUserAgent(ua);
+  const geo = await lookupGeo(ip);
+  const cfCountry = cleanStr(
+    req.headers['cf-ipcountry'] || req.headers['x-vercel-ip-country'] || req.headers['x-country-code'] || '',
+    16,
+  );
+  const locationStr = geo
+    ? [geo.country, geo.city].filter(Boolean).join(', ') || 'Не определено'
+    : (cfCountry || 'Не определено');
+  const netStr = geo?.isp ? `${geo.isp} · ${ip}` : ip;
+
+  const refRaw = cleanStr(d?.referrer || '', 180);
+  let source = 'Прямой заход';
+  if (refRaw) {
+    try {
+      source = new URL(refRaw).host || refRaw;
+    } catch {
+      source = refRaw;
+    }
+  }
+  const deviceFull = screenSize
+    ? `${deviceLabel} · ${deviceType} (${screenSize})`
+    : `${deviceLabel} · ${deviceType}`;
+
+  const headerLine = isRealTj
+    ? '🇹🇯 Реальный пользователь из Таджикистана (даже если IP под VPN)'
+    : '🌐 Реальный посетитель на Studex';
+
+  enqueueTgNotify(
+    `${headerLine}\n` +
+    `Устройство: ${deviceFull}\n` +
+    `Часовой пояс: ${timezone || 'не определён'}\n` +
+    `Язык: ${sysLang || '—'} · сайт ${siteLang}\n` +
+    `IP-локация: ${locationStr}\n` +
+    `Сеть / IP: ${netStr}\n` +
+    `Источник: ${source} (${trigger === 'click' ? 'клик' : '4с'})`,
+  );
+
+  return sendJson(res, 200, { ok: true, is_tj: isRealTj });
+}
+
 // Таблица визитов для команды /stats в StudexInfo Bot (сохраняется между рестартами)
 db.exec(`
   CREATE TABLE IF NOT EXISTS analytics_visits (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     visitor_id TEXT NOT NULL DEFAULT '',
-    ts INTEGER NOT NULL
+    ts INTEGER NOT NULL,
+    is_tj INTEGER NOT NULL DEFAULT 0
   );
   CREATE INDEX IF NOT EXISTS idx_analytics_visits_ts ON analytics_visits(ts);
 `);
-q.insertAnalyticsVisit = db.prepare('INSERT INTO analytics_visits (visitor_id, ts) VALUES (?, ?)');
+try { db.exec('ALTER TABLE analytics_visits ADD COLUMN is_tj INTEGER NOT NULL DEFAULT 0'); } catch { /* уже существует */ }
+q.insertAnalyticsVisit = db.prepare('INSERT INTO analytics_visits (visitor_id, ts, is_tj) VALUES (?, ?, ?)');
 q.countAnalyticsVisits = db.prepare('SELECT COUNT(*) AS n FROM analytics_visits WHERE ts >= ? AND ts < ?');
+q.countAnalyticsVisitsTj = db.prepare('SELECT COUNT(*) AS n FROM analytics_visits WHERE ts >= ? AND ts < ? AND is_tj = 1');
 
 function formatDeltaPct(curr, prev) {
   if (prev <= 0) return curr > 0 ? '+100%' : '0%';
@@ -623,7 +683,7 @@ function formatTrendTag(curr, prev) {
 
 function buildInfoBotStatsHtml() {
   const now = Date.now();
-  const onlineNow = getOnlineCount();
+  const { total: onlineNow, tj: onlineTj } = getOnlineCounts();
 
   // Текущий день и вчера (сдвиг UTC+5 — Душанбе)
   const TZ_OFFSET_MS = 5 * 3600 * 1000;
@@ -641,22 +701,27 @@ function buildInfoBotStatsHtml() {
   const lastHourVisits = q.countAnalyticsVisits.get(lastHourStart, now + 1).n;
   const prevHourVisits = q.countAnalyticsVisits.get(prevHourStart, lastHourStart).n;
 
+  const todayTj = q.countAnalyticsVisitsTj.get(todayStart, now + 1).n;
+  const yesterdayTj = q.countAnalyticsVisitsTj.get(yesterdayStart, todayStart).n;
+
   const dayDelta = formatDeltaPct(todayVisits, yesterdayVisits);
+  const tjDayDelta = formatDeltaPct(todayTj, yesterdayTj);
   const hourDelta = formatDeltaPct(lastHourVisits, prevHourVisits);
   const hourTrend = formatTrendTag(lastHourVisits, prevHourVisits);
 
   const table = [
-    'Метрика        | Сейчас | Было  | Итог',
-    '---------------+--------+-------+-----------',
-    `Онлайн (2 мин) | ${String(onlineNow).padEnd(6)} | —     | активны`,
-    `Сегодня/Вчера  | ${String(todayVisits).padEnd(6)} | ${String(yesterdayVisits).padEnd(5)} | ${dayDelta}`,
-    `Час / Прошлый  | ${String(lastHourVisits).padEnd(6)} | ${String(prevHourVisits).padEnd(5)} | ${hourDelta} (${hourTrend})`,
+    'Метрика         | Сейчас | Было  | Итог',
+    '----------------+--------+-------+-----------',
+    `Онлайн (2 мин)  | ${String(onlineNow).padEnd(6)} | —     | 🇹🇯 РТ: ${onlineTj}`,
+    `Сегодня / Вчера | ${String(todayVisits).padEnd(6)} | ${String(yesterdayVisits).padEnd(5)} | ${dayDelta}`,
+    `🇹🇯 РТ (Dushanbe)| ${String(todayTj).padEnd(6)} | ${String(yesterdayTj).padEnd(5)} | ${tjDayDelta}`,
+    `Час / Прошлый   | ${String(lastHourVisits).padEnd(6)} | ${String(prevHourVisits).padEnd(5)} | ${hourDelta} (${hourTrend})`,
   ].join('\n');
 
   return (
     `<b>📊 Статистика MyStudex</b>\n\n` +
-    `<b>1) Онлайн прямо сейчас:</b> ${onlineNow}\n` +
-    `<b>2) Динамика актива:</b>\n` +
+    `<b>1) Онлайн прямо сейчас:</b> ${onlineNow} (🇹🇯 из Таджикистана: ${onlineTj})\n` +
+    `<b>2) Динамика живого актива (без ботов):</b>\n` +
     `<pre>${escHtml(table)}</pre>`
   );
 }
@@ -2145,6 +2210,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'DELETE' && url.pathname === '/api/saved') return apiDeleteSaved(res, url.searchParams);
     if (req.method === 'POST' && url.pathname === '/api/saved/sync-telegram') return await apiSyncSavedTelegram(req, res);
     if (req.method === 'POST' && url.pathname === '/api/track') return await apiTrack(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/track-visit') return await apiTrackVisit(req, res);
     if (req.method === 'POST' && url.pathname === '/api/shpar/create-link') return await apiCreateShparLink(req, res);
     if (req.method === 'POST' && (url.pathname === '/api/abroad-leads' || url.pathname === '/api/abroad/lead')) return await apiLead(req, res);
     if (req.method === 'GET' && url.pathname === '/admin/stats') return apiAdminStats(req, res, url.searchParams);

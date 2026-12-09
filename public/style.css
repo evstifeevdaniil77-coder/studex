@@ -2957,3 +2957,143 @@ a {
     animation-duration: 0.01ms !important;
   }
 }
+
+
+/* ==========================================================================
+   REFACTORED ABROAD: 5 ASPECTS, 3 HONEST FUNDING TIERS, SMART BUTTONS
+   ========================================================================== */
+.label-with-equiv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tjs-equiv-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: var(--surface-soft, #F1F0EA);
+  border: 1px solid var(--border, #D6D3C8);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink, #1C1917);
+  font-variant-numeric: tabular-nums;
+}
+
+.funding-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-btn, #1C1917);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.funding-pill-gov {
+  background: #DCFCE7;
+  color: #14532D;
+  border-color: #15803D;
+}
+
+.funding-pill-uni {
+  background: #FEF3C7;
+  color: #78350F;
+  border-color: #B45309;
+}
+
+.funding-pill-contract {
+  background: #F1F5F9;
+  color: #334155;
+  border-color: #64748B;
+}
+
+.uni-card-abroad .abroad-aspects-grid {
+  margin: 10px 0 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft, #F7F6F2);
+  border: 1px solid var(--border, #E2DFD5);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+
+.abroad-aspect-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.abroad-aspect-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text-muted, #57534E);
+}
+
+.abroad-aspect-val {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink, #1C1917);
+}
+
+.abroad-aspect-item.is-free-val .abroad-aspect-val {
+  color: #15803D;
+  font-weight: 700;
+}
+
+.world-card-actions-smart {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding-top: 10px;
+}
+
+.card-smart-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.btn-admissions-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--ink, #1C1917);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1.5px solid var(--ink, #1C1917);
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.btn-admissions-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.card-foot-right {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ud-hint-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted, #57534E);
+}

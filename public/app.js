@@ -111,18 +111,20 @@ function getShortAbroadUni(name) {
 
 // ---------- Состояние ----------
 const WORLD_PAGE_SIZE = 30;
+const USD_TO_TJS = 10.9;
 const WORLD_REGION_CODES = {
   us_ca: new Set(['US', 'CA']),
   eu: new Set([
     'GB', 'DE', 'FR', 'IT', 'ES', 'NL', 'BE', 'SE', 'NO', 'DK', 'FI', 'CH', 'AT',
     'IE', 'PL', 'CZ', 'PT', 'GR', 'HU', 'RO', 'BG', 'HR', 'SK', 'SI', 'LT', 'LV',
-    'EE', 'LU', 'MT', 'CY', 'IS', 'RS', 'UA', 'TR',
+    'EE', 'LU', 'MT', 'CY', 'IS', 'RS', 'UA',
   ]),
   cis: new Set(['RU', 'KZ', 'UZ', 'BY', 'AZ', 'AM', 'GE', 'KG', 'TJ', 'MD', 'TM']),
   asia: new Set([
     'CN', 'JP', 'KR', 'SG', 'HK', 'TW', 'IN', 'MY', 'TH', 'ID', 'VN', 'PH', 'PK',
-    'BD', 'AE', 'SA', 'QA', 'IL', 'IR', 'AU', 'NZ',
+    'BD', 'AU', 'NZ',
   ]),
+  tr_mena: new Set(['TR', 'AE', 'SA', 'QA', 'KW', 'OM', 'BH', 'JO', 'EG', 'IL', 'IR']),
 };
 
 const IELTS_TOEFL_MAP = {
@@ -444,18 +446,12 @@ const state = {
   pickFetchId: 0,
   mmtAllRows: [],
   mmtMlMap: new Map(),
-  abroadGpa: 3.5,
-  abroadBudget: 10000,
-  abroadGrantsOnly: false,
-  abroadStrictBudget: false,
-  abroadDirection: 1,
-  abroadCertType: 'IELTS',
-  abroadIelts: '6.5',
-  abroadToefl: '90',
+  abroadBudget: 60000,
+  abroadFunding: '', // '' | 'gov' | 'uni' | 'contract'
+  abroadLangFilter: '', // '' | 'no_ielts' | 'ielts' | 'other'
   abroadRegion: '',
   abroadMajor: '', // '' | 'it' | 'business' | 'medicine' | 'law' | 'humanities' | '__custom__'
   abroadCustomMajor: '',
-  abroadTier: '', // '' | 'Tier 1' | 'Tier 2' | 'Tier 3'
   abroadLoaded: false,
   worldMlData: null,
   worldMlFiltered: [],
@@ -815,10 +811,16 @@ function updateMobileSummaries() {
   }
   const abSum = $('#abroad-mobile-summary');
   if (abSum) {
-    const gpaTxt = `GPA ${formatStepperVal(state.abroadGpa, 1)}`;
-    const ieltsTxt = state.abroadIelts === 'NONE' ? 'без IELTS' : `IELTS ${state.abroadIelts.replace('.', ',')}`;
-    const bTxt = state.abroadBudget === 0 ? '$0 (грант)' : `$${usd.format(state.abroadBudget)}`;
-    abSum.textContent = `${gpaTxt} · ${ieltsTxt} · ${bTxt}`;
+    const bTxt = state.abroadBudget >= 60000
+      ? window.t('ab_bud_any')
+      : (state.abroadBudget === 0
+        ? '$0'
+        : `${isTj ? 'то' : 'до'} $${usd.format(state.abroadBudget)} (≈ ${fmt.format(Math.round(state.abroadBudget * USD_TO_TJS))} TJS)`);
+    const fundKey = state.abroadFunding === 'gov' ? 'ab_fund_gov_short'
+      : state.abroadFunding === 'uni' ? 'ab_fund_uni_short'
+      : state.abroadFunding === 'contract' ? 'ab_fund_contract'
+      : 'ab_fund_all';
+    abSum.textContent = `${bTxt} · ${window.t(fundKey)}`;
   }
 }
 
@@ -1820,23 +1822,8 @@ function renderPickList({ animate = true } = {}) {
 }
 $('#pick-more-btn').addEventListener('click', () => { state.pickShown += PAGE_SIZE; renderPickList({ animate: false }); });
 
-// ---------- Академический профиль «За рубежом» (GPA, IELTS, Бюджет, Категория) ----------
+// ---------- Фильтры и честные 5 аспектов раздела «За рубежом» ----------
 const abSearchInput = $('#ab-search');
-
-const abGpaStepper = createStepperController({
-  containerSel: '#stepper-ab-gpa',
-  presetSel: '#ab-gpa-presets',
-  min: 2.0,
-  max: 4.0,
-  step: 0.1,
-  decimals: 1,
-  getValue: () => state.abroadGpa,
-  onChange: (v) => {
-    state.abroadGpa = v;
-    sessionMetrics.changedProfile = true;
-    scheduleWorldRender();
-  },
-});
 
 const abBudgetStepper = createStepperController({
   containerSel: '#stepper-ab-budget',
@@ -1849,6 +1836,7 @@ const abBudgetStepper = createStepperController({
   onChange: (v) => {
     state.abroadBudget = v;
     sessionMetrics.changedProfile = true;
+    updateAbroadProfileUI();
     scheduleWorldRender();
   },
 });
@@ -1860,21 +1848,147 @@ function tierHumanLabel(tier) {
   return window.t('tier_default');
 }
 
-function updateAbroadProfileUI() {
-  abGpaStepper.sync(state.abroadGpa, true);
-  abBudgetStepper.sync(state.abroadBudget, true);
+const GOV_SCHOLARSHIP_RX = /\b(mext|csc|chinese government|daad|stipendium hungaricum|türkiye burslar|turkiye burslar|gks|kgsp|global korea|fulbright|chevening|erasmus|australia awards|bolashak|болашак|eiffel|campus france|swiss government|swedish institute|квота правительства|россотрудничеств|гос\.?\s*субсид|государственн\w*\s*(грант|стипенд))/i;
+const CONTRACT_ONLY_RX = /(ограничены|out-of-state|международный контракт|нет стипенд|только контракт)/i;
 
-  const equiv = $('#ab-toefl-equiv');
-  if (equiv) equiv.textContent = (state.specLang === 'tj' ? IELTS_TOEFL_MAP_TJ : IELTS_TOEFL_MAP)[state.abroadIelts] || '';
+function classifyAbroadFunding(u) {
+  const s = (u.scholarships || '').trim();
+  if (!s || CONTRACT_ONLY_RX.test(s)) return 'contract';
+  if (GOV_SCHOLARSHIP_RX.test(s)) return 'gov';
+  return 'uni';
+}
 
-  const tierCap = $('#ab-tier-caption');
-  if (tierCap) {
-    const tk = state.abroadTier === 'Tier 1' ? 'tier_cap_1' : (state.abroadTier === 'Tier 2' ? 'tier_cap_2' : (state.abroadTier === 'Tier 3' ? 'tier_cap_3' : 'tier_cap_all'));
-    tierCap.textContent = window.t(tk);
+function matchesAbroadLangFilter(u, filter) {
+  if (!filter) return true;
+  const hasIeltsOrToefl = Boolean(u.min_ielts || u.min_toefl);
+  const langStr = (u.instruction_language || '').toLowerCase();
+  const nonEngRx = /(turkish|chinese|german|japanese|korean|french|spanish|italian|dutch|polish|czech|russian|arabic|hebrew|portuguese|swedish|norwegian|finnish|danish|local)/i;
+  if (filter === 'no_ielts') return !hasIeltsOrToefl;
+  if (filter === 'ielts') return hasIeltsOrToefl;
+  if (filter === 'other') return nonEngRx.test(langStr);
+  return true;
+}
+
+function getAbroadLinks(u) {
+  const direct = (u.admissions_url || u.scholarships_url || '').trim();
+  const homepageUrl = (u.official_url || '').trim() || null;
+  if (direct) {
+    return {
+      admissionsUrl: direct,
+      isDirect: true,
+      homepageUrl,
+      admissionsHint: window.t('ab_btn_admissions_direct_tip'),
+    };
+  }
+  let domain = '';
+  if (homepageUrl) {
+    try {
+      domain = new URL(homepageUrl).hostname.replace(/^www\./i, '');
+    } catch { /* ignore */ }
+  }
+  const admissionsUrl = domain
+    ? `https://www.google.com/search?q=${encodeURIComponent(`site:${domain} admissions scholarships international`)}`
+    : `https://www.google.com/search?q=${encodeURIComponent(`${u.name || ''} admissions scholarships international`)}`;
+  return {
+    admissionsUrl,
+    isDirect: false,
+    homepageUrl,
+    admissionsHint: window.t('ab_btn_admissions_search_tip'),
+  };
+}
+
+function getAbroadFiveAspects(u) {
+  const t = u.tuition_usd;
+  const hasPrice = t !== null && t !== undefined && Number.isFinite(Number(t));
+  let costText = window.t('tuition_tbd');
+  let isFree = false;
+  if (hasPrice) {
+    const num = Number(t);
+    if (num === 0) {
+      isFree = true;
+      costText = window.t('ab_cost_free');
+    } else {
+      const tjs = Math.round(num * USD_TO_TJS);
+      costText = `$${usd.format(num)}${window.t('per_year_short')} (≈ ${fmt.format(tjs)} ${window.t('tjs_per_year')})`;
+    }
   }
 
-  for (const b of document.querySelectorAll('#ab-ielts-pills .pill')) {
-    b.setAttribute('aria-checked', String(b.dataset.ielts === state.abroadIelts));
+  const fundingTier = classifyAbroadFunding(u);
+  const rawSchol = (u.scholarships || '').trim();
+  let fundingBadge = window.t('ab_fund_contract');
+  let fundingDetail = window.t('ab_fund_contract_desc');
+  if (fundingTier === 'gov') {
+    fundingBadge = window.t('ab_fund_gov_badge');
+    fundingDetail = rawSchol ? `${rawSchol} · ${window.t('ab_fund_gov_desc')}` : window.t('ab_fund_gov_desc');
+  } else if (fundingTier === 'uni') {
+    fundingBadge = window.t('ab_fund_uni_badge');
+    fundingDetail = rawSchol ? `${rawSchol} · ${window.t('ab_fund_uni_desc')}` : window.t('ab_fund_uni_desc');
+  }
+
+  const langParts = [];
+  if (u.min_ielts) langParts.push(`IELTS ${String(u.min_ielts).replace('.', ',')}+`);
+  if (u.min_toefl) langParts.push(`TOEFL iBT ${u.min_toefl}+`);
+  if (!langParts.length) {
+    const cc = (u.country_code || '').toUpperCase();
+    if (['RU', 'KZ', 'BY', 'KG', 'UZ'].includes(cc)) {
+      langParts.push(window.t('ab_lang_req_cis'));
+    } else if (cc === 'CN') {
+      langParts.push(window.t('ab_lang_req_cn'));
+    } else if (cc === 'DE' || cc === 'AT') {
+      langParts.push(window.t('ab_lang_req_de'));
+    } else if (cc === 'TR') {
+      langParts.push(window.t('ab_lang_req_tr'));
+    } else {
+      langParts.push(window.t('ab_lang_req_no_ielts'));
+    }
+  }
+  const instLang = (u.instruction_language || '').trim();
+  const languageText = instLang ? `${langParts.join(' / ')} · ${instLang}` : langParts.join(' / ');
+
+  const gpaText = u.ml_tier === 'Tier 1'
+    ? window.t('ab_gpa_ref_t1')
+    : (u.ml_tier === 'Tier 2' ? window.t('ab_gpa_ref_t2') : window.t('ab_gpa_ref_t3'));
+
+  const cc = (u.country_code || '').toUpperCase();
+  let deadlineText = window.t('ab_dl_default');
+  if (cc === 'US' || cc === 'CA') deadlineText = window.t('ab_dl_us_ca');
+  else if (cc === 'GB') deadlineText = window.t('ab_dl_uk');
+  else if (cc === 'TR') deadlineText = window.t('ab_dl_tr');
+  else if (cc === 'CN' || cc === 'JP' || cc === 'KR') deadlineText = window.t('ab_dl_asia');
+  else if (WORLD_REGION_CODES.cis.has(cc)) deadlineText = window.t('ab_dl_cis');
+  else if (WORLD_REGION_CODES.eu.has(cc)) deadlineText = window.t('ab_dl_eu');
+
+  return {
+    isFree,
+    costText,
+    fundingTier,
+    fundingBadge,
+    fundingDetail,
+    languageText,
+    gpaText,
+    deadlineText,
+  };
+}
+
+function updateAbroadProfileUI() {
+  abBudgetStepper.sync(state.abroadBudget, true);
+
+  const tjsEl = $('#ab-budget-tjs');
+  if (tjsEl) {
+    if (state.abroadBudget >= 60000) {
+      tjsEl.textContent = window.t('ab_bud_any_tjs');
+    } else if (state.abroadBudget === 0) {
+      tjsEl.textContent = `0 ${window.t('tjs_per_year')}`;
+    } else {
+      tjsEl.textContent = `≈ ${fmt.format(Math.round(state.abroadBudget * USD_TO_TJS))} ${window.t('tjs_per_year')}`;
+    }
+  }
+
+  for (const b of document.querySelectorAll('#ab-funding-row .pill')) {
+    b.setAttribute('aria-checked', String((b.dataset.funding || '') === state.abroadFunding));
+  }
+  for (const b of document.querySelectorAll('#ab-lang-row .pill')) {
+    b.setAttribute('aria-checked', String((b.dataset.lang || '') === state.abroadLangFilter));
   }
   for (const b of document.querySelectorAll('#ab-major-row .pill')) {
     b.setAttribute('aria-checked', String((b.dataset.major || '') === state.abroadMajor));
@@ -1887,25 +2001,25 @@ function updateAbroadProfileUI() {
   if (customInput && customInput.value !== state.abroadCustomMajor) {
     customInput.value = state.abroadCustomMajor;
   }
-  for (const b of document.querySelectorAll('#ab-tier-row .pill')) {
-    b.setAttribute('aria-checked', String((b.dataset.tier || '') === state.abroadTier));
-  }
   for (const b of document.querySelectorAll('#region-row .pill')) {
     b.setAttribute('aria-checked', String((b.dataset.region || '') === state.abroadRegion));
   }
-  const strictBtn = $('#ab-strict-budget');
-  if (strictBtn) strictBtn.setAttribute('aria-pressed', String(Boolean(state.abroadStrictBudget)));
-  const grantsBtn = $('#ab-grants-only');
-  if (grantsBtn) grantsBtn.setAttribute('aria-pressed', String(Boolean(state.abroadGrantsOnly)));
   updateMobileSummaries();
 }
 
-for (const b of document.querySelectorAll('#ab-ielts-pills .pill')) {
+for (const b of document.querySelectorAll('#ab-funding-row .pill')) {
   b.addEventListener('click', () => {
-    state.abroadIelts = b.dataset.ielts || '6.5';
-    state.abroadCertType = state.abroadIelts === 'NONE' ? 'NONE' : 'IELTS';
+    state.abroadFunding = b.dataset.funding || '';
     updateAbroadProfileUI();
-    scheduleWorldRender();
+    fetchWorld(1);
+  });
+}
+
+for (const b of document.querySelectorAll('#ab-lang-row .pill')) {
+  b.addEventListener('click', () => {
+    state.abroadLangFilter = b.dataset.lang || '';
+    updateAbroadProfileUI();
+    fetchWorld(1);
   });
 }
 
@@ -1933,14 +2047,6 @@ $('#ab-custom-major-input')?.addEventListener('input', (e) => {
   scheduleSearchTrack('abroad', state.abroadCustomMajor);
 });
 
-for (const b of document.querySelectorAll('#ab-tier-row .pill')) {
-  b.addEventListener('click', () => {
-    state.abroadTier = b.dataset.tier || '';
-    updateAbroadProfileUI();
-    fetchWorld(1);
-  });
-}
-
 for (const b of document.querySelectorAll('#region-row .pill')) {
   b.addEventListener('click', () => {
     state.abroadRegion = b.dataset.region || '';
@@ -1949,29 +2055,13 @@ for (const b of document.querySelectorAll('#region-row .pill')) {
   });
 }
 
-$('#ab-strict-budget')?.addEventListener('click', () => {
-  state.abroadStrictBudget = !state.abroadStrictBudget;
-  updateAbroadProfileUI();
-  fetchWorld(1);
-});
-
-$('#ab-grants-only')?.addEventListener('click', () => {
-  state.abroadGrantsOnly = !state.abroadGrantsOnly;
-  updateAbroadProfileUI();
-  fetchWorld(1);
-});
-
 $('#abroad-reset-profile')?.addEventListener('click', () => {
-  state.abroadGpa = 3.5;
-  state.abroadIelts = '6.5';
-  state.abroadCertType = 'IELTS';
-  state.abroadBudget = 10000;
+  state.abroadBudget = 60000;
+  state.abroadFunding = '';
+  state.abroadLangFilter = '';
   state.abroadMajor = '';
   state.abroadCustomMajor = '';
-  state.abroadTier = '';
   state.abroadRegion = '';
-  state.abroadGrantsOnly = false;
-  state.abroadStrictBudget = false;
   if (abSearchInput) abSearchInput.value = '';
   if (globalSearch) globalSearch.value = '';
   updateAbroadProfileUI();
@@ -2132,20 +2222,19 @@ function formatWorldTuition(u) {
 
 function buildWorldMlCard(u) {
   const li = el('li');
-  const art = el('article', { class: 'uni-card' });
+  const art = el('article', { class: 'uni-card uni-card-abroad' });
 
-  const fitInfo = evaluateAbroadFit(u);
-  const humanTier = u.ml_tier === 'Tier 1' ? window.t('tier_1') : (u.ml_tier === 'Tier 2' ? window.t('tier_2') : window.t('tier_3'));
+  const aspects = getAbroadFiveAspects(u);
+  const links = getAbroadLinks(u);
   const rankPart = u.global_ranking ? `${window.t('rank_word')} ${u.global_ranking}` : '';
-  const locTag = [rankPart, u.country, u.city, humanTier].filter(Boolean).join(' · ') || 'World';
+  const locTag = [rankPart, u.country, u.city].filter(Boolean).join(' · ') || 'World';
 
   const head = el('header');
   head.append(
     el('span', { class: 'uni-tag' }, locTag),
     el('span', {
-      class: `ml-pill ml-pill-${fitInfo.type}`,
-      title: window.t('tip_chance'),
-    }, fitInfo.text),
+      class: `funding-pill funding-pill-${aspects.fundingTier}`,
+    }, aspects.fundingBadge),
   );
 
   const h3 = el('h3');
@@ -2153,50 +2242,56 @@ function buildWorldMlCard(u) {
   link.addEventListener('click', () => openAbroadDetail(u));
   h3.append(link);
 
-  const metrics = el('div', { class: 'card-meta-line' });
-  const isFree = Number(u.tuition_usd) === 0;
-  const mPrice = el('span', { class: 'price' + (isFree ? ' is-free' : '') }, formatWorldTuition(u));
-  const ieltsPart = u.min_ielts
-    ? `IELTS ${String(u.min_ielts).replace('.', ',')}${u.min_toefl ? ` / TOEFL ${u.min_toefl}` : ''}`
-    : (u.min_toefl ? `TOEFL ${u.min_toefl}` : '');
-  const mIelts = ieltsPart ? el('span', {}, ieltsPart) : null;
-  const mLang = u.instruction_language ? el('span', {}, u.instruction_language) : null;
+  // 5 обязательных аспектов поступления
+  const aspectsList = el('dl', { class: 'abroad-aspects-grid' });
+  const addAspect = (labelKey, value, extraClass = '') => {
+    const item = el('div', { class: 'abroad-aspect-item' + (extraClass ? ` ${extraClass}` : '') });
+    item.append(
+      el('dt', { class: 'abroad-aspect-label' }, window.t(labelKey)),
+      el('dd', { class: 'abroad-aspect-val' }, value),
+    );
+    aspectsList.append(item);
+  };
 
-  metrics.append(mPrice);
-  if (mIelts) metrics.append(mIelts);
-  if (mLang) metrics.append(mLang);
-  if (state.abroadMajor && u._isProfileMatch) {
-    metrics.append(el('span', { class: 'major-match-badge' }, window.t('profile_uni_badge')));
-  }
+  addAspect('ab_asp_cost', aspects.costText, aspects.isFree ? 'is-free-val' : '');
+  addAspect('ab_asp_funding', aspects.fundingDetail);
+  addAspect('ab_asp_lang', aspects.languageText);
+  addAspect('ab_asp_gpa', aspects.gpaText);
+  addAspect('ab_asp_deadline', aspects.deadlineText);
 
-  art.append(head, h3, metrics);
+  art.append(head, h3, aspectsList);
+
   if (Array.isArray(u.fields) && u.fields.length) {
     const fLine = el('p', { class: 'world-fields-line' });
     fLine.append(el('strong', {}, window.t('faculties_label')), document.createTextNode(u.fields.slice(0, 3).join(' · ')));
     art.append(fLine);
   }
-  if (u.scholarships) {
-    const sLine = el('p', { class: 'world-fields-line' });
-    sLine.append(el('strong', {}, window.t('grants_label')), document.createTextNode(u.scholarships));
-    art.append(sLine);
-  }
-  if (fitInfo.grantNote) {
-    art.append(el('p', { class: 'card-grant-note' }, fitInfo.grantNote));
-  }
 
-  const foot = el('footer', { class: 'world-card-actions' });
-  const leftLinks = el('div', { class: 'card-foot-links' });
-  const detBtn = el('button', { type: 'button', class: 'btn-detail-link' }, uiT('detail'));
-  detBtn.addEventListener('click', () => openAbroadDetail(u));
-  leftLinks.append(detBtn);
-  if (u.official_url) {
-    leftLinks.append(el('a', {
-      class: 'btn-site-ext',
-      href: u.official_url,
+  const foot = el('footer', { class: 'world-card-actions world-card-actions-smart' });
+  const smartLinks = el('div', { class: 'card-smart-links' });
+  smartLinks.append(
+    el('a', {
+      class: 'btn-admissions-primary',
+      href: links.admissionsUrl,
       target: '_blank',
       rel: 'noopener noreferrer',
-    }, window.t('official_site')));
+      title: links.admissionsHint,
+    }, window.t('ab_btn_admissions')),
+  );
+  if (links.homepageUrl) {
+    smartLinks.append(
+      el('a', {
+        class: 'btn-site-ext',
+        href: links.homepageUrl,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+      }, window.t('ab_btn_homepage')),
+    );
   }
+
+  const footRight = el('div', { class: 'card-foot-right' });
+  const detBtn = el('button', { type: 'button', class: 'btn-detail-link' }, uiT('detail'));
+  detBtn.addEventListener('click', () => openAbroadDetail(u));
 
   const added = inAbroadSaved(u.openalex_id);
   const btn = el('button', {
@@ -2210,7 +2305,8 @@ function buildWorldMlCard(u) {
     btn.setAttribute('aria-pressed', String(nowIn));
     btn.textContent = nowIn ? uiT('inSheet') : uiT('addSheet');
   });
-  foot.append(leftLinks, btn);
+  footRight.append(detBtn, btn);
+  foot.append(smartLinks, footRight);
 
   art.append(foot);
   li.append(art);
@@ -2242,19 +2338,23 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
       .filter(Boolean).join(' ').trim().toLowerCase();
     const { tokenGroups, directBoostTerms, countryMatch, uniAliasMatch, isHumanMed } = expandSearchQuery(q);
     const regionSet = state.abroadRegion ? WORLD_REGION_CODES[state.abroadRegion] : null;
-    const tier = state.abroadTier;
     const major = state.abroadMajor === '__custom__' ? '' : state.abroadMajor;
+    const maxBudget = state.abroadBudget;
+    const fundingFilter = state.abroadFunding;
+    const langFilter = state.abroadLangFilter;
 
     const filtered = [];
     const searchBonusMap = new Map();
 
     for (const u of state.worldMlData) {
-      if (tier && u.ml_tier !== tier) continue;
       if (regionSet && !regionSet.has((u.country_code || '').toUpperCase())) continue;
-      if (state.abroadGrantsOnly && !(u.scholarships || '').trim()) continue;
-      if (state.abroadStrictBudget) {
-        const tVal = (u.tuition_usd !== null && u.tuition_usd !== undefined) ? Number(u.tuition_usd) : null;
-        if (tVal === null || tVal > state.abroadBudget) continue;
+      if (fundingFilter && classifyAbroadFunding(u) !== fundingFilter) continue;
+      if (langFilter && !matchesAbroadLangFilter(u, langFilter)) continue;
+      if (maxBudget < 60000) {
+        const tVal = (u.tuition_usd !== null && u.tuition_usd !== undefined && Number.isFinite(Number(u.tuition_usd)))
+          ? Number(u.tuition_usd)
+          : null;
+        if (tVal === null || tVal > maxBudget) continue;
       }
       if (isHumanMed && VET_EXCLUDE_RX.test(u.name || '')) continue;
 
@@ -2263,7 +2363,7 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
         const topicsTxt = Array.isArray(u.top_topics) ? u.top_topics.join(' ') : '';
         const nameLow = (u.name || '').toLowerCase();
         const countryLow = (u.country || '').toLowerCase();
-        const hay = `${nameLow} ${countryLow} ${u.city || ''} ${u.country_code || ''} ${fieldsTxt} ${topicsTxt} ${u.instruction_language || ''} ${u.scholarships || ''} ${u.global_ranking || ''} ${u.ml_tier || ''} ${u.ml_tier_label || ''}`.toLowerCase();
+        const hay = `${nameLow} ${countryLow} ${u.city || ''} ${u.country_code || ''} ${fieldsTxt} ${topicsTxt} ${u.instruction_language || ''} ${u.scholarships || ''} ${u.global_ranking || ''}`.toLowerCase();
 
         if (!tokenGroups.every((alts) => alts.some((term) => matchTermInText(hay, term)))) {
           continue;
@@ -2293,16 +2393,15 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
       filtered.push(u);
     }
 
-    // Сбалансированное ранжирование: релевантность + доступность (Fit) + глобальный рейтинг и академический тир
-    const fitCache = new Map();
+    // Честное ранжирование: релевантность поиска + проверенные госстипендии + академический рейтинг
     const rankScoreCache = new Map();
     for (const u of filtered) {
-      const fit = evaluateAbroadFit(u).fit;
-      fitCache.set(u.openalex_id, fit);
       const rankNum = parseInt(String(u.global_ranking || '').replace('#', ''), 10) || 9999;
-      const prestige = Math.max(0, 40 - Math.log10(rankNum) * 10) + (u.ml_tier === 'Tier 1' ? 8 : u.ml_tier === 'Tier 2' ? 4 : 0);
+      const prestige = Math.max(0, 45 - Math.log10(rankNum) * 11);
+      const fundTier = classifyAbroadFunding(u);
+      const fundBonus = fundTier === 'gov' ? 14 : (fundTier === 'uni' ? 5 : 0);
       const qBonus = searchBonusMap.get(u.openalex_id) || 0;
-      rankScoreCache.set(u.openalex_id, qBonus + fit * 0.65 + prestige + (u._isProfileMatch ? 12 : 0));
+      rankScoreCache.set(u.openalex_id, qBonus + prestige + fundBonus + (u._isProfileMatch ? 12 : 0));
     }
     filtered.sort((a, b) => {
       const sa = rankScoreCache.get(a.openalex_id) || 0;
@@ -2311,7 +2410,6 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
       return (b.cited_by_count || 0) - (a.cited_by_count || 0);
     });
 
-    state.worldFitCache = fitCache;
     state.worldMlFiltered = filtered;
     state.worldMlShown = WORLD_PAGE_SIZE;
     state.worldPage = 1;
@@ -2331,43 +2429,25 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
 
   const abSummary = $('#abroad-profile-summary');
   if (abSummary) {
-    let highCount = 0;
-    let midCount = 0;
-    let lowCount = 0;
-    const fc = state.worldFitCache || new Map();
+    let govCount = 0;
+    let uniCount = 0;
+    let contractCount = 0;
     for (const u of state.worldMlFiltered) {
-      const chance = fc.get(u.openalex_id) ?? evaluateAbroadFit(u).fit;
-      if (chance >= 55) highCount++;
-      else if (chance >= 25) midCount++;
-      else lowCount++;
+      const ft = classifyAbroadFunding(u);
+      if (ft === 'gov') govCount++;
+      else if (ft === 'uni') uniCount++;
+      else contractCount++;
     }
-
-    const ieltsNum = state.abroadIelts === 'NONE' ? 0 : parseFloat(state.abroadIelts);
-    const isTj = state.specLang === 'tj';
-    let grantVerdict = isTj
-      ? 'Гранти пурра камэҳтимол аст — беҳтар аст ба барномаҳои дастрас такя кунӣ.'
-      : 'Полные гранты маловероятны — лучше ориентироваться на доступные программы.';
-    if (state.abroadGpa >= 3.8 && ieltsNum >= 7.0) {
-      grantVerdict = isTj
-        ? 'Имкони воқеӣ барои гирифтани гранти пурра ё калон ҳаст.'
-        : 'Есть реальные шансы на полный или крупный грант.';
-    } else if (state.abroadGpa >= 3.3 && ieltsNum >= 6.0) {
-      grantVerdict = isTj
-        ? 'Гранти пурра бо ин профил душвор аст, вале гранти қисман имконпазир аст.'
-        : 'Полный грант при таком профиле маловероятен, частичный возможен.';
-    }
-
     const row1 = el('span');
     row1.append(
-      document.createTextNode(isTj ? 'Имкони баланд: ' : 'Высокие шансы: '),
-      el('b', {}, fmt.format(highCount)),
-      document.createTextNode(isTj ? ' · Миёна: ' : ' · Средние: '),
-      el('b', {}, fmt.format(midCount)),
-      document.createTextNode(isTj ? ' · Паст: ' : ' · Низкие: '),
-      el('b', {}, fmt.format(lowCount)),
+      document.createTextNode(`${window.t('ab_sum_gov')}: `),
+      el('b', {}, fmt.format(govCount)),
+      document.createTextNode(` · ${window.t('ab_sum_uni')}: `),
+      el('b', {}, fmt.format(uniCount)),
+      document.createTextNode(` · ${window.t('ab_sum_contract')}: `),
+      el('b', {}, fmt.format(contractCount)),
     );
-    const row2 = el('span', {}, grantVerdict);
-    abSummary.replaceChildren(row1, row2);
+    abSummary.replaceChildren(row1);
   }
   updateMobileSummaries();
 
@@ -2887,8 +2967,8 @@ function openMmtDetail(r) {
 
 function openAbroadDetail(u) {
   sessionMetrics.cardsOpened += 1;
-  const tierLine = tierHumanLabel(u.ml_tier);
-  const fitInfo = evaluateAbroadFit(u);
+  const aspects = getAbroadFiveAspects(u);
+  const links = getAbroadLinks(u);
 
   $('#ud-kicker').textContent = `${(u.institution_type || 'University').toUpperCase()} · ${(u.country || '').toUpperCase()}`;
   $('#ud-title').textContent = u.name;
@@ -2896,24 +2976,17 @@ function openAbroadDetail(u) {
 
   const body = $('#ud-body');
   body.replaceChildren(
-    section(window.t('modal_ab_profile_sec'),
-      row(window.t('modal_ab_match'), fitInfo.text),
-      ...(fitInfo.grantNote ? [row(window.t('modal_ab_comment'), fitInfo.grantNote)] : []),
-      row(window.t('modal_ab_your_prof'), `GPA ${formatStepperVal(state.abroadGpa, 1)} · ${state.abroadIelts === 'NONE' ? window.t('opt_no_cert') : `IELTS ${state.abroadIelts.replace('.', ',')}`} · $${usd.format(state.abroadBudget)}/${state.specLang === 'tj' ? 'сол' : 'год'}`),
-    ),
-    section(window.t('modal_ab_cost_sec'),
-      row(window.t('modal_ab_tuition'), formatWorldTuition(u)),
+    section(window.t('modal_ab_five_sec'),
+      row(window.t('ab_asp_cost'), aspects.costText),
       ...(u.tuition_details ? [row(window.t('modal_ab_details'), u.tuition_details)] : []),
-      row(window.t('modal_ab_grants'), u.scholarships || window.t('modal_ab_grants_tbd')),
-      row(window.t('modal_ab_lang'), u.instruction_language || 'English / Local'),
-      row(window.t('modal_ab_lang_req'), [
-        u.min_ielts ? `IELTS ${String(u.min_ielts).replace('.', ',')}+` : null,
-        u.min_toefl ? `TOEFL iBT ${u.min_toefl}+` : null,
-      ].filter(Boolean).join(' · ') || window.t('tuition_tbd')),
+      row(window.t('ab_asp_funding'), `${aspects.fundingBadge} — ${aspects.fundingDetail}`),
+      row(window.t('ab_asp_lang'), aspects.languageText),
+      row(window.t('ab_asp_gpa'), aspects.gpaText),
+      row(window.t('ab_asp_deadline'), aspects.deadlineText),
     ),
     section(window.t('modal_ab_sci_sec'),
       ...(u.global_ranking ? [row(window.t('modal_ab_rank'), u.global_ranking)] : []),
-      row(window.t('modal_ab_tier'), u.ml_tier === 'Tier 1' ? window.t('tier_1') : (u.ml_tier === 'Tier 2' ? window.t('tier_2') : window.t('tier_3'))),
+      row(window.t('modal_ab_tier'), tierHumanLabel(u.ml_tier)),
       ...(Array.isArray(u.fields) && u.fields.length ? [row(window.t('modal_ab_fields'), u.fields.join(' · '))] : []),
       ...(Array.isArray(u.top_topics) && u.top_topics.length ? [row(window.t('modal_ab_topics'), u.top_topics.join(', '))] : []),
       row(window.t('modal_ab_works'), fmt.format(u.research_works_count || 0)),
@@ -2925,11 +2998,17 @@ function openAbroadDetail(u) {
       row(window.t('modal_ab_inst_type'), u.institution_type || 'University'),
     ),
   );
-  const links = el('div', { class: 'ud-links-row' });
-  if (u.official_url) links.append(linkBtn(window.t('official_site'), u.official_url, true));
-  links.append(linkBtn('Google Maps ↗', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${u.name} ${u.city || ''} ${u.country || ''}`)));
+  const linksRow = el('div', { class: 'ud-links-row' });
+  const admBtn = linkBtn(window.t('ab_btn_admissions'), links.admissionsUrl, true);
+  admBtn.title = links.admissionsHint;
+  linksRow.append(admBtn);
+  if (links.homepageUrl) linksRow.append(linkBtn(window.t('ab_btn_homepage'), links.homepageUrl));
+  linksRow.append(linkBtn('Google Maps ↗', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${u.name} ${u.city || ''} ${u.country || ''}`)));
   const loc = section(window.t('modal_ab_site_map'));
-  loc.append(links);
+  loc.append(linksRow);
+  if (!links.isDirect) {
+    loc.append(el('p', { class: 'ud-hint-note' }, links.admissionsHint));
+  }
   body.append(loc);
 
   const tgCallout = el('div', { class: 'modal-tg-callout' });
@@ -2982,12 +3061,10 @@ $('#agency-form').addEventListener('submit', async (e) => {
   msg.hidden = true;
   for (const er of agencyDialog.querySelectorAll('.field-err')) { er.textContent = ''; er.hidden = true; }
 
-  const certType = state.abroadIelts === 'NONE' ? 'NONE' : 'IELTS';
-  const certScore = certType === 'IELTS' ? state.abroadIelts : '';
   const payload = {
-    certificate: certType,
-    certificate_score: certScore,
-    gpa: state.abroadGpa.toFixed(1),
+    certificate: state.abroadLangFilter === 'no_ielts' ? 'NONE' : 'IELTS',
+    certificate_score: '',
+    gpa: '',
     region: $('#ag-region').value,
     budget_usd: String(state.abroadBudget),
     name: $('#ag-name').value.trim(),
@@ -3192,7 +3269,7 @@ function scheduleSearchTrack(scope, rawQuery) {
       kind: 'search',
       scope,
       query: q,
-      score: scope === 'abroad' ? `GPA ${state.abroadGpa}` : state.score,
+      score: scope === 'abroad' ? (state.abroadFunding || 'all') : state.score,
       budget: scope === 'abroad' ? `$${state.abroadBudget}` : `${state.mmtBudget} TJS`,
     });
   }, 2500);
@@ -3273,24 +3350,61 @@ function getVisitorId() {
 function initAnalytics() {
   if (isAnalyticsIgnored()) return;
   const visitorId = getVisitorId();
+  let visitSent = false;
+  let visitTimer = null;
 
-  // Уведомление о входе сразу при открытии страницы (строго 1 раз за сессию через sessionStorage)
-  const sendVisitOnce = () => {
+  // Клиентский маячок POST /api/track-visit: срабатывает ТОЛЬКО после 4 секунд на странице или первого клика (1 раз за сессию)
+  const sendRealVisitOnce = (trigger) => {
+    if (visitSent) return;
     try {
-      if (sessionStorage.getItem(ANALYTICS_VISIT_KEY) === '1') return;
+      if (sessionStorage.getItem(ANALYTICS_VISIT_KEY) === '1') {
+        visitSent = true;
+        return;
+      }
       sessionStorage.setItem(ANALYTICS_VISIT_KEY, '1');
     } catch { /* ignore */ }
+    visitSent = true;
+    if (visitTimer) {
+      clearTimeout(visitTimer);
+      visitTimer = null;
+    }
     const isMobile = (window.innerWidth || 1024) <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
     const scr = (window.innerWidth && window.innerHeight) ? `${window.innerWidth}×${window.innerHeight}` : '';
-    trackEvent({
-      type: 'visit',
+    let tz = '';
+    try {
+      tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    } catch { /* ignore */ }
+    const sysLang = (navigator.language || (Array.isArray(navigator.languages) ? navigator.languages[0] : '') || '').trim();
+    const payload = {
       visitor_id: visitorId,
+      timezone: tz,
+      language: sysLang,
       device: isMobile ? 'Mobile' : 'Desktop',
+      site_lang: (state.specLang || 'ru').toUpperCase(),
       screen: scr,
       referrer: document.referrer || '',
-    });
+      path: window.location.pathname || '/',
+      trigger: trigger || '4s',
+    };
+    try {
+      fetch('/api/track-visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      }).catch(() => {});
+    } catch { /* ignore */ }
   };
-  sendVisitOnce();
+
+  visitTimer = setTimeout(() => {
+    if (document.visibilityState === 'visible') sendRealVisitOnce('4s');
+  }, 4000);
+
+  const onFirstClick = () => {
+    sendRealVisitOnce('click');
+    document.removeEventListener('click', onFirstClick, true);
+  };
+  document.addEventListener('click', onFirstClick, true);
 
   // Heartbeat раз в 30 секунд для точного онлайна в /stats (только пока вкладка открыта)
   setInterval(() => {
