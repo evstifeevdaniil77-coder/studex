@@ -2210,13 +2210,47 @@ function matchesAbroadLangFilter(u, filter) {
   return true;
 }
 
+const GOV_SCHOLARSHIP_PORTALS_BY_CC = {
+  HU: 'https://stipendiumhungaricum.hu/',
+  TR: 'https://www.turkiyeburslari.gov.tr/',
+  KR: 'https://www.studyinkorea.go.kr/',
+  CN: 'https://www.campuschina.org/',
+  DE: 'https://www.daad.de/en/',
+  GB: 'https://www.chevening.org/',
+  UK: 'https://www.chevening.org/',
+  US: 'https://educationusa.state.gov/',
+};
+
+const GOV_SCHOLARSHIP_PORTALS_BY_NAME = {
+  hungary: 'https://stipendiumhungaricum.hu/',
+  turkey: 'https://www.turkiyeburslari.gov.tr/',
+  'türkiye': 'https://www.turkiyeburslari.gov.tr/',
+  'turkiye': 'https://www.turkiyeburslari.gov.tr/',
+  'south korea': 'https://www.studyinkorea.go.kr/',
+  korea: 'https://www.studyinkorea.go.kr/',
+  'republic of korea': 'https://www.studyinkorea.go.kr/',
+  china: 'https://www.campuschina.org/',
+  germany: 'https://www.daad.de/en/',
+  'united kingdom': 'https://www.chevening.org/',
+  uk: 'https://www.chevening.org/',
+  'united states': 'https://educationusa.state.gov/',
+  usa: 'https://educationusa.state.gov/',
+};
+
 function getScholarshipUrl(uni) {
   const raw = String(uni?.grants_url || uni?.admissions_url || uni?.scholarships_url || '').trim();
   if (raw.startsWith('http://') || raw.startsWith('https://')) {
     return raw;
   }
-  const query = `${String(uni?.name || '').trim()} ${String(uni?.country || '').trim()} admissions scholarships`.trim();
-  return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+  const cc = String(uni?.country_code || '').trim().toUpperCase();
+  if (cc && GOV_SCHOLARSHIP_PORTALS_BY_CC[cc]) {
+    return GOV_SCHOLARSHIP_PORTALS_BY_CC[cc];
+  }
+  const cname = String(uni?.country || '').trim().toLowerCase();
+  if (cname && GOV_SCHOLARSHIP_PORTALS_BY_NAME[cname]) {
+    return GOV_SCHOLARSHIP_PORTALS_BY_NAME[cname];
+  }
+  return null;
 }
 
 function getOfficialSiteUrl(uni) {
@@ -2235,13 +2269,11 @@ function getOfficialSiteUrl(uni) {
 }
 
 function getAbroadLinks(u) {
-  const rawDirect = String(u?.grants_url || u?.admissions_url || u?.scholarships_url || '').trim();
-  const isDirect = rawDirect.startsWith('http://') || rawDirect.startsWith('https://');
+  const grantsUrl = getScholarshipUrl(u);
+  const homepageUrl = getOfficialSiteUrl(u);
   return {
-    admissionsUrl: getScholarshipUrl(u),
-    isDirect,
-    homepageUrl: getOfficialSiteUrl(u),
-    admissionsHint: isDirect ? window.t('ab_btn_admissions_direct_tip') : window.t('ab_btn_admissions_search_tip'),
+    grantsUrl,
+    homepageUrl,
   };
 }
 
@@ -2646,24 +2678,25 @@ function buildWorldMlCard(u) {
 
   const foot = el('footer', { class: 'world-card-actions world-card-actions-smart' });
   const smartLinks = el('div', { class: 'card-smart-links' });
-  const admLink = el('a', {
-    class: 'btn-admissions-primary',
-    href: links.admissionsUrl,
-    target: '_blank',
-    rel: 'noopener noreferrer',
-    title: links.admissionsHint,
-  }, window.t('ab_btn_admissions'));
-  admLink.addEventListener('click', (e) => e.stopPropagation());
-  smartLinks.append(admLink);
   if (links.homepageUrl) {
     const homeLink = el('a', {
-      class: 'btn-site-ext',
+      class: 'btn-admissions-primary',
       href: links.homepageUrl,
       target: '_blank',
       rel: 'noopener noreferrer',
     }, window.t('official_site'));
     homeLink.addEventListener('click', (e) => e.stopPropagation());
     smartLinks.append(homeLink);
+  }
+  if (links.grantsUrl) {
+    const grantsLink = el('a', {
+      class: 'btn-site-ext',
+      href: links.grantsUrl,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    }, window.t('ab_btn_grants'));
+    grantsLink.addEventListener('click', (e) => e.stopPropagation());
+    smartLinks.append(grantsLink);
   }
 
   const footRight = el('div', { class: 'card-foot-right' });
@@ -3055,7 +3088,8 @@ function formatWorldSavedParentText() {
     const aspects = getAbroadFiveAspects(u);
     const links = getAbroadLinks(u);
     const sitePart = links.homepageUrl ? `\n    ${window.t('official_site')}: ${links.homepageUrl}` : '';
-    return `${num}. ${u.name} (${[u.country, u.city].filter(Boolean).join(', ')})\n    ${aspects.costText} · ${aspects.fundingBadge}\n    ${aspects.languageText} · ${aspects.deadlineText}${sitePart}\n    Admissions: ${links.admissionsUrl}`;
+    const grantsPart = links.grantsUrl ? `\n    ${window.t('ab_btn_grants')}: ${links.grantsUrl}` : '';
+    return `${num}. ${u.name} (${[u.country, u.city].filter(Boolean).join(', ')})\n    ${aspects.costText} · ${aspects.fundingBadge}\n    ${aspects.languageText} · ${aspects.deadlineText}${sitePart}${grantsPart}`;
   });
   return `${header}\n\n${lines.join('\n\n')}\n\nhttps://mystudex.top`;
 }
@@ -3359,21 +3393,19 @@ function openAbroadDetail(u) {
     ),
   );
   const linksRow = el('div', { class: 'ud-links-row' });
-  const admBtn = linkBtn(window.t('ab_btn_admissions'), links.admissionsUrl, true);
-  admBtn.title = links.admissionsHint;
-  admBtn.addEventListener('click', (e) => e.stopPropagation());
-  linksRow.append(admBtn);
   if (links.homepageUrl) {
-    const homeBtn = linkBtn(window.t('official_site'), links.homepageUrl);
+    const homeBtn = linkBtn(window.t('official_site'), links.homepageUrl, true);
     homeBtn.addEventListener('click', (e) => e.stopPropagation());
     linksRow.append(homeBtn);
+  }
+  if (links.grantsUrl) {
+    const grantsBtn = linkBtn(window.t('ab_btn_grants'), links.grantsUrl);
+    grantsBtn.addEventListener('click', (e) => e.stopPropagation());
+    linksRow.append(grantsBtn);
   }
   linksRow.append(linkBtn('Google Maps ↗', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${u.name} ${u.city || ''} ${u.country || ''}`)));
   const loc = section(window.t('modal_ab_site_map'));
   loc.append(linksRow);
-  if (!links.isDirect) {
-    loc.append(el('p', { class: 'ud-hint-note' }, links.admissionsHint));
-  }
   body.append(loc);
 
   const tgCallout = el('div', { class: 'modal-tg-callout' });
