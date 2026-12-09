@@ -1590,12 +1590,14 @@ function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuit
   const li = el('li', { class: liCls });
   const art = el('article', { class: cardCls });
 
-  // Верх карточки: бейдж (для Spotlight) + Название специальности + ВУЗ/Город слева; крупный якорный балл справа
+  // Верх карточки: бейджи («Топ-выбор» / «Высокий шанс») + Название + ВУЗ/Город слева; крупный якорный балл справа
   const top = el('div', { class: 'ed-card-top' });
   const headLeft = el('div', { class: 'ed-card-head-left' });
-  if (isSpotlight) {
-    headLeft.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_best')));
-  }
+  const badgeRow = el('div', { class: 'ed-badge-row' });
+  if (isSpotlight) badgeRow.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_top')));
+  if (isHighChance) badgeRow.append(el('span', { class: 'ed-status-pill is-grant' }, uiT('highChance')));
+  if (badgeRow.childNodes.length) headLeft.append(badgeRow);
+
   const titleBtn = el('button', {
     type: 'button',
     class: 'ed-card-title',
@@ -1614,13 +1616,20 @@ function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuit
   metric.append(el('span', { class: 'ed-anchor-num tabular-num' }, mmtReq ? mmtReq.cutoff : (tuitionLabel || '')));
   top.append(headLeft, metric);
 
-  // Середина карточки: живая понятная справка о форме, цене и языке обучения
+  // Середина карточки: чипы профильных предметов + короткая 1-строчная фактическая справка
+  const mid = el('div', { class: 'ed-card-mid' });
+  if (mmtReq?.subjects) {
+    const chips = el('div', { class: 'ed-chips-row' });
+    for (const s of mmtReq.subjects.split('·').map((x) => x.trim()).filter(Boolean).slice(0, 3)) {
+      chips.append(el('span', { class: 'ed-chip' }, s));
+    }
+    mid.append(chips);
+  }
   const basisWord = priceFree ? uiT('budget') : uiT('contract');
-  const descParts = [basisWord, price];
-  if (mmtReq?.form) descParts.push(mmtReq.form);
-  if (mmtReq?.lang) descParts.push(mmtReq.lang);
-  if (isSpotlight && mmtReq?.subjects) descParts.push(`${window.t('mmt_req_subjects')}: ${mmtReq.subjects}`);
-  const descEl = el('p', { class: 'ed-card-desc' + (priceFree ? ' is-free-desc' : '') }, descParts.filter(Boolean).join(' · '));
+  const factParts = [basisWord, price];
+  if (mmtReq?.form) factParts.push(mmtReq.form);
+  if (mmtReq?.lang) factParts.push(mmtReq.lang);
+  mid.append(el('p', { class: 'ed-card-factline' + (priceFree ? ' is-free-desc' : '') }, factParts.filter(Boolean).join(' · ')));
 
   // Низ карточки: деликатная линия-разделитель + «Подробнее» и «+ В 12 комбинаций»
   const foot = el('footer', { class: 'ed-card-foot' });
@@ -1641,7 +1650,7 @@ function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuit
   });
 
   foot.append(detBtn, btn);
-  art.append(top, descEl, foot);
+  art.append(top, mid, foot);
   li.append(art);
   return li;
 }
@@ -2646,20 +2655,13 @@ function createStarIcon(filled) {
   return svg;
 }
 
-function buildWorldDescription(u) {
-  const custom = String(u.description || '').trim();
-  if (custom) return custom;
-  const isTj = state.specLang === 'tj';
-  const tierIntro = u.ml_tier === 'Tier 1'
-    ? window.t('world_desc_t1')
-    : (u.ml_tier === 'Tier 2' ? window.t('world_desc_t2') : window.t('world_desc_t3'));
-  const countryPart = u.country ? ` (${u.country}${u.global_ranking ? `, ${u.global_ranking}` : ''})` : '';
-  const fieldsList = Array.isArray(u.fields) && u.fields.length ? u.fields.slice(0, 3).join(', ') : '';
-  if (fieldsList) {
-    return `${tierIntro}${countryPart}. ${window.t('world_desc_strong')} ${fieldsList}.`;
-  }
-  const langPart = u.instruction_language ? ` · ${u.instruction_language}` : '';
-  return `${tierIntro}${countryPart}${langPart}.`;
+function buildWorldFactLine(u, hasActiveGrant) {
+  const parts = [];
+  if (u.global_ranking) parts.push(`${window.t('modal_ab_rank')} ${u.global_ranking}`);
+  if (u.country) parts.push(u.country);
+  if (hasActiveGrant) parts.push(window.t('ed_fact_grants_avail'));
+  else if (u.instruction_language) parts.push(u.instruction_language);
+  return parts.join(' · ');
 }
 
 function buildWorldMlCard(u, { isSpotlight = false, isWide = false } = {}) {
@@ -2676,34 +2678,42 @@ function buildWorldMlCard(u, { isSpotlight = false, isWide = false } = {}) {
   const li = el('li', { class: liCls });
   const art = el('article', { class: cardCls });
 
-  // Верх карточки: бейдж (для Spotlight / активного гранта) + Название + Страна/Город слева; крупная якорная цена справа
+  // Верх карточки: бейджи («Топ-выбор» / «Есть гранты») + Название + Город/Страна слева; крупная якорная цена справа
   const top = el('div', { class: 'ed-card-top' });
   const headLeft = el('div', { class: 'ed-card-head-left' });
-  if (isSpotlight) {
-    headLeft.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_best')));
-  } else if (isWide && hasActiveGrant) {
-    headLeft.append(el('span', { class: 'ed-wide-badge' }, window.t('ed_badge_featured')));
-  }
+  const badgeRow = el('div', { class: 'ed-badge-row' });
+  if (isSpotlight) badgeRow.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_top')));
+  if (hasActiveGrant) badgeRow.append(el('span', { class: 'ed-status-pill is-grant' }, window.t('ed_status_has_grants')));
+  if (badgeRow.childNodes.length) headLeft.append(badgeRow);
+
   const titleBtn = el('button', {
     type: 'button',
     class: 'ed-card-title',
     'aria-label': `${u.name}, ${u.country || ''}. ${uiT('detail')}`,
   }, u.name);
   titleBtn.addEventListener('click', () => openAbroadDetail(u));
-  const locStr = [u.country, u.city].filter(Boolean).join(' · ');
+  const locStr = [u.city, u.country].filter(Boolean).join(', ');
   headLeft.append(titleBtn, el('div', { class: 'ed-card-loc' }, locStr || 'World'));
 
   const priceWrap = el('div', { class: 'ed-price-anchor-wrap' });
   if (hasActiveGrant) {
-    priceWrap.append(el('span', { class: 'chance-dot chance-dot-high_chance', title: window.t('ab_btn_grants'), 'aria-hidden': 'true' }));
+    priceWrap.append(el('span', { class: 'chance-dot chance-dot-high_chance', title: window.t('ed_status_has_grants'), 'aria-hidden': 'true' }));
   }
   priceWrap.append(el('span', {
     class: 'ed-anchor-num tabular-num' + (aspects.isFree ? ' is-free-anchor' : ''),
   }, formatWorldTuition(u)));
   top.append(headLeft, priceWrap);
 
-  // Середина карточки: живое понятное описание в 2–3 строки
-  const descEl = el('p', { class: 'ed-card-desc' + (isSpotlight ? ' is-spotlight-desc' : '') }, buildWorldDescription(u));
+  // Середина карточки: чипы направлений + лаконичная 1-строчная живая справка (без шаблонных фраз!)
+  const mid = el('div', { class: 'ed-card-mid' });
+  if (Array.isArray(u.fields) && u.fields.length) {
+    const chips = el('div', { class: 'ed-chips-row' });
+    for (const f of u.fields.slice(0, 3)) {
+      chips.append(el('span', { class: 'ed-chip' }, f));
+    }
+    mid.append(chips);
+  }
+  mid.append(el('p', { class: 'ed-card-factline' }, buildWorldFactLine(u, hasActiveGrant)));
 
   // Низ карточки: разделитель + «Сайт ↗» + активные «Гранты ↗» + звёздочка избранного
   const foot = el('footer', { class: 'ed-card-foot' });
@@ -2753,7 +2763,7 @@ function buildWorldMlCard(u, { isSpotlight = false, isWide = false } = {}) {
   });
 
   foot.append(linkGroup, starBtn);
-  art.append(top, descEl, foot);
+  art.append(top, mid, foot);
   li.append(art);
   return li;
 }
