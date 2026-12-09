@@ -2171,17 +2171,25 @@ function isValidDeepAdmissionsUrl(rawUrl) {
   }
 }
 
-function getAbroadLinks(u) {
-  const directCandidates = [u.admissions_url, u.scholarships_url];
-  const direct = directCandidates.find((cand) => isValidDeepAdmissionsUrl(cand)) || '';
-  let homepageUrl = null;
-  const rawHome = String(u.official_url || '').trim();
-  if (/^https?:\/\//i.test(rawHome)) {
-    try {
-      const p = new URL(rawHome);
-      if (p.hostname && p.hostname.includes('.')) homepageUrl = p.href;
-    } catch { /* ignore */ }
+function normalizeExternalUrl(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  if (!s) return null;
+  const withProto = /^https?:\/\//i.test(s) ? s : `https://${s.replace(/^\/+/, '')}`;
+  try {
+    const parsed = new URL(withProto);
+    if (!parsed.hostname || !parsed.hostname.includes('.')) return null;
+    return parsed.pathname === '/' && !parsed.search && !parsed.hash
+      ? `${parsed.protocol}//${parsed.host}`
+      : parsed.href;
+  } catch {
+    return null;
   }
+}
+
+function getAbroadLinks(u) {
+  const directCandidates = [u.grants_url, u.admissions_url, u.scholarships_url];
+  const direct = directCandidates.find((cand) => isValidDeepAdmissionsUrl(cand)) || '';
+  const homepageUrl = normalizeExternalUrl(u.official_url || u.website || u.url || '');
   if (direct) {
     return {
       admissionsUrl: direct.trim(),
@@ -2190,7 +2198,7 @@ function getAbroadLinks(u) {
       admissionsHint: window.t('ab_btn_admissions_direct_tip'),
     };
   }
-  const searchQuery = [u.name || '', u.country || '', 'official admissions scholarships'].filter(Boolean).join(' ');
+  const searchQuery = `${String(u.name || '').trim()} official admissions scholarships`.trim();
   const admissionsUrl = `https://www.google.com/search?q=${encodeURIComponent(searchQuery)}`;
   return {
     admissionsUrl,
@@ -2588,7 +2596,7 @@ function buildWorldMlCard(u) {
         href: links.homepageUrl,
         target: '_blank',
         rel: 'noopener noreferrer',
-      }, window.t('ab_btn_homepage')),
+      }, window.t('official_site')),
     );
   }
 
@@ -3305,7 +3313,7 @@ function openAbroadDetail(u) {
   const admBtn = linkBtn(window.t('ab_btn_admissions'), links.admissionsUrl, true);
   admBtn.title = links.admissionsHint;
   linksRow.append(admBtn);
-  if (links.homepageUrl) linksRow.append(linkBtn(window.t('ab_btn_homepage'), links.homepageUrl));
+  if (links.homepageUrl) linksRow.append(linkBtn(window.t('official_site'), links.homepageUrl));
   linksRow.append(linkBtn('Google Maps ↗', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${u.name} ${u.city || ''} ${u.country || ''}`)));
   const loc = section(window.t('modal_ab_site_map'));
   loc.append(linksRow);
