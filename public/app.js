@@ -1578,37 +1578,43 @@ function mmtClusterSubjectsShort(cluster) {
   return window.t(k) || '';
 }
 
-// Компактная 2-строчная позиция ММТ (единый список без «карточек-кирпичей»)
+// Минималистичная редакционная карточка ММТ (Linear / Kinfolk)
 function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuitionLabel, mmtReq, added, onOpen, onToggle, ariaTitle }) {
-  const li = el('li', { class: 'compact-list-item' });
-  const art = el('article', { class: 'compact-row' });
+  const li = el('li', { class: 'ed-card-li' });
+  const art = el('article', { class: 'ed-card' });
 
-  // Верхняя строка: Название специальности (слева) + Проходной балл с цветной точкой шанса (справа)
-  const top = el('div', { class: 'compact-row-top' });
+  // Верх карточки: Название специальности + ВУЗ/Город слева; проходной балл с точкой шанса справа
+  const top = el('div', { class: 'ed-card-top' });
+  const headLeft = el('div', { class: 'ed-card-head-left' });
   const titleBtn = el('button', {
     type: 'button',
-    class: 'compact-row-title',
+    class: 'ed-card-title',
     'aria-label': ariaTitle || title,
   }, title);
   titleBtn.addEventListener('click', onOpen);
+  headLeft.append(titleBtn, el('div', { class: 'ed-card-loc' }, tag));
 
-  const metricWrap = el('div', {
-    class: 'compact-score-metric',
+  const metric = el('div', {
+    class: 'ed-card-metric',
     title: statusBadge ? `${statusBadge.text} — ${window.t('card_eval_tip')}` : window.t('card_eval_tip'),
   });
   if (statusBadge) {
-    metricWrap.append(el('span', { class: `chance-dot chance-dot-${statusBadge.type}`, 'aria-hidden': 'true' }));
+    metric.append(el('span', { class: `chance-dot chance-dot-${statusBadge.type}`, 'aria-hidden': 'true' }));
   }
-  const scoreTxt = mmtReq ? mmtReq.cutoff : (tuitionLabel || '');
-  metricWrap.append(el('span', { class: 'compact-score-val tabular-num' }, scoreTxt));
-  top.append(titleBtn, metricWrap);
+  metric.append(el('span', { class: 'ed-metric-val tabular-num' }, mmtReq ? mmtReq.cutoff : (tuitionLabel || '')));
+  top.append(headLeft, metric);
 
-  // Нижняя строка: ВУЗ · Город · Цена · Язык (слева) + компактная кнопка «+ В 12 комбинаций» (справа)
-  const bottom = el('div', { class: 'compact-row-bottom' });
-  const metaParts = [tag, price];
-  if (mmtReq?.lang) metaParts.push(mmtReq.lang);
-  const metaEl = el('div', { class: 'compact-row-meta' }, metaParts.filter(Boolean).join(' · '));
-  if (priceFree) metaEl.classList.add('has-free');
+  // Середина карточки: 1–2 понятные строки о форме, цене и языке обучения
+  const basisWord = priceFree ? uiT('budget') : uiT('contract');
+  const descParts = [basisWord, price];
+  if (mmtReq?.form) descParts.push(mmtReq.form);
+  if (mmtReq?.lang) descParts.push(mmtReq.lang);
+  const descEl = el('p', { class: 'ed-card-desc' + (priceFree ? ' is-free-desc' : '') }, descParts.filter(Boolean).join(' · '));
+
+  // Низ карточки: деликатная линия-разделитель + «Подробнее» и «+ В 12 комбинаций»
+  const foot = el('footer', { class: 'ed-card-foot' });
+  const detBtn = el('button', { type: 'button', class: 'ed-detail-btn' }, uiT('detail'));
+  detBtn.addEventListener('click', onOpen);
 
   const btn = el('button', {
     type: 'button',
@@ -1623,8 +1629,8 @@ function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuit
     btn.textContent = nowIn ? uiT('inMmt12') : uiT('addMmt12');
   });
 
-  bottom.append(metaEl, btn);
-  art.append(top, bottom);
+  foot.append(detBtn, btn);
+  art.append(top, descEl, foot);
   li.append(art);
   return li;
 }
@@ -2627,58 +2633,76 @@ function createStarIcon(filled) {
   return svg;
 }
 
+function buildWorldDescription(u) {
+  const custom = String(u.description || '').trim();
+  if (custom) return custom;
+  const isTj = state.specLang === 'tj';
+  const tierIntro = u.ml_tier === 'Tier 1'
+    ? window.t('world_desc_t1')
+    : (u.ml_tier === 'Tier 2' ? window.t('world_desc_t2') : window.t('world_desc_t3'));
+  const countryPart = u.country ? ` (${u.country}${u.global_ranking ? `, ${u.global_ranking}` : ''})` : '';
+  const fieldsList = Array.isArray(u.fields) && u.fields.length ? u.fields.slice(0, 3).join(', ') : '';
+  if (fieldsList) {
+    return `${tierIntro}${countryPart}. ${window.t('world_desc_strong')} ${fieldsList}.`;
+  }
+  const langPart = u.instruction_language ? ` · ${u.instruction_language}` : '';
+  return `${tierIntro}${countryPart}${langPart}.`;
+}
+
 function buildWorldMlCard(u) {
-  const li = el('li', { class: 'compact-list-item' });
-  const art = el('article', { class: 'compact-row compact-row-world' });
+  const li = el('li', { class: 'ed-card-li' });
+  const art = el('article', { class: 'ed-card ed-card-world' });
 
   const aspects = getAbroadFiveAspects(u);
   const links = getAbroadLinks(u);
 
-  // Верхняя строка: Название вуза и страна (слева) + компактные прямые ссылки «Сайт ↗» и «Гранты ↗» (справа)
-  const top = el('div', { class: 'compact-row-top' });
-  const titleWrap = el('div', { class: 'compact-world-title-wrap' });
+  // Верх карточки: Название университета + Страна/Город слева; стоимость обучения в год справа
+  const top = el('div', { class: 'ed-card-top' });
+  const headLeft = el('div', { class: 'ed-card-head-left' });
   const titleBtn = el('button', {
     type: 'button',
-    class: 'compact-row-title',
+    class: 'ed-card-title',
     'aria-label': `${u.name}, ${u.country || ''}. ${uiT('detail')}`,
   }, u.name);
   titleBtn.addEventListener('click', () => openAbroadDetail(u));
-  titleWrap.append(titleBtn);
-  if (u.country) {
-    titleWrap.append(el('span', { class: 'compact-world-country' }, u.country));
-  }
+  const locStr = [u.country, u.city].filter(Boolean).join(' · ');
+  headLeft.append(titleBtn, el('div', { class: 'ed-card-loc' }, locStr || 'World'));
 
-  const linkGroup = el('div', { class: 'compact-world-links' });
+  const priceEl = el('span', {
+    class: 'ed-card-price tabular-num' + (aspects.isFree ? ' is-free' : ''),
+  }, formatWorldTuition(u));
+  top.append(headLeft, priceEl);
+
+  // Середина карточки: живое понятное описание в 1–2 строки
+  const descEl = el('p', { class: 'ed-card-desc' }, buildWorldDescription(u));
+
+  // Низ карточки: разделитель + «Официальный сайт ↗» + активные «Гранты вуза ↗» + звёздочка избранного
+  const foot = el('footer', { class: 'ed-card-foot' });
+  const linkGroup = el('div', { class: 'ed-card-links' });
   if (links.homepageUrl) {
     const siteA = el('a', {
-      class: 'compact-ext-link',
+      class: 'ed-link-btn',
       href: links.homepageUrl,
       target: '_blank',
       rel: 'noopener noreferrer',
-    }, window.t('ab_short_site'));
+    }, window.t('official_site'));
     siteA.addEventListener('click', (e) => e.stopPropagation());
     linkGroup.append(siteA);
   }
   if (links.grantsUrl) {
     const grantsA = el('a', {
-      class: 'compact-ext-link is-grants',
+      class: 'ed-link-btn is-grants',
       href: links.grantsUrl,
       target: '_blank',
       rel: 'noopener noreferrer',
       title: u.grants_status === 'closed_for_season' ? window.t('ab_grants_closed') : window.t('ab_btn_grants'),
-    }, window.t('ab_short_grants'));
+    }, window.t('ab_btn_grants'));
     grantsA.addEventListener('click', (e) => e.stopPropagation());
     linkGroup.append(grantsA);
+    if (u.grants_status === 'closed_for_season') {
+      linkGroup.append(el('span', { class: 'ab-closed-badge' }, window.t('ab_grants_closed')));
+    }
   }
-  top.append(titleWrap, linkGroup);
-
-  // Нижняя строка: Направление/факультет и стоимость в год (слева) + иконка-звёздочка «В избранное» (справа)
-  const bottom = el('div', { class: 'compact-row-bottom' });
-  const fieldsShort = Array.isArray(u.fields) && u.fields.length ? u.fields.slice(0, 2).join(', ') : '';
-  const priceShort = formatWorldTuition(u);
-  const metaParts = [fieldsShort, priceShort];
-  if (u.grants_status === 'closed_for_season') metaParts.push(window.t('ab_grants_closed'));
-  const metaEl = el('div', { class: 'compact-row-meta' + (aspects.isFree ? ' has-free' : '') }, metaParts.filter(Boolean).join(' · '));
 
   const added = inAbroadSaved(u.openalex_id);
   const starBtn = el('button', {
@@ -2699,8 +2723,8 @@ function buildWorldMlCard(u) {
     starBtn.replaceChildren(createStarIcon(nowIn));
   });
 
-  bottom.append(metaEl, starBtn);
-  art.append(top, bottom);
+  foot.append(linkGroup, starBtn);
+  art.append(top, descEl, foot);
   li.append(art);
   return li;
 }
