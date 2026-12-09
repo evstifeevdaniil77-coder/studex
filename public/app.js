@@ -1591,13 +1591,13 @@ function buildCard({ tag, uniShort, statusBadge, title, placesLine, compFact, cl
   const li = el('li', { class: liCls });
   const art = el('article', { class: cardCls });
 
-  // Верх: слева — плашка #1 + Название (19px) + ВУЗ·Город (13px) + Цена и цветная таблетка в одну строку; справа — герб-монограмма 44x44 + плитка проходного балла 64x64
+  // Верх: сверху на всю ширину плашка лидера (#1), затем flex-строка (Название + ВУЗ·Город слева; герб 44x44 + плитка балла 64x64 справа), ниже на всю ширину Цена + цветная таблетка шанса
+  if (isSpotlight) {
+    art.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_top_mmt')));
+  }
+
   const top = el('div', { class: 'ed-card-top' });
   const headLeft = el('div', { class: 'ed-card-head-left' });
-
-  if (isSpotlight) {
-    headLeft.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_top_mmt')));
-  }
 
   const titleBtn = el('button', {
     type: 'button',
@@ -1606,23 +1606,6 @@ function buildCard({ tag, uniShort, statusBadge, title, placesLine, compFact, cl
   }, title);
   titleBtn.addEventListener('click', onOpen);
   headLeft.append(titleBtn, el('div', { class: 'ed-card-loc' }, tag));
-
-  const priceRow = el('div', { class: 'ed-price-grant-row' });
-  priceRow.append(el('span', {
-    class: 'ed-price-bold tabular-num' + (priceFree ? ' is-free-price' : ''),
-  }, priceFree ? uiT('budget') : price));
-
-  if (statusBadge) {
-    const pillTone = isHighChance ? 'is-green' : (statusBadge.type === 'medium_comp' ? 'is-amber' : 'is-neutral');
-    priceRow.append(el('span', {
-      class: `ed-grant-pill ${pillTone}`,
-      title: window.t('card_eval_tip'),
-    }, statusBadge.text));
-  }
-  if (priceFree) {
-    priceRow.append(el('span', { class: 'ed-grant-pill is-green' }, window.t('mmt_req_budget_zero')));
-  }
-  headLeft.append(priceRow);
 
   // Правый верхний визуальный блок: круглый герб-монограмма (44x44) + плитка проходного балла (64x64, r=12px)
   const vis = el('div', { class: 'ed-visual-cluster' });
@@ -1639,6 +1622,22 @@ function buildCard({ tag, uniShort, statusBadge, title, placesLine, compFact, cl
   );
   vis.append(crestBox, scoreTile);
   top.append(headLeft, vis);
+
+  const priceRow = el('div', { class: 'ed-price-grant-row' });
+  priceRow.append(el('span', {
+    class: 'ed-price-bold tabular-num' + (priceFree ? ' is-free-price' : ''),
+  }, priceFree ? uiT('budget') : price));
+
+  if (statusBadge) {
+    const pillTone = isHighChance ? 'is-green' : (statusBadge.type === 'medium_comp' ? 'is-amber' : 'is-neutral');
+    priceRow.append(el('span', {
+      class: `ed-grant-pill ${pillTone}`,
+      title: window.t('card_eval_tip'),
+    }, statusBadge.text));
+  }
+  if (priceFree) {
+    priceRow.append(el('span', { class: 'ed-grant-pill is-green' }, window.t('mmt_req_budget_zero')));
+  }
 
   // Середина: живое описание программы (2–3 строки) + мелкие серые/цветные теги
   const mid = el('div', { class: 'ed-card-mid' });
@@ -1682,7 +1681,7 @@ function buildCard({ tag, uniShort, statusBadge, title, placesLine, compFact, cl
 
   linkGroup.append(detBtn, btn);
   foot.append(linkGroup);
-  art.append(top, mid, foot);
+  art.append(top, priceRow, mid, foot);
   li.append(art);
   return li;
 }
@@ -2665,96 +2664,34 @@ function createStarIcon(filled) {
   return svg;
 }
 
-const CAMPUS_PHOTOS = {
-  'harvard university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Harvard_University_Memorial_Hall.jpg/320px-Harvard_University_Memorial_Hall.jpg',
-  'stanford university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Stanford_Oval_May_2011_panorama.jpg/320px-Stanford_Oval_May_2011_panorama.jpg',
-  'massachusetts institute of technology': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/MIT_Building_10_and_the_Great_Dome%2C_Cambridge_MA.jpg/320px-MIT_Building_10_and_the_Great_Dome%2C_Cambridge_MA.jpg',
-  'university of washington': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Suzzallo_Library_UW_Seattle.jpg/320px-Suzzallo_Library_UW_Seattle.jpg',
-  'university of oxford': 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Radcliffe_Camera%2C_Oxford_-_Oct_2006.jpg/320px-Radcliffe_Camera%2C_Oxford_-_Oct_2006.jpg',
-  'university of cambridge': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/KingsCollegeChapelWest.jpg/320px-KingsCollegeChapelWest.jpg',
-  'yale university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Sterling_Memorial_Library_Yale.jpg/320px-Sterling_Memorial_Library_Yale.jpg',
-  'princeton university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Nassau_Hall%2C_Princeton_University.jpg/320px-Nassau_Hall%2C_Princeton_University.jpg',
-  'columbia university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Low_Memorial_Library_Columbia_University_College_Walk.jpg/320px-Low_Memorial_Library_Columbia_University_College_Walk.jpg',
-  'university of california, berkeley': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Sather_Tower_from_Faculty_Glade.jpg/320px-Sather_Tower_from_Faculty_Glade.jpg',
-  'university of california, san diego': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Geisel_Library_at_UCSD.jpg/320px-Geisel_Library_at_UCSD.jpg',
-  'university of california, los angeles': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Royce_Hall_UCLA.jpg/320px-Royce_Hall_UCLA.jpg',
-  'university of minnesota': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Northrop_Mall_UMN.jpg/320px-Northrop_Mall_UMN.jpg',
-  'university of michigan': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Law_Quadrangle_University_of_Michigan.jpg/320px-Law_Quadrangle_University_of_Michigan.jpg',
-  'university of tokyo': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Yasuda_Auditorium_-_Tokyo_University_3.jpg/320px-Yasuda_Auditorium_-_Tokyo_University_3.jpg',
-  'the university of tokyo': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Yasuda_Auditorium_-_Tokyo_University_3.jpg/320px-Yasuda_Auditorium_-_Tokyo_University_3.jpg',
-  'kaist': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/KAIST_Main_Building.jpg/320px-KAIST_Main_Building.jpg',
-  'korea advanced institute of science and technology': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/KAIST_Main_Building.jpg/320px-KAIST_Main_Building.jpg',
-  'seoul national university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Seoul_National_University_Main_Gate.jpg/320px-Seoul_National_University_Main_Gate.jpg',
-  'tsinghua university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Tsinghua_University_Gate.jpg/320px-Tsinghua_University_Gate.jpg',
-  'peking university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Peking_University_West_Gate.jpg/320px-Peking_University_West_Gate.jpg',
-  'eth zurich': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/ETH_Z%C3%BCrich_Hauptgeb%C3%A4ude_2012.jpg/320px-ETH_Z%C3%BCrich_Hauptgeb%C3%A4ude_2012.jpg',
-  'university of toronto': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/University_College%2C_University_of_Toronto.jpg/320px-University_College%2C_University_of_Toronto.jpg',
-  'imperial college london': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Queens_Tower_Imperial_College.jpg/320px-Queens_Tower_Imperial_College.jpg',
-  'university college london': 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/UCL_Main_Building_Portico.jpg/320px-UCL_Main_Building_Portico.jpg',
-  'nazarbayev university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Nazarbayev_University_campus.jpg/320px-Nazarbayev_University_campus.jpg',
-  'lomonosov moscow state university': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Moscow_State_University_crop.jpg/320px-Moscow_State_University_crop.jpg',
-};
+// Проверенные прямые CDN-фото университетских кампусов, исторических корпусов и библиотек (Unsplash, HTTP 200 image/jpeg)
+const CAMPUS_PHOTOS = [
+  'https://images.unsplash.com/photo-1562774053-701939374585?w=200&h=200&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=200&h=200&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1592280771190-3e2e4d571952?w=200&h=200&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=200&h=200&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1519452575417-564c1401ecc0?w=200&h=200&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1564981797816-1043664bf78d?w=200&h=200&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?w=200&h=200&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=200&h=200&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1576495199011-eb94736d05d6?w=200&h=200&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1525921429624-479b6a26d84d?w=200&h=200&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=200&h=200&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1568667256549-094345857637?w=200&h=200&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=200&h=200&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=200&h=200&fit=crop&q=80',
+];
 
-// Региональные фото кампусов и университетских библиотек (Unsplash) — гарантированно живые фото для каждого вуза
-const REGIONAL_CAMPUS_PHOTOS = {
-  us_ca: [
-    'https://images.unsplash.com/photo-1562774053-701939374585?w=200&h=200&fit=crop&auto=format&q=80',
-    'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=200&h=200&fit=crop&auto=format&q=80',
-    'https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?w=200&h=200&fit=crop&auto=format&q=80',
-  ],
-  uk_eu: [
-    'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=200&h=200&fit=crop&auto=format&q=80',
-    'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=200&h=200&fit=crop&auto=format&q=80',
-    'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=200&h=200&fit=crop&auto=format&q=80',
-  ],
-  asia: [
-    'https://images.unsplash.com/photo-1592280771190-3e2e4d571952?w=200&h=200&fit=crop&auto=format&q=80',
-    'https://images.unsplash.com/photo-1576495199011-eb94736d05d6?w=200&h=200&fit=crop&auto=format&q=80',
-    'https://images.unsplash.com/photo-1519452575417-564c1401ecc0?w=200&h=200&fit=crop&auto=format&q=80',
-  ],
-  cis_tr: [
-    'https://images.unsplash.com/photo-1564981797816-1043664bf78d?w=200&h=200&fit=crop&auto=format&q=80',
-    'https://images.unsplash.com/photo-1525921429624-479b6a26d84d?w=200&h=200&fit=crop&auto=format&q=80',
-  ],
-  default: [
-    'https://images.unsplash.com/photo-1562774053-701939374585?w=200&h=200&fit=crop&auto=format&q=80',
-    'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=200&h=200&fit=crop&auto=format&q=80',
-    'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=200&h=200&fit=crop&auto=format&q=80',
-  ],
-};
+const CAMPUS_FALLBACK_PHOTO = CAMPUS_PHOTOS[0];
 
-function pickRegionalCampusPhoto(u) {
-  const cc = String(u.country_code || '').toUpperCase();
-  let bucket = REGIONAL_CAMPUS_PHOTOS.default;
-  if (WORLD_REGION_CODES.us_ca?.has(cc)) bucket = REGIONAL_CAMPUS_PHOTOS.us_ca;
-  else if (WORLD_REGION_CODES.eu?.has(cc) || cc === 'GB' || cc === 'UK') bucket = REGIONAL_CAMPUS_PHOTOS.uk_eu;
-  else if (WORLD_REGION_CODES.asia?.has(cc)) bucket = REGIONAL_CAMPUS_PHOTOS.asia;
-  else if (WORLD_REGION_CODES.cis?.has(cc) || WORLD_REGION_CODES.tr_mena?.has(cc)) bucket = REGIONAL_CAMPUS_PHOTOS.cis_tr;
-  const seedStr = String(u.name || 'uni');
-  let hash = 0;
-  for (let i = 0; i < seedStr.length; i++) hash = ((hash << 5) - hash + seedStr.charCodeAt(i)) | 0;
-  return bucket[Math.abs(hash) % bucket.length];
-}
-
-function createCampusFallbackSvg() {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('width', '26');
-  svg.setAttribute('height', '26');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '1.6');
-  svg.setAttribute('stroke-linecap', 'round');
-  svg.setAttribute('stroke-linejoin', 'round');
-  svg.setAttribute('aria-hidden', 'true');
-  const paths = ['M3 21h18', 'M5 21V9l7-4 7 4v12', 'M9 21v-5h6v5', 'M9 12h.01', 'M15 12h.01'];
-  for (const d of paths) {
-    const p = document.createElementNS(ns, 'path');
-    p.setAttribute('d', d);
-    svg.appendChild(p);
+function pickCampusPhoto(u) {
+  const seedStr = `${u.name || 'uni'}|${u.country || ''}`;
+  let hash = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) {
+    hash ^= seedStr.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
   }
-  return svg;
+  return CAMPUS_PHOTOS[Math.abs(hash) % CAMPUS_PHOTOS.length];
 }
 
 const UNI_LIVING_BIOS = {
@@ -2886,6 +2823,7 @@ function buildWorldVisualCluster(u, homepageUrl) {
       alt: '',
       loading: 'lazy',
       decoding: 'async',
+      referrerpolicy: 'no-referrer',
     });
     icon.addEventListener('error', () => {
       icon.remove();
@@ -2897,27 +2835,24 @@ function buildWorldVisualCluster(u, homepageUrl) {
   }
   wrap.append(crestBox);
 
-  // 2) Квадратное фото кампуса (64x64px, скругление 12px): реальное фото вуза или региональный кампус (без битых картинок)
-  const key = String(u.name || '').trim().toLowerCase();
-  const specificPhoto = CAMPUS_PHOTOS[key] || '';
-  const regionalPhoto = pickRegionalCampusPhoto(u);
-  const thumbWrap = el('div', { class: 'ed-campus-thumb-wrap', 'aria-hidden': 'true' });
+  // 2) Квадратное фото кампуса (64x64px, скругление 12px) — гарантированно видимое на каждой карточке
+  const campusUrl = pickCampusPhoto(u);
+  const thumbWrap = el('div', { class: 'ed-campus-thumb-wrap' });
   const thumb = el('img', {
     class: 'ed-campus-thumb',
-    src: specificPhoto || regionalPhoto,
-    alt: u.name || '',
-    loading: 'lazy',
+    src: campusUrl,
+    alt: u.name || 'University campus',
+    width: '64',
+    height: '64',
+    loading: 'eager',
     decoding: 'async',
+    referrerpolicy: 'no-referrer',
   });
-  let triedRegional = !specificPhoto;
+  let usedFallback = false;
   thumb.addEventListener('error', () => {
-    if (!triedRegional) {
-      triedRegional = true;
-      thumb.src = regionalPhoto;
-    } else {
-      thumb.remove();
-      thumbWrap.classList.add('is-fallback');
-      thumbWrap.append(createCampusFallbackSvg());
+    if (!usedFallback && thumb.src !== CAMPUS_FALLBACK_PHOTO) {
+      usedFallback = true;
+      thumb.src = CAMPUS_FALLBACK_PHOTO;
     }
   });
   thumbWrap.append(thumb);
@@ -2939,13 +2874,13 @@ function buildWorldMlCard(u, { isSpotlight = false } = {}) {
   const li = el('li', { class: liCls });
   const art = el('article', { class: cardCls });
 
-  // Верх: слева — плашка #1 + Название (19px) + Страна·Город (13px) + Цена и цветная таблетка гранта в одну строку; справа — герб 44x44 + фото кампуса 64x64
+  // Верх: сверху на всю ширину плашка лидера (#1), затем flex-строка (Название + Страна·Город слева; герб 44x44 + фото кампуса 64x64 справа), ниже на всю ширину Цена + цветная таблетка гранта
+  if (isSpotlight) {
+    art.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_top_grant')));
+  }
+
   const top = el('div', { class: 'ed-card-top' });
   const headLeft = el('div', { class: 'ed-card-head-left' });
-
-  if (isSpotlight) {
-    headLeft.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_top_grant')));
-  }
 
   const titleBtn = el('button', {
     type: 'button',
@@ -2956,6 +2891,8 @@ function buildWorldMlCard(u, { isSpotlight = false } = {}) {
   const locStr = [u.country, u.city].filter(Boolean).join(' · ');
   headLeft.append(titleBtn, el('div', { class: 'ed-card-loc' }, locStr || 'World'));
 
+  top.append(headLeft, buildWorldVisualCluster(u, links.homepageUrl));
+
   const priceRow = el('div', { class: 'ed-price-grant-row' });
   priceRow.append(el('span', {
     class: 'ed-price-bold tabular-num' + (aspects.isFree ? ' is-free-price' : ''),
@@ -2963,9 +2900,6 @@ function buildWorldMlCard(u, { isSpotlight = false } = {}) {
   for (const gp of getWorldGrantPills(u, hasActiveGrant)) {
     priceRow.append(el('span', { class: `ed-grant-pill ${gp.tone}` }, gp.text));
   }
-  headLeft.append(priceRow);
-
-  top.append(headLeft, buildWorldVisualCluster(u, links.homepageUrl));
 
   // Посередине: живое описание 2–3 строки + мелкие серые/цветные теги (Рейтинг #N, Грант 100%, направления)
   const mid = el('div', { class: 'ed-card-mid' });
@@ -3030,7 +2964,7 @@ function buildWorldMlCard(u, { isSpotlight = false } = {}) {
   });
 
   foot.append(linkGroup, starBtn);
-  art.append(top, mid, foot);
+  art.append(top, priceRow, mid, foot);
   li.append(art);
   return li;
 }

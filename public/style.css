@@ -5116,7 +5116,7 @@ button,
   column-gap: 18px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1020px) {
   #pick-list.card-grid,
   #abroad-list.card-grid {
     column-count: 1;
@@ -5124,7 +5124,8 @@ button,
 }
 
 .ed-card-li {
-  display: block;
+  display: inline-block;
+  width: 100%;
   break-inside: avoid;
   page-break-inside: avoid;
   -webkit-column-break-inside: avoid;
@@ -5186,7 +5187,7 @@ button,
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
-  margin-bottom: 8px;
+  margin-bottom: 0;
   padding: 4px 11px;
   border-radius: 7px;
   background: #EED99C;
@@ -5223,9 +5224,14 @@ button,
   font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.22;
+  line-height: 1.24;
   color: #181715;
   cursor: pointer;
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  text-overflow: clip;
+  white-space: normal;
 }
 
 .ed-card-title:hover {
@@ -5237,12 +5243,15 @@ button,
   font-size: 13px;
   font-weight: 500;
   color: #78756E;
-  line-height: 1.3;
+  line-height: 1.35;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
-/* Price + Colored Grant Pill inline row directly under Country · City */
+/* Price + Colored Grant Pill inline row directly under top row (full card width) */
 .ed-price-grant-row {
-  margin-top: 10px;
+  margin-top: 0;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -5294,9 +5303,10 @@ button,
 /* Top-Right Visual Cluster: Circular Crest (44x44) + Square Campus Photo (64x64, r=12px) */
 .ed-visual-cluster {
   flex: 0 0 auto;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
   padding-top: 2px;
 }
 
