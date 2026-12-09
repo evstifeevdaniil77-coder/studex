@@ -1578,59 +1578,53 @@ function mmtClusterSubjectsShort(cluster) {
   return window.t(k) || '';
 }
 
-// Чистая карточка программы ММТ без «коробок внутри коробок» и дублей
+// Компактная 2-строчная позиция ММТ (единый список без «карточек-кирпичей»)
 function buildCard({ tag, statusBadge, title, placesLine, price, priceFree, tuitionLabel, mmtReq, added, onOpen, onToggle, ariaTitle }) {
-  const li = el('li');
-  const art = el('article', { class: 'uni-card' });
+  const li = el('li', { class: 'compact-list-item' });
+  const art = el('article', { class: 'compact-row' });
 
-  const head = el('header');
-  head.append(el('span', { class: 'uni-tag' }, tag));
+  // Верхняя строка: Название специальности (слева) + Проходной балл с цветной точкой шанса (справа)
+  const top = el('div', { class: 'compact-row-top' });
+  const titleBtn = el('button', {
+    type: 'button',
+    class: 'compact-row-title',
+    'aria-label': ariaTitle || title,
+  }, title);
+  titleBtn.addEventListener('click', onOpen);
+
+  const metricWrap = el('div', {
+    class: 'compact-score-metric',
+    title: statusBadge ? `${statusBadge.text} — ${window.t('card_eval_tip')}` : window.t('card_eval_tip'),
+  });
   if (statusBadge) {
-    head.append(el('span', {
-      class: `ml-pill ml-pill-${statusBadge.type}`,
-      title: window.t('card_eval_tip'),
-    }, statusBadge.text));
+    metricWrap.append(el('span', { class: `chance-dot chance-dot-${statusBadge.type}`, 'aria-hidden': 'true' }));
   }
+  const scoreTxt = mmtReq ? mmtReq.cutoff : (tuitionLabel || '');
+  metricWrap.append(el('span', { class: 'compact-score-val tabular-num' }, scoreTxt));
+  top.append(titleBtn, metricWrap);
 
-  const h3 = el('h3');
-  const link = el('button', { type: 'button', class: 'card-link', 'aria-label': ariaTitle || title }, title);
-  link.addEventListener('click', onOpen);
-  h3.append(link);
+  // Нижняя строка: ВУЗ · Город · Цена · Язык (слева) + компактная кнопка «+ В 12 комбинаций» (справа)
+  const bottom = el('div', { class: 'compact-row-bottom' });
+  const metaParts = [tag, price];
+  if (mmtReq?.lang) metaParts.push(mmtReq.lang);
+  const metaEl = el('div', { class: 'compact-row-meta' }, metaParts.filter(Boolean).join(' · '));
+  if (priceFree) metaEl.classList.add('has-free');
 
-  const meta = el('div', { class: 'card-meta-line' });
-  const mPrice = el('span', { class: 'price' + (priceFree ? ' is-free' : '') }, price);
-  if (mmtReq) {
-    const mCutoff = el('span', { class: 'tabular-num' }, mmtReq.cutoff);
-    const mFormLang = el('span', {}, `${mmtReq.form} · ${mmtReq.lang}`);
-    const mSeats = el('span', { class: 'tabular-num' }, `${uiT('seats')}: ${placesLine}`);
-    meta.append(mPrice, mCutoff, mFormLang, mSeats);
-  } else {
-    const mSeats = el('span');
-    mSeats.append(document.createTextNode(`${uiT('seats')}: `), el('strong', {}, placesLine));
-    const mType = el('span', {}, tuitionLabel);
-    meta.append(mSeats, mPrice, mType);
-  }
-
-  const subjLine = mmtReq
-    ? el('p', { class: 'mmt-card-subjects' }, `${window.t('mmt_req_subjects')}: ${mmtReq.subjects}`)
-    : null;
-
-  const foot = el('footer');
-  const detailBtn = el('button', { type: 'button', class: 'btn-detail-link' }, uiT('detail'));
-  detailBtn.addEventListener('click', onOpen);
-
-  const btn = el('button', { type: 'button', class: 'btn-add' + (added ? ' is-in' : ''), 'aria-pressed': String(added) },
-    added ? uiT('inMmt12') : uiT('addMmt12'));
-  btn.addEventListener('click', () => {
+  const btn = el('button', {
+    type: 'button',
+    class: 'btn-compact-add' + (added ? ' is-in' : ''),
+    'aria-pressed': String(added),
+  }, added ? uiT('inMmt12') : uiT('addMmt12'));
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
     const nowIn = onToggle();
     btn.classList.toggle('is-in', nowIn);
     btn.setAttribute('aria-pressed', String(nowIn));
     btn.textContent = nowIn ? uiT('inMmt12') : uiT('addMmt12');
   });
-  foot.append(detailBtn, btn);
 
-  if (subjLine) art.append(head, h3, meta, subjLine, foot);
-  else art.append(head, h3, meta, foot);
+  bottom.append(metaEl, btn);
+  art.append(top, bottom);
   li.append(art);
   return li;
 }
@@ -2615,99 +2609,98 @@ function formatWorldTuition(u) {
   return `$${usd.format(Number(t))}/${state.specLang === 'tj' ? 'сол' : 'год'}`;
 }
 
+function createStarIcon(filled) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('width', '16');
+  svg.setAttribute('height', '16');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', filled ? 'currentColor' : 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.8');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  const poly = document.createElementNS(ns, 'polygon');
+  poly.setAttribute('points', '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2');
+  svg.appendChild(poly);
+  return svg;
+}
+
 function buildWorldMlCard(u) {
-  const li = el('li');
-  const art = el('article', { class: 'uni-card uni-card-abroad' });
+  const li = el('li', { class: 'compact-list-item' });
+  const art = el('article', { class: 'compact-row compact-row-world' });
 
   const aspects = getAbroadFiveAspects(u);
   const links = getAbroadLinks(u);
-  const rankPart = u.global_ranking ? `${window.t('rank_word')} ${u.global_ranking}` : '';
-  const locTag = [rankPart, u.country, u.city].filter(Boolean).join(' · ') || 'World';
 
-  const head = el('header');
-  head.append(
-    el('span', { class: 'uni-tag' }, locTag),
-    el('span', {
-      class: `funding-pill funding-pill-${aspects.fundingTier}`,
-    }, aspects.fundingBadge),
-  );
-
-  const h3 = el('h3');
-  const link = el('button', { type: 'button', class: 'card-link', 'aria-label': `${u.name}, ${u.country || ''}. ${uiT('detail')}` }, u.name);
-  link.addEventListener('click', () => openAbroadDetail(u));
-  h3.append(link);
-
-  // 5 обязательных аспектов поступления
-  const aspectsList = el('dl', { class: 'abroad-aspects-grid' });
-  const addAspect = (labelKey, value, extraClass = '') => {
-    const item = el('div', { class: 'abroad-aspect-item' + (extraClass ? ` ${extraClass}` : '') });
-    item.append(
-      el('dt', { class: 'abroad-aspect-label' }, window.t(labelKey)),
-      el('dd', { class: 'abroad-aspect-val' }, value),
-    );
-    aspectsList.append(item);
-  };
-
-  addAspect('ab_asp_cost', aspects.costText, aspects.isFree ? 'is-free-val' : '');
-  addAspect('ab_asp_funding', aspects.fundingDetail);
-  addAspect('ab_asp_lang', aspects.languageText);
-  addAspect('ab_asp_gpa', aspects.gpaText);
-  addAspect('ab_asp_deadline', aspects.deadlineText);
-
-  art.append(head, h3, aspectsList);
-
-  if (Array.isArray(u.fields) && u.fields.length) {
-    const fLine = el('p', { class: 'world-fields-line' });
-    fLine.append(el('strong', {}, window.t('faculties_label')), document.createTextNode(u.fields.slice(0, 3).join(' · ')));
-    art.append(fLine);
+  // Верхняя строка: Название вуза и страна (слева) + компактные прямые ссылки «Сайт ↗» и «Гранты ↗» (справа)
+  const top = el('div', { class: 'compact-row-top' });
+  const titleWrap = el('div', { class: 'compact-world-title-wrap' });
+  const titleBtn = el('button', {
+    type: 'button',
+    class: 'compact-row-title',
+    'aria-label': `${u.name}, ${u.country || ''}. ${uiT('detail')}`,
+  }, u.name);
+  titleBtn.addEventListener('click', () => openAbroadDetail(u));
+  titleWrap.append(titleBtn);
+  if (u.country) {
+    titleWrap.append(el('span', { class: 'compact-world-country' }, u.country));
   }
 
-  const foot = el('footer', { class: 'world-card-actions world-card-actions-smart' });
-  const smartLinks = el('div', { class: 'card-smart-links' });
+  const linkGroup = el('div', { class: 'compact-world-links' });
   if (links.homepageUrl) {
-    const homeLink = el('a', {
-      class: 'btn-admissions-primary',
+    const siteA = el('a', {
+      class: 'compact-ext-link',
       href: links.homepageUrl,
       target: '_blank',
       rel: 'noopener noreferrer',
-    }, window.t('official_site'));
-    homeLink.addEventListener('click', (e) => e.stopPropagation());
-    smartLinks.append(homeLink);
+    }, window.t('ab_short_site'));
+    siteA.addEventListener('click', (e) => e.stopPropagation());
+    linkGroup.append(siteA);
   }
   if (links.grantsUrl) {
-    const grantsLink = el('a', {
-      class: 'btn-site-ext',
+    const grantsA = el('a', {
+      class: 'compact-ext-link is-grants',
       href: links.grantsUrl,
       target: '_blank',
       rel: 'noopener noreferrer',
-    }, window.t('ab_btn_grants'));
-    grantsLink.addEventListener('click', (e) => e.stopPropagation());
-    smartLinks.append(grantsLink);
-    if (u.grants_status === 'closed_for_season') {
-      smartLinks.append(el('span', { class: 'ab-closed-badge' }, window.t('ab_grants_closed')));
-    }
+      title: u.grants_status === 'closed_for_season' ? window.t('ab_grants_closed') : window.t('ab_btn_grants'),
+    }, window.t('ab_short_grants'));
+    grantsA.addEventListener('click', (e) => e.stopPropagation());
+    linkGroup.append(grantsA);
   }
+  top.append(titleWrap, linkGroup);
 
-  const footRight = el('div', { class: 'card-foot-right' });
-  const detBtn = el('button', { type: 'button', class: 'btn-detail-link' }, uiT('detail'));
-  detBtn.addEventListener('click', () => openAbroadDetail(u));
+  // Нижняя строка: Направление/факультет и стоимость в год (слева) + иконка-звёздочка «В избранное» (справа)
+  const bottom = el('div', { class: 'compact-row-bottom' });
+  const fieldsShort = Array.isArray(u.fields) && u.fields.length ? u.fields.slice(0, 2).join(', ') : '';
+  const priceShort = formatWorldTuition(u);
+  const metaParts = [fieldsShort, priceShort];
+  if (u.grants_status === 'closed_for_season') metaParts.push(window.t('ab_grants_closed'));
+  const metaEl = el('div', { class: 'compact-row-meta' + (aspects.isFree ? ' has-free' : '') }, metaParts.filter(Boolean).join(' · '));
 
   const added = inAbroadSaved(u.openalex_id);
-  const btn = el('button', {
+  const starBtn = el('button', {
     type: 'button',
-    class: 'btn-add' + (added ? ' is-in' : ''),
+    class: 'btn-star-fav' + (added ? ' is-in' : ''),
     'aria-pressed': String(added),
-  }, added ? uiT('inSheet') : uiT('addSheet'));
-  btn.addEventListener('click', () => {
-    const nowIn = toggleAbroadSaved(u);
-    btn.classList.toggle('is-in', nowIn);
-    btn.setAttribute('aria-pressed', String(nowIn));
-    btn.textContent = nowIn ? uiT('inSheet') : uiT('addSheet');
+    'aria-label': added ? uiT('removeSheet') : uiT('addSheet'),
+    title: added ? uiT('inSheet') : uiT('addSheet'),
   });
-  footRight.append(detBtn, btn);
-  foot.append(smartLinks, footRight);
+  starBtn.append(createStarIcon(added));
+  starBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const nowIn = toggleAbroadSaved(u);
+    starBtn.classList.toggle('is-in', nowIn);
+    starBtn.setAttribute('aria-pressed', String(nowIn));
+    starBtn.setAttribute('aria-label', nowIn ? uiT('removeSheet') : uiT('addSheet'));
+    starBtn.title = nowIn ? uiT('inSheet') : uiT('addSheet');
+    starBtn.replaceChildren(createStarIcon(nowIn));
+  });
 
-  art.append(foot);
+  bottom.append(metaEl, starBtn);
+  art.append(top, bottom);
   li.append(art);
   return li;
 }
