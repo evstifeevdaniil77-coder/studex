@@ -4311,3 +4311,41 @@ button,
     box-shadow 0.28s var(--ease-studio),
     transform 0.28s var(--ease-studio);
 }
+
+
+/* Direct grants toggle in World Universities filter header */
+.ab-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ab-direct-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(24, 23, 21, 0.08);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1C1917;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s var(--ease-studio), border-color 0.2s var(--ease-studio);
+}
+
+.ab-direct-toggle:hover {
+  background: #FFFFFF;
+  border-color: rgba(24, 23, 21, 0.16);
+}
+
+.ab-direct-toggle input[type="checkbox"] {
+  accent-color: #1C1917;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  cursor: pointer;
+}

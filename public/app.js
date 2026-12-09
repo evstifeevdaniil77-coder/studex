@@ -454,6 +454,7 @@ const state = {
   abroadMajor: '', // '' | 'it' | 'business' | 'medicine' | 'law' | 'humanities' | '__custom__'
   abroadCustomMajor: '',
   abroadView: 'all', // 'all' | 'saved'
+  abroadDirectGrantsOnly: false,
   abroadLoaded: false,
   worldMlData: null,
   worldMlFiltered: [],
@@ -2210,47 +2211,12 @@ function matchesAbroadLangFilter(u, filter) {
   return true;
 }
 
-const GOV_SCHOLARSHIP_PORTALS_BY_CC = {
-  HU: 'https://stipendiumhungaricum.hu/',
-  TR: 'https://www.turkiyeburslari.gov.tr/',
-  KR: 'https://www.studyinkorea.go.kr/',
-  CN: 'https://www.campuschina.org/',
-  DE: 'https://www.daad.de/en/',
-  GB: 'https://www.chevening.org/',
-  UK: 'https://www.chevening.org/',
-  US: 'https://educationusa.state.gov/',
-};
-
-const GOV_SCHOLARSHIP_PORTALS_BY_NAME = {
-  hungary: 'https://stipendiumhungaricum.hu/',
-  turkey: 'https://www.turkiyeburslari.gov.tr/',
-  'türkiye': 'https://www.turkiyeburslari.gov.tr/',
-  'turkiye': 'https://www.turkiyeburslari.gov.tr/',
-  'south korea': 'https://www.studyinkorea.go.kr/',
-  korea: 'https://www.studyinkorea.go.kr/',
-  'republic of korea': 'https://www.studyinkorea.go.kr/',
-  china: 'https://www.campuschina.org/',
-  germany: 'https://www.daad.de/en/',
-  'united kingdom': 'https://www.chevening.org/',
-  uk: 'https://www.chevening.org/',
-  'united states': 'https://educationusa.state.gov/',
-  usa: 'https://educationusa.state.gov/',
-};
-
 function getScholarshipUrl(uni) {
-  const raw = String(uni?.grants_url || uni?.admissions_url || uni?.scholarships_url || '').trim();
-  if (raw.startsWith('http://') || raw.startsWith('https://')) {
-    return raw;
-  }
-  const cc = String(uni?.country_code || '').trim().toUpperCase();
-  if (cc && GOV_SCHOLARSHIP_PORTALS_BY_CC[cc]) {
-    return GOV_SCHOLARSHIP_PORTALS_BY_CC[cc];
-  }
-  const cname = String(uni?.country || '').trim().toLowerCase();
-  if (cname && GOV_SCHOLARSHIP_PORTALS_BY_NAME[cname]) {
-    return GOV_SCHOLARSHIP_PORTALS_BY_NAME[cname];
-  }
-  return null;
+  const raw = String(uni?.grants_url || '').trim();
+  if (!raw) return null;
+  if (!raw.startsWith('https://') && !raw.startsWith('http://')) return null;
+  if (/google\.com/i.test(raw)) return null;
+  return raw;
 }
 
 function getOfficialSiteUrl(uni) {
@@ -2269,11 +2235,9 @@ function getOfficialSiteUrl(uni) {
 }
 
 function getAbroadLinks(u) {
-  const grantsUrl = getScholarshipUrl(u);
-  const homepageUrl = getOfficialSiteUrl(u);
   return {
-    grantsUrl,
-    homepageUrl,
+    grantsUrl: getScholarshipUrl(u),
+    homepageUrl: getOfficialSiteUrl(u),
   };
 }
 
@@ -2435,6 +2399,11 @@ for (const b of document.querySelectorAll('#region-row .pill')) {
   });
 }
 
+$('#ab-direct-grants-only')?.addEventListener('change', (e) => {
+  state.abroadDirectGrantsOnly = Boolean(e.target.checked);
+  fetchWorld(1);
+});
+
 $('#abroad-reset-profile')?.addEventListener('click', () => {
   state.abroadBudget = 60000;
   state.abroadFunding = '';
@@ -2442,6 +2411,9 @@ $('#abroad-reset-profile')?.addEventListener('click', () => {
   state.abroadMajor = '';
   state.abroadCustomMajor = '';
   state.abroadRegion = '';
+  state.abroadDirectGrantsOnly = false;
+  const dgChk = $('#ab-direct-grants-only');
+  if (dgChk) dgChk.checked = false;
   if (abSearchInput) abSearchInput.value = '';
   if (globalSearch) globalSearch.value = '';
   updateAbroadProfileUI();
@@ -2761,7 +2733,7 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   if (!state.worldMlData) {
     if (!append) $('#ab-count').textContent = window.t('ab_loading');
     try {
-      const r = await fetch('/data/world_ml.json');
+      const r = await fetch('/data/world_ml.json?v=20261209_grants');
       if (!r.ok) throw new Error('HTTP ' + r.status);
       state.worldMlData = await r.json();
     } catch {
@@ -2787,6 +2759,7 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
 
     for (const u of state.worldMlData) {
       if (regionSet && !regionSet.has((u.country_code || '').toUpperCase())) continue;
+      if (state.abroadDirectGrantsOnly && !getScholarshipUrl(u)) continue;
       if (fundingFilter && classifyAbroadFunding(u) !== fundingFilter) continue;
       if (langFilter && !matchesAbroadLangFilter(u, langFilter)) continue;
       if (maxBudget < 60000) {
