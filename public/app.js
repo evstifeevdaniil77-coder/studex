@@ -455,6 +455,7 @@ const state = {
   abroadCustomMajor: '',
   abroadView: 'all', // 'all' | 'saved'
   abroadDirectGrantsOnly: false,
+  grantsVerifiedAt: '',
   abroadLoaded: false,
   worldMlData: null,
   worldMlFiltered: [],
@@ -1319,6 +1320,7 @@ function setSpecLang(lang) {
   updateSpecLangUI();
   updateClusterUI();
   updateAbroadProfileUI();
+  updateGrantsVerifiedLine();
   updateCounters();
   renderPickList({ animate: false });
   if (state.mmtBuilder12) renderMmt12Builder();
@@ -2211,7 +2213,19 @@ function matchesAbroadLangFilter(u, filter) {
   return true;
 }
 
+function updateGrantsVerifiedLine() {
+  const line = $('#ab-verified-line');
+  if (!line) return;
+  if (!state.grantsVerifiedAt) {
+    line.hidden = true;
+    return;
+  }
+  line.textContent = `${window.t('ab_verified_prefix')} ${state.grantsVerifiedAt}`;
+  line.hidden = false;
+}
+
 function getScholarshipUrl(uni) {
+  if (uni?.grants_status === 'unavailable') return null;
   const raw = String(uni?.grants_url || '').trim();
   if (!raw) return null;
   if (!raw.startsWith('https://') && !raw.startsWith('http://')) return null;
@@ -2669,6 +2683,9 @@ function buildWorldMlCard(u) {
     }, window.t('ab_btn_grants'));
     grantsLink.addEventListener('click', (e) => e.stopPropagation());
     smartLinks.append(grantsLink);
+    if (u.grants_status === 'closed_for_season') {
+      smartLinks.append(el('span', { class: 'ab-closed-badge' }, window.t('ab_grants_closed')));
+    }
   }
 
   const footRight = el('div', { class: 'card-foot-right' });
@@ -2733,13 +2750,27 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   if (!state.worldMlData) {
     if (!append) $('#ab-count').textContent = window.t('ab_loading');
     try {
-      const r = await fetch('/data/world_ml.json?v=20261209_grants');
+      const [r, metaResp] = await Promise.all([
+        fetch('/data/world_ml.json?v=20261209_monitor'),
+        fetch('/data/grants_meta.json?v=20261209_monitor').catch(() => null),
+      ]);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       state.worldMlData = await r.json();
+      if (metaResp && metaResp.ok) {
+        const meta = await metaResp.json().catch(() => null);
+        if (meta?.last_verified_at) state.grantsVerifiedAt = String(meta.last_verified_at);
+      }
+      if (!state.grantsVerifiedAt) {
+        const sample = state.worldMlData.find((x) => x.grants_verified_at);
+        if (sample?.grants_verified_at) state.grantsVerifiedAt = String(sample.grants_verified_at);
+      }
+      updateGrantsVerifiedLine();
     } catch {
       if (myId === state.worldFetchId) $('#ab-count').textContent = window.t('ab_offline');
       return;
     }
+  } else {
+    updateGrantsVerifiedLine();
   }
   if (myId !== state.worldFetchId) return;
 
@@ -3375,6 +3406,9 @@ function openAbroadDetail(u) {
     const grantsBtn = linkBtn(window.t('ab_btn_grants'), links.grantsUrl);
     grantsBtn.addEventListener('click', (e) => e.stopPropagation());
     linksRow.append(grantsBtn);
+    if (u.grants_status === 'closed_for_season') {
+      linksRow.append(el('span', { class: 'ab-closed-badge' }, window.t('ab_grants_closed')));
+    }
   }
   linksRow.append(linkBtn('Google Maps ↗', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${u.name} ${u.city || ''} ${u.country || ''}`)));
   const loc = section(window.t('modal_ab_site_map'));
@@ -3787,6 +3821,7 @@ async function init() {
   updateSpecLangUI();
   updateClusterUI();
   updateAbroadProfileUI();
+  updateGrantsVerifiedLine();
   updateCounters();
 
   try {
