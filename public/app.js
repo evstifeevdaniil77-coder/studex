@@ -1088,13 +1088,13 @@ if (pickSearchInput) {
 }
 
 function updateClusterUI() {
-  for (const b of document.querySelectorAll('#cluster-row .cluster-btn')) {
+  for (const b of document.querySelectorAll('#cluster-row .cluster-btn, #mmt-mobile-cluster-strip .mq-pill')) {
     b.setAttribute('aria-checked', String(Number(b.dataset.cluster) === state.cluster));
   }
   const key = `cl_${state.cluster}_${state.level === 'Колледж' ? 'b' : 'a'}`;
   $('#cluster-subjects').textContent = `${window.t('exams_prefix')}: ${window.t(key)}`;
 }
-for (const b of document.querySelectorAll('#cluster-row .cluster-btn')) {
+for (const b of document.querySelectorAll('#cluster-row .cluster-btn, #mmt-mobile-cluster-strip .mq-pill')) {
   b.addEventListener('click', () => {
     state.cluster = Number(b.dataset.cluster);
     state.pickShown = PAGE_SIZE;
@@ -1591,8 +1591,7 @@ function buildCard({ tag, uniShort, statusBadge, title, placesLine, compFact, cl
   const li = el('li', { class: liCls });
   const art = el('article', { class: cardCls });
 
-  // Верх: flex-строка (слева плашка #1 + Название + ВУЗ·Город; справа герб 44x44 + плитка балла 64x64), ниже на всю ширину Цена + цветная таблетка шанса
-  const top = el('div', { class: 'ed-card-top' });
+  // Grid-структура карточки ММТ: десктоп — заголовок слева + герб 44x44 + балл 64x64 справа; мобилка — герб 36x36 слева от названия на всю ширину
   const headLeft = el('div', { class: 'ed-card-head-left' });
 
   if (isSpotlight) {
@@ -1607,10 +1606,9 @@ function buildCard({ tag, uniShort, statusBadge, title, placesLine, compFact, cl
   titleBtn.addEventListener('click', onOpen);
   headLeft.append(titleBtn, el('div', { class: 'ed-card-loc' }, tag));
 
-  // Правый верхний визуальный блок: круглый герб-монограмма (44x44) + плитка проходного балла (64x64, r=12px)
-  const vis = el('div', { class: 'ed-visual-cluster' });
   const crestBox = el('div', { class: 'ed-crest-circle', 'aria-hidden': 'true' });
   crestBox.append(el('span', { class: 'ed-crest-mono' }, getUniInitials(uniShort || tag || 'TJ')));
+
   const scoreTile = el('div', {
     class: 'ed-mmt-score-tile' + (isHighChance ? ' is-high' : ''),
     title: window.t('card_eval_tip'),
@@ -1620,8 +1618,6 @@ function buildCard({ tag, uniShort, statusBadge, title, placesLine, compFact, cl
     el('span', { class: 'ed-mmt-score-num tabular-num' }, cutoffRaw),
     el('span', { class: 'ed-mmt-score-lbl' }, uiT('pts')),
   );
-  vis.append(crestBox, scoreTile);
-  top.append(headLeft, vis);
 
   const priceRow = el('div', { class: 'ed-price-grant-row' });
   priceRow.append(el('span', {
@@ -1635,6 +1631,7 @@ function buildCard({ tag, uniShort, statusBadge, title, placesLine, compFact, cl
       title: window.t('card_eval_tip'),
     }, statusBadge.text));
   }
+  priceRow.append(el('span', { class: 'ed-grant-pill is-neutral ed-mobile-cutoff-pill tabular-num' }, `${cutoffRaw} ${uiT('pts')}`));
   if (priceFree) {
     priceRow.append(el('span', { class: 'ed-grant-pill is-green' }, window.t('mmt_req_budget_zero')));
   }
@@ -1681,7 +1678,7 @@ function buildCard({ tag, uniShort, statusBadge, title, placesLine, compFact, cl
 
   linkGroup.append(detBtn, btn);
   foot.append(linkGroup);
-  art.append(top, priceRow, mid, foot);
+  art.append(headLeft, crestBox, scoreTile, priceRow, mid, foot);
   li.append(art);
   return li;
 }
@@ -2385,9 +2382,13 @@ function updateAbroadProfileUI() {
   if (customInput && customInput.value !== state.abroadCustomMajor) {
     customInput.value = state.abroadCustomMajor;
   }
-  for (const b of document.querySelectorAll('#region-row .pill')) {
+  for (const b of document.querySelectorAll('#region-row .pill, #ab-mobile-region-strip .mq-pill')) {
     b.setAttribute('aria-checked', String((b.dataset.region || '') === state.abroadRegion));
   }
+  const deskGrantsCb = $('#ab-direct-grants-only');
+  const mobGrantsCb = $('#ab-mobile-grants-only');
+  if (deskGrantsCb) deskGrantsCb.checked = Boolean(state.abroadDirectGrantsOnly);
+  if (mobGrantsCb) mobGrantsCb.checked = Boolean(state.abroadDirectGrantsOnly);
   updateMobileSummaries();
 }
 
@@ -2431,7 +2432,7 @@ $('#ab-custom-major-input')?.addEventListener('input', (e) => {
   scheduleSearchTrack('abroad', state.abroadCustomMajor);
 });
 
-for (const b of document.querySelectorAll('#region-row .pill')) {
+for (const b of document.querySelectorAll('#region-row .pill, #ab-mobile-region-strip .mq-pill')) {
   b.addEventListener('click', () => {
     state.abroadRegion = b.dataset.region || '';
     updateAbroadProfileUI();
@@ -2439,10 +2440,13 @@ for (const b of document.querySelectorAll('#region-row .pill')) {
   });
 }
 
-$('#ab-direct-grants-only')?.addEventListener('change', (e) => {
-  state.abroadDirectGrantsOnly = Boolean(e.target.checked);
-  fetchWorld(1);
-});
+for (const cb of ['#ab-direct-grants-only', '#ab-mobile-grants-only']) {
+  $(cb)?.addEventListener('change', (e) => {
+    state.abroadDirectGrantsOnly = Boolean(e.target.checked);
+    updateAbroadProfileUI();
+    fetchWorld(1);
+  });
+}
 
 $('#ab-sort-select')?.addEventListener('change', (e) => {
   state.abroadSort = e.target.value || 'rank';
@@ -2664,22 +2668,22 @@ function createStarIcon(filled) {
   return svg;
 }
 
-// Проверенные прямые CDN-фото университетских кампусов, исторических корпусов и библиотек (Unsplash, HTTP 200 image/jpeg)
+// Проверенные прямые CDN-фото университетских кампусов, исторических корпусов и библиотек (Unsplash, HTTP 200 image/jpeg, retina-ready для 64x64 и мобильного баннера 112px)
 const CAMPUS_PHOTOS = [
-  'https://images.unsplash.com/photo-1562774053-701939374585?w=200&h=200&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=200&h=200&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1592280771190-3e2e4d571952?w=200&h=200&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=200&h=200&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1519452575417-564c1401ecc0?w=200&h=200&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1564981797816-1043664bf78d?w=200&h=200&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?w=200&h=200&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=200&h=200&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1576495199011-eb94736d05d6?w=200&h=200&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1525921429624-479b6a26d84d?w=200&h=200&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=200&h=200&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1568667256549-094345857637?w=200&h=200&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=200&h=200&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=200&h=200&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1562774053-701939374585?w=640&h=240&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=640&h=240&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1592280771190-3e2e4d571952?w=640&h=240&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=640&h=240&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1519452575417-564c1401ecc0?w=640&h=240&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1564981797816-1043664bf78d?w=640&h=240&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?w=640&h=240&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=640&h=240&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1576495199011-eb94736d05d6?w=640&h=240&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1525921429624-479b6a26d84d?w=640&h=240&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=640&h=240&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1568667256549-094345857637?w=640&h=240&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=640&h=240&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=640&h=240&fit=crop&q=80',
 ];
 
 const CAMPUS_FALLBACK_PHOTO = CAMPUS_PHOTOS[0];
@@ -2809,10 +2813,8 @@ function getWorldGrantPills(u, hasActiveGrant) {
   return pills.slice(0, 2);
 }
 
-function buildWorldVisualCluster(u, homepageUrl) {
-  const wrap = el('div', { class: 'ed-visual-cluster' });
-
-  // 1) Круглый герб вуза (44x44px) с фолбэком на монограмму
+function buildWorldVisualParts(u, homepageUrl) {
+  // 1) Круглый герб вуза (десктоп 44x44px, мобилка 36x36px слева от названия) с фолбэком на монограмму
   const crestBox = el('div', { class: 'ed-crest-circle', 'aria-hidden': 'true' });
   const monogram = el('span', { class: 'ed-crest-mono' }, getUniInitials(u.name));
   const domain = getUniDomain(homepageUrl);
@@ -2833,17 +2835,14 @@ function buildWorldVisualCluster(u, homepageUrl) {
   } else {
     crestBox.append(monogram);
   }
-  wrap.append(crestBox);
 
-  // 2) Квадратное фото кампуса (64x64px, скругление 12px) — гарантированно видимое на каждой карточке
+  // 2) Фото кампуса (десктоп 64x64px справа, мобилка — верхний баннер 100% x 112px) — никогда не скрывается
   const campusUrl = pickCampusPhoto(u);
   const thumbWrap = el('div', { class: 'ed-campus-thumb-wrap' });
   const thumb = el('img', {
     class: 'ed-campus-thumb',
     src: campusUrl,
     alt: u.name || 'University campus',
-    width: '64',
-    height: '64',
     loading: 'eager',
     decoding: 'async',
     referrerpolicy: 'no-referrer',
@@ -2856,8 +2855,7 @@ function buildWorldVisualCluster(u, homepageUrl) {
     }
   });
   thumbWrap.append(thumb);
-  wrap.append(thumbWrap);
-  return wrap;
+  return { crestBox, thumbWrap };
 }
 
 function buildWorldMlCard(u, { isSpotlight = false } = {}) {
@@ -2874,8 +2872,7 @@ function buildWorldMlCard(u, { isSpotlight = false } = {}) {
   const li = el('li', { class: liCls });
   const art = el('article', { class: cardCls });
 
-  // Верх: flex-строка (слева плашка #1 + Название + Страна·Город; справа герб 44x44 + фото кампуса 64x64), ниже на всю ширину Цена + цветная таблетка гранта
-  const top = el('div', { class: 'ed-card-top' });
+  // Grid-структура карточки: на десктопе герб 44x44 + фото 64x64 справа; на мобилке (<640px) фото — верхний баннер 112px, герб 36x36 слева от заголовка
   const headLeft = el('div', { class: 'ed-card-head-left' });
 
   if (isSpotlight) {
@@ -2891,7 +2888,7 @@ function buildWorldMlCard(u, { isSpotlight = false } = {}) {
   const locStr = [u.country, u.city].filter(Boolean).join(' · ');
   headLeft.append(titleBtn, el('div', { class: 'ed-card-loc' }, locStr || 'World'));
 
-  top.append(headLeft, buildWorldVisualCluster(u, links.homepageUrl));
+  const { crestBox, thumbWrap } = buildWorldVisualParts(u, links.homepageUrl);
 
   const priceRow = el('div', { class: 'ed-price-grant-row' });
   priceRow.append(el('span', {
@@ -2964,7 +2961,7 @@ function buildWorldMlCard(u, { isSpotlight = false } = {}) {
   });
 
   foot.append(linkGroup, starBtn);
-  art.append(top, priceRow, mid, foot);
+  art.append(headLeft, crestBox, thumbWrap, priceRow, mid, foot);
   li.append(art);
   return li;
 }

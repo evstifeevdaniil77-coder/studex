@@ -2146,7 +2146,7 @@ a {
     z-index: 100;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
   }
 
@@ -5357,6 +5357,70 @@ button,
   display: block;
 }
 
+/* Desktop Grid placement for World & MMT cards (crest 44px + photo/score 64px top-right) */
+.ed-card-world,
+.ed-card-mmt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 64px;
+  column-gap: 10px;
+  row-gap: 11px;
+  align-items: start;
+}
+
+.ed-card-world .ed-card-head-left,
+.ed-card-mmt .ed-card-head-left {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.ed-card-world .ed-crest-circle,
+.ed-card-mmt .ed-crest-circle {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  margin-top: 2px;
+}
+
+.ed-card-world .ed-campus-thumb-wrap,
+.ed-card-mmt .ed-mmt-score-tile {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: start;
+  margin-top: 2px;
+}
+
+.ed-card-world .ed-price-grant-row,
+.ed-card-mmt .ed-price-grant-row {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.ed-card-world .ed-card-mid,
+.ed-card-mmt .ed-card-mid {
+  grid-column: 1 / -1;
+  grid-row: 3;
+}
+
+.ed-card-world .ed-card-foot,
+.ed-card-mmt .ed-card-foot {
+  grid-column: 1 / -1;
+  grid-row: 4;
+}
+
+.ed-mobile-cutoff-pill {
+  display: none;
+}
+
+/* Mobile-only quick swipe strips & compact controls (hidden on desktop) */
+.mobile-quick-strip,
+.ab-mobile-grants-label {
+  display: none;
+}
+
+.ab-mobile-controls-row {
+  display: contents;
+}
+
 /* MMT Score Visual Tile (64x64, r=12px — mirrors campus thumb proportions) */
 .ed-mmt-score-tile {
   width: 64px;
@@ -5562,31 +5626,356 @@ button,
   cursor: pointer;
 }
 
-@media (max-width: 540px) {
-  .ed-card,
-  .ed-card-spotlight {
-    padding: 16px 16px;
+/* ==========================================================================
+   MOBILE STUDIO POLISH (375px – 768px): SWIPE STRIPS, BANNER CARDS & 40px TOUCH
+   ========================================================================== */
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: hidden;
+    max-width: 100%;
   }
 
-  .ed-card-title,
-  .ed-card-spotlight .ed-card-title {
-    font-size: 17px;
+  .app-layout,
+  .app-workspace,
+  .app-shell,
+  .app-main,
+  .screen {
+    max-width: 100%;
+    overflow-x: clip;
   }
 
-  .ed-crest-circle {
-    width: 38px;
-    height: 38px;
+  .mobile-top-bar {
+    height: 54px;
+    padding: 0 14px;
+    background: rgba(244, 243, 238, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(24, 23, 21, 0.08);
   }
 
-  .ed-crest-img {
+  .mobile-bottom-bar {
+    background: rgba(244, 243, 238, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(24, 23, 21, 0.09);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+
+  .mobile-tab-btn {
+    border-radius: 10px;
+    border-width: 1px;
+    font-size: 11.5px;
+  }
+
+  .mobile-tab-btn.is-active {
+    background: #181715;
+    border-color: #181715;
+    color: #FFFFFF;
+    box-shadow: none;
+  }
+
+  .app-shell {
+    padding: 14px 14px 86px;
+  }
+
+  .hero-display-title {
+    font-size: 26px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .hero-display-lead {
+    font-size: 14px;
+    line-height: 1.48;
+  }
+
+  /* Clean mobile filter bar: full-width search + horizontal swipe strip + 1-line controls */
+  .ab-search-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .inline-search-bar,
+  .ab-search-flex {
+    width: 100%;
+    min-width: 0;
+    flex: none;
+    height: auto;
+  }
+
+  .mobile-quick-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+    padding: 2px 0;
+  }
+
+  .mobile-quick-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mq-pill {
+    flex: 0 0 auto;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(24, 23, 21, 0.1);
+    background: #FFFFFF;
+    color: #3F3D38;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .mq-pill[aria-checked="true"] {
+    background: #181715;
+    border-color: #181715;
+    color: #FFFFFF;
+  }
+
+  .ab-mobile-controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .ab-mobile-grants-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: 1 1 auto;
+    min-height: 40px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: #FFFFFF;
+    border: 1px solid rgba(24, 23, 21, 0.1);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #181715;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ab-sort-select {
+    flex: 0 1 auto;
+    min-height: 40px;
+    height: 40px;
+    padding: 9px 10px;
+    line-height: 20px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    max-width: 48%;
+    box-sizing: border-box;
+    appearance: auto;
+  }
+
+  .ab-view-switch {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ab-view-switch .seg-opt {
+    min-height: 38px;
+    justify-content: center;
+  }
+
+  /* Ensure funding & language pill rows inside expanded panel also swipe cleanly on 1 line */
+  #ab-funding-row,
+  #ab-lang-row {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px;
+    padding-bottom: 4px;
+  }
+
+  #ab-funding-row::-webkit-scrollbar,
+  #ab-lang-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .results-head {
+    gap: 6px;
+  }
+
+  .results-count {
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 640px) {
+  #pick-list.card-grid,
+  #abroad-list.card-grid {
+    gap: 14px;
+  }
+
+  /* World University Mobile Card: 112px Top Campus Banner + 36x36 Crest Left of Title + 100% Text Width */
+  .ed-card-world {
+    grid-template-columns: 36px minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 10px;
+    padding: 0 16px 16px;
+    overflow: hidden;
+  }
+
+  .ed-card-world.ed-card-spotlight {
+    padding: 0 16px 16px;
+  }
+
+  .ed-card-world .ed-campus-thumb-wrap {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: calc(100% + 32px);
+    height: 112px;
+    margin: 0 -16px 2px;
+    border-radius: 15px 15px 0 0;
+    border: 0;
+    border-bottom: 1px solid rgba(24, 23, 21, 0.06);
+  }
+
+  .ed-card-world .ed-campus-thumb {
+    width: 100%;
+    height: 112px;
+    object-fit: cover;
+    border-radius: 0;
+  }
+
+  .ed-card-world .ed-crest-circle {
+    grid-column: 1;
+    grid-row: 2;
+    width: 36px;
+    height: 36px;
+    margin-top: 2px;
+  }
+
+  .ed-card-world .ed-crest-img {
     width: 24px;
     height: 24px;
   }
 
-  .ed-campus-thumb-wrap,
-  .ed-campus-thumb,
-  .ed-mmt-score-tile {
-    width: 54px;
-    height: 54px;
+  .ed-card-world .ed-card-head-left {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+  }
+
+  .ed-card-world .ed-price-grant-row {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .ed-card-world .ed-card-mid {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+
+  .ed-card-world .ed-card-foot {
+    grid-column: 1 / -1;
+    grid-row: 5;
+  }
+
+  /* MMT Mobile Card: 36x36 Crest Left of Title + Full-Width Info (No Squeezed Title) */
+  .ed-card-mmt,
+  .ed-card-mmt.ed-card-spotlight {
+    grid-template-columns: 36px minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 10px;
+    padding: 16px;
+  }
+
+  .ed-card-mmt .ed-crest-circle {
+    grid-column: 1;
+    grid-row: 1;
+    width: 36px;
+    height: 36px;
+    margin-top: 2px;
+  }
+
+  .ed-card-mmt .ed-card-head-left {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .ed-card-mmt .ed-mmt-score-tile {
+    display: none;
+  }
+
+  .ed-mobile-cutoff-pill {
+    display: inline-flex;
+  }
+
+  .ed-card-title,
+  .ed-card-spotlight .ed-card-title {
+    font-size: 17.5px;
+    line-height: 1.24;
+  }
+
+  .ed-price-bold {
+    font-size: 15px;
+  }
+
+  .ed-card-desc,
+  .ed-card-desc.is-spotlight-desc {
+    font-size: 13.5px;
+    line-height: 1.46;
+  }
+
+  /* Thumb-Friendly Touch Targets (>= 40px) */
+  .ed-card-foot {
+    gap: 8px;
+    padding-top: 12px;
+    margin-top: 2px;
+  }
+
+  .ed-card-links {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .ed-link-btn {
+    flex: 1 1 auto;
+    min-height: 40px;
+    height: 40px;
+    padding: 0 9px;
+    border-radius: 10px;
+    font-size: 12px;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .btn-star-fav {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    flex-shrink: 0;
   }
 }
