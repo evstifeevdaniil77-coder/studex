@@ -5979,3 +5979,110 @@ button,
     flex-shrink: 0;
   }
 }
+
+/* ==========================================================================
+   MOBILE STICKY BOTTOM CTA BAR & HEADER LIST COUNTER (<= 768px)
+   ========================================================================== */
+.mobile-sticky-cta-bar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-top-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .mobile-header-list-btn {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid #181715;
+    background: #181715;
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mobile-header-list-btn.has-items {
+    background: #2C8A5B;
+    border-color: #2C8A5B;
+  }
+
+  .mobile-header-list-btn:active {
+    transform: scale(0.96);
+  }
+
+  .tg-header-btn.tg-header-compact {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 11.5px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mobile-sticky-cta-bar:not([hidden]) {
+    display: block;
+    position: fixed;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    left: 14px;
+    right: 14px;
+    z-index: 95;
+    pointer-events: none;
+  }
+
+  .mobile-sticky-cta-btn {
+    pointer-events: auto;
+    width: 100%;
+    height: 48px;
+    padding: 0 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #181715;
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    box-shadow: 0 10px 25px rgba(24, 23, 21, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.22s ease, box-shadow 0.22s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mobile-sticky-cta-btn.has-items {
+    background: #2C8A5B;
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 10px 25px rgba(44, 138, 91, 0.34);
+  }
+
+  .mobile-sticky-cta-btn:active {
+    transform: scale(0.98);
+  }
+
+  .mobile-sticky-cta-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+
+  body.has-sticky-mmt-cta .app-shell {
+    padding-bottom: 144px;
+  }
+}

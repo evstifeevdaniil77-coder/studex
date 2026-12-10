@@ -623,6 +623,23 @@ function hasGrant(u) {
 // ---------- Счётчики: Шпаргалка (N/12) + пружинистый импульс ----------
 let lastSavedTotal = null;
 
+function pulseMobileCta() {
+  if (prefersReducedMotion()) return;
+  for (const sel of ['#mobile-sticky-cta-btn', '#mobile-header-sheet-btn']) {
+    const node = $(sel);
+    if (node && !node.hidden && typeof node.animate === 'function') {
+      node.animate(
+        [
+          { transform: 'scale(1)' },
+          { transform: 'scale(1.04)' },
+          { transform: 'scale(1)' },
+        ],
+        { duration: 220, easing: ANIM_EASE },
+      );
+    }
+  }
+}
+
 function updateCounters() {
   const abN = state.abroadSaved.length;
   const mmtN = state.sheet.length;
@@ -634,6 +651,24 @@ function updateCounters() {
   const mySheetCount = $('#mmt-my-sheet-count');
   if (mySheetCount) mySheetCount.textContent = String(mmtN);
   if (mySheetBtn) mySheetBtn.hidden = mmtN === 0;
+
+  const mobHeaderCount = $('#mobile-header-sheet-count');
+  const mobHeaderBtn = $('#mobile-header-sheet-btn');
+  if (mobHeaderCount) mobHeaderCount.textContent = String(mmtN);
+  if (mobHeaderBtn) mobHeaderBtn.classList.toggle('has-items', mmtN > 0);
+
+  const stickyBar = $('#mobile-sticky-cta-bar');
+  const stickyBtn = $('#mobile-sticky-cta-btn');
+  const stickyText = $('#mobile-sticky-cta-text');
+  const showSticky = state.screen === 'pick';
+  if (stickyBar) stickyBar.hidden = !showSticky;
+  document.body.classList.toggle('has-sticky-mmt-cta', showSticky);
+  if (stickyBtn) stickyBtn.classList.toggle('has-items', mmtN > 0);
+  if (stickyText) {
+    stickyText.textContent = mmtN > 0
+      ? `${window.t('mob_cta_filled_prefix')} ${mmtN} ${window.t('mob_cta_of12')}`
+      : window.t('mob_cta_empty');
+  }
 
   lastSavedTotal = abN;
 
@@ -2150,7 +2185,7 @@ $('#b12-copy-btn')?.addEventListener('click', async () => {
   }
 });
 
-$('#mmt-build-12-btn')?.addEventListener('click', async () => {
+async function openMmtBuilderAuto() {
   if (!state.mmtAllRows.length) await loadMmtData();
   b12ActiveTab = 'all';
   state.mmtBuilder12 = buildMmt12Plan();
@@ -2160,10 +2195,13 @@ $('#mmt-build-12-btn')?.addEventListener('click', async () => {
     const body = $('#b12-dialog-body');
     if (body) body.scrollTop = 0;
   }
-});
+}
 
-$('#mmt-my-sheet-btn')?.addEventListener('click', async () => {
-  if (!state.sheet.length) return;
+async function openMmtSavedSheet() {
+  if (!state.sheet.length) {
+    await openMmtBuilderAuto();
+    return;
+  }
   if (!state.mmtAllRows.length) await loadMmtData();
   const userScore = (state.score !== null && state.score !== undefined && Number.isFinite(Number(state.score)))
     ? Number(state.score)
@@ -2187,7 +2225,12 @@ $('#mmt-my-sheet-btn')?.addEventListener('click', async () => {
     const body = $('#b12-dialog-body');
     if (body) body.scrollTop = 0;
   }
-});
+}
+
+$('#mmt-build-12-btn')?.addEventListener('click', openMmtBuilderAuto);
+$('#mmt-my-sheet-btn')?.addEventListener('click', openMmtSavedSheet);
+$('#mobile-sticky-cta-btn')?.addEventListener('click', openMmtSavedSheet);
+$('#mobile-header-sheet-btn')?.addEventListener('click', openMmtSavedSheet);
 
 // ---------- Фильтры и честные 5 аспектов раздела «За рубежом» ----------
 const abSearchInput = $('#ab-search');
@@ -3227,6 +3270,7 @@ function toggleSlot(row) {
   }
   saveSheet();
   updateCounters();
+  pulseMobileCta();
   if (state.screen === 'sheet') renderSheet();
   return inSheet(row.combo_id);
 }

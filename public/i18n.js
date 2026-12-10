@@ -16,6 +16,11 @@ window.I18N = {
     nav_mob_guide: 'Гид',
     sidebar_tg_caption: 'Телефоны приёмных комиссий и шпаргалка в кармане',
     tg_bot_btn: 'Telegram-бот ↗',
+    tg_short_btn: 'TG ↗',
+    mob_header_list: 'Список',
+    mob_cta_empty: 'Собрать список (0/12) — выберите программы',
+    mob_cta_filled_prefix: 'Собрать список ·',
+    mob_cta_of12: 'из 12 →',
 
     // Home
     home_tag: 'ДЛЯ АБИТУРИЕНТОВ ТАДЖИКИСТАНА · 2026',
@@ -457,6 +462,11 @@ window.I18N = {
     nav_mob_guide: 'Роҳнамо',
     sidebar_tg_caption: 'Рақамҳои комиссияҳои қабул ва варақаи интихоб дар ҷайби ту',
     tg_bot_btn: 'Telegram-бот ↗',
+    tg_short_btn: 'TG ↗',
+    mob_header_list: 'Рӯйхат',
+    mob_cta_empty: 'Сохтани рӯйхат (0/12) — ихтисос интихоб кун',
+    mob_cta_filled_prefix: 'Сохтани рӯйхат ·',
+    mob_cta_of12: 'аз 12 →',
 
     // Home
     home_tag: 'БАРОИ ДОВТАЛАБОНИ ТОҶИКИСТОН · 2026',
