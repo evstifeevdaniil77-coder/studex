@@ -2711,22 +2711,22 @@ function createStarIcon(filled) {
   return svg;
 }
 
-// Проверенные прямые CDN-фото университетских кампусов, исторических корпусов и библиотек (Unsplash, HTTP 200 image/jpeg, retina-ready для 64x64 и мобильного баннера 112px)
+// Проверенные прямые CDN-фото университетских кампусов, исторических корпусов и библиотек (Unsplash, HTTP 200 image/jpeg, высокое разрешение 700x400)
 const CAMPUS_PHOTOS = [
-  'https://images.unsplash.com/photo-1562774053-701939374585?w=640&h=240&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=640&h=240&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1592280771190-3e2e4d571952?w=640&h=240&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=640&h=240&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1519452575417-564c1401ecc0?w=640&h=240&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1564981797816-1043664bf78d?w=640&h=240&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?w=640&h=240&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=640&h=240&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1576495199011-eb94736d05d6?w=640&h=240&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1525921429624-479b6a26d84d?w=640&h=240&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=640&h=240&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1568667256549-094345857637?w=640&h=240&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=640&h=240&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=640&h=240&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1562774053-701939374585?w=700&h=400&fit=crop&q=85',
+  'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=700&h=400&fit=crop&q=85',
+  'https://images.unsplash.com/photo-1592280771190-3e2e4d571952?w=700&h=400&fit=crop&q=85',
+  'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=700&h=400&fit=crop&q=85',
+  'https://images.unsplash.com/photo-1519452575417-564c1401ecc0?w=700&h=400&fit=crop&q=85',
+  'https://images.unsplash.com/photo-1564981797816-1043664bf78d?w=700&h=400&fit=crop&q=85',
+  'https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?w=700&h=400&fit=crop&q=85',
+  'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=700&h=400&fit=crop&q=85',
+  'https://images.unsplash.com/photo-1576495199011-eb94736d05d6?w=700&h=400&fit=crop&q=85',
+  'https://images.unsplash.com/photo-1525921429624-479b6a26d84d?w=700&h=400&fit=crop&q=85',
+  'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=700&h=400&fit=crop&q=85',
+  'https://images.unsplash.com/photo-1568667256549-094345857637?w=700&h=400&fit=crop&q=85',
+  'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=700&h=400&fit=crop&q=85',
+  'https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=700&h=400&fit=crop&q=85',
 ];
 
 const CAMPUS_FALLBACK_PHOTO = CAMPUS_PHOTOS[0];
@@ -2907,7 +2907,7 @@ function buildWorldMlCard(u, { isSpotlight = false } = {}) {
   const hasActiveGrant = Boolean(links.grantsUrl && u.grants_status !== 'closed_for_season');
 
   const liCls = 'ed-card-li' + (isSpotlight ? ' is-spotlight' : '');
-  const cardCls = 'ed-card ed-card-world'
+  const cardCls = 'ed-card ed-card-world ed-card-cover-layout'
     + (isSpotlight ? ' ed-card-spotlight' : '')
     + (!isSpotlight && hasActiveGrant ? ' ed-card-accent' : '')
     + (!isSpotlight && !hasActiveGrant ? ' ed-card-calm' : '');
@@ -2915,13 +2915,21 @@ function buildWorldMlCard(u, { isSpotlight = false } = {}) {
   const li = el('li', { class: liCls });
   const art = el('article', { class: cardCls });
 
-  // Grid-структура карточки: на десктопе герб 44x44 + фото 64x64 справа; на мобилке (<640px) фото — верхний баннер 112px, герб 36x36 слева от заголовка
-  const headLeft = el('div', { class: 'ed-card-head-left' });
-
+  // 1) Крупная верхняя фото-шапка кампуса (165px ПК / 150px мобилка) + золотой бейдж #1 поверх угла обложки
+  const { crestBox, thumbWrap } = buildWorldVisualParts(u, links.homepageUrl);
+  thumbWrap.classList.add('ed-campus-cover');
   if (isSpotlight) {
-    headLeft.append(el('span', { class: 'ed-spotlight-badge' }, window.t('ed_badge_top_grant')));
+    thumbWrap.append(el('span', { class: 'ed-spotlight-badge ed-cover-badge' }, window.t('ed_badge_top_grant')));
   }
 
+  // 2) Тело карточки: круглый герб (44x44) с мягким нахлёстом на край фото + Заголовок и Страна·Город на всю ширину
+  const body = el('div', { class: 'ed-world-body' });
+
+  const crestOverlap = el('div', { class: 'ed-crest-overlap-row' });
+  crestBox.classList.add('ed-crest-overlap');
+  crestOverlap.append(crestBox);
+
+  const headLeft = el('div', { class: 'ed-card-head-left' });
   const titleBtn = el('button', {
     type: 'button',
     class: 'ed-card-title',
@@ -2930,8 +2938,6 @@ function buildWorldMlCard(u, { isSpotlight = false } = {}) {
   titleBtn.addEventListener('click', () => openAbroadDetail(u));
   const locStr = [u.country, u.city].filter(Boolean).join(' · ');
   headLeft.append(titleBtn, el('div', { class: 'ed-card-loc' }, locStr || 'World'));
-
-  const { crestBox, thumbWrap } = buildWorldVisualParts(u, links.homepageUrl);
 
   const priceRow = el('div', { class: 'ed-price-grant-row' });
   priceRow.append(el('span', {
@@ -3004,7 +3010,8 @@ function buildWorldMlCard(u, { isSpotlight = false } = {}) {
   });
 
   foot.append(linkGroup, starBtn);
-  art.append(headLeft, crestBox, thumbWrap, priceRow, mid, foot);
+  body.append(crestOverlap, headLeft, priceRow, mid, foot);
+  art.append(thumbWrap, body);
   li.append(art);
   return li;
 }
