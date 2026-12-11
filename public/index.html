@@ -20,10 +20,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=20261211_clean">
+  <link rel="stylesheet" href="/style.css?v=20261211_grants2">
   <!-- Счётчик посещаемости (Яндекс.Метрика / GA4), активируется через ENV YANDEX_METRIKA_ID / GA4_MEASUREMENT_ID -->
   <script src="/analytics-config.js" defer></script>
-  <script src="/analytics.js?v=20261211_clean" defer></script>
+  <script src="/analytics.js?v=20261211_grants2" defer></script>
 </head>
 <body>
 
@@ -350,10 +350,27 @@
           <p class="hero-display-lead" data-i18n="grants27_lead">5 госпрограмм с дедлайнами и официальными сайтами.</p>
         </div>
 
-        <div class="grants5-filter-row" id="grants5-filter-row" role="tablist" aria-label="Фильтр каналов грантов">
-          <button type="button" role="tab" class="mq-pill" data-g5-filter="all" aria-selected="true" data-i18n="g5_filter_all">Все 5 направлений</button>
-          <button type="button" role="tab" class="mq-pill" data-g5-filter="full" aria-selected="false" data-i18n="g5_filter_full">Полный госгрант 100%</button>
-          <button type="button" role="tab" class="mq-pill" data-g5-filter="no_ielts" aria-selected="false" data-i18n="g5_filter_no_ielts">Без IELTS</button>
+        <div class="grants5-filter-zone" aria-label="Фильтры программ грантов">
+          <div class="g5-filter-group">
+            <span class="field-label g5-flt-label" id="g5-dir-label" data-i18n="g5_lbl_dir">Направление</span>
+            <div class="g5-swipe-strip" id="grants5-dir-row" role="tablist" aria-labelledby="g5-dir-label">
+              <button type="button" role="tab" class="mq-pill" data-g5-dir="all" aria-selected="true" data-i18n="g5_dir_all">Все (5)</button>
+              <button type="button" role="tab" class="mq-pill" data-g5-dir="rf_quota" aria-selected="false" data-i18n="g5_dir_rf">Россия</button>
+              <button type="button" role="tab" class="mq-pill" data-g5-dir="uzbekistan" aria-selected="false" data-i18n="g5_dir_uz">Узбекистан</button>
+              <button type="button" role="tab" class="mq-pill" data-g5-dir="china_csc" aria-selected="false" data-i18n="g5_dir_cn">Китай</button>
+              <button type="button" role="tab" class="mq-pill" data-g5-dir="turkey_burslari" aria-selected="false" data-i18n="g5_dir_tr">Турция</button>
+              <button type="button" role="tab" class="mq-pill" data-g5-dir="durakhshandagon" aria-selected="false" data-i18n="g5_dir_dr">Дурахшандагон</button>
+            </div>
+          </div>
+
+          <div class="g5-filter-group">
+            <span class="field-label g5-flt-label" id="g5-lang-label" data-i18n="g5_lbl_lang_flt">Язык</span>
+            <div class="g5-swipe-strip g5-lang-strip" id="grants5-lang-row" role="tablist" aria-labelledby="g5-lang-label">
+              <button type="button" role="tab" class="g5-lang-opt" data-g5-lang="all" aria-selected="true" data-i18n="g5_lang_all">Все</button>
+              <button type="button" role="tab" class="g5-lang-opt" data-g5-lang="no_ielts" aria-selected="false" data-i18n="g5_lang_no_ielts">Без IELTS</button>
+              <button type="button" role="tab" class="g5-lang-opt" data-g5-lang="needs_cert" aria-selected="false" data-i18n="g5_lang_cert">Нужен IELTS / сертификат</button>
+            </div>
+          </div>
         </div>
 
         <ul class="grants5-grid" id="grants5-list"></ul>
@@ -600,7 +617,7 @@
 
 <div class="studex-toast" id="studex-toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/i18n.js?v=20261211_clean" defer></script>
-<script src="/app.js?v=20261211_clean" defer></script>
+<script src="/i18n.js?v=20261211_grants2" defer></script>
+<script src="/app.js?v=20261211_grants2" defer></script>
 </body>
 </html>

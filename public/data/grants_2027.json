@@ -6,43 +6,31 @@
       "rank": 1,
       "featured": true,
       "country_code": "RU",
-      "flag": "🇷🇺",
       "monogram": "РФ",
+      "language_modes": ["no_ielts"],
       "cover_url": "https://images.unsplash.com/photo-1564981797816-1043664bf78d?w=700&h=400&fit=crop&q=85",
       "official_url": "https://education-in-russia.com/",
       "official_domain": "education-in-russia.com",
       "tg_start_param": "grant_rf_quota",
       "ru": {
-        "badge": "100% БЮДЖЕТ · БЕЗ IELTS",
+        "badge": "КВОТА РФ · БЕЗ IELTS",
         "title": "Квота Правительства РФ",
         "subtitle": "Русский дом в Душанбе и Худжанде",
-        "funding_pill": "100% бюджет + стипендия",
-        "cost_headline": "Бесплатно",
-        "covers": "100% учёба · стипендия · общежитие · подфак 1 год",
-        "deadlines": "Октябрь – январь · education-in-russia.com",
-        "requirements": "Гражданство РТ · аттестат 11 кл. · без IELTS и ЕГЭ",
-        "documents": [
-          "Загранпаспорт (от 18 мес.)",
-          "Аттестат или выписка оценок",
-          "Анкета на education-in-russia.com",
-          "Медсправка 086/у + анализы"
-        ]
+        "cost_headline": "100% бюджет + стипендия",
+        "covers": "100% обучение, стипендия, общежитие, 1 год подфака",
+        "language": "Без IELTS и ЕГЭ: по аттестату и отбору",
+        "condition": "Гражданство РТ, аттестат 11 класса, портфолио и тест",
+        "deadlines": "Октябрь–январь · education-in-russia.com"
       },
       "tj": {
-        "badge": "100% БУҶЕТ · БЕ IELTS",
+        "badge": "КВОТАИ ФР · БЕ IELTS",
         "title": "Квотаи Ҳукумати ФР",
         "subtitle": "Хонаи русӣ дар Душанбе ва Хуҷанд",
-        "funding_pill": "100% буҷет + стипендия",
-        "cost_headline": "Ройгон",
-        "covers": "100% таҳсил · стипендия · хобгоҳ · 1 сол тайёрӣ",
-        "deadlines": "Октябр – январ · education-in-russia.com",
-        "requirements": "Шаҳрвандии ҶТ · аттестат · бе IELTS ва ЕГЭ",
-        "documents": [
-          "Шиносномаи хориҷӣ (аз 18 моҳ)",
-          "Аттестат ё баҳоҳои синфи 10–11",
-          "Анкета дар education-in-russia.com",
-          "Маълумотномаи 086/у + таҳлилҳо"
-        ]
+        "cost_headline": "100% буҷет + стипендия",
+        "covers": "100% таҳсил, стипендия, хобгоҳ, 1 сол тайёрӣ",
+        "language": "Бе IELTS ва ЕГЭ: аз рӯйи аттестат ва озмун",
+        "condition": "Шаҳрвандии ҶТ, аттестат, портфолио ва тест",
+        "deadlines": "Октябр–январ · education-in-russia.com"
       }
     },
     {
@@ -50,43 +38,31 @@
       "rank": 2,
       "featured": false,
       "country_code": "UZ",
-      "flag": "🇺🇿",
       "monogram": "UZ",
+      "language_modes": ["no_ielts", "needs_cert"],
       "cover_url": "https://images.unsplash.com/photo-1562774053-701939374585?w=700&h=400&fit=crop&q=85",
       "official_url": "https://my.uzbmb.uz/",
       "official_domain": "my.uzbmb.uz",
       "tg_start_param": "grant_uzbekistan",
       "ru": {
-        "badge": "БЕЗ ВИЗЫ · РЯДОМ",
-        "title": "Узбекистан: филиалы и квоты",
-        "subtitle": "Ташкент · WIUT, Inha, Webster, МГИМО",
-        "funding_pill": "Скидки до 100%",
-        "cost_headline": "от $1 500/год",
-        "covers": "Скидки вузов 50–100% · квоты в госвузы · без визы",
-        "deadlines": "Апрель – июль · my.uzbmb.uz и сайты филиалов",
-        "requirements": "Аттестат · IELTS 5.5–6.0 или внутренний тест",
-        "documents": [
-          "Загранпаспорт РТ",
-          "Аттестат с переводом",
-          "IELTS / тест вуза",
-          "Онлайн-заявка и фото 3×4"
-        ]
+        "badge": "КВОТЫ И ФИЛИАЛЫ · БЕЗ ВИЗЫ",
+        "title": "Узбекистан: квоты и филиалы",
+        "subtitle": "Ташкент · WIUT, Inha, Webster, МГИМО и госвузы",
+        "cost_headline": "Квоты и контракт от $1 500/год",
+        "covers": "Бюджетные квоты госвузов и платные филиалы (скидки до 100%)",
+        "language": "Русские филиалы без IELTS; англоязычные по IELTS 5.5–6.0 или тесту",
+        "condition": "Въезд без визы для граждан РТ; формат зависит от вуза",
+        "deadlines": "Апрель–июль · my.uzbmb.uz и сайты филиалов"
       },
       "tj": {
-        "badge": "БЕ РАВОДИД · НАЗДИК",
-        "title": "Ӯзбекистон: филиалҳо ва квотаҳо",
+        "badge": "КВОТА ВА ФИЛИАЛҲО · БЕ РАВОДИД",
+        "title": "Ӯзбекистон: квота ва филиалҳо",
         "subtitle": "Тошканд · WIUT, Inha, Webster, МГИМО",
-        "funding_pill": "Тахфиф то 100%",
-        "cost_headline": "аз $1 500/сол",
-        "covers": "Тахфифи 50–100% · квотаи давлатӣ · бе раводид",
-        "deadlines": "Апрел – июл · my.uzbmb.uz ва филиалҳо",
-        "requirements": "Аттестат · IELTS 5.5–6.0 ё тести дохилӣ",
-        "documents": [
-          "Шиносномаи хориҷии ҶТ",
-          "Аттестат бо тарҷума",
-          "IELTS ё тести донишгоҳ",
-          "Аризаи онлайн ва акси 3×4"
-        ]
+        "cost_headline": "Квота ва шартнома аз $1 500/сол",
+        "covers": "Квотаҳои буҷетии давлатӣ ва филиалҳои пулакӣ (тахфиф то 100%)",
+        "language": "Филиалҳои русӣ бе IELTS; англисӣ бо IELTS 5.5–6.0 ё тест",
+        "condition": "Бе раводид барои шаҳрвандони ҶТ; шартҳо аз донишгоҳ вобастаанд",
+        "deadlines": "Апрел–июл · my.uzbmb.uz ва филиалҳо"
       }
     },
     {
@@ -94,43 +70,31 @@
       "rank": 3,
       "featured": false,
       "country_code": "CN",
-      "flag": "🇨🇳",
       "monogram": "CSC",
+      "language_modes": ["needs_cert"],
       "cover_url": "https://images.unsplash.com/photo-1592280771190-3e2e4d571952?w=700&h=400&fit=crop&q=85",
       "official_url": "https://www.campuschina.org/",
       "official_domain": "campuschina.org",
       "tg_start_param": "grant_china_csc",
       "ru": {
-        "badge": "ПОЛНЫЙ ГРАНТ CSC",
+        "badge": "ГОСГРАНТ CSC",
         "title": "Китай: CSC и гранты вузов",
         "subtitle": "CampusChina · Type A и Type B",
-        "funding_pill": "100% + 2 500 RMB/мес",
-        "cost_headline": "Бесплатно",
-        "covers": "100% учёба · общежитие · 2 500 RMB/мес · страховка",
-        "deadlines": "Ноябрь – март · Посольство КНР или вуз",
-        "requirements": "До 25 лет · балл от 4.0 · HSK 4+ или IELTS 6.0+",
-        "documents": [
-          "Загранпаспорт и аттестат",
-          "Study Plan (600–800 слов)",
-          "2 рекомендации от учителей",
-          "Медосмотр + справка о несудимости"
-        ]
+        "cost_headline": "100% грант + 2 500 RMB/мес",
+        "covers": "100% обучение, общежитие, стипендия 2 500 RMB/мес, страховка",
+        "language": "Нужен HSK 4+ или IELTS 6.0+ (возможен 1 год языкового курса)",
+        "condition": "До 25 лет, балл от 4.0/5.0, Study Plan и 2 рекомендации",
+        "deadlines": "Ноябрь–март · Посольство КНР или сайт вуза"
       },
       "tj": {
-        "badge": "ГРАНТИ ПУРРАИ CSC",
+        "badge": "ГРАНТИ ДАВЛАТИИ CSC",
         "title": "Хитой: CSC ва грантҳои донишгоҳҳо",
         "subtitle": "CampusChina · Type A ва Type B",
-        "funding_pill": "100% + 2 500 RMB/моҳ",
-        "cost_headline": "Ройгон",
-        "covers": "100% таҳсил · хобгоҳ · 2 500 юан/моҳ · суғурта",
-        "deadlines": "Ноябр – март · Сафорати ҶМЧ ё донишгоҳ",
-        "requirements": "То 25 сола · баҳо аз 4.0 · HSK 4+ ё IELTS 6.0+",
-        "documents": [
-          "Шиносномаи хориҷӣ ва аттестат",
-          "Нақшаи таҳсил (Study Plan)",
-          "2 тавсиянома аз омӯзгорон",
-          "Муоинаи тиббӣ + бе доғи судӣ"
-        ]
+        "cost_headline": "100% грант + 2 500 RMB/моҳ",
+        "covers": "100% таҳсил, хобгоҳ, 2 500 юан/моҳ, суғуртаи тиббӣ",
+        "language": "HSK 4+ ё IELTS 6.0+ лозим (ё 1 соли курси забон)",
+        "condition": "То 25 сола, баҳо аз 4.0/5.0, Study Plan ва 2 тавсиянома",
+        "deadlines": "Ноябр–март · Сафорати ҶМЧ ё донишгоҳ"
       }
     },
     {
@@ -138,43 +102,31 @@
       "rank": 4,
       "featured": false,
       "country_code": "TR",
-      "flag": "🇹🇷",
       "monogram": "TB",
+      "language_modes": ["no_ielts"],
       "cover_url": "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=700&h=400&fit=crop&q=85",
       "official_url": "https://www.turkiyeburslari.gov.tr/",
       "official_domain": "turkiyeburslari.gov.tr",
       "tg_start_param": "grant_turkey_burslari",
       "ru": {
-        "badge": "100% ГРАНТ · С ПЕРЕЛЁТОМ",
+        "badge": "ГОСГРАНТ · БЕЗ IELTS",
         "title": "Турция: Türkiye Bursları",
-        "subtitle": "Госстипендия Турции + курс языка TÖMER",
-        "funding_pill": "100% + авиабилет + TÖMER",
-        "cost_headline": "Бесплатно",
-        "covers": "100% учёба · 1 год турецкого · жильё · перелёт",
-        "deadlines": "10 января – 20 февраля · turkiyeburslari.gov.tr",
-        "requirements": "До 21 года · аттестат от 70% (медицина от 90%) · без SAT",
-        "documents": [
-          "Загранпаспорт и фото",
-          "Аттестат или оценки 10–11 кл.",
-          "Мотивационное письмо на портале",
-          "1–2 рекомендации от учителей"
-        ]
+        "subtitle": "Госстипендия Турции + курс TÖMER",
+        "cost_headline": "100% грант + перелёт",
+        "covers": "100% обучение, 1 год турецкого TÖMER, жильё, стипендия, перелёт",
+        "language": "Без IELTS и SAT: турецкий учат первый год бесплатно",
+        "condition": "До 21 года, аттестат от 70% (медицина от 90%)",
+        "deadlines": "10 января – 20 февраля · turkiyeburslari.gov.tr"
       },
       "tj": {
-        "badge": "100% ГРАНТ · БО ЧИПТА",
+        "badge": "ГРАНТИ ДАВЛАТӢ · БЕ IELTS",
         "title": "Туркия: Türkiye Bursları",
         "subtitle": "Стипендияи давлатии Туркия + курси TÖMER",
-        "funding_pill": "100% + чипта + TÖMER",
-        "cost_headline": "Ройгон",
-        "covers": "100% таҳсил · 1 сол забони туркӣ · хобгоҳ · чипта",
-        "deadlines": "10 январ – 20 феврал · turkiyeburslari.gov.tr",
-        "requirements": "То 21 сола · баҳо аз 70% (тиб аз 90%) · бе SAT",
-        "documents": [
-          "Шиносномаи хориҷӣ ва акс",
-          "Аттестат ё баҳоҳои синфи 10–11",
-          "Номаи ҳавасмандӣ дар портал",
-          "1–2 тавсиянома аз омӯзгорон"
-        ]
+        "cost_headline": "100% грант + чипта",
+        "covers": "100% таҳсил, 1 сол забони туркӣ TÖMER, хобгоҳ, чипта",
+        "language": "Бе IELTS ва SAT: соли аввал забони туркиро ройгон меомӯзед",
+        "condition": "То 21 сола, баҳои аттестат аз 70% (тиб аз 90%)",
+        "deadlines": "10 январ – 20 феврал · turkiyeburslari.gov.tr"
       }
     },
     {
@@ -182,8 +134,8 @@
       "rank": 5,
       "featured": false,
       "country_code": "TJ",
-      "flag": "🇹🇯",
       "monogram": "ДР",
+      "language_modes": ["needs_cert"],
       "cover_url": "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=700&h=400&fit=crop&q=85",
       "official_url": "https://maorif.tj/",
       "official_domain": "maorif.tj",
@@ -192,33 +144,21 @@
         "badge": "СТИПЕНДИЯ ПРЕЗИДЕНТА РТ",
         "title": "«Дурахшандагон»",
         "subtitle": "Минобрнауки РТ · Центр международных программ",
-        "funding_pill": "Госгрант РТ в вузах мира",
         "cost_headline": "Госгрант РТ",
-        "covers": "Учёба · жильё · стипендия · договор о работе в РТ",
-        "deadlines": "Май – июль · maorif.tj и ЦМП РТ",
-        "requirements": "Гражданство РТ · высокие оценки · приоритетная сфера",
-        "documents": [
-          "Анкета и заявление ЦМП РТ",
-          "Паспорт РТ и загранпаспорт",
-          "Аттестат и оценки",
-          "Медсправка + справка о несудимости"
-        ]
+        "covers": "Обучение, жильё и стипендия в утверждённых зарубежных вузах",
+        "language": "Требуется знание языка обучения / сертификат выбранного вуза",
+        "condition": "Приоритетные специальности и обязательная отработка в РТ после выпуска",
+        "deadlines": "Май–июль · maorif.tj и ЦМП РТ"
       },
       "tj": {
         "badge": "СТИПЕНДИЯИ ПРЕЗИДЕНТИ ҶТ",
         "title": "«Дурахшандагон»",
         "subtitle": "Вазорати маориф ва илми ҶТ · МББ",
-        "funding_pill": "Гранти давлатии ҶТ",
-        "cost_headline": "Гранти ҶТ",
-        "covers": "Таҳсил · зист · стипендия · кор дар ҶТ пас аз хатм",
-        "deadlines": "Май – июл · maorif.tj ва МББ",
-        "requirements": "Шаҳрвандии ҶТ · баҳоҳои аъло · самти афзалиятнок",
-        "documents": [
-          "Ариза ва анкетаи МББ",
-          "Шиносномаи ҶТ ва хориҷӣ",
-          "Аттестат бо баҳоҳо",
-          "Маълумотномаи тиббӣ + бе доғи судӣ"
-        ]
+        "cost_headline": "Гранти давлатии ҶТ",
+        "covers": "Таҳсил, зист ва стипендия дар донишгоҳҳои хориҷии тасдиқшуда",
+        "language": "Донистани забони таҳсил ё сертификати донишгоҳ лозим аст",
+        "condition": "Ихтисосҳои афзалиятнок ва кори ҳатмӣ дар ҶТ пас аз хатм",
+        "deadlines": "Май–июл · maorif.tj ва МББ"
       }
     }
   ]

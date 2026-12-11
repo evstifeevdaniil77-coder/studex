@@ -7759,3 +7759,213 @@ p,
     flex: 1 1 auto;
   }
 }
+
+
+/* ==========================================================================
+   GRANTS 2027: 2-FILTER ZONE (DIRECTION + LANGUAGE) & 4-LINE FACT CARDS
+   ========================================================================== */
+
+.grants5-filter-zone {
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 23, 21, 0.1);
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.g5-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.g5-flt-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #57534E;
+}
+
+.g5-swipe-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.grants5-filter-zone .mq-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(24, 23, 21, 0.12);
+  background: #FAF9F5;
+  color: #292524;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.grants5-filter-zone .mq-pill:hover {
+  background: #FFFFFF;
+  border-color: rgba(24, 23, 21, 0.28);
+  color: #181715;
+}
+
+.grants5-filter-zone .mq-pill[aria-selected="true"] {
+  background: #181715;
+  border-color: #181715;
+  color: #FFFFFF;
+}
+
+.g5-lang-strip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  background: #F4F3EE;
+  padding: 4px;
+  border-radius: 11px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.g5-lang-opt {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #44403C;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 7px 13px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.g5-lang-opt:hover {
+  color: #181715;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.g5-lang-opt[aria-selected="true"] {
+  background: #181715;
+  color: #FFFFFF;
+}
+
+/* 4-line factual list inside each Grant card */
+.g5-facts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid rgba(24, 23, 21, 0.08);
+  border-bottom: 1px solid rgba(24, 23, 21, 0.08);
+}
+
+.g5-fact-line {
+  padding: 10px 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: #292524;
+  max-width: 65ch;
+  border-top: 1px solid rgba(24, 23, 21, 0.07);
+}
+
+.g5-fact-line:first-child {
+  border-top: none;
+}
+
+.g5-fact-key {
+  font-weight: 700;
+  color: #181715;
+}
+
+.g5-fact-val {
+  font-weight: 400;
+  color: #292524;
+}
+
+/* Empty filter state */
+.g5-empty-li {
+  list-style: none;
+}
+
+.g5-empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 22px 24px;
+}
+
+.g5-empty-text {
+  margin: 0;
+  font-size: 16px;
+  color: #292524;
+}
+
+@media (max-width: 768px) {
+  .grants5-filter-zone {
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .g5-swipe-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+    padding: 2px 4px 2px 0;
+  }
+
+  .g5-swipe-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .g5-swipe-strip .mq-pill,
+  .g5-swipe-strip .g5-lang-opt {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .g5-lang-strip {
+    width: 100%;
+    padding: 4px;
+    border-radius: 10px;
+  }
+
+  .g5-lang-opt {
+    font-size: 13px;
+    padding: 7px 11px;
+  }
+
+  .g5-fact-line {
+    font-size: 15px;
+    padding: 9px 0;
+  }
+}

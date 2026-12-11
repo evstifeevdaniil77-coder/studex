@@ -2802,14 +2802,13 @@ function getUniInitials(name) {
   return String(name || 'U').trim().slice(0, 2).toUpperCase();
 }
 
-// ---------- РАЗДЕЛ «ГРАНТЫ И КВОТЫ 2027» (5 ПРОВЕРЕННЫХ КАНАЛОВ) ----------
+// ---------- РАЗДЕЛ «ГРАНТЫ И КВОТЫ 2027» (5 НАПРАВЛЕНИЙ + 2 ПРОСТЫХ ФИЛЬТРА) ----------
 function buildGrant2027Card(ch, isLeader) {
   const lang = state.specLang === 'tj' ? 'tj' : 'ru';
   const copy = ch[lang] || ch.ru;
   const li = el('li', { class: 'g5-card-li' + (isLeader ? ' is-featured' : '') });
   const art = el('article', { class: 'g5-card' + (isLeader ? ' g5-card-featured' : '') });
 
-  // Верхняя крупная фото-шапка кампуса + золотой/статусный бейдж поверх угла
   const cover = el('div', { class: 'g5-cover' });
   const img = el('img', {
     class: 'g5-cover-img',
@@ -2825,7 +2824,6 @@ function buildGrant2027Card(ch, isLeader) {
   cover.append(img);
   cover.append(el('span', { class: 'g5-cover-badge' + (isLeader ? ' is-gold' : '') }, copy.badge));
 
-  // Тело карточки: перекрывающая круглая эмблема канала + заголовок + подзаголовок
   const body = el('div', { class: 'g5-body' });
   const emblemRow = el('div', { class: 'g5-emblem-row' });
   const emblem = el('div', { class: 'g5-emblem-circle', 'aria-hidden': 'true' });
@@ -2839,41 +2837,23 @@ function buildGrant2027Card(ch, isLeader) {
     el('p', { class: 'g5-subtitle' }, copy.subtitle),
   );
 
-  // Строка стоимости и цветной таблетки финансирования
-  const priceRow = el('div', { class: 'ed-price-grant-row' });
-  priceRow.append(
-    el('span', { class: 'ed-price-bold is-free-price' }, copy.cost_headline),
-    el('span', { class: 'ed-grant-pill is-green' }, copy.funding_pill),
-  );
-
-  // 4 коротких блока фактов: покрытие, сроки, условия, документы
-  const detailsGrid = el('div', { class: 'g5-details-grid' });
-
-  const makeFact = (lblKey, text) => {
-    const box = el('div', { class: 'g5-fact-box' });
-    box.append(
-      el('span', { class: 'g5-fact-label' }, window.t(lblKey)),
-      el('p', { class: 'g5-fact-text' }, text),
+  // Короткий честный список по фактам (4 строки: покрытие, язык, важное условие, сроки)
+  const factsList = el('ul', { class: 'g5-facts-list' });
+  const addFactLine = (lblKey, text) => {
+    if (!text) return;
+    const item = el('li', { class: 'g5-fact-line' });
+    item.append(
+      el('span', { class: 'g5-fact-key' }, `${window.t(lblKey)}: `),
+      el('span', { class: 'g5-fact-val' }, text),
     );
-    return box;
+    factsList.append(item);
   };
 
-  detailsGrid.append(
-    makeFact('g5_lbl_covers', copy.covers),
-    makeFact('g5_lbl_deadlines', copy.deadlines),
-    makeFact('g5_lbl_req', copy.requirements),
-  );
+  addFactLine('g5_lbl_covers', copy.covers);
+  addFactLine('g5_lbl_lang', copy.language);
+  addFactLine('g5_lbl_cond', copy.condition);
+  addFactLine('g5_lbl_deadlines', copy.deadlines);
 
-  const docsBox = el('div', { class: 'g5-fact-box g5-docs-box' });
-  docsBox.append(el('span', { class: 'g5-fact-label' }, window.t('g5_lbl_docs')));
-  const docList = el('ul', { class: 'g5-doc-list' });
-  for (const docItem of (copy.documents || [])) {
-    docList.append(el('li', {}, docItem));
-  }
-  docsBox.append(docList);
-  detailsGrid.append(docsBox);
-
-  // Нижние действия: 1 главная кнопка официального портала + короткая ссылка Telegram
   const foot = el('footer', { class: 'g5-foot' });
   const officialBtn = el('a', {
     class: 'g5-btn-official',
@@ -2892,24 +2872,56 @@ function buildGrant2027Card(ch, isLeader) {
 
   foot.append(officialBtn, helpBtn);
 
-  body.append(emblemRow, head, priceRow, detailsGrid, foot);
+  body.append(emblemRow, head, factsList, foot);
   art.append(cover, body);
   li.append(art);
   return li;
 }
 
+function syncGrants2027FilterUI() {
+  const dir = state.grants2027Dir || 'all';
+  const langFlt = state.grants2027Lang || 'all';
+  for (const x of document.querySelectorAll('#grants5-dir-row [data-g5-dir]')) {
+    x.setAttribute('aria-selected', String((x.dataset.g5Dir || 'all') === dir));
+  }
+  for (const x of document.querySelectorAll('#grants5-lang-row [data-g5-lang]')) {
+    x.setAttribute('aria-selected', String((x.dataset.g5Lang || 'all') === langFlt));
+  }
+}
+
 function renderGrants2027() {
   const list = $('#grants5-list');
   if (!list || !state.grants2027Data) return;
+  syncGrants2027FilterUI();
   const channels = Array.isArray(state.grants2027Data.channels) ? state.grants2027Data.channels : [];
-  const flt = state.grants2027Filter || 'all';
+  const dir = state.grants2027Dir || 'all';
+  const langFlt = state.grants2027Lang || 'all';
+
   const visible = channels.filter((ch) => {
-    if (flt === 'full') return ['rf_quota', 'china_csc', 'turkey_burslari', 'durakhshandagon'].includes(ch.id);
-    if (flt === 'no_ielts') return ['rf_quota', 'turkey_burslari', 'uzbekistan'].includes(ch.id);
+    if (dir !== 'all' && ch.id !== dir) return false;
+    if (langFlt !== 'all') {
+      const modes = Array.isArray(ch.language_modes) ? ch.language_modes : [];
+      if (!modes.includes(langFlt)) return false;
+    }
     return true;
   });
 
   list.replaceChildren();
+  if (!visible.length) {
+    const emptyLi = el('li', { class: 'g5-empty-li' });
+    const emptyBox = el('div', { class: 'secondary-surface g5-empty-box' });
+    const resetBtn = el('button', { type: 'button', class: 'btn-cta-primary' }, window.t('g5_reset'));
+    resetBtn.addEventListener('click', () => {
+      state.grants2027Dir = 'all';
+      state.grants2027Lang = 'all';
+      renderGrants2027();
+    });
+    emptyBox.append(el('p', { class: 'g5-empty-text' }, window.t('g5_empty')), resetBtn);
+    emptyLi.append(emptyBox);
+    list.append(emptyLi);
+    return;
+  }
+
   const frag = document.createDocumentFragment();
   visible.forEach((ch, idx) => {
     frag.append(buildGrant2027Card(ch, idx === 0 && ch.featured));
@@ -2918,12 +2930,16 @@ function renderGrants2027() {
   staggerReveal(list.children, 6);
 }
 
-for (const btn of document.querySelectorAll('#grants5-filter-row [data-g5-filter]')) {
+for (const btn of document.querySelectorAll('#grants5-dir-row [data-g5-dir]')) {
   btn.addEventListener('click', () => {
-    state.grants2027Filter = btn.dataset.g5Filter || 'all';
-    for (const x of document.querySelectorAll('#grants5-filter-row [data-g5-filter]')) {
-      x.setAttribute('aria-selected', String((x.dataset.g5Filter || 'all') === state.grants2027Filter));
-    }
+    state.grants2027Dir = btn.dataset.g5Dir || 'all';
+    renderGrants2027();
+  });
+}
+
+for (const btn of document.querySelectorAll('#grants5-lang-row [data-g5-lang]')) {
+  btn.addEventListener('click', () => {
+    state.grants2027Lang = btn.dataset.g5Lang || 'all';
     renderGrants2027();
   });
 }
@@ -2934,7 +2950,7 @@ async function loadGrants2027() {
     return;
   }
   try {
-    const r = await fetch('/data/grants_2027.json?v=20261211_v2');
+    const r = await fetch('/data/grants_2027.json?v=20261211_grants2');
     if (!r.ok) return;
     state.grants2027Data = await r.json();
     renderGrants2027();
