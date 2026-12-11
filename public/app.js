@@ -748,9 +748,13 @@ function showScreen(name) {
     else btn.removeAttribute('aria-current');
   }
 
-  if (target === 'abroad' && !state.abroadLoaded) {
-    state.abroadLoaded = true;
-    fetchWorld(1);
+  if (target === 'home') renderHomeLivePreview();
+  if (target === 'abroad') {
+    ensureQuickGrantsLoaded().then(() => renderGrants5Grid());
+    if (!state.abroadLoaded) {
+      state.abroadLoaded = true;
+      fetchWorld(1);
+    }
   }
   if (target === 'sheet') renderSheet();
   updateCounters();
@@ -1360,7 +1364,7 @@ function setSpecLang(lang) {
   updateCounters();
   renderPickList({ animate: false });
   if (state.mmtBuilder12) renderMmt12Builder();
-  if (state.quickGrantActive) renderQuickGrantCard();
+  renderGrants5Grid();
   if (state.abroadLoaded) fetchWorld(1, false, { animate: false });
   if (state.screen === 'sheet') renderSheet();
 }
@@ -1894,7 +1898,115 @@ function renderPickList({ animate = true } = {}) {
   more.hidden = rest <= 0;
   if (rest > 0) more.textContent = `${window.t('btn_show_more')} (${rest})`;
   if (animate) staggerReveal(list.children, 16);
+  renderHomeLivePreview();
 }
+
+// ---------- Живой калькулятор ММТ на Главной ----------
+function syncHomeToolUI() {
+  const inp = $('#home-score-input');
+  if (inp && document.activeElement !== inp) {
+    inp.value = (state.score !== null && state.score !== undefined && state.score !== '') ? String(state.score) : '';
+  }
+  for (const b of document.querySelectorAll('#home-score-chips [data-home-score]')) {
+    b.setAttribute('aria-pressed', String(Number(b.dataset.homeScore) === Number(state.score)));
+  }
+  for (const b of document.querySelectorAll('#home-cluster-row [data-home-cluster]')) {
+    b.setAttribute('aria-checked', String(Number(b.dataset.homeCluster) === Number(state.cluster)));
+  }
+}
+
+function renderHomeLivePreview() {
+  const list = $('#home-live-list');
+  const meta = $('#home-live-meta');
+  if (!list) return;
+  syncHomeToolUI();
+  const pool = state.mmtMlMap?.size ? Array.from(state.mmtMlMap.values()) : (state.pickData?.results || []);
+  if (!pool.length) return;
+
+  const clusterRows = pool.filter((r) => Number(r.cluster) === Number(state.cluster));
+  const sorted = [...clusterRows].sort((a, b) => calcPersonalMmtChance(b) - calcPersonalMmtChance(a));
+  const top6 = sorted.slice(0, 6);
+
+  if (meta) {
+    meta.textContent = state.specLang === 'tj'
+      ? `${formatSpecialtiesCount(clusterRows.length)} · Кластери ${state.cluster}`
+      : `${formatSpecialtiesCount(clusterRows.length)} · Кластер ${state.cluster}`;
+  }
+
+  list.replaceChildren();
+  const frag = document.createDocumentFragment();
+  top6.forEach((r, idx) => {
+    const short = getShortTjUni(r.university).short;
+    const isBudget = r.tuition_type === 'budget';
+    const personalChance = calcPersonalMmtChance(r);
+    const cutoff = getMmtCutoff(r);
+    const facts = mmtFacts(r);
+    frag.append(buildCard({
+      tag: r.city ? `${short} · ${mmtCityLabel(r.city)}` : short,
+      statusBadge: mmtStatusBadge(personalChance),
+      title: mmtSpecName(r),
+      ariaTitle: `${mmtSpecName(r)}, ${short}. ${uiT('detail')}`,
+      placesLine: facts.placesLine,
+      cluster: r.cluster,
+      price: mmtPrice(r),
+      priceFree: isBudget,
+      tuitionLabel: `${mmtLevelLabel(r.level)} · ~${cutoff} ${uiT('pts')}`,
+      mmtReq: {
+        subjects: mmtClusterSubjectsShort(r.cluster),
+        form: mmtStudyFormRu(r),
+        lang: mmtLangLabel(r.language),
+        cutoff: `~${cutoff} ${uiT('pts')}`,
+        price: isBudget ? window.t('mmt_req_budget_zero') : mmtPrice(r),
+        isBudget,
+      },
+      isSpotlight: idx === 0,
+      added: inSheet(r.combo_id),
+      onOpen: () => openMmtDetail(r),
+      onToggle: () => {
+        const res = toggleSlot(r);
+        renderHomeLivePreview();
+        return res;
+      },
+    }));
+  });
+  list.append(frag);
+}
+
+$('#home-score-input')?.addEventListener('input', (e) => {
+  const digits = e.target.value.replace(/\D+/g, '');
+  state.score = digits ? clamp(Number(digits), 0, 500) : null;
+  mmtScoreStepper.sync(state.score, true);
+  syncHomeToolUI();
+  renderHomeLivePreview();
+});
+
+for (const b of document.querySelectorAll('#home-score-chips [data-home-score]')) {
+  b.addEventListener('click', () => {
+    state.score = Number(b.dataset.homeScore);
+    mmtScoreStepper.sync(state.score, true);
+    syncHomeToolUI();
+    renderHomeLivePreview();
+  });
+}
+
+for (const b of document.querySelectorAll('#home-cluster-row [data-home-cluster]')) {
+  b.addEventListener('click', () => {
+    state.cluster = Number(b.dataset.homeCluster) || 1;
+    updateClusterUI();
+    syncHomeToolUI();
+    renderHomeLivePreview();
+  });
+}
+
+$('#home-show-btn')?.addEventListener('click', () => {
+  showScreen('pick');
+  fetchPrograms();
+});
+
+$('#home-open-all-btn')?.addEventListener('click', () => {
+  showScreen('pick');
+  fetchPrograms();
+});
 $('#pick-more-btn').addEventListener('click', () => { state.pickShown += PAGE_SIZE; renderPickList({ animate: false }); });
 
 // ---------- Конструктор 12 комбинаций ММТ в 1 клик (3 Мечта · 6 Оптимум · 3 Страховка) ----------
@@ -2511,6 +2623,7 @@ $('#ab-sort-select')?.addEventListener('change', (e) => {
 });
 
 $('#abroad-reset-profile')?.addEventListener('click', () => {
+  state.quickGrantDir = 'all';
   state.abroadBudget = 60000;
   state.abroadFunding = '';
   state.abroadLangFilter = '';
@@ -2523,6 +2636,7 @@ $('#abroad-reset-profile')?.addEventListener('click', () => {
   if (abSearchInput) abSearchInput.value = '';
   if (globalSearch) globalSearch.value = '';
   updateAbroadProfileUI();
+  renderGrants5Grid();
   fetchWorld(1);
 });
 
@@ -2871,9 +2985,10 @@ function getWorldGrantPills(u, hasActiveGrant) {
 }
 
 function buildWorldVisualParts(u, homepageUrl) {
-  // 1) Круглый герб вуза (десктоп 44x44px, мобилка 36x36px слева от названия) с фолбэком на монограмму
+  // 1) Круглый герб вуза с гарантированной буквенной монограммой (никаких пустых кружков)
   const crestBox = el('div', { class: 'ed-crest-circle', 'aria-hidden': 'true' });
   const monogram = el('span', { class: 'ed-crest-mono' }, getUniInitials(u.name));
+  crestBox.append(monogram);
   const domain = getUniDomain(homepageUrl);
   if (domain) {
     const icon = el('img', {
@@ -2884,13 +2999,19 @@ function buildWorldVisualParts(u, homepageUrl) {
       decoding: 'async',
       referrerpolicy: 'no-referrer',
     });
+    icon.style.display = 'none';
+    icon.addEventListener('load', () => {
+      if (icon.naturalWidth >= 24) {
+        monogram.remove();
+        icon.style.display = '';
+      } else {
+        icon.remove();
+      }
+    });
     icon.addEventListener('error', () => {
       icon.remove();
-      crestBox.append(monogram);
     });
     crestBox.append(icon);
-  } else {
-    crestBox.append(monogram);
   }
 
   // 2) Фото кампуса (десктоп 64x64px справа, мобилка — верхний баннер 100% x 112px) — никогда не скрывается
@@ -2920,94 +3041,85 @@ function buildWorldMlCard(u, { isSpotlight = false } = {}) {
   const links = getAbroadLinks(u);
   const hasActiveGrant = Boolean(links.grantsUrl && u.grants_status !== 'closed_for_season');
 
-  const liCls = 'ed-card-li' + (isSpotlight ? ' is-spotlight' : '');
-  const cardCls = 'ed-card ed-card-world ed-card-cover-layout'
-    + (isSpotlight ? ' ed-card-spotlight' : '')
-    + (!isSpotlight && hasActiveGrant ? ' ed-card-accent' : '')
-    + (!isSpotlight && !hasActiveGrant ? ' ed-card-calm' : '');
+  const liCls = 'ed-card-li ab3-card-li' + (isSpotlight ? ' is-spotlight' : '');
+  const cardCls = 'ab3-card'
+    + (isSpotlight ? ' is-leader' : '')
+    + (!isSpotlight && hasActiveGrant ? ' is-accent' : '');
 
   const li = el('li', { class: liCls });
   const art = el('article', { class: cardCls });
 
-  // 1) Крупная верхняя фото-шапка кампуса (165px ПК / 150px мобилка) + золотой бейдж #1 поверх угла обложки
   const { crestBox, thumbWrap } = buildWorldVisualParts(u, links.homepageUrl);
-  thumbWrap.classList.add('ed-campus-cover');
-  if (isSpotlight) {
-    thumbWrap.append(el('span', { class: 'ed-spotlight-badge ed-cover-badge' }, window.t('ed_badge_top_grant')));
-  }
+  crestBox.className = 'ab3-crest';
+  thumbWrap.className = 'ab3-thumb-wrap';
 
-  // 2) Тело карточки: круглый герб (44x44) с мягким нахлёстом на край фото + Заголовок и Страна·Город на всю ширину
-  const body = el('div', { class: 'ed-world-body' });
-
-  const crestOverlap = el('div', { class: 'ed-crest-overlap-row' });
-  crestBox.classList.add('ed-crest-overlap');
-  crestOverlap.append(crestBox);
-
-  const headLeft = el('div', { class: 'ed-card-head-left' });
+  // Верх: слева круглый герб 36x36 + название + страна/город; справа жёлтый бейдж рейтинга #N + квадрат 56x56 фото кампуса
+  const top = el('div', { class: 'ab3-top' });
+  const left = el('div', { class: 'ab3-head-left' });
+  const titleWrap = el('div', { class: 'ab3-title-col' });
   const titleBtn = el('button', {
     type: 'button',
-    class: 'ed-card-title',
+    class: 'ab3-title',
     'aria-label': `${u.name}, ${u.country || ''}. ${uiT('detail')}`,
   }, u.name);
   titleBtn.addEventListener('click', () => openAbroadDetail(u));
   const locStr = [u.country, u.city].filter(Boolean).join(' · ');
-  headLeft.append(titleBtn, el('div', { class: 'ed-card-loc' }, locStr || 'World'));
+  titleWrap.append(titleBtn, el('div', { class: 'ab3-loc' }, locStr || 'World'));
+  left.append(crestBox, titleWrap);
 
-  const priceRow = el('div', { class: 'ed-price-grant-row' });
-  priceRow.append(el('span', {
-    class: 'ed-price-bold tabular-num' + (aspects.isFree ? ' is-free-price' : ''),
-  }, formatWorldTuition(u)));
-  for (const gp of getWorldGrantPills(u, hasActiveGrant)) {
-    priceRow.append(el('span', { class: `ed-grant-pill ${gp.tone}` }, gp.text));
+  const right = el('div', { class: 'ab3-head-right' });
+  const rankRaw = String(u.global_ranking || '').replace(/^#*/, '').trim();
+  if (rankRaw) {
+    right.append(el('span', { class: 'ab3-rank-badge tabular-num' }, `#${rankRaw}`));
+  }
+  right.append(thumbWrap);
+  top.append(left, right);
+
+  // Стоимость + грант в одну строку
+  const grantPills = getWorldGrantPills(u, hasActiveGrant);
+  const metaLine = el('div', { class: 'ab3-price-line' });
+  metaLine.append(
+    el('span', { class: 'ab3-price tabular-num' + (aspects.isFree ? ' is-free' : '') }, formatWorldTuition(u)),
+  );
+  if (grantPills.length) {
+    metaLine.append(
+      el('span', { class: 'ab3-dot', 'aria-hidden': 'true' }, '·'),
+      el('span', { class: `ab3-grant-text ${grantPills[0].tone}` }, grantPills[0].text),
+    );
   }
 
-  // Посередине: живое описание 2–3 строки + мелкие серые/цветные теги (Рейтинг #N, Грант 100%, направления)
-  const mid = el('div', { class: 'ed-card-mid' });
-  mid.append(el('p', { class: 'ed-card-desc' + (isSpotlight ? ' is-spotlight-desc' : '') }, buildWorldLivingBio(u, hasActiveGrant)));
+  // 2 строки краткого описания
+  const desc = el('p', { class: 'ab3-desc' }, buildWorldLivingBio(u, hasActiveGrant));
 
-  const tagsRow = el('div', { class: 'ed-tags-row' });
-  if (u.global_ranking) {
-    tagsRow.append(el('span', { class: 'ed-chip is-warm tabular-num' }, `${window.t('ed_tag_rank')} ${u.global_ranking}`));
-  }
-  if (hasActiveGrant && classifyAbroadFunding(u) === 'gov') {
-    tagsRow.append(el('span', { class: 'ed-chip is-green' }, window.t('ed_tag_grant_100')));
-  }
-  if (Array.isArray(u.fields) && u.fields.length) {
-    for (const f of u.fields.slice(0, 3)) {
-      tagsRow.append(el('span', { class: 'ed-chip' }, f));
-    }
-  }
-  if (tagsRow.childNodes.length) mid.append(tagsRow);
-
-  // Снизу: «Официальный сайт ↗» + «Гранты вуза ↗» (строго проверенная прямая ссылка) + звёздочка справа внизу
-  const foot = el('footer', { class: 'ed-card-foot' });
-  const linkGroup = el('div', { class: 'ed-card-links' });
+  // Низ: компактные кнопки «Официальный сайт ↗» и «Гранты вуза ↗» + звёздочка избранного
+  const foot = el('footer', { class: 'ab3-foot' });
+  const linksRow = el('div', { class: 'ab3-links' });
   if (links.homepageUrl) {
     const siteA = el('a', {
-      class: 'ed-link-btn',
+      class: 'ab3-btn',
       href: links.homepageUrl,
       target: '_blank',
       rel: 'noopener noreferrer',
     }, window.t('ab_btn_official'));
     siteA.addEventListener('click', (e) => e.stopPropagation());
-    linkGroup.append(siteA);
+    linksRow.append(siteA);
   }
   if (links.grantsUrl) {
     const grantsA = el('a', {
-      class: 'ed-link-btn ' + (isSpotlight ? 'is-grants-solid' : 'is-grants'),
+      class: 'ab3-btn ' + (isSpotlight ? 'is-grant-solid' : 'is-grant'),
       href: links.grantsUrl,
       target: '_blank',
       rel: 'noopener noreferrer',
       title: u.grants_status === 'closed_for_season' ? window.t('ab_grants_closed') : window.t('ab_btn_grants'),
     }, window.t('ab_btn_grants'));
     grantsA.addEventListener('click', (e) => e.stopPropagation());
-    linkGroup.append(grantsA);
+    linksRow.append(grantsA);
   }
 
   const added = inAbroadSaved(u.openalex_id);
   const starBtn = el('button', {
     type: 'button',
-    class: 'btn-star-fav' + (added ? ' is-in' : '') + (isSpotlight ? ' is-gold-star' : ''),
+    class: 'btn-star-fav ab3-star' + (added ? ' is-in' : '') + (isSpotlight ? ' is-gold-star' : ''),
     'aria-pressed': String(added),
     'aria-label': added ? uiT('removeSheet') : uiT('addSheet'),
     title: added ? uiT('inSheet') : uiT('addSheet'),
@@ -3023,9 +3135,8 @@ function buildWorldMlCard(u, { isSpotlight = false } = {}) {
     starBtn.replaceChildren(createStarIcon(nowIn));
   });
 
-  foot.append(linkGroup, starBtn);
-  body.append(crestOverlap, headLeft, priceRow, mid, foot);
-  art.append(thumbWrap, body);
+  foot.append(linksRow, starBtn);
+  art.append(top, metaLine, desc, foot);
   li.append(art);
   return li;
 }
@@ -3041,81 +3152,143 @@ function isNonEducationalJunk(u) {
   return NON_EDU_JUNK_RX.test(name) && !REAL_UNI_KEEP_RX.test(name);
 }
 
-// Компактная плашка 5 быстрых госпрограмм/квот + переключатель Без IELTS / С IELTS
+// Компактная 3-колоночная сетка 5 госпрограмм + синхронная фильтрация с мировыми вузами
+const GRANT_TO_COUNTRY_CODE = {
+  rf_quota: 'RU',
+  uzbekistan: 'UZ',
+  china_csc: 'CN',
+  turkey_burslari: 'TR',
+  durakhshandagon: '',
+};
+
 async function ensureQuickGrantsLoaded() {
   if (state.quickGrantsData) return state.quickGrantsData;
   try {
-    const r = await fetch('/data/grants_2027.json?v=20261211_rec');
+    const r = await fetch('/data/grants_2027.json?v=20261211_grid3');
     if (r.ok) state.quickGrantsData = await r.json();
   } catch { /* ignore */ }
   return state.quickGrantsData;
 }
 
-function renderQuickGrantCard() {
-  const box = $('#ab-quick-grant-card');
-  if (!box) return;
-  const activeId = state.quickGrantActive || '';
-  for (const b of document.querySelectorAll('#ab-qg-pills [data-qg-id]')) {
-    b.setAttribute('aria-pressed', String(b.dataset.qgId === activeId));
-  }
-  if (!activeId || !state.quickGrantsData) {
-    box.hidden = true;
-    box.replaceChildren();
-    return;
-  }
-  const ch = (state.quickGrantsData.channels || []).find((c) => c.id === activeId);
-  if (!ch) {
-    box.hidden = true;
-    return;
-  }
+function buildCompactGrantCard(ch, isLeader) {
   const lang = state.specLang === 'tj' ? 'tj' : 'ru';
   const copy = ch[lang] || ch.ru;
+  const li = el('li', { class: 'ab3-card-li' });
+  const art = el('article', { class: 'ab3-card ab3-grant-card' + (isLeader ? ' is-leader' : '') });
 
-  const head = el('div', { class: 'ab-qg-card-head' });
-  const headLeft = el('div', { class: 'ab-qg-card-title-wrap' });
-  headLeft.append(
-    el('strong', { class: 'ab-qg-card-title' }, copy.title),
-    el('span', { class: 'ab-qg-card-sub' }, copy.subtitle),
+  const top = el('div', { class: 'ab3-top' });
+  const left = el('div', { class: 'ab3-head-left' });
+  const emblem = el('div', { class: 'ab3-crest ab3-crest-grant', 'aria-hidden': 'true' });
+  emblem.append(el('span', { class: 'ed-crest-mono' }, ch.monogram || ch.country_code || '27'));
+  const titleCol = el('div', { class: 'ab3-title-col' });
+  titleCol.append(
+    el('h3', { class: 'ab3-title ab3-title-static' }, copy.title),
+    el('div', { class: 'ab3-loc' }, copy.subtitle),
   );
-  const closeBtn = el('button', { type: 'button', class: 'ab-qg-close', 'aria-label': 'Закрыть' }, '✕');
-  closeBtn.addEventListener('click', () => {
-    state.quickGrantActive = '';
-    renderQuickGrantCard();
+  left.append(emblem, titleCol);
+
+  const right = el('div', { class: 'ab3-head-right' });
+  right.append(el('span', { class: 'ab3-rank-badge tabular-num' }, `#${ch.rank}`));
+  const thumbWrap = el('div', { class: 'ab3-thumb-wrap' });
+  const img = el('img', {
+    class: 'ed-campus-thumb',
+    src: ch.cover_url,
+    alt: copy.title,
+    loading: 'eager',
+    decoding: 'async',
+    referrerpolicy: 'no-referrer',
   });
-  head.append(headLeft, closeBtn);
+  img.addEventListener('error', () => {
+    if (img.src !== CAMPUS_FALLBACK_PHOTO) img.src = CAMPUS_FALLBACK_PHOTO;
+  });
+  thumbWrap.append(img);
+  right.append(thumbWrap);
+  top.append(left, right);
 
-  const facts = el('ul', { class: 'ab-qg-facts' });
-  const addLine = (k, v) => {
-    if (!v) return;
-    const li = el('li', {});
-    li.append(el('strong', {}, `${window.t(k)}: `), document.createTextNode(v));
-    facts.append(li);
-  };
-  addLine('qg_lbl_covers', copy.covers);
-  addLine('qg_lbl_lang', copy.language);
-  addLine('qg_lbl_cond', copy.condition);
-  addLine('qg_lbl_deadlines', copy.deadlines);
+  const metaLine = el('div', { class: 'ab3-price-line' });
+  metaLine.append(
+    el('span', { class: 'ab3-price is-free' }, copy.cost_headline || copy.covers),
+  );
 
-  const foot = el('div', { class: 'ab-qg-card-foot' });
-  foot.append(
+  const descText = [copy.language, copy.condition].filter(Boolean).join('. ');
+  const desc = el('p', { class: 'ab3-desc' }, descText);
+
+  const foot = el('footer', { class: 'ab3-foot' });
+  const linksRow = el('div', { class: 'ab3-links' });
+  linksRow.append(
     el('a', {
-      class: 'ed-link-btn is-grants-solid',
+      class: 'ab3-btn is-grant-solid',
       href: ch.official_url,
       target: '_blank',
       rel: 'noopener noreferrer',
-    }, `${window.t('qg_btn_official')} (${ch.official_domain})`),
+    }, window.t('ab_btn_official')),
+    el('a', {
+      class: 'ab3-btn',
+      href: botUrl(ch.tg_start_param || 'grant_help'),
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    }, window.t('qg_btn_tg')),
   );
+  foot.append(linksRow);
 
-  box.replaceChildren(head, facts, foot);
-  box.hidden = false;
+  art.append(top, metaLine, desc, foot);
+  li.append(art);
+  return li;
+}
+
+function renderGrants5Grid() {
+  const wrap = $('#ab-grants5-wrap');
+  const grid = $('#ab-grants5-grid');
+  if (!wrap || !grid) return;
+
+  const activeDir = state.quickGrantDir || 'all';
+  for (const b of document.querySelectorAll('#ab-qg-pills [data-qg-id]')) {
+    b.setAttribute('aria-selected', String((b.dataset.qgId || 'all') === activeDir));
+  }
+
+  if (state.abroadView === 'saved' || !state.quickGrantsData) {
+    wrap.hidden = true;
+    return;
+  }
+
+  const langFlt = state.abroadLangFilter || '';
+  const q = (abSearchInput ? abSearchInput.value.trim() : '').toLowerCase();
+  const lang = state.specLang === 'tj' ? 'tj' : 'ru';
+  const channels = Array.isArray(state.quickGrantsData.channels) ? state.quickGrantsData.channels : [];
+
+  const visible = channels.filter((ch) => {
+    if (activeDir !== 'all' && ch.id !== activeDir) return false;
+    if (langFlt === 'no_ielts' && !(ch.language_modes || []).includes('no_ielts')) return false;
+    if (langFlt === 'ielts' && !(ch.language_modes || []).includes('needs_cert')) return false;
+    if (q) {
+      const c = ch[lang] || ch.ru;
+      const hay = `${c.title} ${c.subtitle} ${c.covers} ${c.language} ${c.condition} ${ch.official_domain}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!visible.length) {
+    wrap.hidden = true;
+    grid.replaceChildren();
+    return;
+  }
+
+  wrap.hidden = false;
+  grid.replaceChildren();
+  const frag = document.createDocumentFragment();
+  visible.forEach((ch, idx) => {
+    frag.append(buildCompactGrantCard(ch, idx === 0 && ch.featured));
+  });
+  grid.append(frag);
 }
 
 for (const b of document.querySelectorAll('#ab-qg-pills [data-qg-id]')) {
   b.addEventListener('click', async () => {
-    const id = b.dataset.qgId || '';
-    state.quickGrantActive = state.quickGrantActive === id ? '' : id;
-    if (state.quickGrantActive) await ensureQuickGrantsLoaded();
-    renderQuickGrantCard();
+    state.quickGrantDir = b.dataset.qgId || 'all';
+    await ensureQuickGrantsLoaded();
+    renderGrants5Grid();
+    fetchWorld(1, false, { animate: false });
   });
 }
 
@@ -3123,9 +3296,20 @@ for (const b of document.querySelectorAll('#ab-quick-ielts-row [data-q-lang]')) 
   b.addEventListener('click', () => {
     state.abroadLangFilter = b.dataset.qLang || '';
     updateAbroadProfileUI();
-    fetchWorld(1);
+    renderGrants5Grid();
+    fetchWorld(1, false, { animate: false });
   });
 }
+
+$('#ab-filters-toggle')?.addEventListener('click', () => {
+  const panel = $('#abroad-profile-panel');
+  const btn = $('#ab-filters-toggle');
+  if (!panel || !btn) return;
+  const willShow = panel.hidden;
+  panel.hidden = !willShow;
+  btn.setAttribute('aria-expanded', String(willShow));
+  btn.classList.toggle('is-active', willShow);
+});
 
 async function fetchWorld(page, append = false, { animate = true } = {}) {
   const myId = ++state.worldFetchId;
@@ -3135,6 +3319,9 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   const savedBar = $('#ab-saved-actions-bar');
 
   if (state.abroadView === 'saved') {
+    renderGrants5Grid();
+    const worldH = $('#ab-world-heading');
+    if (worldH) worldH.hidden = true;
     if (heroSlot) heroSlot.replaceChildren();
     more.hidden = true;
     const saved = state.abroadSaved || [];
@@ -3161,6 +3348,8 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   }
 
   if (savedBar) savedBar.hidden = true;
+  const worldH = $('#ab-world-heading');
+  if (worldH) worldH.hidden = false;
 
   if (!state.worldMlData) {
     if (!append) $('#ab-count').textContent = window.t('ab_loading');
@@ -3191,11 +3380,13 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   if (myId !== state.worldFetchId) return;
 
   if (!append) {
+    renderGrants5Grid();
     const customQ = state.abroadMajor === '__custom__' ? (state.abroadCustomMajor || '') : '';
     const q = [abSearchInput ? abSearchInput.value.trim() : '', customQ, globalSearch ? globalSearch.value.trim() : '']
       .filter(Boolean).join(' ').trim().toLowerCase();
     const { tokenGroups, directBoostTerms, countryMatch, uniAliasMatch, isHumanMed } = expandSearchQuery(q);
     const regionSet = state.abroadRegion ? WORLD_REGION_CODES[state.abroadRegion] : null;
+    const quickDirCode = GRANT_TO_COUNTRY_CODE[state.quickGrantDir || 'all'] || '';
     const major = state.abroadMajor === '__custom__' ? '' : state.abroadMajor;
     const maxBudget = state.abroadBudget;
     const fundingFilter = state.abroadFunding;
@@ -3205,6 +3396,7 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
     const searchBonusMap = new Map();
 
     for (const u of state.worldMlData) {
+      if (quickDirCode && (u.country_code || '').toUpperCase() !== quickDirCode) continue;
       if (regionSet && !regionSet.has((u.country_code || '').toUpperCase())) continue;
       if (state.abroadDirectGrantsOnly && !getScholarshipUrl(u)) continue;
       if (fundingFilter && classifyAbroadFunding(u) !== fundingFilter) continue;
