@@ -1310,7 +1310,7 @@ const UI_STRINGS = {
     comp: 'Конкурс',
     pts: 'б.',
     cluster: 'Кластер',
-    cutoffLabel: 'Расчётный порог (ML)',
+    cutoffLabel: 'Порог прошлого года',
     levelVuz: 'ВУЗ',
     levelCol: 'Колледж',
     priceBudget: 'Бюджет · 0 сомони/год',
@@ -1352,7 +1352,7 @@ const UI_STRINGS = {
     comp: 'Озмун',
     pts: 'хол',
     cluster: 'Кластер',
-    cutoffLabel: 'Холи гузариши тахминӣ (ML)',
+    cutoffLabel: 'Ҳадди соли гузашта',
     levelVuz: 'Донишгоҳ',
     levelCol: 'Коллеҷ',
     priceBudget: 'Буҷет · 0 сомонӣ/сол',
@@ -1697,8 +1697,8 @@ function mmtClusterSubjectsShort(cluster) {
   return window.t(k) || '';
 }
 
-// Карточка программы ММТ: логотип/герб вуза, контрастные цена и места (15px), одна оценка конкурса (или прямое «Нет данных о баллах прошлого года»)
-function buildCard({ tag, uniShort, siteUrl, statusBadge, title, placesLine, cluster, price, priceFree, mmtReq, added, onOpen, onToggle, ariaTitle, isSpotlight = false }) {
+// Карточка программы ММТ: максимум 5 строк (название, вуз и город, цена и места, опционально порог 2025, кнопка «+ В 12 комбинаций»)
+function buildCard({ tag, uniShort, siteUrl, statusBadge, title, price, priceFree, mmtReq, added, onOpen, onToggle, ariaTitle, isSpotlight = false }) {
   const isHighChance = statusBadge?.type === 'high_chance';
   const liCls = 'ed-card-li' + (isSpotlight ? ' is-spotlight' : '');
   const cardCls = 'ed-card ed-card-mmt'
@@ -1709,7 +1709,7 @@ function buildCard({ tag, uniShort, siteUrl, statusBadge, title, placesLine, clu
   const li = el('li', { class: liCls });
   const art = el('article', { class: cardCls });
 
-  // Верх: логотип/герб вуза слева (с буквенной заглушкой при ошибке) + название и вуз/город
+  // Строки 1–2: логотип/монограмма + название специальности и вуз · город
   const headRow = el('div', { class: 'ed-mmt-head-row' });
 
   const crestBox = el('div', { class: 'ed-crest-circle', 'aria-hidden': 'true' });
@@ -1734,23 +1734,19 @@ function buildCard({ tag, uniShort, siteUrl, statusBadge, title, placesLine, clu
   }
 
   const headLeft = el('div', { class: 'ed-card-head-left' });
-  if (isSpotlight) {
-    const spotLabel = statusBadge?.type === 'high_chance'
-      ? window.t('ed_badge_top_mmt')
-      : (priceFree ? window.t('ed_badge_top_budget') : window.t('ed_badge_top'));
-    headLeft.append(el('span', { class: 'ed-spotlight-badge' }, spotLabel));
-  }
   const titleBtn = el('button', {
     type: 'button',
     class: 'ed-card-title',
     'aria-label': ariaTitle || title,
   }, title);
-  titleBtn.addEventListener('click', onOpen);
+  titleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    onOpen();
+  });
   headLeft.append(titleBtn, el('div', { class: 'ed-card-loc' }, tag));
-
   headRow.append(crestBox, headLeft);
 
-  // Ключевые цифры (15px, тёмный контрастный цвет): Цена контракта/Бюджет + Количество мест
+  // Строка 3: Цена / Бюджет · Количество мест
   const keyFacts = el('div', { class: 'ed-mmt-keyfacts' });
   keyFacts.append(
     el('span', {
@@ -1764,48 +1760,23 @@ function buildCard({ tag, uniShort, siteUrl, statusBadge, title, placesLine, clu
     );
   }
 
-  // Одна оценка конкурса (если есть порог 2025) ИЛИ прямое сообщение «Нет данных о баллах прошлого года» (без процентов и цветной метки)
-  const evalRow = el('div', { class: 'ed-mmt-eval-row' });
+  art.append(headRow, keyFacts);
+
+  // Строка 4 (только при наличии реального порога НТЦ прошлого года — без процентов и плашек, если данных нет)
   if (statusBadge) {
+    const evalRow = el('div', { class: 'ed-mmt-eval-row' });
     const pillTone = statusBadge.type === 'high_chance'
       ? 'is-green'
       : (statusBadge.type === 'medium_comp' ? 'is-amber' : 'is-coral');
     evalRow.append(el('span', { class: `ed-grant-pill ${pillTone}` }, statusBadge.text));
-  } else {
-    evalRow.append(el('span', { class: 'ed-no-score-note' }, window.t('mmt_no_prev_data')));
+    art.append(evalRow);
   }
 
-  // Середина: форма обучения, язык + теги кластера и предметов
-  const mid = el('div', { class: 'ed-card-mid' });
-  const isTj = state.specLang === 'tj';
-  const descParts = [];
-  if (mmtReq?.form) descParts.push(mmtReq.form);
-  if (mmtReq?.lang) descParts.push(isTj ? `забони таҳсил: ${mmtReq.lang}` : `язык обучения: ${mmtReq.lang}`);
-  if (descParts.length) {
-    mid.append(el('p', { class: 'ed-card-desc' }, descParts.join(' · ')));
-  }
-
-  const tagsRow = el('div', { class: 'ed-tags-row' });
-  if (cluster) {
-    tagsRow.append(el('span', { class: 'ed-chip is-warm' }, `${uiT('cluster')} 0${cluster}`));
-  }
-  tagsRow.append(el('span', { class: 'ed-chip ' + (priceFree ? 'is-green' : '') }, priceFree ? uiT('budget') : uiT('contract')));
-  if (mmtReq?.subjects) {
-    for (const s of mmtReq.subjects.split('·').map((x) => x.trim()).filter(Boolean).slice(0, 2)) {
-      tagsRow.append(el('span', { class: 'ed-chip' }, s));
-    }
-  }
-  mid.append(tagsRow);
-
-  // Низ карточки: кнопки «Подробнее» и «+ В 12 комбинаций»
+  // Строка 5: одна кнопка «+ В 12 комбинаций» (детали открываются кликом по карточке/названию)
   const foot = el('footer', { class: 'ed-card-foot' });
-  const linkGroup = el('div', { class: 'ed-card-links' });
-  const detBtn = el('button', { type: 'button', class: 'ed-link-btn' }, uiT('detail'));
-  detBtn.addEventListener('click', onOpen);
-
   const btn = el('button', {
     type: 'button',
-    class: 'ed-link-btn ' + (added ? 'is-grants-solid' : (isSpotlight ? 'is-grants-solid' : 'is-grants')),
+    class: 'ed-link-btn ed-mmt-add-btn ' + (added ? 'is-grants-solid' : (isSpotlight ? 'is-grants-solid' : 'is-grants')),
     'aria-pressed': String(added),
   }, added ? uiT('inMmt12') : uiT('addMmt12'));
   btn.addEventListener('click', (e) => {
@@ -1817,9 +1788,14 @@ function buildCard({ tag, uniShort, siteUrl, statusBadge, title, placesLine, clu
     btn.textContent = nowIn ? uiT('inMmt12') : uiT('addMmt12');
   });
 
-  linkGroup.append(detBtn, btn);
-  foot.append(linkGroup);
-  art.append(headRow, keyFacts, evalRow, mid, foot);
+  foot.append(btn);
+  art.append(foot);
+
+  art.addEventListener('click', (e) => {
+    if (e.target.closest('button, a')) return;
+    onOpen();
+  });
+
   li.append(art);
   return li;
 }
@@ -2870,9 +2846,7 @@ function buildGrant2027Card(ch, isLeader) {
     el('span', { class: 'ed-grant-pill is-green' }, copy.funding_pill),
   );
 
-  const summary = el('p', { class: 'g5-summary' }, copy.summary);
-
-  // 4 детальных структурированных блока: что покрывает, дедлайны, требования, документы
+  // 4 коротких блока фактов: покрытие, сроки, условия, документы
   const detailsGrid = el('div', { class: 'g5-details-grid' });
 
   const makeFact = (lblKey, text) => {
@@ -2899,13 +2873,7 @@ function buildGrant2027Card(ch, isLeader) {
   docsBox.append(docList);
   detailsGrid.append(docsBox);
 
-  // Теги преимуществ
-  const tagsRow = el('div', { class: 'ed-tags-row' });
-  for (const tg of (copy.tags || [])) {
-    tagsRow.append(el('span', { class: 'ed-chip' }, tg));
-  }
-
-  // Нижние кнопки: Проверенная официальная ссылка + Лид-кнопка «Нужна помощь с документами → Telegram»
+  // Нижние действия: 1 главная кнопка официального портала + короткая ссылка Telegram
   const foot = el('footer', { class: 'g5-foot' });
   const officialBtn = el('a', {
     class: 'g5-btn-official',
@@ -2924,7 +2892,7 @@ function buildGrant2027Card(ch, isLeader) {
 
   foot.append(officialBtn, helpBtn);
 
-  body.append(emblemRow, head, priceRow, summary, detailsGrid, tagsRow, foot);
+  body.append(emblemRow, head, priceRow, detailsGrid, foot);
   art.append(cover, body);
   li.append(art);
   return li;
@@ -3313,14 +3281,20 @@ function openMmtDetail(r) {
   const studyFormTxt = mmtStudyFormRu(r);
 
   const body = $('#ud-body');
+  const priceRows = [
+    row(isBudget ? uiT('basisLabel') : uiT('contract'), mmtPrice(r)),
+    row(uiT('planLabel'), nPlaces !== null ? `${uiT('seats')}: ${fmt.format(nPlaces)} · ${studyFormTxt}` : studyFormTxt),
+  ];
+  if (cutoff !== null) {
+    priceRows.push(row(uiT('cutoffLabel'), `${cutoff} ${uiT('pts')}`));
+    if (statusInfo) {
+      priceRows.push(row(uiT('personalLabel'), hasScore ? `${statusInfo.text} (${state.score} ${uiT('pts')})` : statusInfo.text));
+    }
+  } else {
+    priceRows.push(row(uiT('cutoffLabel'), window.t('mmt_no_prev_data')));
+  }
   body.replaceChildren(
-    section(state.specLang === 'tj' ? 'Арзиш ва арзёбии қабул' : 'Стоимость и оценка поступления',
-      row(isBudget ? uiT('basisLabel') : uiT('contract'), mmtPrice(r)),
-      row(uiT('planLabel'), nPlaces !== null ? `${uiT('seats')}: ${fmt.format(nPlaces)} · ${studyFormTxt}` : studyFormTxt),
-      row(uiT('cutoffLabel'), `~${cutoff} ${uiT('pts')}`),
-      row(uiT('compMlLabel'), `${Math.round(currComp * 100)}% (${ml?.ml_verdict || statusInfo.text.split(' · ')[0]})`),
-      row(uiT('personalLabel'), hasScore ? `${statusInfo.text} (${state.score} ${uiT('pts')})` : (state.specLang === 'tj' ? 'Холи ММТ-ро ворид кунед' : 'Введи свой балл ММТ для расчёта шанса')),
-    ),
+    section(state.specLang === 'tj' ? 'Арзиш ва ҷойҳо' : 'Стоимость и места', ...priceRows),
     section(`${window.t('modal_mmt_subjects')} ${r.cluster}`,
       row(window.t('modal_after_11'), window.t(`cl_${r.cluster}_a`)),
       row(window.t('modal_after_9'), window.t(`cl_${r.cluster}_b`)),
@@ -3360,9 +3334,9 @@ function openMmtDetail(r) {
       const simPriceTxt = s.tuition_type === 'budget' ? uiT('budget') : (s.price_tjs ? `${fmt.format(s.price_tjs)} ${state.specLang === 'tj' ? 'сом.' : 'сом.'}` : uiT('contract'));
 
       const headLine = el('div', { class: 'ml-sim-head' });
-      headLine.append(el('span', { class: 'ml-sim-pct' }, `${window.t('sim_similarity')} ${s.similarity_pct}% · ${window.t('sim_chance')} ${simPersonal}%`));
-      if (isLessComp) {
-        headLine.append(el('span', { class: 'ml-less-comp-badge' }, window.t('sim_less_comp')));
+      const simCutoff = getMmtCutoff(fullSim);
+      if (simCutoff !== null) {
+        headLine.append(el('span', { class: 'ml-sim-pct' }, `${uiT('cutoffLabel')}: ${simCutoff} ${uiT('pts')}`));
       }
 
       const titleBtn = el('button', { type: 'button', class: 'ml-sim-title' }, mmtSpecName(fullSim));

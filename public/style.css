@@ -7460,3 +7460,302 @@ button,
     padding-bottom: 144px;
   }
 }
+
+
+/* ==========================================================================
+   DECLUTTERED READABILITY PASS (16PX / 1.5 / 65CH / 48PX DESKTOP / 32PX MOBILE)
+   ========================================================================== */
+
+body {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Readable measure <= 65ch for all body copy, subtitles, notes, FAQ, and footer */
+p,
+.home-tool-sub,
+.hero-display-lead,
+.mmt-mode-note,
+.guide-faq-a p,
+.mmt-tl-body p,
+.g5-fact-text,
+.g5-subtitle,
+.site-footer-disclaimer {
+  font-size: 16px;
+  line-height: 1.5;
+  max-width: 65ch;
+}
+
+.site-footer-disclaimer {
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 65ch;
+}
+
+/* Generous vertical rhythm between major blocks: >= 48px desktop, >= 32px mobile */
+.screen:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.first-screen-intro {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mmt-mode-bar,
+.profile-panel,
+.inline-search-bar,
+.results-head,
+.grants5-filter-row,
+.guide-calendar-box,
+.guide-cta-bar,
+.home-section {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.home-tool-card {
+  padding: 28px 30px;
+  gap: 24px;
+}
+
+.home-tool-controls {
+  gap: 20px;
+}
+
+.home-live-section {
+  gap: 20px;
+}
+
+.site-footer {
+  margin-top: 48px;
+}
+
+/* Compact 4-5 line MMT card */
+.ed-card.ed-card-mmt,
+.ed-card.ed-card-mmt.ed-card-spotlight {
+  cursor: pointer;
+  padding: 20px 22px;
+  gap: 12px;
+}
+
+.ed-card-mmt .ed-card-title {
+  font-size: 17px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ed-card-mmt .ed-card-loc {
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: #57534E;
+  overflow-wrap: anywhere;
+}
+
+.ed-card-mmt .ed-keyfact-price,
+.ed-card-mmt .ed-keyfact-seats {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.ed-card-mmt .ed-card-foot {
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(24, 23, 21, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.ed-mmt-add-btn {
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Grant 2027 cards: concise facts + 1 primary CTA + quiet Telegram link */
+.grants5-grid {
+  gap: 32px;
+}
+
+.g5-body {
+  gap: 18px;
+}
+
+.g5-details-grid {
+  gap: 12px;
+}
+
+.g5-fact-box {
+  padding: 14px 16px;
+}
+
+.g5-fact-text,
+.g5-doc-list li {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.g5-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+
+.g5-btn-help {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #44403C;
+  font-size: 14.5px;
+  font-weight: 600;
+  padding: 8px 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.g5-btn-help:hover {
+  background: transparent;
+  color: #181715;
+}
+
+/* Guide Calendar & FAQ spacing */
+.guide-calendar-box {
+  padding: 24px 26px;
+}
+
+.guide-faq-q {
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.guide-cta-bar {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* Mobile <= 768px: >= 32px block spacing & zero clipping/overlap at 360px */
+@media (max-width: 768px) {
+  .screen:not([hidden]) {
+    gap: 32px;
+  }
+
+  .site-footer {
+    margin-top: 32px;
+  }
+
+  .home-tool-card {
+    padding: 20px 18px;
+    gap: 18px;
+  }
+
+  .guide-calendar-box {
+    padding: 18px;
+  }
+
+  .mmt-mode-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .mmt-mode-switch .seg-opt {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    padding: 9px 8px;
+    font-size: 13px;
+  }
+
+  .home-cluster-row,
+  .mobile-quick-strip,
+  .grants5-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 8px;
+    padding-bottom: 0;
+  }
+
+  .home-cluster-row .home-cl-btn,
+  .mobile-quick-strip .mq-pill,
+  .grants5-filter-row .mq-pill {
+    flex: 0 1 auto;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .mobile-quick-strip .mq-pill,
+  .grants5-filter-row .mq-pill {
+    padding: 7px 11px;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .g5-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .g5-btn-official {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    overflow-wrap: anywhere;
+  }
+
+  .g5-btn-help {
+    text-align: center;
+  }
+
+  .guide-cta-bar .btn-cta-primary {
+    width: 100%;
+  }
+}
+
+@media (max-width: 390px) {
+  .home-tool-title,
+  .hero-display-title {
+    font-size: 24px;
+    line-height: 1.18;
+    overflow-wrap: break-word;
+  }
+
+  .home-tool-sub,
+  .hero-display-lead,
+  .mmt-mode-note,
+  .guide-faq-a p,
+  .mmt-tl-body p,
+  .g5-fact-text {
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+
+  .ed-mmt-add-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .mmt-builder-banner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .mmt-builder-banner-actions {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .mmt-builder-banner-actions button {
+    flex: 1 1 auto;
+  }
+}
