@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "status": "awaiting_excel",
+    "expected_path": "data/ntc_2025.xlsx",
+    "total_rows": 0,
+    "with_passing_score_2025": 0,
+    "parsed_at": "2026-12-11"
+  },
+  "items": []
+}

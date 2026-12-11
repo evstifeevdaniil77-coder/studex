@@ -6218,3 +6218,522 @@ button,
     transform: none;
   }
 }
+
+/* ==========================================================================
+   MMT MODE SWITCHER (ОСНОВНОЙ КОНКУРС НТЦ / ВТОРОЙ ШАНС), GRANTS 2027 (5 CHANNELS) & FEEDBACK CTA
+   ========================================================================== */
+.mmt-mode-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mmt-mode-switch {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  align-self: flex-start;
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(24, 23, 21, 0.1);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.mmt-mode-switch .seg-opt {
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #57534E;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mmt-mode-switch .seg-opt[aria-selected="true"],
+.mmt-mode-switch .seg-opt.is-active {
+  background: #181715;
+  border-color: #181715;
+  color: #FFFFFF;
+}
+
+.mmt-mode-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #57534E;
+}
+
+.mmt-awaiting-li {
+  grid-column: 1 / -1;
+}
+
+.mmt-awaiting-card {
+  padding: 26px 24px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #FFFDF7 0%, #F8F5EC 100%);
+  border: 1px solid rgba(24, 23, 21, 0.09);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.mmt-awaiting-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #181715;
+}
+
+.mmt-awaiting-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #44403C;
+  max-width: 68ch;
+}
+
+/* Grants & Quotas 2027 (5 Verified Channels) */
+.grants5-filter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.grants5-filter-row .mq-pill {
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(24, 23, 21, 0.1);
+  background: #FFFFFF;
+  color: #3F3D38;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.grants5-filter-row .mq-pill[aria-selected="true"] {
+  background: #181715;
+  border-color: #181715;
+  color: #FFFFFF;
+}
+
+.grants5-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.g5-card-li {
+  min-width: 0;
+}
+
+.g5-card-li.is-featured {
+  grid-column: 1 / -1;
+}
+
+.g5-card {
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 23, 21, 0.08);
+  box-shadow: 0 4px 20px -6px rgba(24, 23, 21, 0.07);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease;
+}
+
+.g5-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px -10px rgba(24, 23, 21, 0.12);
+}
+
+.g5-card-featured {
+  background: linear-gradient(135deg, #FFFDF5 0%, #F7ECCD 100%);
+  border: 1.5px solid rgba(212, 168, 67, 0.45);
+  box-shadow: 0 10px 30px -10px rgba(180, 130, 30, 0.18);
+}
+
+.g5-cover {
+  position: relative;
+  width: 100%;
+  height: 175px;
+  overflow: hidden;
+  background: #E8E5DC;
+}
+
+.g5-card-featured .g5-cover {
+  height: 190px;
+}
+
+.g5-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(24, 23, 21, 0.1) 0%, rgba(24, 23, 21, 0) 50%, rgba(24, 23, 21, 0.18) 100%);
+  pointer-events: none;
+}
+
+.g5-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.g5-card:hover .g5-cover-img {
+  transform: scale(1.03);
+}
+
+.g5-cover-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(24, 23, 21, 0.1);
+  color: #181715;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.g5-cover-badge.is-gold {
+  background: rgba(246, 224, 158, 0.96);
+  border-color: rgba(180, 132, 34, 0.42);
+  color: #4A3505;
+  box-shadow: 0 4px 14px rgba(24, 23, 21, 0.22);
+}
+
+.g5-body {
+  padding: 0 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.g5-emblem-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: -24px;
+  position: relative;
+  z-index: 2;
+}
+
+.g5-emblem-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 4px 14px rgba(24, 23, 21, 0.16), 0 0 0 1px rgba(24, 23, 21, 0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.g5-emblem-mono {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #181715;
+}
+
+.g5-step-num {
+  font-size: 12px;
+  font-weight: 800;
+  color: #78756E;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(24, 23, 21, 0.06);
+}
+
+.g5-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.g5-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.22;
+  color: #181715;
+}
+
+.g5-subtitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: #78756E;
+}
+
+.g5-summary {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #292524;
+}
+
+.g5-details-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.g5-card-featured .g5-details-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.g5-fact-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(244, 243, 238, 0.65);
+  border: 1px solid rgba(24, 23, 21, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.g5-card-featured .g5-fact-box {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(180, 132, 34, 0.16);
+}
+
+.g5-fact-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #78756E;
+}
+
+.g5-fact-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.48;
+  color: #292524;
+}
+
+.g5-doc-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: #292524;
+}
+
+.g5-foot {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(24, 23, 21, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.g5-btn-official {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: 11px;
+  background: #2C8A5B;
+  border: 1px solid #2C8A5B;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.g5-btn-official:hover {
+  background: #23734B;
+  border-color: #23734B;
+  color: #FFFFFF;
+}
+
+.g5-btn-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 15px;
+  border-radius: 11px;
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 23, 21, 0.14);
+  color: #181715;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.g5-btn-help:hover {
+  background: #181715;
+  border-color: #181715;
+  color: #FFFFFF;
+}
+
+/* Error Feedback CTA (Sidebar, Grants Banner, Footer) */
+.sidebar-bug-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #57534E;
+  text-decoration: none;
+  border: 1px dashed rgba(24, 23, 21, 0.16);
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.sidebar-bug-link:hover {
+  color: #181715;
+  border-color: rgba(24, 23, 21, 0.32);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.feedback-callout-card {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 23, 21, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.feedback-callout-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 260px;
+}
+
+.feedback-callout-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #181715;
+}
+
+.feedback-callout-sub {
+  margin: 0;
+  font-size: 13px;
+  color: #57534E;
+}
+
+.btn-feedback-tg,
+.footer-bug-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  background: #FAF9F5;
+  border: 1px solid rgba(24, 23, 21, 0.14);
+  color: #181715;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-feedback-tg:hover,
+.footer-bug-btn:hover {
+  background: #181715;
+  border-color: #181715;
+  color: #FFFFFF;
+}
+
+.site-footer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.site-footer-top .site-footer-copy {
+  margin: 0;
+}
+
+@media (max-width: 960px) {
+  .grants5-grid,
+  .g5-card-featured .g5-details-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .mmt-mode-switch {
+    width: 100%;
+    display: grid;
+  }
+
+  .mmt-mode-switch .seg-opt {
+    font-size: 12px;
+    padding: 7px 8px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .g5-cover,
+  .g5-card-featured .g5-cover {
+    height: 150px;
+  }
+
+  .g5-body {
+    padding: 0 16px 16px;
+  }
+
+  .g5-title {
+    font-size: 18px;
+  }
+
+  .g5-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .g5-btn-official,
+  .g5-btn-help,
+  .btn-feedback-tg,
+  .footer-bug-btn {
+    width: 100%;
+    min-height: 42px;
+    white-space: normal;
+    text-align: center;
+  }
+}

@@ -444,9 +444,15 @@ const state = {
   pickData: null,
   pickShown: PAGE_SIZE,
   pickFetchId: 0,
+  mmtMode: 'second_chance', // 'main' | 'second_chance'
+  mmtMainRows: [],
+  mmtMainMeta: null,
+  mmtSecondRows: [],
   mmtAllRows: [],
   mmtMlMap: new Map(),
   mmtBuilder12: null,
+  grants2027Data: null,
+  grants2027Filter: 'all',
   abroadBudget: 60000,
   abroadFunding: '', // '' | 'gov' | 'uni' | 'contract'
   abroadLangFilter: '', // '' | 'no_ielts' | 'ielts' | 'other'
@@ -1221,17 +1227,67 @@ async function fetchPrograms() {
   renderPickList();
 }
 
+function updateMmtModeUI() {
+  for (const b of document.querySelectorAll('#mmt-mode-switch [data-mmt-mode]')) {
+    const active = b.dataset.mmtMode === state.mmtMode;
+    b.setAttribute('aria-selected', String(active));
+    b.classList.toggle('is-active', active);
+  }
+  const noteEl = $('#mmt-mode-note');
+  if (noteEl) {
+    if (state.mmtMode === 'main') {
+      noteEl.textContent = state.mmtMainRows.length
+        ? window.t('mmt_note_main_ready')
+        : window.t('mmt_note_main_awaiting');
+    } else {
+      noteEl.textContent = window.t('mmt_note_second');
+    }
+  }
+}
+
+function setMmtMode(mode) {
+  state.mmtMode = mode === 'main' ? 'main' : 'second_chance';
+  state.mmtAllRows = state.mmtMode === 'main' ? state.mmtMainRows : state.mmtSecondRows;
+  const map = new Map();
+  for (const item of state.mmtAllRows) map.set(Number(item.combo_id), item);
+  state.mmtMlMap = map;
+  state.pickShown = PAGE_SIZE;
+  updateMmtModeUI();
+  renderPickList();
+}
+
+for (const b of document.querySelectorAll('#mmt-mode-switch [data-mmt-mode]')) {
+  b.addEventListener('click', () => setMmtMode(b.dataset.mmtMode));
+}
+
 async function loadMmtMl() {
   try {
-    const r = await fetch('/data/mmt_ml.json?v=72');
-    if (!r.ok) return;
-    const rows = await r.json();
-    if (!Array.isArray(rows)) return;
-    state.mmtAllRows = rows;
-    const map = new Map();
-    for (const item of rows) map.set(Number(item.combo_id), item);
-    state.mmtMlMap = map;
-    renderPickList();
+    const [mainRes, secondRes] = await Promise.all([
+      fetch('/data/ntc_2025_main.json?v=20261211_v2').catch(() => null),
+      fetch('/data/mmt_second_chance.json?v=20261211_v2').catch(() => null),
+    ]);
+    if (mainRes && mainRes.ok) {
+      const mainJson = await mainRes.json().catch(() => null);
+      if (mainJson && Array.isArray(mainJson.items)) {
+        state.mmtMainRows = mainJson.items;
+        state.mmtMainMeta = mainJson.meta || null;
+      }
+    }
+    if (secondRes && secondRes.ok) {
+      const secJson = await secondRes.json().catch(() => null);
+      if (secJson && Array.isArray(secJson.items)) {
+        state.mmtSecondRows = secJson.items;
+      }
+    }
+    if (!state.mmtSecondRows.length) {
+      const fallbackRes = await fetch('/data/mmt_ml.json?v=72').catch(() => null);
+      if (fallbackRes && fallbackRes.ok) {
+        const rows = await fallbackRes.json().catch(() => []);
+        if (Array.isArray(rows)) state.mmtSecondRows = rows;
+      }
+    }
+    // Если загружен реальный Excel основного конкурса НТЦ 2025 — открываем его по умолчанию, иначе — «Второй шанс (808 программ)»
+    setMmtMode(state.mmtMainRows.length > 0 ? 'main' : 'second_chance');
   } catch { /* fallback */ }
 }
 
@@ -1355,12 +1411,13 @@ function setSpecLang(lang) {
   window.applyI18n?.(state.specLang);
   updateSpecLangUI();
   updateClusterUI();
+  updateMmtModeUI();
   updateAbroadProfileUI();
   updateGrantsVerifiedLine();
   updateCounters();
   renderPickList({ animate: false });
   if (state.mmtBuilder12) renderMmt12Builder();
-  if (state.abroadLoaded) fetchWorld(1, false, { animate: false });
+  if (state.grants2027Data) renderGrants2027();
   if (state.screen === 'sheet') renderSheet();
 }
 
@@ -1373,42 +1430,68 @@ function getMmtMl(r) {
   return state.mmtMlMap.get(Number(r.combo_id)) || null;
 }
 
+// Строго реальный проходной порог из таблицы НТЦ 2025 (никаких ML-гаданий!)
+function getRealMmtThreshold(r) {
+  const raw = r?.passing_score_2025 ?? r?.min_score_prev;
+  if (raw !== null && raw !== undefined && raw !== '' && Number.isFinite(Number(raw)) && Number(raw) > 0) {
+    return Math.round(Number(raw));
+  }
+  return null;
+}
+
 function getMmtCutoff(r) {
-  const ml = getMmtMl(r);
-  const c = ml?.estimated_cutoff_score ?? r.estimated_cutoff_score;
-  if (c !== null && c !== undefined && Number.isFinite(Number(c))) return Math.round(Number(c));
-  const compIdx = ml?.competition_index ?? r.competition_index ?? 0.45;
-  return Math.round(150 + compIdx * 310);
+  return getRealMmtThreshold(r);
 }
 
 function calcPersonalMmtChance(r) {
-  const ml = getMmtMl(r);
-  const compIdx = ml?.competition_index ?? r.competition_index ?? 0.45;
-  if (state.score === null || state.score === undefined || state.score === '') {
-    return Math.round(clamp((1 - compIdx) * 100, 5, 94));
+  const cutoff = getRealMmtThreshold(r);
+  if (cutoff === null) {
+    // Без официального порога 2025 (режим «Второй шанс / Недобор»): сортируем по бюджету и числу вакантных мест
+    const seats = Number(r?.vacant_seats || 0);
+    return (r?.tuition_type === 'budget' ? 60 : 40) + Math.min(30, seats);
   }
-  const cutoff = getMmtCutoff(r);
-  const diff = Number(state.score) - cutoff;
-  // Логистическая функция вероятности поступления от (user_score - estimated_cutoff_score)
-  const scale = r.tuition_type === 'budget' ? 34 : 40;
-  const prob = 1 / (1 + Math.exp(-diff / scale));
-  return Math.round(clamp(prob * 100, 3, 97));
+  if (state.score === null || state.score === undefined || state.score === '') return 50;
+  return Number(state.score) - cutoff;
 }
 
 function mmtStatusBadge(pct, r = null) {
-  if (state.score === null || state.score === undefined || state.score === '') {
-    const ml = r ? getMmtMl(r) : null;
-    const compIdx = ml?.competition_index ?? r?.competition_index ?? (1 - pct / 100);
-    const cutoff = r ? getMmtCutoff(r) : null;
-    const type = compIdx >= 0.62 ? 'high_comp' : (compIdx >= 0.37 ? 'medium_comp' : 'high_chance');
-    const txt = cutoff
-      ? `${uiT('comp')} ${Math.round(compIdx * 100)}% · ~${cutoff} ${uiT('pts')}`
-      : `${uiT('comp')} ${Math.round(compIdx * 100)}%`;
-    return { text: txt, type };
+  const cutoff = getRealMmtThreshold(r);
+  const isTj = state.specLang === 'tj';
+  if (cutoff === null) {
+    const seats = Number(r?.vacant_seats || 0);
+    const txt = seats > 0
+      ? (isTj ? `Даври 4 · ҷойи холӣ: ${seats}` : `Недобор · мест: ${seats}`)
+      : (isTj ? 'Даври 4 (Август)' : 'Второй шанс (Август)');
+    return { text: txt, type: seats >= 5 ? 'high_chance' : 'medium_comp' };
   }
-  if (pct >= 70) return { text: `${uiT('highChance')} · ${pct}%`, type: 'high_chance' };
-  if (pct >= 40) return { text: `${uiT('midChance')} · ${pct}%`, type: 'medium_comp' };
-  return { text: `${uiT('highComp')} · ${pct}%`, type: 'high_comp' };
+  if (state.score === null || state.score === undefined || state.score === '') {
+    return {
+      text: isTj ? `Ҳадди НТЦ 2025: ${cutoff} хол` : `Порог НТЦ 2025: ${cutoff} б.`,
+      type: 'medium_comp',
+    };
+  }
+  const diff = Number(state.score) - cutoff;
+  if (diff > 0) {
+    return {
+      text: isTj
+        ? `+${diff} хол аз ҳадди 2025`
+        : `+${diff} ${pluralizeRu(diff, 'балл', 'балла', 'баллов')} к порогу 2025`,
+      type: 'high_chance',
+    };
+  }
+  if (diff === 0) {
+    return {
+      text: isTj ? 'Баробар ба ҳадди 2025' : 'Ровно по порогу 2025',
+      type: 'high_chance',
+    };
+  }
+  const gap = Math.abs(diff);
+  return {
+    text: isTj
+      ? `${gap} хол намерасад`
+      : `не хватает ${gap} ${pluralizeRu(gap, 'балла', 'баллов', 'баллов')}`,
+    type: 'high_comp',
+  };
 }
 
 function mmtStudyFormRu(r) {
@@ -1648,10 +1731,14 @@ function buildCard({ tag, uniShort, statusBadge, title, placesLine, compFact, cl
     class: 'ed-mmt-score-tile' + (isHighChance ? ' is-high' : ''),
     title: window.t('card_eval_tip'),
   });
-  const cutoffRaw = String(mmtReq?.cutoff || '').replace(/[^\d~]/g, '') || '—';
+  const hasRealCutoff = mmtReq?.hasRealCutoff;
+  const tileNum = hasRealCutoff ? String(mmtReq.cutoffNum) : String(mmtReq?.seats ?? '—');
+  const tileLbl = hasRealCutoff
+    ? (state.specLang === 'tj' ? 'ҳадди 2025' : 'порог 2025')
+    : (state.specLang === 'tj' ? 'ҷойи холӣ' : 'мест');
   scoreTile.append(
-    el('span', { class: 'ed-mmt-score-num tabular-num' }, cutoffRaw),
-    el('span', { class: 'ed-mmt-score-lbl' }, uiT('pts')),
+    el('span', { class: 'ed-mmt-score-num tabular-num' }, tileNum),
+    el('span', { class: 'ed-mmt-score-lbl' }, tileLbl),
   );
 
   const priceRow = el('div', { class: 'ed-price-grant-row' });
@@ -1666,7 +1753,9 @@ function buildCard({ tag, uniShort, statusBadge, title, placesLine, compFact, cl
       title: window.t('card_eval_tip'),
     }, statusBadge.text));
   }
-  priceRow.append(el('span', { class: 'ed-grant-pill is-neutral ed-mobile-cutoff-pill tabular-num' }, `${cutoffRaw} ${uiT('pts')}`));
+  if (hasRealCutoff) {
+    priceRow.append(el('span', { class: 'ed-grant-pill is-neutral ed-mobile-cutoff-pill tabular-num' }, `${mmtReq.cutoffNum} ${uiT('pts')}`));
+  }
   if (priceFree) {
     priceRow.append(el('span', { class: 'ed-grant-pill is-green' }, window.t('mmt_req_budget_zero')));
   }
@@ -1844,6 +1933,26 @@ function renderPickList({ animate = true } = {}) {
     }
   }
 
+  if (state.mmtMode === 'main' && !state.mmtMainRows.length) {
+    $('#pick-count').textContent = state.specLang === 'tj'
+      ? 'Озмуни асосии ММТ-2025: интизори Excel'
+      : 'Основной конкурс НТЦ 2025: ожидается Excel';
+    const li = el('li', { class: 'ed-card-li mmt-awaiting-li' });
+    const box = el('div', { class: 'mmt-awaiting-card' });
+    box.append(
+      el('h3', { class: 'mmt-awaiting-title' }, window.t('mmt_await_title')),
+      el('p', { class: 'mmt-awaiting-desc' }, window.t('mmt_await_desc')),
+    );
+    const swBtn = el('button', { type: 'button', class: 'btn-b12-launch' }, window.t('mmt_await_btn'));
+    swBtn.addEventListener('click', () => setMmtMode('second_chance'));
+    box.append(swBtn);
+    li.append(box);
+    list.append(li);
+    more.hidden = true;
+    if (overBtn) overBtn.hidden = true;
+    return;
+  }
+
   if (!items.length) {
     const li = el('li');
     li.append(el('p', { class: 'uni-card empty-card' }, window.t('empty_pick')));
@@ -1862,6 +1971,7 @@ function renderPickList({ animate = true } = {}) {
       ? ` · ${uiT('cluster')} ${r.cluster}`
       : '';
     const isSpotlight = idx === 0;
+    const seatsCount = mmtPlacesCount(r);
     list.append(buildCard({
       tag: r.city ? `${short} · ${mmtCityLabel(r.city)}` : short,
       uniShort: short,
@@ -1869,16 +1979,21 @@ function renderPickList({ animate = true } = {}) {
       title: mmtSpecName(r),
       ariaTitle: `${mmtSpecName(r)}, ${short}. ${uiT('detail')}`,
       placesLine: facts.placesLine,
-      compFact: facts.compFact,
+      compFact: cutoff !== null ? `${cutoff} ${uiT('pts')}` : '',
       cluster: r.cluster,
       price: mmtPrice(r),
       priceFree: isBudget,
-      tuitionLabel: `${mmtLevelLabel(r.level)} · ~${cutoff} ${uiT('pts')}${clusterSuffix}`,
+      tuitionLabel: cutoff !== null
+        ? `${mmtLevelLabel(r.level)} · ${cutoff} ${uiT('pts')}${clusterSuffix}`
+        : `${mmtLevelLabel(r.level)}${clusterSuffix}`,
       mmtReq: {
         subjects: mmtClusterSubjectsShort(r.cluster),
         form: mmtStudyFormRu(r),
         lang: mmtLangLabel(r.language),
-        cutoff: `~${cutoff} ${uiT('pts')}`,
+        cutoff: cutoff !== null ? `${cutoff} ${uiT('pts')}` : '',
+        cutoffNum: cutoff,
+        hasRealCutoff: cutoff !== null,
+        seats: seatsCount,
         price: isBudget ? window.t('mmt_req_budget_zero') : mmtPrice(r),
         isBudget,
       },
@@ -1954,43 +2069,45 @@ function buildMmt12Plan() {
     return chosen;
   };
 
-  // 1) 3 варианта «Мечта» (Риск): проходной на 10–35 баллов выше балла пользователя
+  // 1) 3 варианта «Мечта» (Риск): проходной на 10–35 баллов выше балла пользователя (или престижные вузы/бюджет в режиме недобора)
   const dreamStrict = pool
     .filter((r) => {
       const c = getMmtCutoff(r);
-      return c >= userScore + 10 && c <= userScore + 35;
+      return c !== null && c >= userScore + 10 && c <= userScore + 35;
     })
     .sort((a, b) => {
-      const pa = (a.level === 'ВУЗ' ? 12 : 0) + (a.tuition_type === 'budget' ? 8 : 0) + getMmtCutoff(a) * 0.2;
-      const pb = (b.level === 'ВУЗ' ? 12 : 0) + (b.tuition_type === 'budget' ? 8 : 0) + getMmtCutoff(b) * 0.2;
+      const pa = (a.level === 'ВУЗ' ? 12 : 0) + (a.tuition_type === 'budget' ? 8 : 0) + (getMmtCutoff(a) || 0) * 0.2;
+      const pb = (b.level === 'ВУЗ' ? 12 : 0) + (b.tuition_type === 'budget' ? 8 : 0) + (getMmtCutoff(b) || 0) * 0.2;
       return pb - pa;
     });
   const dreamFallback = pool
     .filter((r) => !usedIds.has(Number(r.combo_id)))
     .sort((a, b) => {
-      const da = Math.abs(getMmtCutoff(a) - (userScore + 22));
-      const db = Math.abs(getMmtCutoff(b) - (userScore + 22));
-      return da - db;
+      const ca = getMmtCutoff(a);
+      const cb = getMmtCutoff(b);
+      if (ca !== null && cb !== null) return Math.abs(ca - (userScore + 22)) - Math.abs(cb - (userScore + 22));
+      return (b.tuition_type === 'budget' ? 1 : 0) - (a.tuition_type === 'budget' ? 1 : 0) || (b.level === 'ВУЗ' ? 1 : 0) - (a.level === 'ВУЗ' ? 1 : 0);
     });
   const dreams = pickFrom([...dreamStrict, ...dreamFallback], 3).map((r) => ({ tier: 'dream', row: r }));
 
-  // 2) 6 вариантов «Рабочий выбор» (Оптимум): проходит по баллам прошлого года с запасом
+  // 2) 6 вариантов «Рабочий выбор» (Оптимум): проходит по порогу 2025 с запасом (или доступные программы вуза)
   const optStrict = pool
     .filter((r) => {
       const c = getMmtCutoff(r);
-      return c <= userScore && c >= userScore - 45;
+      return c !== null && c <= userScore && c >= userScore - 45;
     })
     .sort((a, b) => {
-      const sa = (a.level === 'ВУЗ' ? 15 : 0) + (a.tuition_type === 'budget' ? 10 : 0) + Math.min(20, (mmtPlacesCount(a) || 0) * 0.3) - Math.abs(getMmtCutoff(a) - (userScore - 15)) * 0.25;
-      const sb = (b.level === 'ВУЗ' ? 15 : 0) + (b.tuition_type === 'budget' ? 10 : 0) + Math.min(20, (mmtPlacesCount(b) || 0) * 0.3) - Math.abs(getMmtCutoff(b) - (userScore - 15)) * 0.25;
+      const sa = (a.level === 'ВУЗ' ? 15 : 0) + (a.tuition_type === 'budget' ? 10 : 0) + Math.min(20, (mmtPlacesCount(a) || 0) * 0.3) - Math.abs((getMmtCutoff(a) || 0) - (userScore - 15)) * 0.25;
+      const sb = (b.level === 'ВУЗ' ? 15 : 0) + (b.tuition_type === 'budget' ? 10 : 0) + Math.min(20, (mmtPlacesCount(b) || 0) * 0.3) - Math.abs((getMmtCutoff(b) || 0) - (userScore - 15)) * 0.25;
       return sb - sa;
     });
   const optFallback = pool
     .filter((r) => !usedIds.has(Number(r.combo_id)))
     .sort((a, b) => {
-      const da = Math.abs(getMmtCutoff(a) - (userScore - 15));
-      const db = Math.abs(getMmtCutoff(b) - (userScore - 15));
-      return da - db;
+      const ca = getMmtCutoff(a);
+      const cb = getMmtCutoff(b);
+      if (ca !== null && cb !== null) return Math.abs(ca - (userScore - 15)) - Math.abs(cb - (userScore - 15));
+      return (mmtPlacesCount(b) || 0) - (mmtPlacesCount(a) || 0);
     });
   const optimums = pickFrom([...optStrict, ...optFallback], 6).map((r) => ({ tier: 'optimum', row: r }));
 
@@ -2000,7 +2117,7 @@ function buildMmt12Plan() {
     .sort((a, b) => {
       const ca = getMmtCutoff(a);
       const cb = getMmtCutoff(b);
-      if (ca !== cb) return ca - cb;
+      if (ca !== null && cb !== null && ca !== cb) return ca - cb;
       return (mmtPlacesCount(b) || 0) - (mmtPlacesCount(a) || 0);
     });
   const safeties = pickFrom(safetyPool, 3).map((r) => ({ tier: 'safety', row: r }));
@@ -2026,9 +2143,10 @@ function formatMmt12ParentText(plan) {
   const lines = plan.items.map(({ tier, row }, idx) => {
     const num = String(idx + 1).padStart(2, '0');
     const cutoff = getMmtCutoff(row);
+    const cutoffPart = cutoff !== null ? `${cutoff} ${uiT('pts')} · ` : (row.vacant_seats ? `${uiT('seats')}: ${row.vacant_seats} · ` : '');
     const priceTxt = row.tuition_type === 'budget' ? window.t('mmt_req_budget_zero') : mmtPrice(row);
     const phonePart = row.inst_phone ? ` | ${window.t('modal_phone')}: ${row.inst_phone}` : '';
-    return `${num}. [${tierLabels[tier]}] ${window.t('code_word')} ${row.code} — ${mmtSpecName(row)}\n    ${row.university} (${mmtCityLabel(row.city) || window.t('tj_country')}) · ~${cutoff} ${uiT('pts')} · ${priceTxt}${phonePart}`;
+    return `${num}. [${tierLabels[tier]}] ${window.t('code_word')} ${row.code} — ${mmtSpecName(row)}\n    ${row.university} (${mmtCityLabel(row.city) || window.t('tj_country')}) · ${cutoffPart}${priceTxt}${phonePart}`;
   });
   return `${header}\n\n${lines.join('\n\n')}\n\nhttps://mystudex.top`;
 }
@@ -2131,12 +2249,15 @@ function renderMmt12Builder() {
       );
 
       const cutoff = getMmtCutoff(row);
+      const cutoffMeta = cutoff !== null
+        ? `${window.t('mmt_b12_meta_cutoff')}: ${cutoff}`
+        : `${uiT('seats')}: ${row.vacant_seats ?? '—'}`;
       const priceStr = row.tuition_type === 'budget'
         ? window.t('mmt_b12_meta_budget')
         : `${window.t('mmt_b12_meta_contract')}: ${fmt.format(Number(row.price_tjs) || 0)} TJS${window.t('per_year_short')}`;
       const langStr = `${window.t('mmt_b12_meta_lang')}: ${mmtLangLabel(row.language)}`;
       const metaLine = el('div', { class: 'b12-row-meta' },
-        `${window.t('mmt_b12_meta_cutoff')}: ${cutoff} • ${priceStr} • ${langStr}`,
+        `${cutoffMeta} • ${priceStr} • ${langStr}`,
       );
 
       content.append(titleBtn, uniLine, metaLine);
@@ -2186,7 +2307,10 @@ $('#b12-copy-btn')?.addEventListener('click', async () => {
 });
 
 async function openMmtBuilderAuto() {
-  if (!state.mmtAllRows.length) await loadMmtData();
+  if (!state.mmtAllRows.length) await loadMmtMl();
+  if (!state.mmtAllRows.length && state.mmtSecondRows.length) {
+    setMmtMode('second_chance');
+  }
   b12ActiveTab = 'all';
   state.mmtBuilder12 = buildMmt12Plan();
   renderMmt12Builder();
@@ -2202,14 +2326,16 @@ async function openMmtSavedSheet() {
     await openMmtBuilderAuto();
     return;
   }
-  if (!state.mmtAllRows.length) await loadMmtData();
+  if (!state.mmtAllRows.length) await loadMmtMl();
   const userScore = (state.score !== null && state.score !== undefined && Number.isFinite(Number(state.score)))
     ? Number(state.score)
     : 240;
   const items = state.sheet.slice(0, MAX_SLOTS).map((saved) => {
     const fullRow = state.mmtMlMap.get(Number(saved.combo_id)) || saved;
     const cutoff = getMmtCutoff(fullRow);
-    const tier = cutoff > userScore + 8 ? 'dream' : (cutoff >= userScore - 40 ? 'optimum' : 'safety');
+    const tier = cutoff === null
+      ? (fullRow.tuition_type === 'budget' ? 'dream' : 'optimum')
+      : (cutoff > userScore + 8 ? 'dream' : (cutoff >= userScore - 40 ? 'optimum' : 'safety'));
     return { tier, row: fullRow };
   });
   b12ActiveTab = 'all';
@@ -2519,7 +2645,7 @@ if (abSearchInput) {
   });
 }
 
-$('#ab-more-btn').addEventListener('click', () => {
+$('#ab-more-btn')?.addEventListener('click', () => {
   fetchWorld(state.worldPage + 1, true, { animate: false });
 });
 
@@ -3016,9 +3142,161 @@ function buildWorldMlCard(u, { isSpotlight = false } = {}) {
   return li;
 }
 
+// ---------- РАЗДЕЛ «ГРАНТЫ И КВОТЫ 2027» (5 ПРОВЕРЕННЫХ КАНАЛОВ) ----------
+function buildGrant2027Card(ch, isLeader) {
+  const lang = state.specLang === 'tj' ? 'tj' : 'ru';
+  const copy = ch[lang] || ch.ru;
+  const li = el('li', { class: 'g5-card-li' + (isLeader ? ' is-featured' : '') });
+  const art = el('article', { class: 'g5-card' + (isLeader ? ' g5-card-featured' : '') });
+
+  // Верхняя крупная фото-шапка кампуса + золотой/статусный бейдж поверх угла
+  const cover = el('div', { class: 'g5-cover' });
+  const img = el('img', {
+    class: 'g5-cover-img',
+    src: ch.cover_url,
+    alt: copy.title,
+    loading: 'eager',
+    decoding: 'async',
+    referrerpolicy: 'no-referrer',
+  });
+  img.addEventListener('error', () => {
+    if (img.src !== CAMPUS_FALLBACK_PHOTO) img.src = CAMPUS_FALLBACK_PHOTO;
+  });
+  cover.append(img);
+  cover.append(el('span', { class: 'g5-cover-badge' + (isLeader ? ' is-gold' : '') }, copy.badge));
+
+  // Тело карточки: перекрывающая круглая эмблема канала + заголовок + подзаголовок
+  const body = el('div', { class: 'g5-body' });
+  const emblemRow = el('div', { class: 'g5-emblem-row' });
+  const emblem = el('div', { class: 'g5-emblem-circle', 'aria-hidden': 'true' });
+  emblem.append(el('span', { class: 'g5-emblem-mono' }, ch.monogram || ch.country_code || '27'));
+  emblemRow.append(emblem);
+  emblemRow.append(el('span', { class: 'g5-step-num tabular-num' }, `0${ch.rank}`));
+
+  const head = el('div', { class: 'g5-head' });
+  head.append(
+    el('h2', { class: 'g5-title' }, copy.title),
+    el('p', { class: 'g5-subtitle' }, copy.subtitle),
+  );
+
+  // Строка стоимости и цветной таблетки финансирования
+  const priceRow = el('div', { class: 'ed-price-grant-row' });
+  priceRow.append(
+    el('span', { class: 'ed-price-bold is-free-price' }, copy.cost_headline),
+    el('span', { class: 'ed-grant-pill is-green' }, copy.funding_pill),
+  );
+
+  const summary = el('p', { class: 'g5-summary' }, copy.summary);
+
+  // 4 детальных структурированных блока: что покрывает, дедлайны, требования, документы
+  const detailsGrid = el('div', { class: 'g5-details-grid' });
+
+  const makeFact = (lblKey, text) => {
+    const box = el('div', { class: 'g5-fact-box' });
+    box.append(
+      el('span', { class: 'g5-fact-label' }, window.t(lblKey)),
+      el('p', { class: 'g5-fact-text' }, text),
+    );
+    return box;
+  };
+
+  detailsGrid.append(
+    makeFact('g5_lbl_covers', copy.covers),
+    makeFact('g5_lbl_deadlines', copy.deadlines),
+    makeFact('g5_lbl_req', copy.requirements),
+  );
+
+  const docsBox = el('div', { class: 'g5-fact-box g5-docs-box' });
+  docsBox.append(el('span', { class: 'g5-fact-label' }, window.t('g5_lbl_docs')));
+  const docList = el('ul', { class: 'g5-doc-list' });
+  for (const docItem of (copy.documents || [])) {
+    docList.append(el('li', {}, docItem));
+  }
+  docsBox.append(docList);
+  detailsGrid.append(docsBox);
+
+  // Теги преимуществ
+  const tagsRow = el('div', { class: 'ed-tags-row' });
+  for (const tg of (copy.tags || [])) {
+    tagsRow.append(el('span', { class: 'ed-chip' }, tg));
+  }
+
+  // Нижние кнопки: Проверенная официальная ссылка + Лид-кнопка «Нужна помощь с документами → Telegram»
+  const foot = el('footer', { class: 'g5-foot' });
+  const officialBtn = el('a', {
+    class: 'g5-btn-official',
+    href: ch.official_url,
+    target: '_blank',
+    rel: 'noopener noreferrer',
+  }, `${window.t('g5_btn_official')} (${ch.official_domain})`);
+
+  const helpBtn = el('a', {
+    class: 'g5-btn-help',
+    href: botUrl(ch.tg_start_param || 'grant_help'),
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    'data-tg-bot-link': ch.tg_start_param || 'grant_help',
+  }, window.t('g5_btn_help'));
+
+  foot.append(officialBtn, helpBtn);
+
+  body.append(emblemRow, head, priceRow, summary, detailsGrid, tagsRow, foot);
+  art.append(cover, body);
+  li.append(art);
+  return li;
+}
+
+function renderGrants2027() {
+  const list = $('#grants5-list');
+  if (!list || !state.grants2027Data) return;
+  const channels = Array.isArray(state.grants2027Data.channels) ? state.grants2027Data.channels : [];
+  const flt = state.grants2027Filter || 'all';
+  const visible = channels.filter((ch) => {
+    if (flt === 'full') return ['rf_quota', 'china_csc', 'turkey_burslari', 'durakhshandagon'].includes(ch.id);
+    if (flt === 'no_ielts') return ['rf_quota', 'turkey_burslari', 'uzbekistan'].includes(ch.id);
+    return true;
+  });
+
+  list.replaceChildren();
+  const frag = document.createDocumentFragment();
+  visible.forEach((ch, idx) => {
+    frag.append(buildGrant2027Card(ch, idx === 0 && ch.featured));
+  });
+  list.append(frag);
+  staggerReveal(list.children, 6);
+}
+
+for (const btn of document.querySelectorAll('#grants5-filter-row [data-g5-filter]')) {
+  btn.addEventListener('click', () => {
+    state.grants2027Filter = btn.dataset.g5Filter || 'all';
+    for (const x of document.querySelectorAll('#grants5-filter-row [data-g5-filter]')) {
+      x.setAttribute('aria-selected', String((x.dataset.g5Filter || 'all') === state.grants2027Filter));
+    }
+    renderGrants2027();
+  });
+}
+
+async function loadGrants2027() {
+  if (state.grants2027Data) {
+    renderGrants2027();
+    return;
+  }
+  try {
+    const r = await fetch('/data/grants_2027.json?v=20261211_v2');
+    if (!r.ok) return;
+    state.grants2027Data = await r.json();
+    renderGrants2027();
+  } catch { /* ignore */ }
+}
+
 async function fetchWorld(page, append = false, { animate = true } = {}) {
+  if ($('#grants5-list')) {
+    await loadGrants2027();
+    return;
+  }
   const myId = ++state.worldFetchId;
   const list = $('#abroad-list');
+  if (!list) return;
   const heroSlot = $('#abroad-hero-slot');
   const more = $('#ab-more-btn');
   const savedBar = $('#ab-saved-actions-bar');

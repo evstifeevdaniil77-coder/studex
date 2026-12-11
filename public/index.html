@@ -20,7 +20,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=20261210_cover">
+  <link rel="stylesheet" href="/style.css?v=20261211_v2">
+  <!-- Счётчик посещаемости (Яндекс.Метрика / GA4) — активируется через ENV YANDEX_METRIKA_ID / GA4_MEASUREMENT_ID -->
+  <script src="/analytics-config.js" defer></script>
+  <script src="/analytics.js?v=20261211_v2" defer></script>
 </head>
 <body>
 
@@ -49,7 +52,7 @@
           <span data-i18n="nav_pick">Таджикистан (ММТ)</span>
         </button>
         <button type="button" class="sidebar-nav-btn" data-nav="abroad">
-          <span data-i18n="nav_abroad">Мировые вузы</span>
+          <span data-i18n="nav_abroad">Гранты и квоты 2027</span>
         </button>
         <button type="button" class="sidebar-nav-btn" data-nav="guide">
           <span data-i18n="nav_guide">Как пользоваться</span>
@@ -61,6 +64,9 @@
       <p class="sidebar-tg-caption" data-i18n="sidebar_tg_caption">Телефоны приёмных комиссий и шпаргалка в кармане</p>
       <a href="https://t.me/Stud3x_bot" target="_blank" rel="noopener noreferrer" class="sidebar-tg-btn" data-tg-bot-link>
         <span data-i18n="tg_bot_btn">Telegram-бот ↗</span>
+      </a>
+      <a href="https://t.me/Stud3x_bot?start=bug_report" target="_blank" rel="noopener noreferrer" class="sidebar-bug-link" data-tg-bot-link="bug_report">
+        <span data-i18n="bug_report_short">Нашли ошибку? → Telegram</span>
       </a>
     </div>
   </aside>
@@ -118,20 +124,20 @@
             </div>
             <div class="home-hero-ctas">
               <button type="button" class="btn-coral btn-tactile-lg" id="landing-cta-mmt" data-i18n="home_cta_mmt">Подобрать по баллам ММТ →</button>
-              <button type="button" class="btn-solid btn-tactile-lg" id="landing-cta-abroad" data-i18n="home_cta_abroad">Смотреть мировые вузы →</button>
+              <button type="button" class="btn-solid btn-tactile-lg" id="landing-cta-abroad" data-i18n="home_cta_abroad">Гранты и квоты 2027 →</button>
             </div>
             <div class="home-stats-row" aria-label="Статистика базы Studex">
               <div class="home-stat-pill">
                 <strong class="tabular-num" data-count-to="808">808</strong>
-                <span data-i18n="home_stat_1">программ ММТ 2026</span>
+                <span data-i18n="home_stat_1">программ ММТ (НТЦ)</span>
               </div>
               <div class="home-stat-pill">
                 <strong class="tabular-num" data-count-to="126">126</strong>
                 <span data-i18n="home_stat_2">вузов и колледжей РТ с контактами</span>
               </div>
               <div class="home-stat-pill">
-                <strong class="tabular-num" data-count-to="9800" data-count-suffix="+">9 800+</strong>
-                <span data-i18n="home_stat_3">зарубежных университетов</span>
+                <strong class="tabular-num" data-count-to="5">5</strong>
+                <span data-i18n="home_stat_3">проверенных каналов грантов и квот 2027</span>
               </div>
             </div>
           </div>
@@ -187,9 +193,18 @@
       <!-- ===================== ЭКРАН 1: ТАДЖИКИСТАН (ММТ) ===================== -->
       <section class="screen" id="screen-pick" aria-labelledby="pick-title" hidden>
         <div class="first-screen-intro">
-          <p class="screen-eyebrow"><span data-i18n="pick_eyebrow_1">ТАДЖИКИСТАН · БАЗА ММТ</span><span class="info-tip-wrap"><button type="button" class="info-tip-btn" aria-label="Что такое ММТ?" aria-expanded="false">?</button><span class="info-tip-popover" role="tooltip" data-i18n="tip_mmt">ММТ (Маркази миллии тестӣ) — Национальный центр тестирования при Президенте РТ (вступительные экзамены в вузы Таджикистана).</span></span><span data-i18n="pick_eyebrow_2"> 2026 · 808 ПРОГРАММ</span></p>
-          <h1 class="hero-display-title" id="pick-title" data-i18n="pick_title">Подбор специальностей под твой профиль</h1>
-          <p class="hero-display-lead" data-i18n="pick_lead">Введи балл ММТ, бюджет и предпочтения — выдача автоматически отсортируется по релевантности и персональному шансу поступления.</p>
+          <p class="screen-eyebrow"><span data-i18n="pick_eyebrow_1">ТАДЖИКИСТАН · БАЗА ММТ</span><span class="info-tip-wrap"><button type="button" class="info-tip-btn" aria-label="Что такое ММТ?" aria-expanded="false">?</button><span class="info-tip-popover" role="tooltip" data-i18n="tip_mmt">ММТ (Маркази миллии тестӣ) — Национальный центр тестирования при Президенте РТ (вступительные экзамены в вузы Таджикистана).</span></span><span data-i18n="pick_eyebrow_2"> · ТАБЛИЦА НТЦ</span></p>
+          <h1 class="hero-display-title" id="pick-title" data-i18n="pick_title">Подбор специальностей по реальным порогам НТЦ</h1>
+          <p class="hero-display-lead" data-i18n="pick_lead">Прямое сравнение твоего балла с реальным порогом НТЦ без гаданий — плюс база второго шанса (август / недобор).</p>
+        </div>
+
+        <!-- ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМА ММТ: ОСНОВНОЙ КОНКУРС (НТЦ) / ВТОРОЙ ШАНС (АВГУСТ / НЕДОБОР) -->
+        <div class="mmt-mode-bar">
+          <div class="segmented-switch mmt-mode-switch" id="mmt-mode-switch" role="tablist" aria-label="Режим базы ММТ">
+            <button type="button" role="tab" class="seg-opt" data-mmt-mode="main" aria-selected="false" data-i18n="mmt_mode_main">Основной конкурс (НТЦ)</button>
+            <button type="button" role="tab" class="seg-opt" data-mmt-mode="second_chance" aria-selected="true" data-i18n="mmt_mode_second">Второй шанс (Август / Недобор)</button>
+          </div>
+          <p class="mmt-mode-note" id="mmt-mode-note"></p>
         </div>
 
         <!-- ПАНЕЛЬ ПРОФИЛЯ АБИТУРИЕНТА (ММТ) -->
@@ -366,178 +381,29 @@
         <button type="button" class="btn-solid btn-wide" id="pick-more-btn" hidden data-i18n="btn_show_more">Показать ещё</button>
       </section>
 
-      <!-- ===================== ЭКРАН 2: ЗА РУБЕЖОМ ===================== -->
+      <!-- ===================== ЭКРАН 2: ГРАНТЫ И КВОТЫ 2027 (5 ПРОВЕРЕННЫХ КАНАЛОВ) ===================== -->
       <section class="screen" id="screen-abroad" aria-labelledby="abroad-title" hidden>
         <div class="first-screen-intro first-screen-intro-wide">
-          <p class="screen-eyebrow" data-i18n="abroad_eyebrow">МЕЖДУНАРОДНАЯ БАЗА · УНИВЕРСИТЕТЫ МИРА</p>
-          <h1 class="hero-display-title" id="abroad-title" data-i18n="abroad_title">Мировые вузы и гранты 2026</h1>
-          <p class="hero-display-lead" data-i18n="abroad_lead">Более 9 800 университетов мира и 117+ вузов с проверенными прямыми ссылками на официальные страницы грантов и стипендий.</p>
-          <p class="ab-verified-trust" id="ab-verified-line" hidden></p>
+          <p class="screen-eyebrow" data-i18n="grants27_eyebrow">ГРАНТЫ И КВОТЫ · 5 ПРОВЕРЕННЫХ КАНАЛОВ</p>
+          <h1 class="hero-display-title" id="abroad-title" data-i18n="grants27_title">Гранты и квоты 2027</h1>
+          <p class="hero-display-lead" data-i18n="grants27_lead">Убрали шумный каталог на тысячи случайных вузов. Оставили 5 реальных, проверенных каналов поступления для выпускников Таджикистана — с точными дедлайнами, документами и прямыми официальными ссылками.</p>
         </div>
 
-        <!-- ПАНЕЛЬ ФИЛЬТРОВ (ЗА РУБЕЖОМ) -->
-        <div class="mobile-profile-bar" id="abroad-mobile-bar">
-          <div class="mobile-profile-info">
-            <span class="mobile-profile-label" data-i18n="abroad_panel_title">Фильтры зарубежных вузов</span>
-            <span class="mobile-profile-vals" id="abroad-mobile-summary">Любой бюджет · Все программы</span>
-          </div>
-          <button type="button" class="mobile-edit-btn" id="abroad-mobile-toggle" aria-expanded="false" aria-controls="abroad-profile-panel" data-i18n="mobile_edit_btn">Настроить</button>
+        <div class="grants5-filter-row" id="grants5-filter-row" role="tablist" aria-label="Фильтр каналов грантов">
+          <button type="button" role="tab" class="mq-pill" data-g5-filter="all" aria-selected="true" data-i18n="g5_filter_all">Все 5 направлений</button>
+          <button type="button" role="tab" class="mq-pill" data-g5-filter="full" aria-selected="false" data-i18n="g5_filter_full">Полный госгрант 100%</button>
+          <button type="button" role="tab" class="mq-pill" data-g5-filter="no_ielts" aria-selected="false" data-i18n="g5_filter_no_ielts">Без IELTS</button>
         </div>
 
-        <section class="profile-panel" id="abroad-profile-panel" aria-labelledby="abroad-profile-heading">
-          <div class="profile-panel-head">
-            <div class="profile-head-main">
-              <h2 class="profile-panel-title" id="abroad-profile-heading" data-i18n="abroad_panel_title">Фильтры зарубежных вузов</h2>
-              <div class="profile-honest-summary" id="abroad-profile-summary"></div>
-            </div>
-            <div class="ab-head-actions">
-              <label class="ab-direct-toggle" for="ab-direct-grants-only">
-                <input type="checkbox" id="ab-direct-grants-only">
-                <span data-i18n="ab_direct_grants_only">Только с прямыми грантами</span>
-              </label>
-              <button type="button" class="btn-reset-profile" id="abroad-reset-profile" data-i18n="btn_reset">Сбросить</button>
-            </div>
-          </div>
+        <ul class="grants5-grid" id="grants5-list"></ul>
 
-          <div class="profile-two-col">
-            <div class="field-group">
-              <span class="field-label" id="region-label" data-i18n="label_region">Страна / регион обучения</span>
-              <div class="pill-row" id="region-row" role="radiogroup" aria-labelledby="region-label">
-                <button type="button" class="pill" role="radio" aria-checked="true" data-region="" data-i18n="reg_all">Все страны</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-region="us_ca" data-i18n="reg_us_ca">США и Канада</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-region="eu" data-i18n="reg_eu">Европа</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-region="cis" data-i18n="reg_cis">Россия и СНГ</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-region="asia" data-i18n="reg_asia">Китай и Азия</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-region="tr_mena" data-i18n="reg_tr_mena">Турция и Ближний Восток</button>
-              </div>
-            </div>
-
-            <div class="score-block">
-              <div class="label-with-equiv">
-                <label for="ab-budget-input" class="field-label" data-i18n="label_ab_budget">Максимальный годовой бюджет (USD/год)</label>
-                <span class="tjs-equiv-badge" id="ab-budget-tjs">≈ 654 000 TJS/год</span>
-              </div>
-              <div class="stepper" id="stepper-ab-budget">
-                <button type="button" class="stepper-btn stepper-dec" aria-label="Уменьшить бюджет в долларах">−</button>
-                <input type="text" id="ab-budget-input" class="stepper-input" inputmode="numeric" autocomplete="off" value="60000" aria-label="Максимальный годовой бюджет в USD">
-                <button type="button" class="stepper-btn stepper-inc" aria-label="Увеличить бюджет в долларах">+</button>
-              </div>
-              <div class="preset-row" id="ab-budget-presets" role="group" aria-label="Быстрый выбор бюджета в USD">
-                <button type="button" class="preset-chip" data-preset="0" aria-pressed="false" data-i18n="ab_bud_0">$0 · Только бесплатные</button>
-                <button type="button" class="preset-chip" data-preset="5000" aria-pressed="false" data-i18n="ab_bud_5k">До $5 000</button>
-                <button type="button" class="preset-chip" data-preset="15000" aria-pressed="false" data-i18n="ab_bud_15k">До $15 000</button>
-                <button type="button" class="preset-chip" data-preset="60000" aria-pressed="true" data-i18n="ab_bud_any">Любой бюджет</button>
-              </div>
-            </div>
+        <div class="feedback-callout-card">
+          <div class="feedback-callout-copy">
+            <strong class="feedback-callout-title" data-i18n="bug_callout_title">Нашли ошибку в баллах, дедлайнах или грантах?</strong>
+            <p class="feedback-callout-sub" data-i18n="bug_callout_sub">Пришлите скриншот или ссылку в наш Telegram — проверим и поправим в тот же день.</p>
           </div>
-
-          <div class="field-group">
-            <span class="field-label" id="ab-funding-label" data-i18n="label_ab_funding">Тип финансирования</span>
-            <div class="pill-row" id="ab-funding-row" role="radiogroup" aria-labelledby="ab-funding-label">
-              <button type="button" class="pill" role="radio" aria-checked="true" data-funding="" data-i18n="ab_fund_all">Все программы</button>
-              <button type="button" class="pill" role="radio" aria-checked="false" data-funding="gov" data-i18n="ab_fund_gov">Проверенные госстипендии и гранты</button>
-              <button type="button" class="pill" role="radio" aria-checked="false" data-funding="uni" data-i18n="ab_fund_uni">Стипендии / скидки вуза (через Admissions)</button>
-              <button type="button" class="pill" role="radio" aria-checked="false" data-funding="contract" data-i18n="ab_fund_contract">Контрактная основа</button>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <span class="field-label" id="ab-lang-label" data-i18n="label_ab_lang">Языковые требования</span>
-            <div class="pill-row" id="ab-lang-row" role="radiogroup" aria-labelledby="ab-lang-label">
-              <button type="button" class="pill" role="radio" aria-checked="true" data-lang="" data-i18n="ab_lang_all">Все</button>
-              <button type="button" class="pill" role="radio" aria-checked="false" data-lang="no_ielts" data-i18n="ab_lang_no_ielts">Без IELTS / TOEFL</button>
-              <button type="button" class="pill" role="radio" aria-checked="false" data-lang="ielts" data-i18n="ab_lang_ielts">Требуется IELTS / TOEFL</button>
-              <button type="button" class="pill" role="radio" aria-checked="false" data-lang="other" data-i18n="ab_lang_other">Другой язык (турецкий, китайский, немецкий и др.)</button>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <span class="field-label" id="ab-major-label" data-i18n="label_major">Направление (факультет)</span>
-            <div class="pill-row" id="ab-major-row" role="radiogroup" aria-labelledby="ab-major-label">
-              <button type="button" class="pill" role="radio" aria-checked="true" data-major="" data-i18n="major_all">Все направления</button>
-              <button type="button" class="pill" role="radio" aria-checked="false" data-major="it" data-i18n="major_it">IT и инженерия</button>
-              <button type="button" class="pill" role="radio" aria-checked="false" data-major="business" data-i18n="major_business">Бизнес, финансы и экономика</button>
-              <button type="button" class="pill" role="radio" aria-checked="false" data-major="medicine" data-i18n="major_medicine">Медицина</button>
-              <button type="button" class="pill" role="radio" aria-checked="false" data-major="law" data-i18n="major_law">Право и политика</button>
-              <button type="button" class="pill" role="radio" aria-checked="false" data-major="humanities" data-i18n="major_humanities">Гуманитарные и дизайн</button>
-              <button type="button" class="pill pill-custom" role="radio" aria-checked="false" data-major="__custom__" data-i18n="major_custom">Своё направление (ввести вручную)…</button>
-            </div>
-            <div class="custom-major-wrap" id="ab-custom-major-wrap" hidden>
-              <input type="text" id="ab-custom-major-input" class="field" autocomplete="off"
-                     aria-label="Введите своё направление или специальность"
-                     data-i18n-placeholder="ph_custom_major"
-                     placeholder="Введите специальность (RU / TJ / EN): стоматология, кибербезопасность, дандонпизишкӣ…">
-            </div>
-            <p class="major-caption" data-i18n="major_caption">Сначала показываем профильные вузы, затем классические университеты с этим факультетом.</p>
-          </div>
-        </section>
-
-        <!-- ЕДИНАЯ СТРОКА ПОИСКА + МОБИЛЬНАЯ СВАЙП-ЛЕНТА РЕГИОНОВ + ПЕРЕКЛЮЧАТЕЛИ -->
-        <div class="ab-search-toolbar">
-          <div class="inline-search-bar ab-search-flex">
-            <svg class="inline-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7"/>
-              <path d="m20 20-3.5-3.5"/>
-            </svg>
-            <input type="search" id="ab-search" class="field field-with-icon" autocomplete="off"
-                   aria-label="Поиск зарубежного вуза, страны или направления"
-                   data-i18n-placeholder="ph_ab_search"
-                   placeholder="Поиск: финансы, программирование, медицина, MIT, Germany, Canada…">
-          </div>
-
-          <div class="mobile-quick-strip" id="ab-mobile-region-strip" role="radiogroup" aria-label="Быстрый выбор региона">
-            <button type="button" class="mq-pill" role="radio" aria-checked="true" data-region="" data-i18n="reg_all">Все страны</button>
-            <button type="button" class="mq-pill" role="radio" aria-checked="false" data-region="us_ca" data-i18n="reg_us_short">США</button>
-            <button type="button" class="mq-pill" role="radio" aria-checked="false" data-region="eu" data-i18n="reg_eu">Европа</button>
-            <button type="button" class="mq-pill" role="radio" aria-checked="false" data-region="asia" data-i18n="reg_asia_short">Азия</button>
-            <button type="button" class="mq-pill" role="radio" aria-checked="false" data-region="cis" data-i18n="reg_cis_short">СНГ</button>
-            <button type="button" class="mq-pill" role="radio" aria-checked="false" data-region="tr_mena" data-i18n="reg_tr_short">Турция</button>
-          </div>
-
-          <div class="ab-mobile-controls-row">
-            <label class="ab-direct-toggle ab-mobile-grants-label" for="ab-mobile-grants-only">
-              <input type="checkbox" id="ab-mobile-grants-only">
-              <span data-i18n="ab_grants_short">Только с грантами</span>
-            </label>
-            <select id="ab-sort-select" class="ab-sort-select" aria-label="Сортировка мировых вузов">
-              <option value="rank" data-i18n="ab_sort_rank">По рейтингу</option>
-              <option value="grants" data-i18n="ab_sort_grants">Сначала с грантами</option>
-              <option value="price" data-i18n="ab_sort_price">Сначала дешевле</option>
-            </select>
-          </div>
-
-          <div class="segmented-switch ab-view-switch" id="ab-view-switch" role="tablist" aria-label="Показать все вузы или избранные">
-            <button type="button" role="tab" class="seg-opt" data-ab-view="all" aria-selected="true" data-i18n="ab_tab_all">Все вузы</button>
-            <button type="button" role="tab" class="seg-opt" data-ab-view="saved" aria-selected="false">
-              <span data-i18n="ab_tab_saved">Избранные</span> (<span id="ab-saved-tab-count" class="tabular-num">0</span>)
-            </button>
-          </div>
+          <a href="https://t.me/Stud3x_bot?start=bug_report" target="_blank" rel="noopener noreferrer" class="btn-feedback-tg" data-tg-bot-link="bug_report" data-i18n="bug_report_cta">Нашли ошибку в баллах или грантах? → Telegram</a>
         </div>
-
-        <div class="ab-saved-actions-bar" id="ab-saved-actions-bar" hidden>
-          <button type="button" class="btn-b12-primary btn-ab-copy-inline" id="ab-copy-saved-btn" data-i18n="ab_copy_saved_btn">Скопировать список</button>
-          <button type="button" class="btn-solid btn-small" id="ab-clear-saved-btn" data-i18n="btn_clear">Очистить</button>
-        </div>
-
-        <div class="results-head">
-          <div class="results-head-left">
-            <span class="results-count" id="ab-count" role="status" data-i18n="loading">Загрузка…</span>
-            <span class="chance-hint-inline">
-              <span data-i18n="ab_hint_honest">5 проверенных аспектов поступления</span>
-              <span class="info-tip-wrap"><button type="button" class="info-tip-btn" aria-label="Как проверяются данные о вузах?" aria-expanded="false">?</button><span class="info-tip-popover" role="tooltip" data-i18n="ab_tip_honest">Мы не обещаем неподтверждённые гранты: статусы разделены на официальные госстипендии, внутренние скидки вуза (Admissions) и контракт.</span></span>
-            </span>
-          </div>
-        </div>
-
-        <div id="abroad-hero-slot"></div>
-
-        <div class="results-wrap">
-          <ul class="card-grid" id="abroad-list"></ul>
-        </div>
-        <button type="button" class="btn-solid btn-wide" id="ab-more-btn" hidden data-i18n="btn_show_more">Показать ещё</button>
-        <p class="abroad-disclaimer" data-i18n="abroad_disclaimer">
-          Ориентиры стоимости, GPA и сроков подачи носят справочный характер. Актуальные условия поступления и стипендий всегда проверяй в разделе Admissions выбранного университета.
-        </p>
       </section>
 
       <!-- ===================== ЭКРАН 3: ИЗБРАННЫЕ ВУЗЫ МИРА ===================== -->
@@ -639,10 +505,13 @@
       </section>
       </main>
 
-      <footer class="site-footer" aria-label="Правовая информация и отказ от ответственности">
-        <p class="site-footer-copy" data-i18n="footer_copy">© 2026 Dostick 2. Все права защищены.</p>
+      <footer class="site-footer" aria-label="Правовая информация и обратная связь">
+        <div class="site-footer-top">
+          <p class="site-footer-copy" data-i18n="footer_copy">© 2026 Dostick 2. Все права защищены.</p>
+          <a href="https://t.me/Stud3x_bot?start=bug_report" target="_blank" rel="noopener noreferrer" class="footer-bug-btn" data-tg-bot-link="bug_report" data-i18n="bug_report_cta">Нашли ошибку в баллах или грантах? → Telegram</a>
+        </div>
         <p class="site-footer-disclaimer" data-i18n="footer_disclaimer">
-          Отказ от ответственности: Studex является информационно-аналитическим навигатором для абитуриентов. Расчёты шансов и ориентировочные пороги баллов носят справочный характер и не гарантируют зачисление в выбранное учебное заведение. Официальные правила приёма, квоты и стоимость обучения уточняйте напрямую в НЦТ (ММТ) и приёмных комиссиях вузов.
+          Отказ от ответственности: Studex является информационно-аналитическим навигатором для абитуриентов. Пороги баллов НТЦ и условия грантов носят справочный характер. Официальные правила приёма, квоты и стоимость обучения уточняйте напрямую в НТЦ (ntc.tj) и на официальных порталах программ.
         </p>
       </footer>
     </div>
@@ -664,7 +533,7 @@
       <span data-i18n="nav_mob_pick">ММТ</span>
     </button>
     <button type="button" class="mobile-tab-btn" data-nav="abroad">
-      <span data-i18n="nav_mob_abroad">Мир</span>
+      <span data-i18n="nav_mob_abroad">Гранты</span>
     </button>
     <button type="button" class="mobile-tab-btn" data-nav="guide">
       <span data-i18n="nav_mob_guide">Гид</span>
@@ -784,7 +653,7 @@
 
 <div class="studex-toast" id="studex-toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/i18n.js?v=20261210_cover" defer></script>
-<script src="/app.js?v=20261210_cover" defer></script>
+<script src="/i18n.js?v=20261211_v2" defer></script>
+<script src="/app.js?v=20261211_v2" defer></script>
 </body>
 </html>
