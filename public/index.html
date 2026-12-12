@@ -20,9 +20,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=20261212_fade2">
+  <link rel="stylesheet" href="/style.css?v=20261212_home3">
   <script src="/analytics-config.js" defer></script>
-  <script src="/analytics.js?v=20261212_fade2" defer></script>
+  <script src="/analytics.js?v=20261212_home3" defer></script>
 </head>
 <body>
 
@@ -52,9 +52,6 @@
         </button>
         <button type="button" class="sidebar-nav-btn" data-nav="abroad">
           <span data-i18n="nav_abroad">Мировые вузы</span>
-        </button>
-        <button type="button" class="sidebar-nav-btn" data-nav="guide">
-          <span data-i18n="nav_guide">Как пользоваться</span>
         </button>
       </nav>
     </div>
@@ -93,70 +90,55 @@
 
         <!-- ===================== РАЗДЕЛ 0: ГЛАВНАЯ ===================== -->
         <section class="screen" id="screen-home" aria-labelledby="home-hero-title">
-          <div class="home-tool-card">
-            <div class="home-tool-head">
-              <h1 class="home-tool-title" id="home-hero-title" data-i18n="home_title">Куда поступать с твоим баллом</h1>
-              <p class="home-tool-sub" data-i18n="home_lead_1">Введи балл ММТ и кластер: сразу покажем бюджет и договор в вузах и колледжах Таджикистана.</p>
-            </div>
-
-            <div class="home-tool-controls">
-              <div class="home-calc-row">
-                <div class="home-score-field">
-                  <label for="home-score-input" class="field-label" data-i18n="home_score_label">Балл ММТ (0–500)</label>
-                  <div class="home-score-row">
-                    <input type="text" id="home-score-input" class="field home-score-input tabular-num" inputmode="numeric" autocomplete="off" value="240" placeholder="240" aria-label="Твой балл ММТ от 0 до 500">
-                    <div class="home-score-chips" id="home-score-chips" role="group" aria-label="Быстрый выбор балла">
-                      <button type="button" class="preset-chip" data-home-score="180" aria-pressed="false">180</button>
-                      <button type="button" class="preset-chip" data-home-score="240" aria-pressed="true">240</button>
-                      <button type="button" class="preset-chip" data-home-score="320" aria-pressed="false">320</button>
-                      <button type="button" class="preset-chip" data-home-score="400" aria-pressed="false">400</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="home-cluster-field">
-                  <span class="field-label" id="home-cluster-label" data-i18n="home_cluster_label">Кластер ММТ (1–5)</span>
-                  <div class="home-cluster-row" id="home-cluster-row" role="radiogroup" aria-labelledby="home-cluster-label">
-                    <button type="button" class="home-cl-btn" role="radio" aria-checked="true" data-home-cluster="1">
-                      <span class="home-cl-num">1</span>
-                      <span data-i18n="cl_tile_1">IT, техника</span>
-                    </button>
-                    <button type="button" class="home-cl-btn" role="radio" aria-checked="false" data-home-cluster="2">
-                      <span class="home-cl-num">2</span>
-                      <span data-i18n="cl_tile_2">Экономика</span>
-                    </button>
-                    <button type="button" class="home-cl-btn" role="radio" aria-checked="false" data-home-cluster="3">
-                      <span class="home-cl-num">3</span>
-                      <span data-i18n="cl_tile_3">Языки, пед.</span>
-                    </button>
-                    <button type="button" class="home-cl-btn" role="radio" aria-checked="false" data-home-cluster="4">
-                      <span class="home-cl-num">4</span>
-                      <span data-i18n="cl_tile_4">Право</span>
-                    </button>
-                    <button type="button" class="home-cl-btn" role="radio" aria-checked="false" data-home-cluster="5">
-                      <span class="home-cl-num">5</span>
-                      <span data-i18n="cl_tile_5">Медицина</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="home-tool-submit-row">
-                <button type="button" class="btn-cta-primary" id="home-show-btn" data-i18n="home_cta_show">Показать варианты →</button>
-                <button type="button" class="btn-secondary-link" id="landing-cta-abroad" data-i18n="home_cta_abroad">Мировые вузы и гранты →</button>
-              </div>
+          <div class="home-intro-card">
+            <h1 class="home-intro-title" id="home-hero-title" data-i18n="home_title">Навигатор поступления в Таджикистане и за рубежом</h1>
+            <p class="home-intro-sub" data-i18n="home_lead_1">Сравни баллы с итогами НТЦ для 12 комбинаций ММТ или подбери зарубежный вуз с грантом.</p>
+            <div class="home-intro-ctas">
+              <button type="button" class="btn-cta-primary home-cta-lg" id="landing-cta-mmt" data-i18n="home_cta_mmt">Подобрать вуз в РТ (ММТ) →</button>
+              <button type="button" class="btn-secondary-link home-cta-lg" id="landing-cta-abroad" data-i18n="home_cta_abroad">Смотреть мировые вузы →</button>
             </div>
           </div>
 
-          <div class="home-live-section" id="home-live-section">
-            <div class="home-live-head">
-              <div>
-                <h2 class="home-section-heading" id="home-live-heading" data-i18n="home_live_heading">Подходящие программы</h2>
-                <p class="home-live-meta" id="home-live-meta" data-i18n="loading">Загрузка…</p>
-              </div>
-              <button type="button" class="home-all-btn" id="home-open-all-btn" data-i18n="home_open_all">Все программы кластера →</button>
+          <div class="home-block">
+            <h2 class="home-block-heading" data-i18n="home_steps_h">Как пользоваться за 3 шага</h2>
+            <ol class="home-3col-grid">
+              <li class="home-step-card">
+                <span class="home-step-kicker tabular-num" data-i18n="home_step_1_k">Шаг 1</span>
+                <h3 class="home-card-title" data-i18n="home_step_1_t">Введи свои баллы или страну</h3>
+                <p class="home-card-text" data-i18n="home_step_1_p">Укажи балл ММТ и кластер для Таджикистана либо выбери страну и наличие IELTS для зарубежных вузов.</p>
+              </li>
+              <li class="home-step-card">
+                <span class="home-step-kicker tabular-num" data-i18n="home_step_2_k">Шаг 2</span>
+                <h3 class="home-card-title" data-i18n="home_step_2_t">Сравни реальные шансы</h3>
+                <p class="home-card-text" data-i18n="home_step_2_p">Смотри проходные пороги НТЦ прошлого года, цены контрактов, места и доступные гранты.</p>
+              </li>
+              <li class="home-step-card">
+                <span class="home-step-kicker tabular-num" data-i18n="home_step_3_k">Шаг 3</span>
+                <h3 class="home-card-title" data-i18n="home_step_3_t">Собери итоговый список</h3>
+                <p class="home-card-text" data-i18n="home_step_3_p">Отметь до 12 специальностей ММТ или сохрани избранные университеты, чтобы не потерять перед подачей.</p>
+              </li>
+            </ol>
+          </div>
+
+          <div class="home-block">
+            <h2 class="home-block-heading" data-i18n="home_facts_h">Что внутри базы</h2>
+            <div class="home-3col-grid">
+              <article class="home-fact-card">
+                <div class="home-fact-num tabular-num" data-i18n="home_fact_1_n">808</div>
+                <h3 class="home-card-title" data-i18n="home_fact_1_t">Специальностей ММТ из таблицы НТЦ</h3>
+                <p class="home-card-text" data-i18n="home_fact_1_p">Бюджет и договор, квоты мест, цены в сомони и контакты 126 вузов и колледжей РТ.</p>
+              </article>
+              <article class="home-fact-card">
+                <div class="home-fact-num tabular-num" data-i18n="home_fact_2_n">5 кластеров</div>
+                <h3 class="home-card-title" data-i18n="home_fact_2_t">Основной конкурс и «Второй шанс»</h3>
+                <p class="home-card-text" data-i18n="home_fact_2_p">Прямое сравнение с порогами НТЦ прошлого года и автоподбор бланка до 12 комбинаций.</p>
+              </article>
+              <article class="home-fact-card">
+                <div class="home-fact-num tabular-num" data-i18n="home_fact_3_n">9 800+</div>
+                <h3 class="home-card-title" data-i18n="home_fact_3_t">Мировых вузов с прямыми грантами</h3>
+                <p class="home-card-text" data-i18n="home_fact_3_p">Университеты США, Европы, Азии и СНГ с фильтрами по стране, направлению и IELTS.</p>
+              </article>
             </div>
-            <ul class="card-grid home-live-grid ab-grid-3col" id="home-live-list"></ul>
           </div>
         </section>
 
@@ -453,78 +435,6 @@
           <p class="panel-sub" id="sheet-ad-text"></p>
         </aside>
       </section>
-
-      <!-- ===================== ЭКРАН 4: О ПРОЕКТЕ И ИНСТРУКЦИЯ ===================== -->
-      <section class="screen" id="screen-guide" aria-labelledby="guide-title" hidden>
-        <div class="first-screen-intro first-screen-intro-wide">
-          <p class="screen-eyebrow" data-i18n="guide_eyebrow">О ПРОЕКТЕ И ИНСТРУКЦИЯ · STUDEX 2026</p>
-          <h1 class="hero-display-title" id="guide-title" data-i18n="guide_title">Как пользоваться Studex</h1>
-          <p class="hero-display-lead" data-i18n="guide_lead">Короткая инструкция: как подобрать программы ММТ и гранты за 2 минуты.</p>
-        </div>
-
-        <article class="guide-card">
-          <span class="benefit-badge" data-i18n="guide_badge_about">О ПРОЕКТЕ</span>
-          <h2 class="guide-heading" data-i18n="guide_about_h">Зачем мы сделали Studex</h2>
-          <p class="guide-text" data-i18n="guide_about_p">
-            Каждый год перед поступлением начинается одно и то же: нужно листать огромные PDF-справочники НЦТ (ММТ), искать цены за обучение по разным сайтам и гадать, хватит ли твоих баллов на бюджет. Мы собрали все актуальные программы Таджикистана и зарубежные вузы в одном месте. Вводишь свои баллы и бюджет — и сразу видишь, куда реально пройти.
-          </p>
-        </article>
-
-        <div class="home-section">
-          <h2 class="home-section-heading" data-i18n="guide_steps_h">Как это работает (4 простых шага)</h2>
-          <ol class="guide-steps-grid">
-            <li class="guide-step-card">
-              <span class="benefit-badge" data-i18n="guide_step_1_b">ШАГ 01</span>
-              <h3 class="guide-step-title" data-i18n="guide_step_1_t">1. Выбери, куда поступаешь</h3>
-              <p class="guide-text" data-i18n-html="guide_step_1_p">В меню слева нажми <strong>«Таджикистан (ММТ)»</strong>, если сдаёшь экзамены через НЦТ, или <strong>«Мировые вузы»</strong>, если смотришь университеты в других странах.</p>
-            </li>
-            <li class="guide-step-card">
-              <span class="benefit-badge" data-i18n="guide_step_2_b">ШАГ 02</span>
-              <h3 class="guide-step-title" data-i18n="guide_step_2_t">2. Укажи свои баллы и бюджет</h3>
-              <p class="guide-text" data-i18n-html="guide_step_2_p">Впиши свой примерный балл ММТ (или GPA и IELTS для заграницы) и сумму, которую семья готова тратить на учёбу в год. Если планируешь только на бюджет — просто поставь <strong>0</strong>.</p>
-            </li>
-            <li class="guide-step-card">
-              <span class="benefit-badge" data-i18n="guide_step_3_b">ШАГ 03</span>
-              <h3 class="guide-step-title" data-i18n="guide_step_3_t">3. Ищи специальности как удобно</h3>
-              <p class="guide-text" data-i18n-html="guide_step_3_p">Пиши в поиске название профессии, город, университет или слово «грант». Если твоей специальности нет в списке — выбери <strong>«Своё направление»</strong> и впиши его вручную.</p>
-            </li>
-            <li class="guide-step-card">
-              <span class="benefit-badge" data-i18n="guide_step_4_b">ШАГ 04</span>
-              <h3 class="guide-step-title" data-i18n="guide_step_4_t">4. Сохраняй варианты в «Шпаргалку»</h3>
-              <p class="guide-text" data-i18n-html="guide_step_4_p">Понравился вуз — нажми <strong>«+ В шпаргалку»</strong>. Можно сохранить до 12 вариантов, чтобы не потерять коды специальностей перед подачей документов в пункте регистрации.</p>
-            </li>
-          </ol>
-        </div>
-
-        <div class="home-section">
-          <h2 class="home-section-heading" data-i18n="guide_faq_h">Частые вопросы</h2>
-          <div class="guide-faq-list">
-            <details class="guide-faq-item" open>
-              <summary class="guide-faq-q" data-i18n="faq_1_q">Что такое ММТ и кластеры?</summary>
-              <div class="guide-faq-a">
-                <p data-i18n="faq_1_a">ММТ (Маркази миллии тестӣ) — Национальный центр тестирования в Таджикистане. Все специальности разделены на 5 кластеров по предметам (например, 1-й — техника и IT, 5-й — медицина).</p>
-              </div>
-            </details>
-            <details class="guide-faq-item">
-              <summary class="guide-faq-q" data-i18n="faq_2_q">Откуда берутся проценты шанса?</summary>
-              <div class="guide-faq-a">
-                <p data-i18n="faq_2_a">Это ориентир, который алгоритм считает по количеству мест, стоимости обучения и твоему баллу. Это не 100% гарантия зачисления, а подсказка, где конкурс ниже, а где выше.</p>
-              </div>
-            </details>
-            <details class="guide-faq-item">
-              <summary class="guide-faq-q" data-i18n="faq_3_q">Где проверять точные правила приёма?</summary>
-              <div class="guide-faq-a">
-                <p data-i18n="faq_3_a">Перед подачей документов обязательно сверяй коды специальностей и правила на официальном сайте НЦТ (ntc.tj) или в приёмной комиссии выбранного вуза.</p>
-              </div>
-            </details>
-          </div>
-        </div>
-
-        <div class="guide-cta-bar">
-          <button type="button" class="btn-coral btn-tactile-lg" data-nav="pick" data-i18n="guide_cta_pick">Понятно, перейти к подбору →</button>
-          <button type="button" class="btn-solid btn-tactile-lg" data-nav="abroad" data-i18n="guide_cta_abroad">Смотреть мировые вузы →</button>
-        </div>
-      </section>
       </main>
 
       <footer class="site-footer" aria-label="Правовая информация и отказ от ответственности">
@@ -553,9 +463,6 @@
     </button>
     <button type="button" class="mobile-tab-btn" data-nav="abroad">
       <span data-i18n="nav_mob_abroad">Мир</span>
-    </button>
-    <button type="button" class="mobile-tab-btn" data-nav="guide">
-      <span data-i18n="nav_mob_guide">Гид</span>
     </button>
   </nav>
 </div>
@@ -676,7 +583,7 @@
 
 <div class="studex-toast" id="studex-toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/i18n.js?v=20261212_fade2" defer></script>
-<script src="/app.js?v=20261212_fade2" defer></script>
+<script src="/i18n.js?v=20261212_home3" defer></script>
+<script src="/app.js?v=20261212_home3" defer></script>
 </body>
 </html>
