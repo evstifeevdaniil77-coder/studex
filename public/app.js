@@ -526,6 +526,11 @@ function createMetaIcon(kind) {
     add('path', { d: 'M3.5 19a5.5 5.5 0 0 1 11 0' });
     add('circle', { cx: '16.5', cy: '9.5', r: '2.2' });
     add('path', { d: 'M16 14.5a4.2 4.2 0 0 1 4.5 4.5' });
+  } else if (kind === 'lang') {
+    add('circle', { cx: '12', cy: '12', r: '9' });
+    add('path', { d: 'M3 12h18' });
+    add('path', { d: 'M12 3a13.5 13.5 0 0 1 0 18' });
+    add('path', { d: 'M12 3a13.5 13.5 0 0 0 0 18' });
   }
   return svg;
 }
@@ -1749,7 +1754,7 @@ function buildCard({ tag, uniShort, cityName, statusBadge, title, placesLine, cl
     head.append(titleWrap);
   }
 
-  // Мета-строка с 16px SVG-иконками: город, цена, места
+  // Мета-строка с 16px SVG-иконками: город, цена, места, язык
   const metaRow = el('div', { class: 'mmt-meta-row' });
 
   const cityItem = el('span', { class: 'mmt-meta-item' });
@@ -1762,6 +1767,12 @@ function buildCard({ tag, uniShort, cityName, statusBadge, title, placesLine, cl
   seatsItem.append(createMetaIcon('seats'), el('span', {}, placesLine || window.t('hero_quota')));
 
   metaRow.append(cityItem, priceItem, seatsItem);
+
+  if (mmtReq?.lang) {
+    const langItem = el('span', { class: 'mmt-meta-item' });
+    langItem.append(createMetaIcon('lang'), el('span', {}, mmtReq.lang));
+    metaRow.append(langItem);
+  }
 
   // Максимум 1 спокойный индикатор статуса (без выдуманных процентов и пестроты)
   const statusRow = el('div', { class: 'mmt-status-row' });
@@ -3065,17 +3076,22 @@ function buildWorldMlCard(u) {
   titleCol.append(titleBtn, locLine);
   headRow.append(crestBox, titleCol);
 
-  // Стоимость в год с 16px SVG + максимум 1 спокойный индикатор статуса
+  // Стоимость и язык с 16px SVG + максимум 1 спокойный индикатор статуса
   const priceRow = el('div', { class: 'ab2-price-row' });
   const priceWrap = el('span', { class: 'ab2-price tabular-num' + (aspects.isFree ? ' is-free' : '') });
   priceWrap.append(createMetaIcon('price'), el('span', {}, formatWorldTuition(u)));
   priceRow.append(priceWrap);
 
+  const langText = supportsNoIelts
+    ? window.t('ed_pill_no_ielts')
+    : (u.instruction_language || 'English');
+  const langWrap = el('span', { class: 'mmt-meta-item' });
+  langWrap.append(createMetaIcon('lang'), el('span', {}, langText));
+  priceRow.append(langWrap);
+
   const grantPills = getWorldGrantPills(u, hasActiveGrant);
   if (grantPills.length) {
     priceRow.append(el('span', { class: 'mmt-status-pill is-ok' }, grantPills[0].text));
-  } else if (supportsNoIelts) {
-    priceRow.append(el('span', { class: 'mmt-status-pill is-neutral' }, window.t('ed_pill_no_ielts')));
   }
 
   // Информативное описание (2-3 строки)
