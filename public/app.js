@@ -2924,34 +2924,21 @@ function createStarIcon(filled) {
   return svg;
 }
 
-// Проверенные прямые CDN-фото университетских кампусов, исторических корпусов и библиотек (Unsplash, HTTP 200 image/jpeg, высокое разрешение 800x420)
-const CAMPUS_PHOTOS = [
-  'https://images.unsplash.com/photo-1562774053-701939374585?w=800&h=420&fit=crop&q=85',
-  'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800&h=420&fit=crop&q=85',
-  'https://images.unsplash.com/photo-1592280771190-3e2e4d571952?w=800&h=420&fit=crop&q=85',
-  'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=800&h=420&fit=crop&q=85',
-  'https://images.unsplash.com/photo-1519452575417-564c1401ecc0?w=800&h=420&fit=crop&q=85',
-  'https://images.unsplash.com/photo-1564981797816-1043664bf78d?w=800&h=420&fit=crop&q=85',
-  'https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?w=800&h=420&fit=crop&q=85',
-  'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&h=420&fit=crop&q=85',
-  'https://images.unsplash.com/photo-1576495199011-eb94736d05d6?w=800&h=420&fit=crop&q=85',
-  'https://images.unsplash.com/photo-1525921429624-479b6a26d84d?w=800&h=420&fit=crop&q=85',
-  'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=800&h=420&fit=crop&q=85',
-  'https://images.unsplash.com/photo-1568667256549-094345857637?w=800&h=420&fit=crop&q=85',
-  'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=800&h=420&fit=crop&q=85',
-  'https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=800&h=420&fit=crop&q=85',
-];
+// Только проверенные уникальные фото из Wikidata / Wikipedia (u.image_url) — никаких стоков и дублей!
+const STOCK_IMAGE_RX = /(unsplash\.com|pexels\.com|pixabay\.com|shutterstock\.com|istockphoto\.com)/i;
 
-const CAMPUS_FALLBACK_PHOTO = CAMPUS_PHOTOS[0];
+function getVerifiedCampusPhoto(u) {
+  const raw = String(u?.image_url || '').trim();
+  if (!raw || !/^https?:\/\//i.test(raw)) return null;
+  if (STOCK_IMAGE_RX.test(raw)) return null;
+  return raw;
+}
 
-function pickCampusPhoto(u) {
-  const seedStr = `${u.name || 'uni'}|${u.country || ''}`;
-  let hash = 2166136261;
-  for (let i = 0; i < seedStr.length; i++) {
-    hash ^= seedStr.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return CAMPUS_PHOTOS[Math.abs(hash) % CAMPUS_PHOTOS.length];
+function getVerifiedLogoUrl(u) {
+  const raw = String(u?.logo_url || '').trim();
+  if (!raw || !/^https?:\/\//i.test(raw)) return null;
+  if (STOCK_IMAGE_RX.test(raw)) return null;
+  return raw;
 }
 
 const UNI_LIVING_BIOS = {
@@ -3079,16 +3066,22 @@ function getWorldGrantPills(u, hasActiveGrant) {
   return pills.slice(0, 2);
 }
 
-function buildWorldVisualParts(u, homepageUrl) {
-  // 1) Круглый герб вуза с гарантированной буквенной монограммой (никаких пустых кружков)
-  const crestBox = el('div', { class: 'ed-crest-circle', 'aria-hidden': 'true' });
+function buildWorldVisualParts(u, homepageUrl, onPhotoError = null) {
+  // 1) Круглый официальный герб (Wikidata P154/P94 -> favicon домена -> чёткая монограмма)
+  const crestBox = el('div', { class: 'ab2-crest', 'aria-hidden': 'true' });
   const monogram = el('span', { class: 'ed-crest-mono' }, getUniInitials(u.name));
   crestBox.append(monogram);
+
+  const logoSrc = getVerifiedLogoUrl(u);
   const domain = getUniDomain(homepageUrl);
-  if (domain) {
+  const faviconSrc = domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128` : null;
+  const candidates = [logoSrc, faviconSrc].filter(Boolean);
+
+  if (candidates.length) {
+    let idx = 0;
     const icon = el('img', {
       class: 'ed-crest-img',
-      src: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`,
+      src: candidates[0],
       alt: '',
       loading: 'lazy',
       decoding: 'async',
@@ -3096,38 +3089,48 @@ function buildWorldVisualParts(u, homepageUrl) {
     });
     icon.style.display = 'none';
     icon.addEventListener('load', () => {
-      if (icon.naturalWidth >= 24) {
+      if (icon.naturalWidth >= 20) {
         monogram.remove();
         icon.style.display = '';
+      } else {
+        idx++;
+        if (idx < candidates.length) {
+          icon.src = candidates[idx];
+        } else {
+          icon.remove();
+        }
+      }
+    });
+    icon.addEventListener('error', () => {
+      idx++;
+      if (idx < candidates.length) {
+        icon.src = candidates[idx];
       } else {
         icon.remove();
       }
     });
-    icon.addEventListener('error', () => {
-      icon.remove();
-    });
     crestBox.append(icon);
   }
 
-  // 2) Фото кампуса (десктоп 64x64px справа, мобилка — верхний баннер 100% x 112px) — никогда не скрывается
-  const campusUrl = pickCampusPhoto(u);
-  const thumbWrap = el('div', { class: 'ed-campus-thumb-wrap' });
-  const thumb = el('img', {
-    class: 'ed-campus-thumb',
-    src: campusUrl,
-    alt: u.name || 'University campus',
-    loading: 'eager',
-    decoding: 'async',
-    referrerpolicy: 'no-referrer',
-  });
-  let usedFallback = false;
-  thumb.addEventListener('error', () => {
-    if (!usedFallback && thumb.src !== CAMPUS_FALLBACK_PHOTO) {
-      usedFallback = true;
-      thumb.src = CAMPUS_FALLBACK_PHOTO;
-    }
-  });
-  thumbWrap.append(thumb);
+  // 2) Только проверенное уникальное фото кампуса (Wikidata P18 / Wikipedia) или null (без стоков и дублей!)
+  const campusUrl = getVerifiedCampusPhoto(u);
+  let thumbWrap = null;
+  if (campusUrl) {
+    thumbWrap = el('div', { class: 'ab2-cover' });
+    const thumb = el('img', {
+      class: 'ed-campus-thumb',
+      src: campusUrl,
+      alt: u.name || 'University campus',
+      loading: 'lazy',
+      decoding: 'async',
+      referrerpolicy: 'no-referrer',
+    });
+    thumb.addEventListener('error', () => {
+      thumbWrap.remove();
+      if (typeof onPhotoError === 'function') onPhotoError();
+    });
+    thumbWrap.append(thumb);
+  }
   return { crestBox, thumbWrap };
 }
 
@@ -3136,23 +3139,35 @@ function buildWorldMlCard(u) {
   const links = getAbroadLinks(u);
   const hasActiveGrant = Boolean(links.grantsUrl && u.grants_status !== 'closed_for_season');
   const supportsNoIelts = matchesAbroadLangFilter(u, 'no_ielts');
+  const rankRaw = String(u.global_ranking || '').replace(/^#*/, '').trim();
 
   const li = el('li', { class: 'ed-card-li ab2-card-li' });
   const art = el('article', { class: 'ab2-card' });
 
-  // 1) Верхняя фото-обложка кампуса (152px) с плавным перетеканием вниз в белый фон карточки (#FFFFFF)
-  const { crestBox, thumbWrap } = buildWorldVisualParts(u, links.homepageUrl);
-  thumbWrap.className = 'ab2-cover';
-  const rankRaw = String(u.global_ranking || '').replace(/^#*/, '').trim();
-  if (rankRaw) {
+  const switchToEditorialNoPhoto = () => {
+    art.classList.add('is-no-photo');
+    if (rankRaw && !art.querySelector('.ab2-inline-rank')) {
+      const headRowNode = art.querySelector('.ab2-head-row');
+      if (headRowNode) {
+        headRowNode.append(el('span', { class: 'ab2-inline-rank tabular-num' }, `#${rankRaw}`));
+      }
+    }
+  };
+
+  // 1) Фото-обложка кампуса (156px с плавным перетеканием в #FFFFFF) ИЛИ чистый редакционный crest-header без фото
+  const { crestBox, thumbWrap } = buildWorldVisualParts(u, links.homepageUrl, switchToEditorialNoPhoto);
+  const hasPhoto = Boolean(thumbWrap);
+  if (hasPhoto && rankRaw) {
     thumbWrap.append(el('span', { class: 'ab2-cover-rank tabular-num' }, `#${rankRaw}`));
   }
+  if (!hasPhoto) {
+    art.classList.add('is-no-photo');
+  }
 
-  // 2) Тело карточки: круглый герб 44x44 на стыке фото и текста + заголовок, мета с 16px SVG, 1 спокойный статус, описание и кнопки
+  // 2) Тело карточки: круглый герб (44px с фото / 48px без фото) + заголовок, локация, цена/язык, статус, описание и кнопки
   const body = el('div', { class: 'ab2-body' });
 
   const headRow = el('div', { class: 'ab2-head-row' });
-  crestBox.className = 'ab2-crest';
   const titleCol = el('div', { class: 'ab2-title-col' });
   const titleBtn = el('button', {
     type: 'button',
@@ -3165,6 +3180,9 @@ function buildWorldMlCard(u) {
   locLine.append(createMetaIcon('city'), el('span', {}, locStr || 'World'));
   titleCol.append(titleBtn, locLine);
   headRow.append(crestBox, titleCol);
+  if (!hasPhoto && rankRaw) {
+    headRow.append(el('span', { class: 'ab2-inline-rank tabular-num' }, `#${rankRaw}`));
+  }
 
   // Стоимость и язык с 16px SVG + максимум 1 спокойный индикатор статуса
   const priceRow = el('div', { class: 'ab2-price-row' });
@@ -3233,7 +3251,8 @@ function buildWorldMlCard(u) {
 
   foot.append(linkGroup, starBtn);
   body.append(headRow, priceRow, desc, foot);
-  art.append(thumbWrap, body);
+  if (thumbWrap) art.append(thumbWrap, body);
+  else art.append(body);
   li.append(art);
   return li;
 }
@@ -3296,7 +3315,7 @@ function buildCompactGrantCard(ch, isLeader) {
     referrerpolicy: 'no-referrer',
   });
   img.addEventListener('error', () => {
-    if (img.src !== CAMPUS_FALLBACK_PHOTO) img.src = CAMPUS_FALLBACK_PHOTO;
+    thumbWrap.remove();
   });
   thumbWrap.append(img);
   right.append(thumbWrap);
@@ -3452,7 +3471,7 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
     if (!append) $('#ab-count').textContent = window.t('ab_loading');
     try {
       const [r, metaResp] = await Promise.all([
-        fetch('/data/world_ml.json?v=20261209_monitor'),
+        fetch('/data/world_ml.json?v=20261212_media1'),
         fetch('/data/grants_meta.json?v=20261209_monitor').catch(() => null),
       ]);
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -3527,15 +3546,13 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
       filtered.push(u);
     }
 
-    // Честное ранжирование: релевантность поиска + проверенные госстипендии + академический рейтинг
+    // Честное ранжирование: по умолчанию строго по мировому рейтингу QS (#1 MIT, #2 Imperial, #3 Oxford, #4 Harvard, #5 Cambridge, #6 Stanford)
     const rankScoreCache = new Map();
     for (const u of filtered) {
-      const rankNum = parseInt(String(u.global_ranking || '').replace('#', ''), 10) || 9999;
+      const rankNum = parseInt(String(u.global_ranking || '').replace('#', ''), 10) || 99999;
       const prestige = Math.max(0, 45 - Math.log10(rankNum) * 11);
-      const fundTier = classifyAbroadFunding(u);
-      const fundBonus = fundTier === 'gov' ? 14 : (fundTier === 'uni' ? 5 : 0);
       const qBonus = searchBonusMap.get(u.openalex_id) || 0;
-      rankScoreCache.set(u.openalex_id, qBonus + prestige + fundBonus + (u._isProfileMatch ? 12 : 0));
+      rankScoreCache.set(u.openalex_id, qBonus + prestige + (u._isProfileMatch ? 12 : 0));
     }
     filtered.sort((a, b) => {
       if (state.abroadSort === 'price') {
@@ -3546,6 +3563,11 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
         const ga = getScholarshipUrl(a) ? 1 : 0;
         const gb = getScholarshipUrl(b) ? 1 : 0;
         if (gb !== ga) return gb - ga;
+      }
+      if (!q && !major) {
+        const ra = parseInt(String(a.global_ranking || '').replace('#', ''), 10) || 999999;
+        const rb = parseInt(String(b.global_ranking || '').replace('#', ''), 10) || 999999;
+        if (ra !== rb) return ra - rb;
       }
       const sa = rankScoreCache.get(a.openalex_id) || 0;
       const sb = rankScoreCache.get(b.openalex_id) || 0;
