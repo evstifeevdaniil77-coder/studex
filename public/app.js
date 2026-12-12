@@ -434,6 +434,7 @@ function trigramScore(query, text) {
 
 const state = {
   screen: 'home',
+  homeScenario: 'tj', // 'tj' | 'grants' | 'prof'
   specLang: (() => { try { return localStorage.getItem(SPEC_LANG_KEY) === 'tj' ? 'tj' : 'ru'; } catch { return 'ru'; } })(),
   cluster: 1,
   score: 340,
@@ -1326,7 +1327,7 @@ const UI_STRINGS = {
     comp: 'Конкурс',
     pts: 'б.',
     cluster: 'Кластер',
-    cutoffLabel: 'Расчётный порог (ML)',
+    cutoffLabel: 'Ориентировочный балл',
     levelVuz: 'ВУЗ',
     levelCol: 'Колледж',
     priceBudget: 'Бюджет · 0 сомони/год',
@@ -1478,17 +1479,17 @@ function mmtStatusBadge(pct, r = null) {
       const isTj = state.specLang === 'tj';
       if (diff >= 0) {
         return {
-          text: isTj ? `+${diff} хол ба ҳадди 2025 (${prevScore})` : `+${diff} к порогу 2025 (${prevScore})`,
+          text: isTj ? `Захира +${diff} хол (балли гузариш: ${prevScore})` : `Запас +${diff} б. (проходной 2025: ${prevScore})`,
           type: 'high_chance',
         };
       }
       return {
-        text: isTj ? `Боз ${Math.abs(diff)} хол лозим (ҳад: ${prevScore})` : `Нужно ещё ${Math.abs(diff)} б. (порог ${prevScore})`,
+        text: isTj ? `Боз ${Math.abs(diff)} хол лозим (гузариш: ${prevScore})` : `Не хватает ${Math.abs(diff)} б. (проходной ${prevScore})`,
         type: 'medium_comp',
       };
     }
     return {
-      text: state.specLang === 'tj' ? `Ҳадди 2025: ${prevScore} хол` : `Порог 2025: ${prevScore} б.`,
+      text: state.specLang === 'tj' ? `Балли гузариши 2025: ${prevScore} хол` : `Проходной 2025: ${prevScore} б.`,
       type: 'neutral',
     };
   }
@@ -2002,115 +2003,225 @@ function syncHomeToolUI() {
   }
 }
 
-function buildHomeLiveDeltaBadge(cutoff, isBudget) {
-  const isTj = state.specLang === 'tj';
-  const hasScore = state.score !== null && state.score !== undefined && state.score !== '' && Number.isFinite(Number(state.score));
-  const userScore = hasScore ? Number(state.score) : 340;
-  const diff = Math.round(userScore - cutoff);
-
-  if (diff >= 0) {
-    return {
-      text: isTj
-        ? (isBudget ? `Захира +${diff} хол · Ба буҷет мегузарӣ` : `Захира +${diff} хол · Аз ҳад мегузарӣ`)
-        : (isBudget ? `Запас +${diff} б. · Проходишь на бюджет` : `Запас +${diff} б. · Проходишь по порогу`),
-      type: 'high_chance',
-    };
-  }
-  const need = Math.abs(diff);
-  if (need <= 45) {
-    return {
-      text: isTj
-        ? `То ҳад ${need} хол намерасад · Шартнома дастрас`
-        : `Не хватает ${need} б. · Доступен договор`,
-      type: 'medium_comp',
-    };
-  }
-  return {
-    text: isTj ? `То ҳад ${need} хол намерасад` : `Не хватает ${need} б. до порога`,
-    type: 'neutral',
-  };
-}
-
-function pickHomeShowcaseRows(clusterRows) {
-  const topCities = new Set(['Душанбе', 'Хуҷанд']);
-  const userScore = (state.score !== null && state.score !== undefined && state.score !== '' && Number.isFinite(Number(state.score)))
-    ? Number(state.score)
-    : 340;
-
-  // Приоритет: ведущие ВУЗы Душанбе и Худжанда с реальным порогом, разнообразные направления и вузы
-  let pool = clusterRows.filter((r) => r.level === 'ВУЗ' && topCities.has(r.city) && Number.isFinite(Number(r.estimated_cutoff_score)));
-  if (pool.length < 4) {
-    pool = clusterRows.filter((r) => r.level === 'ВУЗ' && Number.isFinite(Number(r.estimated_cutoff_score)));
-  }
-  if (pool.length < 4) pool = [...clusterRows];
-
-  const scored = [...pool].sort((a, b) => {
-    const ca = getMmtCutoff(a);
-    const cb = getMmtCutoff(b);
-    const dushA = a.city === 'Душанбе' ? 12 : 0;
-    const dushB = b.city === 'Душанбе' ? 12 : 0;
-    const seatsA = Math.min(20, Number(a.total_places || 0));
-    const seatsB = Math.min(20, Number(b.total_places || 0));
-    const distA = Math.abs(ca - userScore);
-    const distB = Math.abs(cb - userScore);
-    return (dushB + seatsB - distB * 0.35) - (dushA + seatsA - distA * 0.35);
-  });
-
+function pickHomeTjScenarioRows(pool) {
+  const preferredUnis = ['ТНУ', 'ТГМУ', 'ТТУ', 'РТСУ', 'ТГФЭУ', 'ТГУК', 'ДАТ', 'ХГУ'];
+  const vuzPool = pool.filter((r) => r.level === 'ВУЗ');
+  const source = vuzPool.length >= 4 ? vuzPool : pool;
   const picked = [];
-  const usedSpecs = new Set();
   const usedUnis = new Set();
 
-  for (const r of scored) {
-    const specKey = (r.name_ru || r.specialty || '').toLowerCase();
-    const uniKey = getShortTjUni(r.university).short;
-    if (usedSpecs.has(specKey) || usedUnis.has(uniKey)) continue;
-    picked.push(r);
-    usedSpecs.add(specKey);
-    usedUnis.add(uniKey);
-    if (picked.length === 4) break;
+  for (const target of preferredUnis) {
+    const matches = source
+      .filter((r) => getShortTjUni(r.university).short === target)
+      .sort((a, b) => (b.tuition_type === 'budget' ? 1 : 0) - (a.tuition_type === 'budget' ? 1 : 0) || (b.total_places || 0) - (a.total_places || 0));
+    if (matches.length && !usedUnis.has(target)) {
+      picked.push(matches[0]);
+      usedUnis.add(target);
+      if (picked.length === 4) break;
+    }
   }
   if (picked.length < 4) {
-    for (const r of scored) {
-      if (picked.includes(r)) continue;
+    const rest = source.filter((r) => !picked.includes(r) && ['Душанбе', 'Хуҷанд'].includes(r.city))
+      .sort((a, b) => (b.total_places || 0) - (a.total_places || 0));
+    for (const r of rest) {
+      const s = getShortTjUni(r.university).short;
+      if (usedUnis.has(s)) continue;
       picked.push(r);
+      usedUnis.add(s);
       if (picked.length === 4) break;
+    }
+  }
+  return picked.slice(0, 4);
+}
+
+function pickHomeProfScenarioRows(pool) {
+  const vuzPool = pool.filter((r) => r.level === 'ВУЗ');
+  const source = vuzPool.length >= 4 ? vuzPool : pool;
+  const isTj = state.specLang === 'tj';
+  const tracks = [
+    {
+      cluster: 1,
+      rx: /(программ|информат|web|кибер|компьют|автомат|связ)/i,
+      label: isTj ? 'IT ва технология' : 'IT и технологии',
+    },
+    {
+      cluster: 5,
+      rx: /(медиц|лечеб|фармац|биолог|хим|агро)/i,
+      label: isTj ? 'Тиб ва биология' : 'Медицина и биология',
+    },
+    {
+      cluster: 2,
+      rx: /(финанс|экономик|налог|аудит|банк|менеджмент|бизнес)/i,
+      label: isTj ? 'Иқтисод ва молия' : 'Экономика и финансы',
+    },
+    {
+      cluster: 4,
+      rx: /(прав|юрис|международн|государств|дипломат)/i,
+      label: isTj ? 'Ҳуқуқ ва идоракунӣ' : 'Право и управление',
+    },
+  ];
+
+  const picked = [];
+  const usedIds = new Set();
+  for (const tr of tracks) {
+    const cands = source.filter((r) => Number(r.cluster) === tr.cluster && !usedIds.has(r.combo_id));
+    const best = cands.find((r) => tr.rx.test(`${r.name_ru || ''} ${r.specialty || ''}`) && ['Душанбе', 'Хуҷанд'].includes(r.city))
+      || cands.find((r) => tr.rx.test(`${r.name_ru || ''} ${r.specialty || ''}`))
+      || cands.find((r) => ['Душанбе', 'Хуҷанд'].includes(r.city))
+      || cands[0];
+    if (best) {
+      picked.push({ row: best, badge: tr.label });
+      usedIds.add(best.combo_id);
     }
   }
   return picked;
 }
 
-function renderHomeLivePreview() {
-  const list = $('#home-live-list');
-  const meta = $('#home-live-meta');
+function pickHomeGrantUnis(worldData) {
+  const targets = [
+    /^Massachusetts Institute of Technology$/i,
+    /^Tsinghua University$/i,
+    /^University of Oxford$/i,
+    /^(Middle East Technical University|Stanford University)$/i,
+  ];
+  const picked = [];
+  const used = new Set();
+  for (const rx of targets) {
+    const hit = worldData.find((u) => rx.test(String(u.name || '').trim()) && !used.has(u.openalex_id));
+    if (hit) {
+      picked.push(hit);
+      used.add(hit.openalex_id);
+    }
+  }
+  for (const u of worldData) {
+    if (picked.length >= 4) break;
+    if (!used.has(u.openalex_id) && getScholarshipUrl(u)) {
+      picked.push(u);
+      used.add(u.openalex_id);
+    }
+  }
+  return picked.slice(0, 4);
+}
+
+let worldLoadPromise = null;
+async function ensureWorldMlDataLoaded() {
+  if (state.worldMlData) return state.worldMlData;
+  if (!worldLoadPromise) {
+    worldLoadPromise = (async () => {
+      const [r, metaResp] = await Promise.all([
+        fetch('/data/world_ml.json?v=20261212_media1'),
+        fetch('/data/grants_meta.json?v=20261209_monitor').catch(() => null),
+      ]);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const rawWorld = await r.json();
+      state.worldMlData = Array.isArray(rawWorld) ? rawWorld.filter((u) => !isNonEducationalJunk(u)) : [];
+      if (metaResp && metaResp.ok) {
+        const meta = await metaResp.json().catch(() => null);
+        if (meta?.last_verified_at) state.grantsVerifiedAt = String(meta.last_verified_at);
+      }
+      if (!state.grantsVerifiedAt) {
+        const sample = state.worldMlData.find((x) => x.grants_verified_at);
+        if (sample?.grants_verified_at) state.grantsVerifiedAt = String(sample.grants_verified_at);
+      }
+      return state.worldMlData;
+    })().finally(() => {
+      worldLoadPromise = null;
+    });
+  }
+  return worldLoadPromise;
+}
+
+async function renderHomeLivePreview() {
+  const list = $('#home-scenario-grid');
   if (!list) return;
-  syncHomeToolUI();
+
+  const scen = state.homeScenario || 'tj';
+  for (const btn of document.querySelectorAll('#home-scenario-bar [data-home-scenario]')) {
+    const active = btn.dataset.homeScenario === scen;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
+  }
+
+  const isTj = state.specLang === 'tj';
+
+  if (scen === 'grants') {
+    if (!state.worldMlData) {
+      list.replaceChildren(el('li', { class: 'ed-card-li' }, el('div', { class: 'mmt-clean-card' }, window.t('loading'))));
+      try {
+        await ensureWorldMlDataLoaded();
+      } catch {
+        list.replaceChildren();
+        return;
+      }
+    }
+    if (state.homeScenario !== 'grants') return;
+    const topGrants = pickHomeGrantUnis(state.worldMlData || []);
+    list.replaceChildren();
+    const frag = document.createDocumentFragment();
+    topGrants.forEach((u, idx) => frag.append(buildWorldMlCard(u, { eager: idx < 4 })));
+    list.append(frag);
+    return;
+  }
+
   const pool = state.mmtMlMap?.size ? Array.from(state.mmtMlMap.values()) : (state.pickData?.results || []);
   if (!pool.length) return;
 
-  const clusterRows = pool.filter((r) => Number(r.cluster) === Number(state.cluster));
-  const top4 = pickHomeShowcaseRows(clusterRows);
-  const isTj = state.specLang === 'tj';
-  const scoreShown = (state.score !== null && state.score !== undefined && state.score !== '') ? Number(state.score) : 340;
-
-  if (meta) {
-    meta.textContent = isTj
-      ? `Холи ту: ${scoreShown} · Кластери ${state.cluster} · ${formatSpecialtiesCount(clusterRows.length)}`
-      : `Твой балл: ${scoreShown} · Кластер ${state.cluster} · ${formatSpecialtiesCount(clusterRows.length)}`;
-  }
-
   list.replaceChildren();
   const frag = document.createDocumentFragment();
-  top4.forEach((r) => {
+
+  if (scen === 'prof') {
+    const items = pickHomeProfScenarioRows(pool);
+    for (const { row: r, badge } of items) {
+      const short = getShortTjUni(r.university).short;
+      const isBudget = r.tuition_type === 'budget';
+      const facts = mmtFacts(r);
+      frag.append(buildCard({
+        tag: r.city ? `${short} · ${mmtCityLabel(r.city)}` : short,
+        uniShort: short,
+        cityName: facts.cityFact,
+        statusBadge: { text: badge, type: 'neutral' },
+        title: mmtSpecName(r),
+        ariaTitle: `${mmtSpecName(r)}, ${short}. ${uiT('detail')}`,
+        placesLine: facts.placesLine,
+        cluster: r.cluster,
+        price: mmtPrice(r),
+        priceFree: isBudget,
+        mmtReq: {
+          subjects: mmtClusterSubjectsShort(r.cluster),
+          form: mmtStudyFormRu(r),
+          lang: mmtLangLabel(r.language),
+          cutoff: '',
+          price: isBudget ? window.t('mmt_req_budget_zero') : mmtPrice(r),
+          isBudget,
+        },
+        showCutoff: false,
+        added: inSheet(r.combo_id),
+        onOpen: () => openMmtDetail(r),
+        onToggle: () => {
+          const res = toggleSlot(r);
+          renderHomeLivePreview();
+          return res;
+        },
+      }));
+    }
+    list.append(frag);
+    return;
+  }
+
+  // Default scenario: 'tj' (ведущие вузы Таджикистана: ТНУ, ТГМУ, ТТУ, РТСУ)
+  const topTj = pickHomeTjScenarioRows(pool);
+  for (const r of topTj) {
     const short = getShortTjUni(r.university).short;
     const isBudget = r.tuition_type === 'budget';
-    const cutoff = getMmtCutoff(r);
     const facts = mmtFacts(r);
-    const cutoffBadgeText = isTj ? `Ҳадди ММТ: ${cutoff} хол` : `Порог НТЦ: ${cutoff} б.`;
+    const calmBadge = isBudget
+      ? { text: isTj ? 'Ҷойи буҷетӣ дастрас аст' : 'Доступно бюджетное место', type: 'high_chance' }
+      : { text: isTj ? `Шартнома · ${mmtStudyFormRu(r)}` : `Договор · ${mmtStudyFormRu(r)}`, type: 'neutral' };
     frag.append(buildCard({
       tag: r.city ? `${short} · ${mmtCityLabel(r.city)}` : short,
       uniShort: short,
       cityName: facts.cityFact,
-      statusBadge: buildHomeLiveDeltaBadge(cutoff, isBudget),
+      statusBadge: calmBadge,
       title: mmtSpecName(r),
       ariaTitle: `${mmtSpecName(r)}, ${short}. ${uiT('detail')}`,
       placesLine: facts.placesLine,
@@ -2121,12 +2232,11 @@ function renderHomeLivePreview() {
         subjects: mmtClusterSubjectsShort(r.cluster),
         form: mmtStudyFormRu(r),
         lang: mmtLangLabel(r.language),
-        cutoff: `${cutoff} ${uiT('pts')}`,
+        cutoff: '',
         price: isBudget ? window.t('mmt_req_budget_zero') : mmtPrice(r),
         isBudget,
       },
-      cutoffBadgeText,
-      showCutoff: true,
+      showCutoff: false,
       added: inSheet(r.combo_id),
       onOpen: () => openMmtDetail(r),
       onToggle: () => {
@@ -2135,50 +2245,23 @@ function renderHomeLivePreview() {
         return res;
       },
     }));
-  });
+  }
   list.append(frag);
 }
 
-$('#home-scroll-calc-btn')?.addEventListener('click', () => {
-  const sec = $('#home-calc-section');
-  if (sec && typeof sec.scrollIntoView === 'function') {
-    sec.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-  }
-  const inp = $('#home-score-input');
-  if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 260);
-});
-
-$('#home-score-input')?.addEventListener('input', (e) => {
-  const digits = e.target.value.replace(/\D+/g, '');
-  state.score = digits ? clamp(Number(digits), 0, 500) : null;
-  mmtScoreStepper.sync(state.score, true);
-  syncHomeToolUI();
-  renderHomeLivePreview();
-});
-
-for (const b of document.querySelectorAll('#home-score-chips [data-home-score]')) {
-  b.addEventListener('click', () => {
-    state.score = Number(b.dataset.homeScore);
-    mmtScoreStepper.sync(state.score, true);
-    syncHomeToolUI();
+for (const btn of document.querySelectorAll('#home-scenario-bar [data-home-scenario]')) {
+  btn.addEventListener('click', () => {
+    state.homeScenario = btn.dataset.homeScenario || 'tj';
     renderHomeLivePreview();
   });
 }
 
-for (const b of document.querySelectorAll('#home-cluster-row [data-home-cluster]')) {
-  b.addEventListener('click', () => {
-    state.cluster = Number(b.dataset.homeCluster) || 1;
-    updateClusterUI();
-    syncHomeToolUI();
-    renderHomeLivePreview();
-  });
-}
-
-$('#home-show-btn')?.addEventListener('click', () => {
-  renderHomeLivePreview();
-  const sec = $('#home-live-section');
-  if (sec && typeof sec.scrollIntoView === 'function') {
-    sec.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+$('#home-open-catalog-btn')?.addEventListener('click', () => {
+  if (state.homeScenario === 'grants') {
+    showScreen('abroad');
+  } else {
+    showScreen('pick');
+    fetchPrograms();
   }
 });
 
@@ -3066,75 +3149,69 @@ function getWorldGrantPills(u, hasActiveGrant) {
   return pills.slice(0, 2);
 }
 
-function buildWorldVisualParts(u, homepageUrl, onPhotoError = null) {
-  // 1) Круглый официальный герб (Wikidata P154/P94 -> favicon домена -> чёткая монограмма)
-  const crestBox = el('div', { class: 'ab2-crest', 'aria-hidden': 'true' });
+function buildWorldVisualParts(u, homepageUrl, { eager = false } = {}) {
+  // 1) Круглый официальный герб 46x46: Wikidata P154 -> Clearbit -> Google Favicon 128px -> чёткая монограмма
+  const crestBox = el('div', { class: 'ab2-crest' });
   const monogram = el('span', { class: 'ed-crest-mono' }, getUniInitials(u.name));
   crestBox.append(monogram);
 
   const logoSrc = getVerifiedLogoUrl(u);
   const domain = getUniDomain(homepageUrl);
+  const clearbitSrc = domain ? `https://logo.clearbit.com/${encodeURIComponent(domain)}?size=128` : null;
   const faviconSrc = domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128` : null;
-  const candidates = [logoSrc, faviconSrc].filter(Boolean);
+  const candidates = [logoSrc, clearbitSrc, faviconSrc].filter(Boolean);
 
   if (candidates.length) {
     let idx = 0;
     const icon = el('img', {
-      class: 'ed-crest-img',
+      class: 'ed-crest-img is-loading',
       src: candidates[0],
-      alt: '',
-      loading: 'lazy',
+      alt: `${u.name || 'University'} logo`,
       decoding: 'async',
       referrerpolicy: 'no-referrer',
     });
-    icon.style.display = 'none';
-    icon.addEventListener('load', () => {
-      if (icon.naturalWidth >= 20) {
-        monogram.remove();
-        icon.style.display = '';
-      } else {
-        idx++;
-        if (idx < candidates.length) {
-          icon.src = candidates[idx];
-        } else {
-          icon.remove();
-        }
-      }
-    });
-    icon.addEventListener('error', () => {
+    const tryNext = () => {
       idx++;
       if (idx < candidates.length) {
         icon.src = candidates[idx];
       } else {
         icon.remove();
       }
+    };
+    icon.addEventListener('load', () => {
+      if (icon.naturalWidth >= 16) {
+        monogram.hidden = true;
+        icon.classList.remove('is-loading');
+      } else {
+        tryNext();
+      }
     });
+    icon.addEventListener('error', tryNext);
     crestBox.append(icon);
   }
 
-  // 2) Только проверенное уникальное фото кампуса (Wikidata P18 / Wikipedia) или null (без стоков и дублей!)
+  // 2) Верхний баннер кампуса 152px: проверенное уникальное фото ИЛИ спокойный архитектурный градиент без битых иконок
   const campusUrl = getVerifiedCampusPhoto(u);
-  let thumbWrap = null;
+  const thumbWrap = el('div', { class: 'ab2-cover' + (campusUrl ? '' : ' is-arch-fallback') });
   if (campusUrl) {
-    thumbWrap = el('div', { class: 'ab2-cover' });
     const thumb = el('img', {
       class: 'ed-campus-thumb',
       src: campusUrl,
       alt: u.name || 'University campus',
-      loading: 'lazy',
+      loading: eager ? 'eager' : 'lazy',
       decoding: 'async',
       referrerpolicy: 'no-referrer',
     });
     thumb.addEventListener('error', () => {
-      thumbWrap.remove();
-      if (typeof onPhotoError === 'function') onPhotoError();
+      thumb.remove();
+      thumbWrap.classList.add('is-arch-fallback');
     });
     thumbWrap.append(thumb);
   }
   return { crestBox, thumbWrap };
 }
 
-function buildWorldMlCard(u) {
+function buildWorldMlCard(u, { eager = false } = {}) {
   const aspects = getAbroadFiveAspects(u);
   const links = getAbroadLinks(u);
   const hasActiveGrant = Boolean(links.grantsUrl && u.grants_status !== 'closed_for_season');
@@ -3144,27 +3221,13 @@ function buildWorldMlCard(u) {
   const li = el('li', { class: 'ed-card-li ab2-card-li' });
   const art = el('article', { class: 'ab2-card' });
 
-  const switchToEditorialNoPhoto = () => {
-    art.classList.add('is-no-photo');
-    if (rankRaw && !art.querySelector('.ab2-inline-rank')) {
-      const headRowNode = art.querySelector('.ab2-head-row');
-      if (headRowNode) {
-        headRowNode.append(el('span', { class: 'ab2-inline-rank tabular-num' }, `#${rankRaw}`));
-      }
-    }
-  };
-
-  // 1) Фото-обложка кампуса (156px с плавным перетеканием в #FFFFFF) ИЛИ чистый редакционный crest-header без фото
-  const { crestBox, thumbWrap } = buildWorldVisualParts(u, links.homepageUrl, switchToEditorialNoPhoto);
-  const hasPhoto = Boolean(thumbWrap);
-  if (hasPhoto && rankRaw) {
+  // 1) Верхняя обложка 152px (фото кампуса или чистый архитектурный градиент) с перетеканием в #FFFFFF + бейдж рейтинга
+  const { crestBox, thumbWrap } = buildWorldVisualParts(u, links.homepageUrl, { eager });
+  if (rankRaw) {
     thumbWrap.append(el('span', { class: 'ab2-cover-rank tabular-num' }, `#${rankRaw}`));
   }
-  if (!hasPhoto) {
-    art.classList.add('is-no-photo');
-  }
 
-  // 2) Тело карточки: круглый герб (44px с фото / 48px без фото) + заголовок, локация, цена/язык, статус, описание и кнопки
+  // 2) Тело карточки: круглый логотип/герб 46x46 на стыке обложки и текста + заголовок, локация, цена/язык, статус, описание и кнопки
   const body = el('div', { class: 'ab2-body' });
 
   const headRow = el('div', { class: 'ab2-head-row' });
@@ -3180,9 +3243,6 @@ function buildWorldMlCard(u) {
   locLine.append(createMetaIcon('city'), el('span', {}, locStr || 'World'));
   titleCol.append(titleBtn, locLine);
   headRow.append(crestBox, titleCol);
-  if (!hasPhoto && rankRaw) {
-    headRow.append(el('span', { class: 'ab2-inline-rank tabular-num' }, `#${rankRaw}`));
-  }
 
   // Стоимость и язык с 16px SVG + максимум 1 спокойный индикатор статуса
   const priceRow = el('div', { class: 'ab2-price-row' });
@@ -3251,8 +3311,7 @@ function buildWorldMlCard(u) {
 
   foot.append(linkGroup, starBtn);
   body.append(headRow, priceRow, desc, foot);
-  if (thumbWrap) art.append(thumbWrap, body);
-  else art.append(body);
+  art.append(thumbWrap, body);
   li.append(art);
   return li;
 }
@@ -3470,21 +3529,7 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   if (!state.worldMlData) {
     if (!append) $('#ab-count').textContent = window.t('ab_loading');
     try {
-      const [r, metaResp] = await Promise.all([
-        fetch('/data/world_ml.json?v=20261212_media1'),
-        fetch('/data/grants_meta.json?v=20261209_monitor').catch(() => null),
-      ]);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const rawWorld = await r.json();
-      state.worldMlData = Array.isArray(rawWorld) ? rawWorld.filter((u) => !isNonEducationalJunk(u)) : [];
-      if (metaResp && metaResp.ok) {
-        const meta = await metaResp.json().catch(() => null);
-        if (meta?.last_verified_at) state.grantsVerifiedAt = String(meta.last_verified_at);
-      }
-      if (!state.grantsVerifiedAt) {
-        const sample = state.worldMlData.find((x) => x.grants_verified_at);
-        if (sample?.grants_verified_at) state.grantsVerifiedAt = String(sample.grants_verified_at);
-      }
+      await ensureWorldMlDataLoaded();
       updateGrantsVerifiedLine();
     } catch {
       if (myId === state.worldFetchId) $('#ab-count').textContent = window.t('ab_offline');
@@ -3630,8 +3675,7 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   const frag = document.createDocumentFragment();
   slice.forEach((u, offset) => {
     const globalIdx = startIdx + offset;
-    const isSpotlight = globalIdx === 0;
-    const node = buildWorldMlCard(u, { isSpotlight });
+    const node = buildWorldMlCard(u, { eager: globalIdx < 6 });
     newCards.push(node);
     frag.append(node);
   });

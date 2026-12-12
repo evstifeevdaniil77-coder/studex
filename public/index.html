@@ -20,9 +20,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=20261212_media1">
+  <link rel="stylesheet" href="/style.css?v=20261212_home_scen1">
   <script src="/analytics-config.js" defer></script>
-  <script src="/analytics.js?v=20261212_media1" defer></script>
+  <script src="/analytics.js?v=20261212_home_scen1" defer></script>
 </head>
 <body>
 
@@ -104,66 +104,23 @@
     <div class="app-shell">
       <main class="app-main">
 
-        <!-- ===================== РАЗДЕЛ 0: ГЛАВНАЯ (ПРОДУКТ И ЖИВОЙ РЕЗУЛЬТАТ СРАЗУ НА ПЕРВОМ ЭКРАНЕ) ===================== -->
+        <!-- ===================== РАЗДЕЛ 0: ГЛАВНАЯ (БЕЗ КАЛЬКУЛЯТОРА, 3 ЖИВЫХ СЦЕНАРИЯ В 1 КЛИК) ===================== -->
         <section class="screen" id="screen-home" aria-labelledby="home-hero-title">
           <div class="home-hero-compact">
-            <h1 class="home-hero-title" id="home-hero-title" data-i18n="home_title">Поступить реально с любым баллом</h1>
-            <p class="home-hero-lead" data-i18n="home_lead_1">Сравни балл с реальными порогами НТЦ или найди грант за рубежом.</p>
+            <h1 class="home-hero-title" id="home-hero-title" data-i18n="home_title">Выбери свой вуз в Таджикистане или грант за рубежом</h1>
+            <p class="home-hero-lead" data-i18n="home_lead_1">Спокойно посмотри реальные варианты, цены и стипендии без лишнего стресса.</p>
           </div>
 
-          <div class="home-calc-zone" id="home-calc-section">
-            <div class="home-calc-card">
-              <div class="home-calc-grid">
-                <div class="home-score-field">
-                  <label for="home-score-input" class="field-label" data-i18n="home_score_label">Твой балл НТЦ</label>
-                  <div class="home-score-row">
-                    <input type="text" id="home-score-input" class="field home-score-input tabular-num" inputmode="numeric" autocomplete="off" value="340" placeholder="340" aria-label="Твой балл НТЦ от 0 до 500">
-                    <div class="home-score-chips" id="home-score-chips" role="group" aria-label="Быстрый выбор балла НТЦ">
-                      <button type="button" class="preset-chip" data-home-score="200" aria-pressed="false">200</button>
-                      <button type="button" class="preset-chip" data-home-score="300" aria-pressed="false">300</button>
-                      <button type="button" class="preset-chip" data-home-score="380" aria-pressed="false">380+</button>
-                    </div>
-                  </div>
-                </div>
+          <div class="home-scenario-bar" id="home-scenario-bar" role="tablist" aria-label="Сценарии выбора вуза">
+            <button type="button" class="home-scenario-pill is-active" role="tab" aria-selected="true" data-home-scenario="tj" data-i18n="home_scen_tj">Учиться в Таджикистане (бюджет и договор)</button>
+            <button type="button" class="home-scenario-pill" role="tab" aria-selected="false" data-home-scenario="grants" data-i18n="home_scen_grants">Уехать по гранту за границу</button>
+            <button type="button" class="home-scenario-pill" role="tab" aria-selected="false" data-home-scenario="prof" data-i18n="home_scen_prof">Выбрать по профессии: IT, медицина, экономика</button>
+          </div>
 
-                <div class="home-cluster-field">
-                  <span class="field-label" id="home-cluster-label" data-i18n="home_cluster_label">Кластер (1–5)</span>
-                  <div class="home-cluster-row" id="home-cluster-row" role="radiogroup" aria-labelledby="home-cluster-label">
-                    <button type="button" class="home-cl-btn" role="radio" aria-checked="true" data-home-cluster="1">
-                      <span class="home-cl-num tabular-num">1</span>
-                      <span data-i18n="cl_tile_1">IT, техника</span>
-                    </button>
-                    <button type="button" class="home-cl-btn" role="radio" aria-checked="false" data-home-cluster="2">
-                      <span class="home-cl-num tabular-num">2</span>
-                      <span data-i18n="cl_tile_2">Экономика</span>
-                    </button>
-                    <button type="button" class="home-cl-btn" role="radio" aria-checked="false" data-home-cluster="3">
-                      <span class="home-cl-num tabular-num">3</span>
-                      <span data-i18n="cl_tile_3">Языки, пед.</span>
-                    </button>
-                    <button type="button" class="home-cl-btn" role="radio" aria-checked="false" data-home-cluster="4">
-                      <span class="home-cl-num tabular-num">4</span>
-                      <span data-i18n="cl_tile_4">Право</span>
-                    </button>
-                    <button type="button" class="home-cl-btn" role="radio" aria-checked="false" data-home-cluster="5">
-                      <span class="home-cl-num tabular-num">5</span>
-                      <span data-i18n="cl_tile_5">Медицина</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="home-live-section" id="home-live-section">
-              <div class="home-live-head">
-                <p class="home-proof-inline" data-i18n="home_proof_line">Расчёт по официальным протоколам НТЦ</p>
-                <p class="home-live-meta" id="home-live-meta" data-i18n="loading">Загрузка…</p>
-              </div>
-              <ul class="card-grid home-live-grid" id="home-live-list"></ul>
-              <div class="home-live-foot-actions">
-                <button type="button" class="btn-cta-primary home-cta-lg" id="home-open-all-btn" data-i18n="home_open_all">Смотреть все программы НТЦ →</button>
-                <button type="button" class="btn-secondary-link home-cta-lg" id="landing-cta-abroad" data-i18n="home_cta_abroad">Мировые вузы с грантами →</button>
-              </div>
+          <div class="home-live-section" id="home-live-section">
+            <ul class="card-grid home-live-grid" id="home-scenario-grid"></ul>
+            <div class="home-live-foot-actions">
+              <button type="button" class="btn-cta-primary home-cta-lg" id="home-open-catalog-btn" data-i18n="home_open_catalog">Открыть полный каталог →</button>
             </div>
           </div>
         </section>
@@ -173,7 +130,7 @@
         <div class="first-screen-intro">
           <p class="screen-eyebrow screen-eyebrow-calm"><span data-i18n="pick_eyebrow_1">ТАДЖИКИСТАН · БАЗА НТЦ</span><span class="info-tip-wrap"><button type="button" class="info-tip-btn" aria-label="Что такое НТЦ?" aria-expanded="false">?</button><span class="info-tip-popover" role="tooltip" data-i18n="tip_mmt">НТЦ (Маркази миллии тестӣ): Национальный центр тестирования при Президенте РТ (вступительные экзамены в вузы Таджикистана).</span></span><span data-i18n="pick_eyebrow_2"> 2026 · 808 ПРОГРАММ</span></p>
           <h1 class="hero-display-title" id="pick-title" data-i18n="pick_title">Подбор специальностей под твой профиль</h1>
-          <p class="hero-display-lead" data-i18n="pick_lead">Сравнение твоего балла с реальными порогами НТЦ. Выбери до 12 комбинаций.</p>
+          <p class="hero-display-lead" data-i18n="pick_lead">Сравни свой балл со специальностями НТЦ и собери до 12 вариантов.</p>
           <div class="mmt-mode-bar">
             <div class="segmented-switch mmt-mode-switch" id="mmt-mode-switch" role="radiogroup" aria-label="Режим подбора НТЦ">
               <button type="button" class="seg-opt" role="radio" aria-checked="true" data-mmt-mode="main" data-i18n="mmt_mode_main">Основной конкурс</button>
@@ -476,7 +433,7 @@
         </div>
         <p class="site-footer-copy" data-i18n="footer_copy">© 2026 Dostick 2. Все права защищены.</p>
         <p class="site-footer-disclaimer" data-i18n="footer_disclaimer">
-          Отказ от ответственности: Studex является информационно-аналитическим навигатором для абитуриентов. Расчёты шансов и ориентировочные пороги баллов носят справочный характер и не гарантируют зачисление в выбранное учебное заведение. Официальные правила приёма, квоты и стоимость обучения уточняйте напрямую в НТЦ и приёмных комиссиях вузов.
+          Отказ от ответственности: Studex является информационным навигатором для абитуриентов. Данные о проходных баллах носят справочный характер и не гарантируют зачисление в выбранное учебное заведение. Точные правила приёма, число мест и стоимость обучения уточняйте напрямую в НТЦ и приёмных комиссиях вузов.
         </p>
       </footer>
     </div>
@@ -606,7 +563,7 @@
 
 <div class="studex-toast" id="studex-toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/i18n.js?v=20261212_media1" defer></script>
-<script src="/app.js?v=20261212_media1" defer></script>
+<script src="/i18n.js?v=20261212_home_scen1" defer></script>
+<script src="/app.js?v=20261212_home_scen1" defer></script>
 </body>
 </html>
