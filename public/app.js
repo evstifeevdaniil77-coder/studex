@@ -2345,24 +2345,8 @@ $('#mmt-my-sheet-btn')?.addEventListener('click', openMmtSavedSheet);
 $('#mobile-sticky-cta-btn')?.addEventListener('click', openMmtSavedSheet);
 $('#mobile-header-sheet-btn')?.addEventListener('click', openMmtSavedSheet);
 
-// ---------- Фильтры и честные 5 аспектов раздела «За рубежом» ----------
+// ---------- Фильтры и каталог раздела «Мировые вузы» (4 элемента) ----------
 const abSearchInput = $('#ab-search');
-
-const abBudgetStepper = createStepperController({
-  containerSel: '#stepper-ab-budget',
-  presetSel: '#ab-budget-presets',
-  min: 0,
-  max: 60000,
-  step: 1000,
-  decimals: 0,
-  getValue: () => state.abroadBudget,
-  onChange: (v) => {
-    state.abroadBudget = v;
-    sessionMetrics.changedProfile = true;
-    updateAbroadProfileUI();
-    scheduleWorldRender();
-  },
-});
 
 function tierHumanLabel(tier) {
   if (tier === 'Tier 1') return window.t('tier_1');
@@ -2516,60 +2500,19 @@ function getAbroadFiveAspects(u) {
 }
 
 function updateAbroadProfileUI() {
-  abBudgetStepper.sync(state.abroadBudget, true);
-
-  const tjsEl = $('#ab-budget-tjs');
-  if (tjsEl) {
-    if (state.abroadBudget >= 60000) {
-      tjsEl.textContent = window.t('ab_bud_any_tjs');
-    } else if (state.abroadBudget === 0) {
-      tjsEl.textContent = `0 ${window.t('tjs_per_year')}`;
-    } else {
-      tjsEl.textContent = `≈ ${fmt.format(Math.round(state.abroadBudget * USD_TO_TJS))} ${window.t('tjs_per_year')}`;
-    }
-  }
-
-  for (const b of document.querySelectorAll('#ab-funding-row .pill')) {
-    b.setAttribute('aria-checked', String((b.dataset.funding || '') === state.abroadFunding));
-  }
-  for (const b of document.querySelectorAll('#ab-lang-row .pill')) {
+  for (const b of document.querySelectorAll('#ab-lang-row [data-lang]')) {
     b.setAttribute('aria-checked', String((b.dataset.lang || '') === state.abroadLangFilter));
-  }
-  for (const b of document.querySelectorAll('#ab-quick-ielts-row [data-q-lang]')) {
-    const val = b.dataset.qLang || '';
-    const active = val === state.abroadLangFilter || (val === '' && !['no_ielts', 'ielts'].includes(state.abroadLangFilter));
-    b.setAttribute('aria-checked', String(active));
   }
   for (const b of document.querySelectorAll('#ab-major-row .pill')) {
     b.setAttribute('aria-checked', String((b.dataset.major || '') === state.abroadMajor));
   }
-  const customWrap = $('#ab-custom-major-wrap');
-  const customInput = $('#ab-custom-major-input');
-  if (customWrap) {
-    customWrap.hidden = state.abroadMajor !== '__custom__';
-  }
-  if (customInput && customInput.value !== state.abroadCustomMajor) {
-    customInput.value = state.abroadCustomMajor;
-  }
-  for (const b of document.querySelectorAll('#region-row .pill, #ab-mobile-region-strip .mq-pill')) {
+  for (const b of document.querySelectorAll('#region-row .pill')) {
     b.setAttribute('aria-checked', String((b.dataset.region || '') === state.abroadRegion));
   }
-  const deskGrantsCb = $('#ab-direct-grants-only');
-  const mobGrantsCb = $('#ab-mobile-grants-only');
-  if (deskGrantsCb) deskGrantsCb.checked = Boolean(state.abroadDirectGrantsOnly);
-  if (mobGrantsCb) mobGrantsCb.checked = Boolean(state.abroadDirectGrantsOnly);
   updateMobileSummaries();
 }
 
-for (const b of document.querySelectorAll('#ab-funding-row .pill')) {
-  b.addEventListener('click', () => {
-    state.abroadFunding = b.dataset.funding || '';
-    updateAbroadProfileUI();
-    fetchWorld(1);
-  });
-}
-
-for (const b of document.querySelectorAll('#ab-lang-row .pill')) {
+for (const b of document.querySelectorAll('#ab-lang-row [data-lang]')) {
   b.addEventListener('click', () => {
     state.abroadLangFilter = b.dataset.lang || '';
     updateAbroadProfileUI();
@@ -2580,28 +2523,12 @@ for (const b of document.querySelectorAll('#ab-lang-row .pill')) {
 for (const b of document.querySelectorAll('#ab-major-row .pill')) {
   b.addEventListener('click', () => {
     state.abroadMajor = b.dataset.major || '';
-    if (state.abroadMajor !== '__custom__') {
-      state.abroadCustomMajor = '';
-    }
     updateAbroadProfileUI();
-    if (state.abroadMajor === '__custom__') {
-      const inp = $('#ab-custom-major-input');
-      if (inp) {
-        inp.focus();
-        inp.select?.();
-      }
-    }
     fetchWorld(1);
   });
 }
 
-$('#ab-custom-major-input')?.addEventListener('input', (e) => {
-  state.abroadCustomMajor = e.target.value.trim();
-  scheduleWorldRender();
-  scheduleSearchTrack('abroad', state.abroadCustomMajor);
-});
-
-for (const b of document.querySelectorAll('#region-row .pill, #ab-mobile-region-strip .mq-pill')) {
+for (const b of document.querySelectorAll('#region-row .pill')) {
   b.addEventListener('click', () => {
     state.abroadRegion = b.dataset.region || '';
     updateAbroadProfileUI();
@@ -2609,34 +2536,13 @@ for (const b of document.querySelectorAll('#region-row .pill, #ab-mobile-region-
   });
 }
 
-for (const cb of ['#ab-direct-grants-only', '#ab-mobile-grants-only']) {
-  $(cb)?.addEventListener('change', (e) => {
-    state.abroadDirectGrantsOnly = Boolean(e.target.checked);
-    updateAbroadProfileUI();
-    fetchWorld(1);
-  });
-}
-
-$('#ab-sort-select')?.addEventListener('change', (e) => {
-  state.abroadSort = e.target.value || 'rank';
-  fetchWorld(1);
-});
-
 $('#abroad-reset-profile')?.addEventListener('click', () => {
-  state.quickGrantDir = 'all';
-  state.abroadBudget = 60000;
-  state.abroadFunding = '';
   state.abroadLangFilter = '';
   state.abroadMajor = '';
-  state.abroadCustomMajor = '';
   state.abroadRegion = '';
-  state.abroadDirectGrantsOnly = false;
-  const dgChk = $('#ab-direct-grants-only');
-  if (dgChk) dgChk.checked = false;
   if (abSearchInput) abSearchInput.value = '';
   if (globalSearch) globalSearch.value = '';
   updateAbroadProfileUI();
-  renderGrants5Grid();
   fetchWorld(1);
 });
 
@@ -3380,33 +3286,19 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   if (myId !== state.worldFetchId) return;
 
   if (!append) {
-    renderGrants5Grid();
-    const customQ = state.abroadMajor === '__custom__' ? (state.abroadCustomMajor || '') : '';
-    const q = [abSearchInput ? abSearchInput.value.trim() : '', customQ, globalSearch ? globalSearch.value.trim() : '']
+    const q = [abSearchInput ? abSearchInput.value.trim() : '', globalSearch ? globalSearch.value.trim() : '']
       .filter(Boolean).join(' ').trim().toLowerCase();
     const { tokenGroups, directBoostTerms, countryMatch, uniAliasMatch, isHumanMed } = expandSearchQuery(q);
     const regionSet = state.abroadRegion ? WORLD_REGION_CODES[state.abroadRegion] : null;
-    const quickDirCode = GRANT_TO_COUNTRY_CODE[state.quickGrantDir || 'all'] || '';
-    const major = state.abroadMajor === '__custom__' ? '' : state.abroadMajor;
-    const maxBudget = state.abroadBudget;
-    const fundingFilter = state.abroadFunding;
+    const major = state.abroadMajor || '';
     const langFilter = state.abroadLangFilter;
 
     const filtered = [];
     const searchBonusMap = new Map();
 
     for (const u of state.worldMlData) {
-      if (quickDirCode && (u.country_code || '').toUpperCase() !== quickDirCode) continue;
       if (regionSet && !regionSet.has((u.country_code || '').toUpperCase())) continue;
-      if (state.abroadDirectGrantsOnly && !getScholarshipUrl(u)) continue;
-      if (fundingFilter && classifyAbroadFunding(u) !== fundingFilter) continue;
       if (langFilter && !matchesAbroadLangFilter(u, langFilter)) continue;
-      if (maxBudget < 60000) {
-        const tVal = (u.tuition_usd !== null && u.tuition_usd !== undefined && Number.isFinite(Number(u.tuition_usd)))
-          ? Number(u.tuition_usd)
-          : null;
-        if (tVal === null || tVal > maxBudget) continue;
-      }
       if (isHumanMed && VET_EXCLUDE_RX.test(u.name || '')) continue;
 
       if (tokenGroups.length) {
