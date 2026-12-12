@@ -436,7 +436,7 @@ const state = {
   screen: 'home',
   specLang: (() => { try { return localStorage.getItem(SPEC_LANG_KEY) === 'tj' ? 'tj' : 'ru'; } catch { return 'ru'; } })(),
   cluster: 1,
-  score: 340,
+  score: 300,
   mmtMode: 'main', // 'main' | 'second_chance'
   mmtSecondChanceRows: [],
   mmtBudget: 5000,
@@ -1341,14 +1341,14 @@ const UI_STRINGS = {
     filterAll: 'Все',
     filterTj: 'Таджикистан',
     filterAbroad: 'Мировые вузы',
-    badgeTj: 'Таджикистан · ММТ',
+    badgeTj: 'Таджикистан · НТЦ',
     badgeAbroad: 'Мировые вузы',
     clearBtn: 'Очистить',
     removeBtn: 'Убрать',
     emptySavedAll: 'Пока нет избранных вузов мира: добавь интересные университеты из каталога.',
-    emptySavedTj: 'В разделе Таджикистан (ММТ) используй «Конструктор 12 комбинаций ММТ».',
+    emptySavedTj: 'В разделе Таджикистан (НТЦ) используй «Конструктор 12 комбинаций НТЦ».',
     emptySavedAbroad: 'Пока нет избранных вузов мира: добавь интересные университеты из каталога.',
-    addTjCta: '+ Подобрать в Таджикистане (ММТ)',
+    addTjCta: '+ Подобрать в Таджикистане (НТЦ)',
     addAbroadCta: '+ Подобрать мировые вузы',
   },
   tj: {
@@ -1732,7 +1732,7 @@ function mmtClusterSubjectsShort(cluster) {
 }
 
 // Карточка ММТ (чистый 3-уровневый дизайн, 8pt сетка, 16px SVG-иконки, максимум 1 спокойный статус)
-function buildCard({ tag, uniShort, cityName, statusBadge, title, placesLine, cluster, price, priceFree, mmtReq, added, onOpen, onToggle, ariaTitle, showCutoff = false }) {
+function buildCard({ tag, uniShort, cityName, statusBadge, title, placesLine, cluster, price, priceFree, mmtReq, added, onOpen, onToggle, ariaTitle, showCutoff = false, cutoffBadgeText = '' }) {
   const li = el('li', { class: 'ed-card-li' });
   const art = el('article', { class: 'ed-card ed-card-mmt mmt-clean-card' });
 
@@ -1747,7 +1747,9 @@ function buildCard({ tag, uniShort, cityName, statusBadge, title, placesLine, cl
   titleWrap.append(titleBtn, el('div', { class: 'mmt-card-uni' }, uniShort || tag));
 
   const cutoffRaw = String(mmtReq?.cutoff || '').replace(/[^\d~]/g, '');
-  if (showCutoff && cutoffRaw) {
+  if (cutoffBadgeText) {
+    head.append(titleWrap, el('span', { class: 'mmt-cutoff-tag tabular-num' }, cutoffBadgeText));
+  } else if (showCutoff && cutoffRaw) {
     const scorePill = el('span', { class: 'mmt-cutoff-tag tabular-num' }, `${cutoffRaw} ${uiT('pts')}`);
     head.append(titleWrap, scorePill);
   } else {
@@ -2000,6 +2002,87 @@ function syncHomeToolUI() {
   }
 }
 
+function buildHomeLiveDeltaBadge(cutoff, isBudget) {
+  const isTj = state.specLang === 'tj';
+  const hasScore = state.score !== null && state.score !== undefined && state.score !== '' && Number.isFinite(Number(state.score));
+  const userScore = hasScore ? Number(state.score) : 300;
+  const diff = Math.round(userScore - cutoff);
+
+  if (diff >= 20) {
+    return {
+      text: isTj ? `+${diff} хол аз ҳад зиёд, имконияти баланд` : `+${diff} б. к порогу, высокий шанс`,
+      type: 'high_chance',
+    };
+  }
+  if (diff >= 0) {
+    return {
+      text: isTj ? `+${diff} хол аз ҳад зиёд, сатҳи гузариш` : `+${diff} б. к порогу, проходной уровень`,
+      type: 'high_chance',
+    };
+  }
+  const need = Math.abs(diff);
+  if (need <= 35) {
+    return {
+      text: isTj
+        ? (isBudget ? `То буҷет ${need} хол намерасад, шартнома дастрас аст` : `То ҳад ${need} хол намерасад, шартнома дастрас аст`)
+        : (isBudget ? `Не хватает ${need} б. до бюджета, доступен договор` : `Не хватает ${need} б. до порога, доступен договор`),
+      type: 'medium_comp',
+    };
+  }
+  return {
+    text: isTj ? `То ҳад ${need} хол намерасад` : `Не хватает ${need} б. до порога`,
+    type: 'neutral',
+  };
+}
+
+function pickHomeShowcaseRows(clusterRows) {
+  const topCities = new Set(['Душанбе', 'Хуҷанд']);
+  const userScore = (state.score !== null && state.score !== undefined && state.score !== '' && Number.isFinite(Number(state.score)))
+    ? Number(state.score)
+    : 300;
+
+  // Приоритет: ведущие ВУЗы Душанбе и Худжанда с реальным порогом, разнообразные направления и вузы
+  let pool = clusterRows.filter((r) => r.level === 'ВУЗ' && topCities.has(r.city) && Number.isFinite(Number(r.estimated_cutoff_score)));
+  if (pool.length < 4) {
+    pool = clusterRows.filter((r) => r.level === 'ВУЗ' && Number.isFinite(Number(r.estimated_cutoff_score)));
+  }
+  if (pool.length < 4) pool = [...clusterRows];
+
+  const scored = [...pool].sort((a, b) => {
+    const ca = getMmtCutoff(a);
+    const cb = getMmtCutoff(b);
+    const dushA = a.city === 'Душанбе' ? 12 : 0;
+    const dushB = b.city === 'Душанбе' ? 12 : 0;
+    const seatsA = Math.min(20, Number(a.total_places || 0));
+    const seatsB = Math.min(20, Number(b.total_places || 0));
+    const distA = Math.abs(ca - userScore);
+    const distB = Math.abs(cb - userScore);
+    return (dushB + seatsB - distB * 0.35) - (dushA + seatsA - distA * 0.35);
+  });
+
+  const picked = [];
+  const usedSpecs = new Set();
+  const usedUnis = new Set();
+
+  for (const r of scored) {
+    const specKey = (r.name_ru || r.specialty || '').toLowerCase();
+    const uniKey = getShortTjUni(r.university).short;
+    if (usedSpecs.has(specKey) || usedUnis.has(uniKey)) continue;
+    picked.push(r);
+    usedSpecs.add(specKey);
+    usedUnis.add(uniKey);
+    if (picked.length === 4) break;
+  }
+  if (picked.length < 4) {
+    for (const r of scored) {
+      if (picked.includes(r)) continue;
+      picked.push(r);
+      if (picked.length === 4) break;
+    }
+  }
+  return picked;
+}
+
 function renderHomeLivePreview() {
   const list = $('#home-live-list');
   const meta = $('#home-live-meta');
@@ -2009,13 +2092,14 @@ function renderHomeLivePreview() {
   if (!pool.length) return;
 
   const clusterRows = pool.filter((r) => Number(r.cluster) === Number(state.cluster));
-  const sorted = [...clusterRows].sort((a, b) => calcPersonalMmtChance(b) - calcPersonalMmtChance(a));
-  const top4 = sorted.slice(0, 4);
+  const top4 = pickHomeShowcaseRows(clusterRows);
+  const isTj = state.specLang === 'tj';
+  const scoreShown = (state.score !== null && state.score !== undefined && state.score !== '') ? Number(state.score) : 300;
 
   if (meta) {
-    meta.textContent = state.specLang === 'tj'
-      ? `${formatSpecialtiesCount(clusterRows.length)} · Кластери ${state.cluster}`
-      : `${formatSpecialtiesCount(clusterRows.length)} · Кластер ${state.cluster}`;
+    meta.textContent = isTj
+      ? `Холи ту: ${scoreShown} · Кластери ${state.cluster} · ${formatSpecialtiesCount(clusterRows.length)}`
+      : `Твой балл: ${scoreShown} · Кластер ${state.cluster} · ${formatSpecialtiesCount(clusterRows.length)}`;
   }
 
   list.replaceChildren();
@@ -2023,14 +2107,14 @@ function renderHomeLivePreview() {
   top4.forEach((r) => {
     const short = getShortTjUni(r.university).short;
     const isBudget = r.tuition_type === 'budget';
-    const personalChance = calcPersonalMmtChance(r);
     const cutoff = getMmtCutoff(r);
     const facts = mmtFacts(r);
+    const cutoffBadgeText = isTj ? `Ҳадди ММТ: ${cutoff} хол` : `Порог НТЦ: ${cutoff} б.`;
     frag.append(buildCard({
       tag: r.city ? `${short} · ${mmtCityLabel(r.city)}` : short,
       uniShort: short,
       cityName: facts.cityFact,
-      statusBadge: mmtStatusBadge(personalChance, r),
+      statusBadge: buildHomeLiveDeltaBadge(cutoff, isBudget),
       title: mmtSpecName(r),
       ariaTitle: `${mmtSpecName(r)}, ${short}. ${uiT('detail')}`,
       placesLine: facts.placesLine,
@@ -2041,10 +2125,11 @@ function renderHomeLivePreview() {
         subjects: mmtClusterSubjectsShort(r.cluster),
         form: mmtStudyFormRu(r),
         lang: mmtLangLabel(r.language),
-        cutoff: `~${cutoff} ${uiT('pts')}`,
+        cutoff: `${cutoff} ${uiT('pts')}`,
         price: isBudget ? window.t('mmt_req_budget_zero') : mmtPrice(r),
         isBudget,
       },
+      cutoffBadgeText,
       showCutoff: true,
       added: inSheet(r.combo_id),
       onOpen: () => openMmtDetail(r),
@@ -2057,6 +2142,15 @@ function renderHomeLivePreview() {
   });
   list.append(frag);
 }
+
+$('#home-scroll-calc-btn')?.addEventListener('click', () => {
+  const sec = $('#home-calc-section');
+  if (sec && typeof sec.scrollIntoView === 'function') {
+    sec.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  }
+  const inp = $('#home-score-input');
+  if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 260);
+});
 
 $('#home-score-input')?.addEventListener('input', (e) => {
   const digits = e.target.value.replace(/\D+/g, '');
@@ -2224,7 +2318,7 @@ function formatMmt12ParentText(plan) {
   };
   const header = isTj
     ? `STUDEX: Варақаи 12 ихтисоси ММТ (Кластер ${plan.cluster} · Хол: ${plan.score} · Буҷа: то ${fmt.format(plan.budget)} сомонӣ/сол)`
-    : `STUDEX: Шпаргалка 12 комбинаций для бланка НЦТ (Кластер ${plan.cluster} · Балл: ${plan.score} · Бюджет: до ${fmt.format(plan.budget)} сомони/год)`;
+    : `STUDEX: Шпаргалка 12 комбинаций для бланка НТЦ (Кластер ${plan.cluster} · Балл: ${plan.score} · Бюджет: до ${fmt.format(plan.budget)} сомони/год)`;
   const lines = plan.items.map(({ tier, row }, idx) => {
     const num = String(idx + 1).padStart(2, '0');
     const cutoff = getMmtCutoff(row);
@@ -2373,7 +2467,7 @@ $('#b12-save-all-btn')?.addEventListener('click', () => {
   updateCounters();
   renderPickList({ animate: false });
   showToast(window.t('mmt_b12_saved_ok'));
-  trackEvent({ type: 'action', kind: 'shortlist', title: `12 комбинаций ММТ (Кластер ${plan.cluster})` });
+  trackEvent({ type: 'action', kind: 'shortlist', title: `12 комбинаций НТЦ (Кластер ${plan.cluster})` });
 });
 
 $('#b12-copy-btn')?.addEventListener('click', async () => {
@@ -3876,7 +3970,7 @@ function openMmtDetail(r) {
       row(uiT('planLabel'), nPlaces !== null ? `${uiT('seats')}: ${fmt.format(nPlaces)} · ${studyFormTxt}` : studyFormTxt),
       row(uiT('cutoffLabel'), `~${cutoff} ${uiT('pts')}`),
       row(uiT('compMlLabel'), `${Math.round(currComp * 100)}% (${ml?.ml_verdict || statusInfo.text.split(' · ')[0]})`),
-      row(uiT('personalLabel'), hasScore ? `${statusInfo.text} (${state.score} ${uiT('pts')})` : (state.specLang === 'tj' ? 'Холи ММТ-ро ворид кунед' : 'Введи свой балл ММТ для расчёта шанса')),
+      row(uiT('personalLabel'), hasScore ? `${statusInfo.text} (${state.score} ${uiT('pts')})` : (state.specLang === 'tj' ? 'Холи ММТ-ро ворид кунед' : 'Введи свой балл НТЦ для расчёта шанса')),
     ),
     section(`${window.t('modal_mmt_subjects')} ${r.cluster}`,
       row(window.t('modal_after_11'), window.t(`cl_${r.cluster}_a`)),
