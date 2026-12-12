@@ -8837,3 +8837,225 @@ body {
     height: 152px;
   }
 }
+
+/* ==========================================================================
+   DESKTOP-ONLY COMPOSITION & HIERARCHY (>= 1024px)
+   Strictly preserves @media (max-width: 768px) mobile layout untouched
+   ========================================================================== */
+.home-desktop-sub {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  /* 1. Calm 240px Left Sidebar & Centered 1120px Main Workspace */
+  .app-layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .app-sidebar {
+    width: 240px;
+    min-width: 240px;
+    padding: 32px 16px;
+    background: #F6F5F0;
+    border-right: 1px solid rgba(24, 23, 21, 0.08);
+  }
+
+  .sidebar-nav-btn {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .sidebar-bottom {
+    border-top: 1px solid rgba(24, 23, 21, 0.08);
+    padding-top: 16px;
+    gap: 8px;
+  }
+
+  .sidebar-tg-caption {
+    font-size: 13px;
+    line-height: 1.45;
+    color: #6E6B63;
+    margin: 0;
+  }
+
+  .sidebar-tg-btn {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 8px 0 !important;
+    min-height: 32px;
+    justify-content: flex-start !important;
+    color: #181715;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .sidebar-tg-btn:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .app-shell {
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 32px 48px 48px !important;
+  }
+
+  /* 2. Desktop Home: 32px H1 + 1-line sub + 1-row Horizontal Calculator + 2x2 Grid above fold */
+  #screen-home {
+    gap: 24px;
+  }
+
+  .home-hero-title {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  .home-desktop-sub {
+    display: block;
+    margin: 8px 0 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #6E6B63;
+  }
+
+  .home-calc-card {
+    padding: 24px !important;
+    gap: 16px !important;
+  }
+
+  .home-calc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr auto;
+    gap: 16px;
+    align-items: end;
+  }
+
+  .home-score-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .home-score-input {
+    width: 112px;
+    flex: 0 0 112px;
+    height: 44px;
+    padding: 8px 16px;
+  }
+
+  .home-score-chips {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .home-score-chips .preset-chip {
+    height: 44px;
+    padding: 0 8px;
+    min-width: 44px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .home-cluster-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .home-cl-btn {
+    min-height: 44px;
+    padding: 8px 0;
+    gap: 0;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.25;
+  }
+
+  .home-calc-actions {
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .home-calc-actions .btn-cta-primary {
+    height: 44px;
+    min-height: 44px;
+    padding: 8px 24px;
+    white-space: nowrap;
+    font-size: 15px;
+  }
+
+  .home-live-section {
+    gap: 16px;
+  }
+
+  .home-live-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .home-live-meta {
+    margin: 0;
+  }
+
+  .home-live-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  #screen-home .mmt-clean-card {
+    padding: 24px !important;
+    gap: 16px !important;
+  }
+
+  .home-live-foot-actions {
+    margin-top: 8px;
+    gap: 16px;
+  }
+
+  /* 3 & 4. Desktop MMT & World Grids: 2 columns, 24px gap, 160px seamless campus cover */
+  #screen-pick .profile-panel {
+    padding: 24px !important;
+    gap: 16px !important;
+  }
+
+  #screen-pick .mmt-meta-item {
+    font-size: 15px;
+    color: #181715;
+  }
+
+  #pick-list.card-grid,
+  #abroad-list.ab-grid-2col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+
+  .ab2-cover {
+    height: 160px;
+  }
+
+  .ab2-crest {
+    width: 44px;
+    height: 44px;
+    border-radius: 50% !important;
+  }
+
+  .ab2-body {
+    padding: 0 24px 24px;
+    gap: 16px;
+  }
+}
