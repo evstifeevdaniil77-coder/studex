@@ -7369,3 +7369,288 @@ button,
     justify-content: space-between;
   }
 }
+
+
+/* ==========================================================================
+   2-COLUMN EDITORIAL WORLD UNIVERSITY CARDS: SEAMLESS CAMPUS FADE + 46PX CREST
+   ========================================================================== */
+#abroad-list.card-grid.ab-grid-2col {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+@media (max-width: 820px) {
+  #abroad-list.card-grid.ab-grid-2col {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+.ab2-card-li {
+  list-style: none;
+  display: flex;
+  min-width: 0;
+}
+
+.ab2-card {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: #FAF9F5;
+  border: 1px solid rgba(24, 23, 21, 0.08);
+  box-shadow: 0 4px 18px -4px rgba(24, 23, 21, 0.05);
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.25s ease;
+}
+
+.ab2-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(24, 23, 21, 0.16);
+  box-shadow: 0 14px 28px -12px rgba(24, 23, 21, 0.12);
+}
+
+.ab2-card.is-leader {
+  background: #FFFDF5;
+  border-color: rgba(202, 154, 46, 0.45);
+  box-shadow: 0 10px 26px -10px rgba(180, 130, 30, 0.18);
+}
+
+/* Full-width 160px campus cover with seamless bottom fade into card surface */
+.ab2-cover {
+  position: relative;
+  width: 100%;
+  height: 160px;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+  background: #E9E6DC;
+  flex-shrink: 0;
+}
+
+.ab2-cover .ed-campus-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ab2-card:hover .ab2-cover .ed-campus-thumb {
+  transform: scale(1.03);
+}
+
+.ab2-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(250, 249, 245, 0) 45%, #FAF9F5 100%);
+  z-index: 1;
+}
+
+.ab2-card.is-leader .ab2-cover::after {
+  background: linear-gradient(to bottom, rgba(255, 253, 245, 0) 45%, #FFFDF5 100%);
+}
+
+.ab2-cover-leader-badge {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #F6DC55;
+  color: #181715;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  box-shadow: 0 2px 8px rgba(24, 23, 21, 0.16);
+}
+
+.ab2-cover-rank {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgba(24, 23, 21, 0.76);
+  color: #FFFDF5;
+  font-size: 12px;
+  font-weight: 800;
+  backdrop-filter: blur(4px);
+}
+
+.ab2-card.is-leader .ab2-cover-rank {
+  background: #181715;
+  color: #F6DC55;
+}
+
+/* Card body below seamless fade */
+.ab2-body {
+  position: relative;
+  z-index: 2;
+  padding: 0 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.ab2-head-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: -28px;
+}
+
+.ab2-crest {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 23, 21, 0.09);
+  box-shadow: 0 4px 14px rgba(24, 23, 21, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.ab2-crest .ed-crest-img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.ab2-crest .ed-crest-mono {
+  font-size: 14px;
+  font-weight: 800;
+  color: #181715;
+}
+
+.ab2-title-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 26px;
+}
+
+.ab2-title {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: #181715;
+  cursor: pointer;
+}
+
+.ab2-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ab2-loc {
+  font-size: 13.5px;
+  color: #6B665E;
+  line-height: 1.35;
+}
+
+.ab2-price-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 9px;
+}
+
+.ab2-price {
+  font-size: 16px;
+  font-weight: 800;
+  color: #181715;
+}
+
+.ab2-price.is-free {
+  color: #166534;
+}
+
+.ed-grant-pill.is-blue {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border: 1px solid #BFDBFE;
+}
+
+.ab2-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #3F3B36;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ab2-tags {
+  margin-top: 1px;
+}
+
+.ab2-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(24, 23, 21, 0.08);
+}
+
+/* Honest partner slot label */
+.partner-label-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #78716C;
+  background: #ECEAE2;
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+}
+
+.partner-benefit-note {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #57534E;
+}
+
+@media (max-width: 640px) {
+  .ab2-cover {
+    height: 145px;
+  }
+
+  .ab2-body {
+    padding: 0 16px 16px;
+    gap: 10px;
+  }
+
+  .ab2-title {
+    font-size: 16.5px;
+  }
+}

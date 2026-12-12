@@ -20,9 +20,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=20261211_f4">
+  <link rel="stylesheet" href="/style.css?v=20261212_fade2">
   <script src="/analytics-config.js" defer></script>
-  <script src="/analytics.js?v=20261211_f4" defer></script>
+  <script src="/analytics.js?v=20261212_fade2" defer></script>
 </head>
 <body>
 
@@ -165,7 +165,7 @@
         <div class="first-screen-intro">
           <p class="screen-eyebrow"><span data-i18n="pick_eyebrow_1">ТАДЖИКИСТАН · БАЗА ММТ</span><span class="info-tip-wrap"><button type="button" class="info-tip-btn" aria-label="Что такое ММТ?" aria-expanded="false">?</button><span class="info-tip-popover" role="tooltip" data-i18n="tip_mmt">ММТ (Маркази миллии тестӣ) — Национальный центр тестирования при Президенте РТ (вступительные экзамены в вузы Таджикистана).</span></span><span data-i18n="pick_eyebrow_2"> 2026 · 808 ПРОГРАММ</span></p>
           <h1 class="hero-display-title" id="pick-title" data-i18n="pick_title">Подбор специальностей под твой профиль</h1>
-          <p class="hero-display-lead" data-i18n="pick_lead">Введи балл ММТ, бюджет и предпочтения — выдача автоматически отсортируется по релевантности и персональному шансу поступления.</p>
+          <p class="hero-display-lead" data-i18n="pick_lead">Сравнение твоего балла с реальными порогами НТЦ. Выбери до 12 комбинаций.</p>
         </div>
 
         <!-- ПАНЕЛЬ ПРОФИЛЯ АБИТУРИЕНТА (ММТ) -->
@@ -345,7 +345,10 @@
       <!-- ===================== ЭКРАН 2: МИРОВЫЕ ВУЗЫ И ГРАНТЫ ===================== -->
       <section class="screen" id="screen-abroad" aria-labelledby="abroad-title" hidden>
         <div class="ab-compact-header">
-          <h1 class="hero-display-title ab-compact-h1" id="abroad-title" data-i18n="abroad_title">Мировые вузы и гранты 2026</h1>
+          <div class="ab-compact-head-copy">
+            <h1 class="hero-display-title ab-compact-h1" id="abroad-title" data-i18n="abroad_title">Мировые вузы и гранты 2026</h1>
+            <p class="hero-display-lead ab-compact-lead" data-i18n="abroad_lead">Подбор зарубежных университетов с грантами и фильтрацией по IELTS.</p>
+          </div>
           <p class="ab-verified-trust" id="ab-verified-line" hidden></p>
         </div>
 
@@ -416,10 +419,10 @@
           <button type="button" class="btn-solid btn-small" id="ab-clear-saved-btn" data-i18n="btn_clear">Очистить</button>
         </div>
 
-        <!-- ПОЛНЫЙ КАТАЛОГ ВСЕХ МИРОВЫХ УНИВЕРСИТЕТОВ (КОМПАКТНАЯ 3-КОЛОНОЧНАЯ СЕТКА) -->
+        <!-- ПОЛНЫЙ КАТАЛОГ ВСЕХ МИРОВЫХ УНИВЕРСИТЕТОВ (2 КОЛОНКИ НА ДЕСКТОПЕ, 1 НА МОБИЛКЕ) -->
         <div class="results-wrap">
           <div id="abroad-hero-slot"></div>
-          <ul class="card-grid ab-grid-3col" id="abroad-list"></ul>
+          <ul class="card-grid ab-grid-2col" id="abroad-list"></ul>
         </div>
         <button type="button" class="btn-solid btn-wide" id="ab-more-btn" hidden data-i18n="btn_show_more">Показать ещё</button>
       </section>
@@ -445,7 +448,8 @@
           <div class="status-msg" id="sheet-status" role="status" aria-live="polite" hidden></div>
         </div>
 
-        <aside class="solid-panel" id="sheet-ad-box" aria-label="Информация" hidden>
+        <aside class="solid-panel partner-slot-card" id="sheet-ad-box" aria-label="Партнёрский раздел" hidden>
+          <span class="partner-label-tag" data-i18n="partner_badge">Партнёрский раздел</span>
           <p class="panel-sub" id="sheet-ad-text"></p>
         </aside>
       </section>
@@ -455,7 +459,7 @@
         <div class="first-screen-intro first-screen-intro-wide">
           <p class="screen-eyebrow" data-i18n="guide_eyebrow">О ПРОЕКТЕ И ИНСТРУКЦИЯ · STUDEX 2026</p>
           <h1 class="hero-display-title" id="guide-title" data-i18n="guide_title">Как пользоваться Studex</h1>
-          <p class="hero-display-lead" data-i18n="guide_lead">Короткая инструкция без лишней воды: как быстро найти подходящие специальности и не запутаться перед подачей документов.</p>
+          <p class="hero-display-lead" data-i18n="guide_lead">Короткая инструкция: как подобрать программы ММТ и гранты за 2 минуты.</p>
         </div>
 
         <article class="guide-card">
@@ -577,7 +581,10 @@
 <!-- ===================== МОДАЛЬНОЕ ОКНО: ЗАЯВКА АГЕНТСТВУ ===================== -->
 <dialog id="agency-dialog" class="modal-dialog" closedby="any" aria-labelledby="agency-title">
   <div class="dialog-head">
-    <h2 id="agency-title" class="dialog-title" data-i18n="agency_title">Подобрать грант с агентством</h2>
+    <div>
+      <span class="partner-label-tag" data-i18n="partner_badge">Партнёрский раздел</span>
+      <h2 id="agency-title" class="dialog-title" data-i18n="agency_title">Подобрать грант с агентством</h2>
+    </div>
     <form method="dialog">
       <button type="submit" class="icon-btn" aria-label="Закрыть">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
@@ -586,6 +593,7 @@
       </button>
     </form>
   </div>
+  <p class="partner-benefit-note" data-i18n="partner_benefit">Помощь с оформлением документов и проверкой сроков подачи на гранты.</p>
   <p class="dialog-target" id="agency-target"></p>
 
   <form id="agency-form" novalidate>
@@ -668,7 +676,7 @@
 
 <div class="studex-toast" id="studex-toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/i18n.js?v=20261211_f4" defer></script>
-<script src="/app.js?v=20261211_f4" defer></script>
+<script src="/i18n.js?v=20261212_fade2" defer></script>
+<script src="/app.js?v=20261212_fade2" defer></script>
 </body>
 </html>
