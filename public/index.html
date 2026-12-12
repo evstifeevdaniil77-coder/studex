@@ -18,13 +18,14 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=20261212_home_scen1">
+  <link rel="stylesheet" href="/style.css?v=20261212_redesign2">
   <script src="/analytics-config.js" defer></script>
-  <script src="/analytics.js?v=20261212_home_scen1" defer></script>
+  <script src="/analytics.js?v=20261212_redesign2" defer></script>
 </head>
 <body>
+<a href="#app-main" class="skip-link">Перейти к контенту</a>
 
 <div class="app-layout" id="app-layout">
   <!-- ===================== ЛЕВЫЙ САЙДБАР НАВИГАЦИИ (ДЕСКТОП > 768px) ===================== -->
@@ -102,7 +103,7 @@
     </header>
 
     <div class="app-shell">
-      <main class="app-main">
+      <main class="app-main" id="app-main">
 
         <!-- ===================== РАЗДЕЛ 0: ГЛАВНАЯ (БЕЗ КАЛЬКУЛЯТОРА, 3 ЖИВЫХ СЦЕНАРИЯ В 1 КЛИК) ===================== -->
         <section class="screen" id="screen-home" aria-labelledby="home-hero-title">
@@ -112,7 +113,7 @@
           </div>
 
           <div class="home-scenario-bar" id="home-scenario-bar" role="tablist" aria-label="Сценарии выбора вуза">
-            <button type="button" class="home-scenario-pill is-active" role="tab" aria-selected="true" data-home-scenario="tj" data-i18n="home_scen_tj">Учиться в Таджикистане (бюджет и договор)</button>
+            <button type="button" class="home-scenario-pill is-active" role="tab" aria-selected="true" data-home-scenario="tj" data-i18n="home_scen_tj">Учиться в Таджикистане</button>
             <button type="button" class="home-scenario-pill" role="tab" aria-selected="false" data-home-scenario="grants" data-i18n="home_scen_grants">Уехать по гранту за границу</button>
             <button type="button" class="home-scenario-pill" role="tab" aria-selected="false" data-home-scenario="prof" data-i18n="home_scen_prof">Выбрать по профессии: IT, медицина, экономика</button>
           </div>
@@ -438,13 +439,6 @@
       </footer>
     </div>
   </div>
-
-  <!-- Плавающая кнопка «Список (N/12)» показывается только при N >= 1 -->
-  <div class="mobile-sticky-cta-bar" id="mobile-sticky-cta-bar" hidden>
-    <button type="button" class="mobile-sticky-cta-btn" id="mobile-sticky-cta-btn">
-      <span class="mobile-sticky-cta-text" id="mobile-sticky-cta-text">Список (1/12)</span>
-    </button>
-  </div>
 </div>
 
 <!-- ===================== МОДАЛЬНОЕ ОКНО: ДЕТАЛИ ВУЗА ===================== -->
@@ -563,7 +557,7 @@
 
 <div class="studex-toast" id="studex-toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/i18n.js?v=20261212_home_scen1" defer></script>
-<script src="/app.js?v=20261212_home_scen1" defer></script>
+<script src="/i18n.js?v=20261212_redesign2" defer></script>
+<script src="/app.js?v=20261212_redesign2" defer></script>
 </body>
 </html>

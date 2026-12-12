@@ -666,7 +666,7 @@ let lastSavedTotal = null;
 
 function pulseMobileCta() {
   if (prefersReducedMotion()) return;
-  for (const sel of ['#mobile-sticky-cta-btn', '#mobile-header-sheet-btn']) {
+  for (const sel of ['#mobile-header-sheet-btn']) {
     const node = $(sel);
     if (node && !node.hidden && typeof node.animate === 'function') {
       node.animate(
@@ -699,17 +699,6 @@ function updateCounters() {
   if (mobHeaderBtn) {
     mobHeaderBtn.hidden = mmtN === 0;
     mobHeaderBtn.classList.toggle('has-items', mmtN > 0);
-  }
-
-  const stickyBar = $('#mobile-sticky-cta-bar');
-  const stickyBtn = $('#mobile-sticky-cta-btn');
-  const stickyText = $('#mobile-sticky-cta-text');
-  const showSticky = mmtN > 0 && (state.screen === 'pick' || state.screen === 'home');
-  if (stickyBar) stickyBar.hidden = !showSticky;
-  document.body.classList.toggle('has-sticky-mmt-cta', showSticky);
-  if (stickyBtn) stickyBtn.classList.toggle('has-items', mmtN > 0);
-  if (stickyText) {
-    stickyText.textContent = `${window.t('mob_list_btn_prefix')} (${mmtN}/12)`;
   }
 
   lastSavedTotal = abN;
@@ -2604,7 +2593,6 @@ async function openMmtSavedSheet() {
 
 $('#mmt-build-12-btn')?.addEventListener('click', openMmtBuilderAuto);
 $('#mmt-my-sheet-btn')?.addEventListener('click', openMmtSavedSheet);
-$('#mobile-sticky-cta-btn')?.addEventListener('click', openMmtSavedSheet);
 $('#mobile-header-sheet-btn')?.addEventListener('click', openMmtSavedSheet);
 
 // ---------- Фильтры и каталог раздела «Мировые вузы» (4 элемента) ----------

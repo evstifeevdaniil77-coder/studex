@@ -48,9 +48,9 @@ body {
   --r-md: 12px;
   --r-lg: 14px;
 
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 *, *::before, *::after {
@@ -170,7 +170,7 @@ a {
   box-shadow: var(--shadow-btn);
   font-family: var(--font-sans);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--ink);
@@ -498,7 +498,7 @@ a {
 
 .home-stat-pill strong {
   font-size: 26px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.15;
   color: var(--ink);
 }
@@ -519,7 +519,7 @@ a {
 .home-section-heading {
   margin: 0;
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.015em;
   color: var(--ink);
 }
@@ -551,7 +551,7 @@ a {
   border-radius: 6px;
   background: var(--accent-yellow);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
@@ -632,7 +632,7 @@ a {
   background: var(--accent-yellow);
   color: var(--ink);
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -674,7 +674,7 @@ a {
   border: 1.5px solid var(--border);
   border-radius: 6px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink);
@@ -684,7 +684,7 @@ a {
   margin: 0 0 8px;
   font-family: var(--font-sans);
   font-size: clamp(24px, 2.8vw, 32px);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.18;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -739,7 +739,7 @@ a {
 .profile-panel-title {
   margin: 0 0 8px;
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -824,7 +824,7 @@ a {
 
 .field-label {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ink);
@@ -898,7 +898,7 @@ a {
 
 .cluster-btn .tile-num {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
@@ -1124,7 +1124,7 @@ a {
 .cselect-group-title {
   padding: 8px 8px 8px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
@@ -1222,7 +1222,7 @@ a {
 
 .results-count {
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -1280,7 +1280,7 @@ a {
   border: 1.5px solid var(--border);
   border-radius: 6px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ink);
@@ -1295,7 +1295,7 @@ a {
 .hero-title {
   margin: 0;
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.25;
   color: var(--ink);
 }
@@ -1639,7 +1639,7 @@ a {
 .panel-title {
   margin: 0;
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -1714,7 +1714,7 @@ a {
   border-radius: 5px;
   background: var(--accent-yellow);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
@@ -1865,7 +1865,7 @@ a {
   border-radius: 6px;
   background: var(--accent-yellow);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--ink);
@@ -1875,7 +1875,7 @@ a {
 .dialog-title {
   margin: 0 0 8px;
   font-size: 21px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.25;
   color: var(--ink);
 }
@@ -1904,7 +1904,7 @@ a {
 
 .ud-sec-title {
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink);
@@ -2014,7 +2014,7 @@ a {
 
 .ml-sim-pct {
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent-coral);
   font-variant-numeric: tabular-nums;
 }
@@ -2213,7 +2213,7 @@ a {
 
   .mobile-profile-label {
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--ink);
   }
 
@@ -2430,7 +2430,7 @@ a {
   border: 1.5px solid var(--border);
   color: var(--ink);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2474,7 +2474,7 @@ a {
   background: var(--bg-card);
   color: var(--ink);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   display: inline-flex;
   align-items: center;
@@ -2832,7 +2832,7 @@ a {
   background: transparent;
   color: var(--text-muted);
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.1;
   transition: background-color 120ms var(--ease), color 120ms var(--ease);
 }
@@ -2860,7 +2860,7 @@ a {
   padding: 8px 8px;
   border-radius: 5px;
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.2;
   border: 1.5px solid var(--border-btn);
@@ -4839,7 +4839,7 @@ button,
 
 .ed-card-spotlight .ed-card-title {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.22;
 }
@@ -4922,7 +4922,7 @@ button,
 
 .ed-anchor-num {
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.1;
   color: #1C1917;
@@ -5138,7 +5138,7 @@ button,
   border: 1px solid rgba(180, 132, 34, 0.28);
   color: #5C4308;
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.025em;
   text-transform: uppercase;
   line-height: 1.2;
@@ -5204,7 +5204,7 @@ button,
 
 .ed-price-bold {
   font-size: 15.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: #181715;
   line-height: 1.2;
@@ -5276,7 +5276,7 @@ button,
 
 .ed-crest-mono {
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: #44403C;
 }
@@ -5388,7 +5388,7 @@ button,
 
 .ed-mmt-score-num {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   color: #181715;
   line-height: 1.1;
@@ -5949,53 +5949,11 @@ button,
   .tg-header-btn.tg-header-compact {
     height: 32px;
     padding: 0 8px;
-    font-size: 11.5px;
+    font-size: 12px;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-  }
-
-  .mobile-sticky-cta-bar:not([hidden]) {
-    display: block;
-    position: fixed;
-    bottom: calc(68px + env(safe-area-inset-bottom));
-    left: 14px;
-    right: 14px;
-    z-index: 95;
-    pointer-events: none;
-  }
-
-  .mobile-sticky-cta-btn {
-    pointer-events: auto;
-    width: 100%;
-    height: 48px;
-    padding: 0 16px;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: #181715;
-    color: #FFFFFF;
-    font-size: 12.5px;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    box-shadow: 0 10px 25px rgba(24, 23, 21, 0.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: background-color 0.22s ease, box-shadow 0.22s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .mobile-sticky-cta-btn.has-items {
-    background: #2C8A5B;
-    border-color: rgba(255, 255, 255, 0.18);
-    box-shadow: 0 10px 25px rgba(44, 138, 91, 0.34);
-  }
-
-  .mobile-sticky-cta-btn:active {
-    transform: scale(0.98);
   }
 
   .mobile-sticky-cta-text {
@@ -6276,7 +6234,7 @@ button,
 
 .ab-qg-card-title {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   color: #181715;
 }
 
@@ -6396,7 +6354,7 @@ button,
 .home-tool-title {
   margin: 0;
   font-size: clamp(24px, 2.8vw, 30px);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.15;
   color: #181715;
@@ -6442,7 +6400,7 @@ button,
   height: 40px;
   padding: 0 16px;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   color: #181715;
   background: #FAF9F5;
   border-radius: 10px;
@@ -6498,7 +6456,7 @@ button,
   align-items: center;
   justify-content: center;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
@@ -6525,7 +6483,7 @@ button,
   background: #F6DC55;
   color: #181715;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   box-shadow: 0 3px 0 #181715;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -6729,7 +6687,7 @@ button,
 .ab-grid-heading {
   margin: 0;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.01em;
   color: #44403C;
   text-transform: uppercase;
@@ -6820,7 +6778,7 @@ button,
 
 .ab3-crest .ed-crest-mono {
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: #181715;
 }
 
@@ -6850,7 +6808,7 @@ button,
   text-align: left;
   font-family: inherit;
   font-size: 14.5px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.015em;
   color: #181715;
@@ -6896,7 +6854,7 @@ button,
   background: #F6DC55;
   color: #181715;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
 }
 
@@ -6930,7 +6888,7 @@ button,
 
 .ab3-price {
   font-size: 13.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: #181715;
   flex-shrink: 0;
 }
@@ -7394,7 +7352,7 @@ button,
   background: #F6DC55;
   color: #181715;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.03em;
   box-shadow: 0 2px 8px rgba(24, 23, 21, 0.16);
 }
@@ -7409,7 +7367,7 @@ button,
   background: rgba(24, 23, 21, 0.76);
   color: #FFFDF5;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   backdrop-filter: blur(4px);
 }
 
@@ -7457,7 +7415,7 @@ button,
 
 .ab2-crest .ed-crest-mono {
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   color: #181715;
 }
 
@@ -7477,7 +7435,7 @@ button,
   text-align: left;
   font-family: inherit;
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.24;
   letter-spacing: -0.02em;
   color: #181715;
@@ -7504,7 +7462,7 @@ button,
 
 .ab2-price {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   color: #181715;
 }
 
@@ -7604,7 +7562,7 @@ button,
 .home-intro-title {
   margin: 0;
   font-size: clamp(24px, 3vw, 34px);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.028em;
   color: #181715;
@@ -7642,7 +7600,7 @@ button,
 .home-block-heading {
   margin: 0;
   font-size: 19px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.022em;
   color: #181715;
 }
@@ -7677,13 +7635,13 @@ button,
   background: #F6DC55;
   color: #181715;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.01em;
 }
 
 .home-fact-num {
   font-size: 28px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.03em;
   color: #181715;
@@ -7809,7 +7767,7 @@ body {
   box-shadow: none !important;
   color: #181715 !important;
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
 }
@@ -7955,7 +7913,7 @@ body {
 .hero-display-title,
 .home-hero-title {
   margin: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(26px, 3vw, 34px);
   font-weight: 700;
   line-height: 1.2;
@@ -8428,9 +8386,15 @@ body {
 
 .ab2-head-row {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 16px;
   margin-top: -24px;
+}
+
+.ab2-title-col {
+  padding-top: 28px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .ab2-crest {
@@ -8652,35 +8616,6 @@ body {
   .mobile-profile-bar {
     padding: 16px;
     gap: 16px;
-  }
-
-  /* Floating Список (N/12) pill: ONLY when N >= 1, clean bottom 16px (no bottom tab bar!) */
-  .mobile-sticky-cta-bar {
-    display: block;
-    position: fixed;
-    left: 16px;
-    right: 16px;
-    bottom: 16px;
-    z-index: 70;
-    padding: 0;
-  }
-
-  .mobile-sticky-cta-bar[hidden] {
-    display: none !important;
-  }
-
-  .mobile-sticky-cta-btn {
-    width: 100%;
-    height: 48px;
-    padding: 0 16px;
-    border-radius: 14px;
-    border: 1px solid #181715;
-    background: #181715 !important;
-    color: #FFFFFF !important;
-    font-size: 15px;
-    font-weight: 600;
-    box-shadow: 0 8px 24px rgba(24, 23, 21, 0.16);
-    cursor: pointer;
   }
 }
 
@@ -9392,11 +9327,18 @@ body {
   width: 100%;
   height: 152px !important;
   overflow: hidden;
-  background: linear-gradient(135deg, #ECEAE2 0%, #DFDCD2 100%);
+  background: #EFECE4;
 }
 
 .ab2-cover.is-arch-fallback {
-  background: linear-gradient(135deg, #F3F0E6 0%, #E7E2D4 55%, #FAF9F5 100%);
+  background: #EFECE4;
+}
+
+.ab2-cover .ed-campus-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .ab2-cover::after {
@@ -9407,11 +9349,35 @@ body {
   pointer-events: none;
 }
 
+.ab2-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+.ab2-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.ab2-foot {
+  margin-top: auto;
+}
+
 .ab2-head-row {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 16px;
   margin-top: -24px;
+}
+
+.ab2-title-col {
+  padding-top: 28px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .ab2-crest {
@@ -9436,7 +9402,7 @@ body {
   object-fit: contain;
   display: block;
   opacity: 1;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ab2-crest .ed-crest-img.is-loading {
@@ -9455,6 +9421,136 @@ body {
   display: none !important;
 }
 
+/* ==========================================================================
+   DESIGN SYSTEM POLISH (redesign-existing-projects + landing-page-design)
+   - Single typeface: Manrope (400/500/600/700), zero italics, zero 800/900
+   - Strict 8/16/24/32/48px spacing & concentric radii (16px card -> 8/12px inner)
+   - Balanced headings, 680px hero measure, cubic-bezier(0.22, 1, 0.36, 1)
+   ========================================================================== */
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -64px;
+  z-index: 100;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #181715;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skip-link:focus-visible {
+  top: 16px;
+  outline: 2px solid #F5C518;
+  outline-offset: 2px;
+}
+
+body {
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+h1, h2, h3, h4,
+.home-hero-title,
+.hero-display-title,
+.ab2-title,
+.mmt-card-title {
+  font-style: normal;
+  text-wrap: balance;
+}
+
+p,
+.home-hero-lead,
+.hero-display-lead,
+.ab2-desc {
+  text-wrap: pretty;
+}
+
+.home-hero-compact {
+  max-width: 680px;
+  gap: 8px;
+}
+
+.home-hero-compact .home-hero-title {
+  font-size: 36px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  background: linear-gradient(90deg, #181715 0%, #57534E 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.home-hero-compact .home-hero-lead {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: #57534E;
+  max-width: 680px;
+}
+
+.home-scenario-pill,
+.btn-cta-primary,
+.btn-secondary-link,
+.ed-link-btn,
+.sidebar-nav-btn,
+.mobile-nav-pill,
+.preset-chip,
+.pill {
+  transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-scenario-pill:active,
+.btn-cta-primary:active,
+.ed-link-btn:active,
+.mobile-nav-pill:active,
+.sidebar-nav-btn:active,
+.pill:active {
+  transform: scale(0.98);
+}
+
+.home-scenario-pill:focus-visible,
+.btn-cta-primary:focus-visible,
+.ed-link-btn:focus-visible,
+.mobile-nav-pill:focus-visible,
+.sidebar-nav-btn:focus-visible,
+.pill:focus-visible {
+  outline: 2px solid #181715;
+  outline-offset: 2px;
+}
+
+.mmt-clean-card,
+.profile-panel,
+.ab-filter-box {
+  border-radius: 16px;
+}
+
+.home-scenario-pill,
+.ed-link-btn,
+.mobile-nav-pill,
+.sidebar-nav-btn {
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .home-hero-compact .home-hero-title {
+    font-size: 30px;
+    line-height: 36px;
+  }
+
+  .app-shell {
+    padding: 16px 16px 32px !important;
+  }
+}
+
 @media (max-width: 640px) {
   .home-scenario-bar {
     flex-direction: column;
@@ -9464,5 +9560,14 @@ body {
 
   .home-scenario-pill {
     width: 100%;
+    min-height: 44px;
+    padding: 8px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
