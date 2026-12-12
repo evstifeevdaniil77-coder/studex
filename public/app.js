@@ -702,6 +702,7 @@ function updateCounters() {
   }
 
   lastSavedTotal = abN;
+  renderCheatNotebooks();
 
   const sTitle = $('#sheet-title');
   if (sTitle) sTitle.textContent = uiT('savedTitle');
@@ -3721,6 +3722,249 @@ function toggleSlot(row) {
   pulseMobileCta();
   if (state.screen === 'sheet') renderSheet();
   return inSheet(row.combo_id);
+}
+
+// ---------- Интерактивный блокнот «Шпаргалка» (слоты 1-12, зоны, ↑/↓/×, Telegram и Родителям) ----------
+function getCheatZoneMeta(slotNumber) {
+  if (slotNumber <= 3) return { cls: 'is-dream', label: window.t('cheat_zone_dream') };
+  if (slotNumber <= 9) return { cls: 'is-optimum', label: window.t('cheat_zone_optimum') };
+  return { cls: 'is-reserve', label: window.t('cheat_zone_reserve') };
+}
+
+function moveSheetSlot(index, delta) {
+  const target = index + delta;
+  if (index < 0 || index >= state.sheet.length || target < 0 || target >= state.sheet.length) return;
+  const item = state.sheet[index];
+  state.sheet[index] = state.sheet[target];
+  state.sheet[target] = item;
+  saveSheet();
+  updateCounters();
+  if (state.screen === 'sheet') renderSheet();
+}
+
+function removeSheetSlot(index) {
+  if (index < 0 || index >= state.sheet.length) return;
+  const [removed] = state.sheet.splice(index, 1);
+  if (removed?.combo_id) syncRemoveSaved('mmt', String(removed.combo_id));
+  saveSheet();
+  updateCounters();
+  if (state.screen === 'home') renderHomeLivePreview();
+  if (state.screen === 'pick') renderPickList({ animate: false });
+  if (state.screen === 'sheet') renderSheet();
+}
+
+function formatCheatSlotPrice(item) {
+  const isTj = state.specLang === 'tj';
+  if (item.tuition_type === 'budget') return isTj ? 'Буҷет (0 TJS)' : 'Бюджет (0 TJS)';
+  if (item.price_display) return item.price_display;
+  if (Number(item.price_tjs) > 0) return `${Number(item.price_tjs).toLocaleString('ru-RU')} TJS`;
+  return isTj ? 'Шартнома' : 'Договор';
+}
+
+function buildCheatTelegramText() {
+  const isTj = state.specLang === 'tj';
+  const header = isTj
+    ? 'Варақаи интихоби ман барои ММТ 2026 (MyStudex):'
+    : 'Моя шпаргалка приоритетов НТЦ 2026 (MyStudex):';
+  const lines = [header, ''];
+  state.sheet.slice(0, MAX_SLOTS).forEach((item, idx) => {
+    const num = idx + 1;
+    const zone = getCheatZoneMeta(num).label;
+    const spec = mmtSpecName(item);
+    const uni = getShortTjUni(item.university).short;
+    const city = item.city ? mmtCityLabel(item.city) : '';
+    const price = formatCheatSlotPrice(item);
+    const locPart = city ? `${uni}, ${city}` : uni;
+    lines.push(`${num}. [${zone}] ${spec} (${locPart}) · ${price}`);
+  });
+  return lines.join('\n');
+}
+
+function buildCheatParentsText() {
+  const isTj = state.specLang === 'tj';
+  const budgetCount = state.sheet.filter((x) => x.tuition_type === 'budget').length;
+  const contractCount = state.sheet.length - budgetCount;
+  const lines = isTj
+    ? [
+        'Салом! Ин рӯйхати ихтисосҳо ва донишгоҳҳоест, ки барои ММТ 2026 интихоб кардам:',
+        `Ҳамагӣ: ${state.sheet.length} вариант (буҷет: ${budgetCount}, шартнома: ${contractCount}).`,
+        '',
+      ]
+    : [
+        'Привет! Вот мой список приоритетов для поступления по НТЦ 2026:',
+        `Всего выбрано: ${state.sheet.length} (бюджет: ${budgetCount}, договор: ${contractCount}).`,
+        '',
+      ];
+
+  state.sheet.slice(0, MAX_SLOTS).forEach((item, idx) => {
+    const num = idx + 1;
+    const zone = getCheatZoneMeta(num).label;
+    const spec = mmtSpecName(item);
+    const uni = getShortTjUni(item.university).short;
+    const city = item.city ? mmtCityLabel(item.city) : '';
+    const price = formatCheatSlotPrice(item);
+    const locPart = city ? `${uni}, ${city}` : uni;
+    lines.push(`${num}. [${zone}] ${spec} (${locPart}) · ${price}`);
+  });
+
+  lines.push('');
+  lines.push('https://mystudex.top');
+  return lines.join('\n');
+}
+
+async function copyCheatText(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch { /* fallback below */ }
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function renderCheatNotebooks() {
+  const hosts = document.querySelectorAll('[data-cheat-notebook]');
+  if (!hosts.length) return;
+
+  const items = state.sheet.slice(0, MAX_SLOTS);
+  const count = items.length;
+
+  for (const host of hosts) {
+    const frag = document.createDocumentFragment();
+
+    const head = el('div', { class: 'cheat-nb-head' });
+    const headCopy = el('div', { class: 'cheat-nb-head-copy' });
+    headCopy.append(
+      el('span', { class: 'cheat-nb-kicker' }, window.t('cheat_kicker')),
+      el('h2', { class: 'cheat-nb-title' }, window.t('cheat_title')),
+    );
+    const countBadge = el('span', { class: 'cheat-nb-count tabular-num' }, `${count}/${MAX_SLOTS}`);
+    head.append(headCopy, countBadge);
+    frag.append(head);
+
+    const legend = el('div', { class: 'cheat-nb-legend' });
+    legend.append(
+      el('span', { class: 'cheat-zone-pill is-dream' }, `1-3 · ${window.t('cheat_zone_dream')}`),
+      el('span', { class: 'cheat-zone-pill is-optimum' }, `4-9 · ${window.t('cheat_zone_optimum')}`),
+      el('span', { class: 'cheat-zone-pill is-reserve' }, `10-12 · ${window.t('cheat_zone_reserve')}`),
+    );
+    frag.append(legend);
+
+    if (count === 0) {
+      frag.append(el('p', { class: 'cheat-nb-hint' }, window.t('cheat_empty_hint')));
+    }
+
+    const list = el('ol', { class: 'cheat-nb-list' });
+    for (let i = 0; i < MAX_SLOTS; i++) {
+      const slotNum = i + 1;
+      const zone = getCheatZoneMeta(slotNum);
+      const item = items[i] || null;
+      const li = el('li', { class: 'cheat-slot' + (item ? '' : ' is-empty') });
+
+      const prefix = el('div', { class: 'cheat-slot-prefix' });
+      prefix.append(
+        el('span', { class: 'cheat-slot-num tabular-num' }, String(slotNum)),
+        el('span', { class: `cheat-zone-pill ${zone.cls}` }, zone.label),
+      );
+      li.append(prefix);
+
+      if (item) {
+        const info = el('div', { class: 'cheat-slot-info' });
+        const specTitle = mmtSpecName(item);
+        const uniShort = getShortTjUni(item.university).short;
+        const priceStr = formatCheatSlotPrice(item);
+        info.append(
+          el('span', { class: 'cheat-slot-name', title: specTitle }, specTitle),
+          el('span', { class: 'cheat-slot-meta' }, `${uniShort} · ${priceStr}`),
+        );
+
+        const controls = el('div', { class: 'cheat-slot-controls' });
+        const upBtn = el('button', {
+          type: 'button',
+          class: 'cheat-ctrl-btn is-up',
+          'aria-label': `${window.t('cheat_move_up')} (${slotNum})`,
+          title: window.t('cheat_move_up'),
+        }, '↑');
+        upBtn.disabled = i === 0;
+        upBtn.addEventListener('click', () => moveSheetSlot(i, -1));
+
+        const downBtn = el('button', {
+          type: 'button',
+          class: 'cheat-ctrl-btn is-down',
+          'aria-label': `${window.t('cheat_move_down')} (${slotNum})`,
+          title: window.t('cheat_move_down'),
+        }, '↓');
+        downBtn.disabled = i === count - 1;
+        downBtn.addEventListener('click', () => moveSheetSlot(i, 1));
+
+        const delBtn = el('button', {
+          type: 'button',
+          class: 'cheat-ctrl-btn is-remove',
+          'aria-label': `${window.t('cheat_remove')} (${slotNum})`,
+          title: window.t('cheat_remove'),
+        }, '×');
+        delBtn.addEventListener('click', () => removeSheetSlot(i));
+
+        controls.append(upBtn, downBtn, delBtn);
+        li.append(info, controls);
+      } else {
+        li.append(el('span', { class: 'cheat-slot-placeholder' }, window.t('cheat_empty_slot')));
+      }
+
+      list.append(li);
+    }
+    frag.append(list);
+
+    const actions = el('div', { class: 'cheat-nb-actions' });
+    const tgBtn = el('button', {
+      type: 'button',
+      class: 'cheat-btn-tg',
+    }, window.t('cheat_btn_tg'));
+    tgBtn.disabled = count === 0;
+    tgBtn.addEventListener('click', () => {
+      if (!state.sheet.length) return;
+      const text = buildCheatTelegramText();
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent('https://mystudex.top')}&text=${encodeURIComponent(text)}`;
+      window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    });
+
+    const parentsBtn = el('button', {
+      type: 'button',
+      class: 'cheat-btn-parents',
+    }, window.t('cheat_btn_parents'));
+    parentsBtn.disabled = count === 0;
+    parentsBtn.addEventListener('click', async () => {
+      if (!state.sheet.length) return;
+      const text = buildCheatParentsText();
+      await copyCheatText(text);
+      parentsBtn.textContent = window.t('cheat_copied');
+      parentsBtn.classList.add('is-copied');
+      setTimeout(() => {
+        if (document.body.contains(parentsBtn)) {
+          parentsBtn.textContent = window.t('cheat_btn_parents');
+          parentsBtn.classList.remove('is-copied');
+        }
+      }, 2000);
+    });
+
+    actions.append(tgBtn, parentsBtn);
+    frag.append(actions);
+
+    host.replaceChildren(frag);
+  }
 }
 
 function toggleAbroadSaved(u) {
