@@ -17,7 +17,7 @@ if (fs.existsSync(path.join(ROOT, '.env'))) {
 
 const PORT = Number(process.env.PORT || 8000);
 const DB_PATH = path.resolve(ROOT, process.env.DB_PATH || 'data/navigator.db');
-const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
+const BOT_TOKEN = (process.env.BOT_TOKEN || process.env.TG_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || '').trim();
 const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
 const TG_BOT_TOKEN = (process.env.TG_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || BOT_TOKEN || '').trim();
 const TG_ADMIN_CHAT_ID = (process.env.TG_ADMIN_CHAT_ID || process.env.TELEGRAM_CHAT_ID || ADMIN_CHAT_ID || '').trim();
@@ -26,7 +26,7 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const WEBAPP_URL = (process.env.WEBAPP_URL || 'https://mystudex.top').trim();
 const YANDEX_METRIKA_ID = String(process.env.YANDEX_METRIKA_ID || '').replace(/\D+/g, '').trim();
 const GA4_MEASUREMENT_ID = String(process.env.GA4_MEASUREMENT_ID || '').trim();
-let BOT_USERNAME = (process.env.BOT_USERNAME || '').replace(/^@/, '').trim();
+let BOT_USERNAME = (process.env.BOT_USERNAME || 'Stud3x_bot').replace(/^@/, '').trim();
 
 const STATIC_ALLOWED_ORIGINS = new Set([
   'https://mystudex.top',
@@ -512,10 +512,33 @@ const q = {
                                  min_ielts, min_toefl_ibt, base_tuition_usd, scholarships_grants
                             FROM world_institutions
                            WHERE openalex_id = ?`),
-  insertDraft: db.prepare('INSERT INTO shpar_drafts (token, items_json) VALUES (?, ?)'),
+  insertDraft: null,
   insertAnalyticsVisit: null,
   countAnalyticsVisits: null,
 };
+
+// Гарантируем актуальную схему таблиц shpar_drafts (ntc_items_json + world_items_json) и user_saved_programs
+try {
+  db.exec(`CREATE TABLE IF NOT EXISTS shpar_drafts (
+    token TEXT PRIMARY KEY,
+    items_json TEXT NOT NULL DEFAULT '[]',
+    ntc_items_json TEXT NOT NULL DEFAULT '[]',
+    world_items_json TEXT NOT NULL DEFAULT '[]',
+    claimed_by_telegram_id INTEGER,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`);
+  for (const colSql of [
+    "ALTER TABLE shpar_drafts ADD COLUMN ntc_items_json TEXT NOT NULL DEFAULT '[]'",
+    "ALTER TABLE shpar_drafts ADD COLUMN world_items_json TEXT NOT NULL DEFAULT '[]'",
+  ]) {
+    try { db.exec(colSql); } catch { /* колонка уже существует */ }
+  }
+  q.insertDraft = db.prepare(
+    'INSERT INTO shpar_drafts (token, items_json, ntc_items_json, world_items_json) VALUES (?, ?, ?, ?)',
+  );
+} catch (err) {
+  console.error('[DB] Не удалось инициализировать shpar_drafts:', err?.message || err);
+}
 
 // Серверная дедупликация Telegram-уведомлений: строго 1 уведомление на IP/visitor_id за 24 часа
 const TG_DEDUP_TTL_MS = 24 * 60 * 60 * 1000;
@@ -1979,44 +2002,71 @@ async function apiCreateShparLink(req, res) {
     return sendJson(res, 400, { error: 'Неверный формат данных.' });
   }
   const rawItems = Array.isArray(d.items) ? d.items : [];
+  const rawNtc = Array.isArray(d.ntc_items) ? d.ntc_items : [];
+  const rawWorld = Array.isArray(d.world_items) ? d.world_items : [];
+  const combined = rawItems.length
+    ? rawItems
+    : [
+        ...rawNtc.map((it) => ({ ...it, item_type: 'mmt' })),
+        ...rawWorld.map((it) => ({ ...it, item_type: 'abroad' })),
+      ];
   const clean = [];
+  const cleanNtc = [];
+  const cleanWorld = [];
   let mmtCount = 0;
 
-  for (const it of rawItems) {
-    const itemType = it.item_type === 'abroad' ? 'abroad' : 'mmt';
+  for (const it of combined) {
+    const itemType = (it.item_type === 'abroad' || it.category === 'world') ? 'abroad' : 'mmt';
     if (itemType === 'mmt') {
       if (mmtCount >= 12) continue;
       mmtCount += 1;
     }
-    const itemId = String(it.item_id || '').trim();
-    const title = String(it.title || '').trim().slice(0, 200);
-    const institution = String(it.institution || '').trim().slice(0, 250);
-    const priceInfo = String(it.price_info || '').trim().slice(0, 120);
-    if (itemId && title && institution) {
-      clean.push({ item_type: itemType, item_id: itemId, title, institution, price_info: priceInfo });
+    const itemId = String(it.item_id || it.combo_id || it.openalex_id || it.id || '').trim() || `item_${clean.length + 1}`;
+    const title = String(it.title || it.specialty || it.name_ru || it.name || '').trim().slice(0, 200);
+    const institution = String(it.institution || it.university || it.subtitle || it.country || '').trim().slice(0, 250) || 'Studex';
+    const priceInfo = String(it.price_info || it.meta || it.price_display || '').trim().slice(0, 120);
+    if (title) {
+      const rec = { item_type: itemType, item_id: itemId, title, institution, price_info: priceInfo };
+      clean.push(rec);
+      if (itemType === 'mmt') cleanNtc.push(rec);
+      else cleanWorld.push(rec);
     }
   }
 
   if (clean.length === 0) {
     return sendJson(res, 400, { error: 'Шпаргалка пуста. Сначала добавьте хотя бы 1 программу или вуз.' });
   }
-  if (!BOT_USERNAME) {
-    return sendJson(res, 503, { error: 'Имя Telegram-бота (BOT_USERNAME) не настроено.' });
-  }
+  const activeBotUsername = BOT_USERNAME || 'Stud3x_bot';
 
   let token = '';
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const candidate = generateDraftToken();
     try {
-      q.insertDraft.run(candidate, JSON.stringify(clean));
+      q.insertDraft.run(candidate, JSON.stringify(clean), JSON.stringify(cleanNtc), JSON.stringify(cleanWorld));
       token = candidate;
       break;
     } catch { /* коллизия — пробуем другой токен */ }
   }
   if (!token) return sendJson(res, 500, { error: 'Не удалось создать ссылку. Попробуйте ещё раз.' });
 
-  const deepLink = `https://t.me/${BOT_USERNAME}?start=${token}`;
-  sendJson(res, 201, { ok: true, token, deep_link: deepLink, count: clean.length });
+  const deepLink = `https://t.me/${activeBotUsername}?start=${token}`;
+  sendJson(res, 201, {
+    ok: true,
+    token,
+    url: deepLink,
+    deep_link: deepLink,
+    count: clean.length,
+    ntc_count: cleanNtc.length,
+    world_count: cleanWorld.length,
+  });
+}
+
+function apiBotStatus(res) {
+  sendJson(res, 200, {
+    ok: true,
+    bot_configured: Boolean(BOT_TOKEN),
+    bot_username: BOT_USERNAME || 'Stud3x_bot',
+  });
 }
 
 // ---------- Защищённая админ-панель /admin/stats ----------
@@ -2197,6 +2247,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/saved/sync-telegram') return await apiSyncSavedTelegram(req, res);
     if (req.method === 'POST' && url.pathname === '/api/track') return await apiTrack(req, res);
     if (req.method === 'POST' && url.pathname === '/api/track-visit') return await apiTrackVisit(req, res);
+    if (req.method === 'GET' && url.pathname === '/api/bot/status') return apiBotStatus(res);
     if (req.method === 'POST' && url.pathname === '/api/shpar/create-link') return await apiCreateShparLink(req, res);
     if (req.method === 'POST' && (url.pathname === '/api/abroad-leads' || url.pathname === '/api/abroad/lead')) return await apiLead(req, res);
     if (req.method === 'GET' && url.pathname === '/admin/stats') return apiAdminStats(req, res, url.searchParams);

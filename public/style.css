@@ -9573,58 +9573,73 @@ p,
 }
 
 /* ==========================================================================
-   INTERACTIVE CHEAT-SHEET NOTEBOOK ("ШПАРГАЛКА", SLOTS 1-12)
-   - Paper notebook card: #FFFFFF, 1.5px solid #181715, 12px radius, 0 3px 0 #181715
-   - Subtle -1.2deg tilt on desktop (>= 900px), flat on < 900px
-   - Zone badges: 1-3 #FEF9C3 (Мечта), 4-9 #DCFCE7 (Оптимум), 10-12 #F3F4F6 (Запас)
+   SLIDE-OVER «ШПАРГАЛКА» DRAWER (2 TABS: ТАДЖИКИСТАН НТЦ 1-12 + МИРОВЫЕ ВУЗЫ)
    ========================================================================== */
-.home-workspace-grid,
-.pick-workspace-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 24px;
-  align-items: start;
-}
-
-.pick-results-col {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.cheat-notebook {
-  position: sticky;
-  top: 24px;
+.sidebar-shpar-btn {
+  margin-top: 8px;
   background: #FFFFFF;
   border: 1.5px solid #181715;
-  border-radius: 12px;
-  box-shadow: 0 3px 0 #181715;
-  padding: 16px;
-  transform: rotate(-1.2deg);
+  color: #181715;
+  font-weight: 600;
+}
+
+.sidebar-shpar-btn:hover {
+  background: #F7F5F0;
+}
+
+.shpar-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  background: rgba(24, 23, 21, 0.44);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shpar-drawer-backdrop.is-open {
+  opacity: 1;
+}
+
+.shpar-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 190;
+  width: min(440px, 100vw);
+  max-width: 100vw;
+  background: #FFFFFF;
+  border-left: 1.5px solid #181715;
+  box-shadow: -8px 0 32px rgba(24, 23, 21, 0.14);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  min-width: 0;
+  transform: translateX(100%);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.cheat-nb-head {
+.shpar-drawer.is-open {
+  transform: translateX(0);
+}
+
+.shpar-drawer-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 12px;
-  border-bottom: 1.5px solid rgba(24, 23, 21, 0.12);
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid rgba(24, 23, 21, 0.1);
 }
 
-.cheat-nb-head-copy {
+.shpar-drawer-head-copy {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
 
-.cheat-nb-kicker {
+.shpar-drawer-kicker {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -9633,7 +9648,7 @@ p,
   line-height: 16px;
 }
 
-.cheat-nb-title {
+.shpar-drawer-title {
   margin: 0;
   font-size: 20px;
   line-height: 28px;
@@ -9641,16 +9656,65 @@ p,
   color: #181715;
 }
 
-.cheat-nb-count {
-  flex-shrink: 0;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: #F7F5F0;
-  border: 1px solid rgba(24, 23, 21, 0.14);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 16px;
+.shpar-drawer-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(24, 23, 21, 0.16);
+  background: #FFFFFF;
   color: #181715;
+  font-size: 16px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.shpar-drawer-close:hover {
+  background: #F7F5F0;
+}
+
+.shpar-drawer-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 24px;
+  background: #FAF9F5;
+  border-bottom: 1px solid rgba(24, 23, 21, 0.08);
+}
+
+.shpar-tab {
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(24, 23, 21, 0.12);
+  background: #FFFFFF;
+  color: #57534E;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shpar-tab.is-active,
+.shpar-tab[aria-selected="true"] {
+  background: #181715;
+  border-color: #181715;
+  color: #FFFFFF;
+}
+
+.shpar-drawer-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .cheat-nb-legend {
@@ -9689,18 +9753,15 @@ p,
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-height: 440px;
-  overflow-y: auto;
-  padding-right: 2px;
+  gap: 8px;
 }
 
 .cheat-slot {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px;
-  border-radius: 8px;
+  padding: 10px;
+  border-radius: 10px;
   border: 1px solid rgba(24, 23, 21, 0.12);
   background: #FAF9F5;
   min-width: 0;
@@ -9710,7 +9771,7 @@ p,
   border-style: dashed;
   border-color: rgba(24, 23, 21, 0.14);
   background: #FFFFFF;
-  padding: 6px 8px;
+  padding: 8px 10px;
 }
 
 .cheat-slot-prefix {
@@ -9738,9 +9799,9 @@ p,
 }
 
 .cheat-slot-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 18px;
+  line-height: 20px;
   color: #181715;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -9812,22 +9873,100 @@ p,
 
 .cheat-nb-hint {
   margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #57534E;
+}
+
+.shpar-world-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(24, 23, 21, 0.12);
+  background: #FAF9F5;
+}
+
+.shpar-world-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.shpar-world-name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #181715;
+}
+
+.shpar-world-meta {
   font-size: 12px;
   line-height: 16px;
   color: #57534E;
 }
 
-.cheat-nb-actions {
+.shpar-world-grant {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #DCFCE7;
+  color: #14532D;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.shpar-drawer-status {
+  margin: 0 24px 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(24, 23, 21, 0.14);
+  background: #FAF9F5;
+  font-size: 13px;
+  line-height: 18px;
+  color: #181715;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shpar-drawer-status.is-err {
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+  color: #991B1B;
+}
+
+.shpar-tg-deep-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #181715;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.shpar-drawer-foot {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  padding-top: 8px;
-  border-top: 1.5px solid rgba(24, 23, 21, 0.12);
+  padding: 16px 24px;
+  border-top: 1px solid rgba(24, 23, 21, 0.1);
+  background: #FFFFFF;
 }
 
-.cheat-btn-tg,
-.cheat-btn-parents {
-  min-height: 40px;
+.shpar-btn-tg,
+.shpar-btn-copy {
+  min-height: 44px;
   padding: 8px 12px;
   border-radius: 8px;
   font-size: 14px;
@@ -9845,81 +9984,91 @@ p,
               transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.cheat-btn-tg {
+.shpar-btn-tg {
   background: #181715;
   color: #FFFFFF;
   border: 1.5px solid #181715;
 }
 
-.cheat-btn-tg:hover:not(:disabled) {
+.shpar-btn-tg:hover:not(:disabled) {
   background: #2E2C28;
 }
 
-.cheat-btn-parents {
+.shpar-btn-copy {
   background: #FFFFFF;
   color: #181715;
   border: 1.5px solid #181715;
 }
 
-.cheat-btn-parents:hover:not(:disabled) {
+.shpar-btn-copy:hover:not(:disabled) {
   background: #F7F5F0;
 }
 
-.cheat-btn-parents.is-copied {
+.shpar-btn-copy.is-copied {
   background: #DCFCE7;
   border-color: #16A34A;
   color: #14532D;
 }
 
-.cheat-btn-tg:active,
-.cheat-btn-parents:active {
-  transform: scale(0.98);
-}
-
-.cheat-btn-tg:disabled,
-.cheat-btn-parents:disabled {
+.shpar-btn-tg:disabled,
+.shpar-btn-copy:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-@media (max-width: 899px) {
-  .home-workspace-grid,
-  .pick-workspace-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
+/* World University Card: clear «+ В шпаргалку» button */
+.btn-world-shpar {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(24, 23, 21, 0.16);
+  background: #FFFFFF;
+  color: #181715;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-world-shpar:hover {
+  background: #F7F5F0;
+  border-color: #181715;
+}
+
+.btn-world-shpar.is-in {
+  background: #181715;
+  border-color: #181715;
+  color: #FFFFFF;
+}
+
+@media (max-width: 768px) {
+  .shpar-drawer {
+    width: 100vw;
+    border-left: none;
   }
 
-  .cheat-notebook {
-    position: static;
-    transform: none;
-    padding: 16px;
+  .shpar-drawer-head,
+  .shpar-drawer-tabs,
+  .shpar-drawer-body,
+  .shpar-drawer-foot {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 
-  .cheat-nb-list {
-    max-height: none;
-    overflow: visible;
-  }
-
-  .cheat-slot {
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .cheat-slot-controls {
-    margin-left: auto;
-    gap: 6px;
+  .shpar-drawer-status {
+    margin-left: 16px;
+    margin-right: 16px;
   }
 
   .cheat-ctrl-btn {
     width: 34px;
     height: 34px;
-    font-size: 15px;
-  }
-
-  .cheat-btn-tg,
-  .cheat-btn-parents {
-    min-height: 44px;
-    font-size: 14px;
   }
 }

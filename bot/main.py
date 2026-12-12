@@ -46,8 +46,14 @@ def load_env(path: Path) -> None:
 
 load_env(ROOT / ".env")
 
-BOT_TOKEN = (os.getenv("BOT_TOKEN") or "").strip()
-WEBAPP_URL = (os.getenv("WEBAPP_URL") or "https://studex-4myq.onrender.com").strip()
+BOT_TOKEN = (
+    os.getenv("BOT_TOKEN")
+    or os.getenv("TG_BOT_TOKEN")
+    or os.getenv("TELEGRAM_BOT_TOKEN")
+    or ""
+).strip()
+BOT_USERNAME = (os.getenv("BOT_USERNAME") or "Stud3x_bot").lstrip("@").strip()
+WEBAPP_URL = (os.getenv("WEBAPP_URL") or "https://mystudex.top").strip()
 ADMIN_CHAT_ID = (os.getenv("ADMIN_CHAT_ID") or "").strip()
 PARTNER_CHANNEL_ID = (os.getenv("PARTNER_CHANNEL_ID") or "").strip()
 DB_PATH = (ROOT / (os.getenv("DB_PATH") or "data/navigator.db")).resolve()
@@ -247,9 +253,50 @@ def find_uni_contact(uni_name: str) -> dict | None:
 # ---------- Работа с SQLite (общая БД с server.js) ----------
 
 def db_connect() -> sqlite3.Connection:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(DB_PATH)
     con.row_factory = sqlite3.Row
     return con
+
+
+def ensure_bot_tables() -> None:
+    with db_connect() as con:
+        con.execute(
+            """
+            CREATE TABLE IF NOT EXISTS user_saved_programs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                telegram_id INTEGER NOT NULL,
+                username TEXT NOT NULL DEFAULT '',
+                item_type TEXT NOT NULL,
+                item_id TEXT NOT NULL,
+                title TEXT NOT NULL,
+                institution TEXT NOT NULL,
+                price_info TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL DEFAULT (datetime('now')),
+                UNIQUE (telegram_id, item_type, item_id)
+            )
+            """
+        )
+        con.execute(
+            """
+            CREATE TABLE IF NOT EXISTS shpar_drafts (
+                token TEXT PRIMARY KEY,
+                items_json TEXT NOT NULL DEFAULT '[]',
+                ntc_items_json TEXT NOT NULL DEFAULT '[]',
+                world_items_json TEXT NOT NULL DEFAULT '[]',
+                claimed_by_telegram_id INTEGER,
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+            """
+        )
+        for col_sql in (
+            "ALTER TABLE shpar_drafts ADD COLUMN ntc_items_json TEXT NOT NULL DEFAULT '[]'",
+            "ALTER TABLE shpar_drafts ADD COLUMN world_items_json TEXT NOT NULL DEFAULT '[]'",
+        ):
+            try:
+                con.execute(col_sql)
+            except sqlite3.OperationalError:
+                pass
 
 
 def fetch_saved(telegram_id: int) -> list[dict]:
@@ -339,9 +386,10 @@ def delete_saved_row(telegram_id: int, row_id: int) -> None:
 def claim_draft(token: str, telegram_id: int, username: str) -> tuple[str, list[dict]]:
     if not DB_PATH.exists():
         return "not_found", []
+    ensure_bot_tables()
     with db_connect() as con:
         draft = con.execute(
-            "SELECT token, items_json, claimed_by_telegram_id FROM shpar_drafts WHERE token = ?",
+            "SELECT token, items_json, ntc_items_json, world_items_json, claimed_by_telegram_id FROM shpar_drafts WHERE token = ?",
             (token,),
         ).fetchone()
         if not draft:
@@ -349,10 +397,21 @@ def claim_draft(token: str, telegram_id: int, username: str) -> tuple[str, list[
         owner = draft["claimed_by_telegram_id"]
         if owner is not None and owner != telegram_id:
             return "already_other", []
+        items: list[dict] = []
         try:
-            items = json.loads(draft["items_json"])
+            items = json.loads(draft["items_json"] or "[]")
         except json.JSONDecodeError:
             items = []
+        if not items:
+            try:
+                ntc_list = json.loads(draft["ntc_items_json"] or "[]")
+                world_list = json.loads(draft["world_items_json"] or "[]")
+                items = [
+                    *({**x, "item_type": "mmt"} for x in ntc_list),
+                    *({**x, "item_type": "abroad"} for x in world_list),
+                ]
+            except json.JSONDecodeError:
+                items = []
         if owner is None:
             for it in items:
                 item_type = "abroad" if it.get("item_type") == "abroad" else "mmt"
@@ -381,6 +440,44 @@ def claim_draft(token: str, telegram_id: int, username: str) -> tuple[str, list[
             )
             return "ok", items
         return "already_mine", items
+
+
+def format_claimed_draft_chunks(items: list[dict]) -> list[str]:
+    ntc_items = [x for x in items if x.get("item_type") != "abroad"][:12]
+    world_items = [x for x in items if x.get("item_type") == "abroad"]
+    lines: list[str] = ["<b>Шпаргалка сохранена в Telegram</b>", ""]
+    if ntc_items:
+        lines.append(f"<b>Таджикистан (НТЦ · {len(ntc_items)}/12):</b>")
+        for idx, it in enumerate(ntc_items, 1):
+            zone = "Мечта" if idx <= 3 else ("Оптимум" if idx <= 9 else "Запас")
+            title = html.escape(str(it.get("title") or ""))
+            inst = html.escape(str(it.get("institution") or ""))
+            price = html.escape(str(it.get("price_info") or ""))
+            meta = f" · {price}" if price else ""
+            lines.append(f"{idx}. [{zone}] <b>{title}</b> ({inst}{meta})")
+        lines.append("")
+    if world_items:
+        lines.append(f"<b>Мировые вузы ({len(world_items)}):</b>")
+        for idx, it in enumerate(world_items, 1):
+            title = html.escape(str(it.get("title") or ""))
+            inst = html.escape(str(it.get("institution") or ""))
+            price = html.escape(str(it.get("price_info") or ""))
+            meta = f" · {price}" if price else ""
+            lines.append(f"{idx}. <b>{title}</b> ({inst}{meta})")
+
+    chunks: list[str] = []
+    buf = ""
+    for line in lines:
+        candidate = f"{buf}\n{line}" if buf else line
+        if len(candidate) > 3900:
+            if buf:
+                chunks.append(buf)
+            buf = line
+        else:
+            buf = candidate
+    if buf:
+        chunks.append(buf)
+    return chunks or ["<b>Шпаргалка сохранена в Telegram</b>"]
 
 
 # ---------- ШАГ 1: ШАБЛОНЫ СООБЩЕНИЙ (HTML, <= 12 строк, без эмодзи) ----------
@@ -863,7 +960,7 @@ async def on_start(message: Message, command: CommandObject) -> None:
                 return
 
     if arg.startswith("s_") and user:
-        status, _ = claim_draft(arg, user.id, user.username or "")
+        status, claimed_items = claim_draft(arg, user.id, user.username or "")
         if status == "not_found":
             text, kb = build_start_view(user.id)
             await message.answer("Ссылка на шпаргалку не найдена или устарела.\n\n" + text, reply_markup=kb)
@@ -872,8 +969,16 @@ async def on_start(message: Message, command: CommandObject) -> None:
             text, kb = build_start_view(user.id)
             await message.answer("Эта ссылка уже использована другим аккаунтом.\n\n" + text, reply_markup=kb)
             return
-        text, kb = build_saved_slider_view(user.id, 0)
-        await message.answer(text, reply_markup=kb, disable_web_page_preview=True)
+        chunks = format_claimed_draft_chunks(claimed_items)
+        saved_kb = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [InlineKeyboardButton(text="Моя шпаргалка", callback_data="shpar:0")],
+                [InlineKeyboardButton(text="Открыть сайт MyStudex", web_app=WebAppInfo(url=WEBAPP_URL))],
+            ]
+        )
+        for idx, chunk in enumerate(chunks):
+            rm = saved_kb if idx == len(chunks) - 1 else None
+            await message.answer(chunk, reply_markup=rm, disable_web_page_preview=True)
         return
 
     if arg.lower() == "saved" and user:
@@ -1178,6 +1283,7 @@ async def main() -> None:
         logging.warning("BOT_TOKEN не задан — запуск Telegram-бота пропущен.")
         return
 
+    ensure_bot_tables()
     bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
     try:
         try:
