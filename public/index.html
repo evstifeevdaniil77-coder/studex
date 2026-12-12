@@ -20,9 +20,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=20261212_trust1">
+  <link rel="stylesheet" href="/style.css?v=20261212_abovefold">
   <script src="/analytics-config.js" defer></script>
-  <script src="/analytics.js?v=20261212_trust1" defer></script>
+  <script src="/analytics.js?v=20261212_abovefold" defer></script>
 </head>
 <body>
 
@@ -104,57 +104,24 @@
     <div class="app-shell">
       <main class="app-main">
 
-        <!-- ===================== РАЗДЕЛ 0: ГЛАВНАЯ (ПОДДЕРЖКА + ДОКАЗАТЕЛЬСТВО РЕАЛЬНОСТИ + ЖИВОЙ РАСЧЁТ) ===================== -->
+        <!-- ===================== РАЗДЕЛ 0: ГЛАВНАЯ (ПРОДУКТ И ЖИВОЙ РЕЗУЛЬТАТ СРАЗУ НА ПЕРВОМ ЭКРАНЕ) ===================== -->
         <section class="screen" id="screen-home" aria-labelledby="home-hero-title">
-          <div class="home-hero-block">
-            <h1 class="home-hero-title" id="home-hero-title" data-i18n="home_title">Поступить реально с любым баллом. Подберём твой вуз по реальным итогам НТЦ.</h1>
-            <p class="home-hero-lead" data-i18n="home_lead_1">Не нужно гадать и бояться проходных порогов. Сервис сравнивает твои баллы с официальными протоколами распределения НТЦ и показывает реальные шансы по вузам РТ или гранты за рубежом.</p>
-            <div class="home-hero-ctas">
-              <button type="button" class="btn-cta-primary home-cta-lg" id="home-scroll-calc-btn" data-i18n="home_cta_check">Проверить мои шансы по баллам →</button>
-              <button type="button" class="btn-secondary-link home-cta-lg" id="landing-cta-abroad" data-i18n="home_cta_abroad">Гранты и вузы за рубежом →</button>
-            </div>
+          <div class="home-hero-compact">
+            <h1 class="home-hero-title" id="home-hero-title" data-i18n="home_title">Поступить реально с любым баллом</h1>
+            <p class="home-hero-lead" data-i18n="home_lead_1">Сравни балл с реальными порогами НТЦ или найди грант за рубежом.</p>
           </div>
 
-          <!-- Блок прозрачности: как это работает и откуда цифры -->
-          <div class="home-proof-section" aria-labelledby="home-proof-heading">
-            <h2 class="home-proof-heading" id="home-proof-heading" data-i18n="home_proof_h">Как это работает и откуда цифры</h2>
-            <div class="home-proof-grid">
-              <article class="home-proof-card">
-                <span class="home-proof-ico" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
-                </span>
-                <h3 class="home-proof-title" data-i18n="home_proof_1_t">База протоколов НТЦ</h3>
-                <p class="home-proof-text" data-i18n="home_proof_1_p">Загружены реальные проходные баллы, квоты и цены контрактов всех 5 кластеров РТ.</p>
-              </article>
-              <article class="home-proof-card">
-                <span class="home-proof-ico" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 12h3"/><path d="M13 12h3"/><path d="M8 16h3"/><path d="M13 16h3"/></svg>
-                </span>
-                <h3 class="home-proof-title" data-i18n="home_proof_2_t">Прямая формула без гаданий</h3>
-                <p class="home-proof-text" data-i18n="home_proof_2_p">Берём твой балл и сверяем с фактическим порогом прошлого года по каждой специальности.</p>
-              </article>
-              <article class="home-proof-card">
-                <span class="home-proof-ico" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="m4 6 1.5 1.5L7 5"/><path d="m4 12 1.5 1.5L7 11"/><path d="m4 18 1.5 1.5L7 17"/></svg>
-                </span>
-                <h3 class="home-proof-title" data-i18n="home_proof_3_t">Готовый план действий</h3>
-                <p class="home-proof-text" data-i18n="home_proof_3_p">Показываем запас баллов до бюджета и помогаем собрать бланк из 12 комбинаций.</p>
-              </article>
-            </div>
-          </div>
-
-          <!-- Мягкий живой калькулятор + витрина 4 ведущих вузов -->
           <div class="home-calc-zone" id="home-calc-section">
             <div class="home-calc-card">
               <div class="home-calc-grid">
                 <div class="home-score-field">
-                  <label for="home-score-input" class="field-label" data-i18n="home_score_label">Примерный балл НТЦ</label>
+                  <label for="home-score-input" class="field-label" data-i18n="home_score_label">Твой балл НТЦ</label>
                   <div class="home-score-row">
-                    <input type="text" id="home-score-input" class="field home-score-input tabular-num" inputmode="numeric" autocomplete="off" value="300" placeholder="300" aria-label="Примерный балл НТЦ от 0 до 500">
-                    <div class="home-score-chips" id="home-score-chips" role="group" aria-label="Ориентиры баллов НТЦ">
-                      <button type="button" class="preset-chip" data-home-score="200" aria-pressed="false" data-i18n="home_chip_200">200 (базовый)</button>
-                      <button type="button" class="preset-chip" data-home-score="300" aria-pressed="true" data-i18n="home_chip_300">300 (уверенный)</button>
-                      <button type="button" class="preset-chip" data-home-score="380" aria-pressed="false" data-i18n="home_chip_380">380+ (высокий)</button>
+                    <input type="text" id="home-score-input" class="field home-score-input tabular-num" inputmode="numeric" autocomplete="off" value="340" placeholder="340" aria-label="Твой балл НТЦ от 0 до 500">
+                    <div class="home-score-chips" id="home-score-chips" role="group" aria-label="Быстрый выбор балла НТЦ">
+                      <button type="button" class="preset-chip" data-home-score="200" aria-pressed="false">200</button>
+                      <button type="button" class="preset-chip" data-home-score="300" aria-pressed="false">300</button>
+                      <button type="button" class="preset-chip" data-home-score="380" aria-pressed="false">380+</button>
                     </div>
                   </div>
                 </div>
@@ -189,12 +156,13 @@
 
             <div class="home-live-section" id="home-live-section">
               <div class="home-live-head">
-                <h2 class="home-section-heading" id="home-live-heading" data-i18n="home_live_heading">Живой расчёт по ведущим вузам</h2>
+                <p class="home-proof-inline" data-i18n="home_proof_line">Расчёт по официальным протоколам НТЦ</p>
                 <p class="home-live-meta" id="home-live-meta" data-i18n="loading">Загрузка…</p>
               </div>
               <ul class="card-grid home-live-grid" id="home-live-list"></ul>
               <div class="home-live-foot-actions">
-                <button type="button" class="btn-secondary-link home-cta-lg" id="home-open-all-btn" data-i18n="home_open_all">Смотреть все подходящие программы НТЦ →</button>
+                <button type="button" class="btn-cta-primary home-cta-lg" id="home-open-all-btn" data-i18n="home_open_all">Смотреть все программы НТЦ →</button>
+                <button type="button" class="btn-secondary-link home-cta-lg" id="landing-cta-abroad" data-i18n="home_cta_abroad">Мировые вузы с грантами →</button>
               </div>
             </div>
           </div>
@@ -634,7 +602,7 @@
 
 <div class="studex-toast" id="studex-toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/i18n.js?v=20261212_trust1" defer></script>
-<script src="/app.js?v=20261212_trust1" defer></script>
+<script src="/i18n.js?v=20261212_abovefold" defer></script>
+<script src="/app.js?v=20261212_abovefold" defer></script>
 </body>
 </html>

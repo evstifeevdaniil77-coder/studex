@@ -436,7 +436,7 @@ const state = {
   screen: 'home',
   specLang: (() => { try { return localStorage.getItem(SPEC_LANG_KEY) === 'tj' ? 'tj' : 'ru'; } catch { return 'ru'; } })(),
   cluster: 1,
-  score: 300,
+  score: 340,
   mmtMode: 'main', // 'main' | 'second_chance'
   mmtSecondChanceRows: [],
   mmtBudget: 5000,
@@ -2005,27 +2005,23 @@ function syncHomeToolUI() {
 function buildHomeLiveDeltaBadge(cutoff, isBudget) {
   const isTj = state.specLang === 'tj';
   const hasScore = state.score !== null && state.score !== undefined && state.score !== '' && Number.isFinite(Number(state.score));
-  const userScore = hasScore ? Number(state.score) : 300;
+  const userScore = hasScore ? Number(state.score) : 340;
   const diff = Math.round(userScore - cutoff);
 
-  if (diff >= 20) {
-    return {
-      text: isTj ? `+${diff} хол аз ҳад зиёд, имконияти баланд` : `+${diff} б. к порогу, высокий шанс`,
-      type: 'high_chance',
-    };
-  }
   if (diff >= 0) {
     return {
-      text: isTj ? `+${diff} хол аз ҳад зиёд, сатҳи гузариш` : `+${diff} б. к порогу, проходной уровень`,
+      text: isTj
+        ? (isBudget ? `Захира +${diff} хол · Ба буҷет мегузарӣ` : `Захира +${diff} хол · Аз ҳад мегузарӣ`)
+        : (isBudget ? `Запас +${diff} б. · Проходишь на бюджет` : `Запас +${diff} б. · Проходишь по порогу`),
       type: 'high_chance',
     };
   }
   const need = Math.abs(diff);
-  if (need <= 35) {
+  if (need <= 45) {
     return {
       text: isTj
-        ? (isBudget ? `То буҷет ${need} хол намерасад, шартнома дастрас аст` : `То ҳад ${need} хол намерасад, шартнома дастрас аст`)
-        : (isBudget ? `Не хватает ${need} б. до бюджета, доступен договор` : `Не хватает ${need} б. до порога, доступен договор`),
+        ? `То ҳад ${need} хол намерасад · Шартнома дастрас`
+        : `Не хватает ${need} б. · Доступен договор`,
       type: 'medium_comp',
     };
   }
@@ -2039,7 +2035,7 @@ function pickHomeShowcaseRows(clusterRows) {
   const topCities = new Set(['Душанбе', 'Хуҷанд']);
   const userScore = (state.score !== null && state.score !== undefined && state.score !== '' && Number.isFinite(Number(state.score)))
     ? Number(state.score)
-    : 300;
+    : 340;
 
   // Приоритет: ведущие ВУЗы Душанбе и Худжанда с реальным порогом, разнообразные направления и вузы
   let pool = clusterRows.filter((r) => r.level === 'ВУЗ' && topCities.has(r.city) && Number.isFinite(Number(r.estimated_cutoff_score)));
@@ -2094,7 +2090,7 @@ function renderHomeLivePreview() {
   const clusterRows = pool.filter((r) => Number(r.cluster) === Number(state.cluster));
   const top4 = pickHomeShowcaseRows(clusterRows);
   const isTj = state.specLang === 'tj';
-  const scoreShown = (state.score !== null && state.score !== undefined && state.score !== '') ? Number(state.score) : 300;
+  const scoreShown = (state.score !== null && state.score !== undefined && state.score !== '') ? Number(state.score) : 340;
 
   if (meta) {
     meta.textContent = isTj
