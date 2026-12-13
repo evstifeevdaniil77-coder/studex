@@ -733,6 +733,11 @@ function updateCounters() {
     mobHeaderBtn.hidden = false;
     mobHeaderBtn.classList.toggle('has-items', totalAll > 0);
   }
+  const mobFloatBtn = $('#mob-floating-shpar');
+  if (mobFloatBtn) {
+    mobFloatBtn.hidden = totalAll === 0;
+  }
+  document.body.classList.toggle('has-floating-shpar', totalAll > 0);
   const tabNtcCount = $('#shpar-tab-ntc-count');
   if (tabNtcCount) tabNtcCount.textContent = `${mmtN}/${MAX_SLOTS}`;
   const tabWorldCount = $('#shpar-tab-world-count');
@@ -1466,7 +1471,24 @@ function setSpecLang(lang) {
   if (state.abroadLoaded) fetchWorld(1, false, { animate: false });
   if (state.screen === 'sheet') renderSheet();
   if (typeof renderShparDrawer === 'function') renderShparDrawer();
+  const moreBtn = $('#mmt-more-filters-btn');
+  const moreLbl = moreBtn?.querySelector('.mmt-more-filters-label');
+  if (moreBtn && moreLbl) {
+    const isOpen = moreBtn.getAttribute('aria-expanded') === 'true';
+    moreLbl.textContent = window.t(isOpen ? 'mmt_less_filters' : 'mmt_more_filters');
+  }
 }
+
+$('#mmt-more-filters-btn')?.addEventListener('click', () => {
+  const panel = $('#mmt-profile-panel');
+  const btn = $('#mmt-more-filters-btn');
+  if (!panel || !btn) return;
+  const nextOpen = !panel.classList.contains('is-extra-open');
+  panel.classList.toggle('is-extra-open', nextOpen);
+  btn.setAttribute('aria-expanded', String(nextOpen));
+  const lbl = btn.querySelector('.mmt-more-filters-label');
+  if (lbl) lbl.textContent = window.t(nextOpen ? 'mmt_less_filters' : 'mmt_more_filters');
+});
 
 for (const btn of document.querySelectorAll('[data-spec-lang]')) {
   btn.addEventListener('click', () => setSpecLang(btn.dataset.specLang));
@@ -1829,22 +1851,33 @@ function buildCard({ tag, uniShort, cityName, statusBadge, title, placesLine, cl
     head.append(titleWrap);
   }
 
-  // Мета-строка с 16px SVG-иконками: город, цена, места, язык
+  // Компактные раздельные мини-плашки: цена, места, форма обучения, город, язык
   const metaRow = el('div', { class: 'mmt-meta-row' });
 
-  const cityItem = el('span', { class: 'mmt-meta-item' });
-  cityItem.append(createMetaIcon('city'), el('span', {}, cityName || window.t('tj_country')));
-
-  const priceItem = el('span', { class: 'mmt-meta-item tabular-num' + (priceFree ? ' is-budget' : '') });
+  const priceItem = el('span', { class: 'mmt-meta-item is-price tabular-num' + (priceFree ? ' is-budget' : '') });
   priceItem.append(createMetaIcon('price'), el('span', {}, priceFree ? uiT('budget') : price));
+  metaRow.append(priceItem);
 
-  const seatsItem = el('span', { class: 'mmt-meta-item tabular-num' });
-  seatsItem.append(createMetaIcon('seats'), el('span', {}, placesLine || window.t('hero_quota')));
+  const seatsOnly = String(placesLine || '').split('·')[0].trim();
+  const seatsLabel = seatsOnly && /^\d/.test(seatsOnly)
+    ? `${seatsOnly} ${state.specLang === 'tj' ? 'ҷой' : 'мест'}`
+    : (seatsOnly || window.t('hero_quota'));
+  const seatsItem = el('span', { class: 'mmt-meta-item is-seats tabular-num' });
+  seatsItem.append(createMetaIcon('seats'), el('span', {}, seatsLabel));
+  metaRow.append(seatsItem);
 
-  metaRow.append(cityItem, priceItem, seatsItem);
+  if (mmtReq?.form) {
+    const formItem = el('span', { class: 'mmt-meta-item is-form' });
+    formItem.append(el('span', {}, mmtReq.form));
+    metaRow.append(formItem);
+  }
+
+  const cityItem = el('span', { class: 'mmt-meta-item is-city' });
+  cityItem.append(createMetaIcon('city'), el('span', {}, cityName || window.t('tj_country')));
+  metaRow.append(cityItem);
 
   if (mmtReq?.lang) {
-    const langItem = el('span', { class: 'mmt-meta-item' });
+    const langItem = el('span', { class: 'mmt-meta-item is-lang' });
     langItem.append(createMetaIcon('lang'), el('span', {}, mmtReq.lang));
     metaRow.append(langItem);
   }
