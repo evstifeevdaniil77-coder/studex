@@ -563,7 +563,7 @@ function createMetaIcon(kind) {
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('fill', 'none');
   svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '1.7');
+  svg.setAttribute('stroke-width', '1.75');
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   svg.setAttribute('aria-hidden', 'true');
@@ -3114,7 +3114,7 @@ function createStarIcon(filled) {
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('fill', filled ? 'currentColor' : 'none');
   svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '1.8');
+  svg.setAttribute('stroke-width', '1.75');
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   svg.setAttribute('aria-hidden', 'true');
@@ -4962,7 +4962,7 @@ function openAbroadDetail(u) {
   moreArrow.setAttribute('viewBox', '0 0 24 24');
   moreArrow.setAttribute('fill', 'none');
   moreArrow.setAttribute('stroke', 'currentColor');
-  moreArrow.setAttribute('stroke-width', '2');
+  moreArrow.setAttribute('stroke-width', '1.75');
   moreArrow.setAttribute('stroke-linecap', 'round');
   moreArrow.setAttribute('stroke-linejoin', 'round');
   moreArrow.setAttribute('aria-hidden', 'true');
