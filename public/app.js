@@ -2001,178 +2001,60 @@ function syncHomeToolUI() {
   }
 }
 
-const HOME_SHOWCASE_TJ = [
+// ---------- Главная страница: асимметричная Bento-витрина ровно из 3 реальных кампусов ----------
+const HOME_BENTO_3 = [
   {
     id: 'tnu',
-    nameRu: 'Таджикский национальный университет (ТНУ)',
-    nameTj: 'Донишгоҳи миллии Тоҷикистон (ДМТ)',
-    locRu: 'Душанбе · Таджикистан',
-    locTj: 'Душанбе · Тоҷикистон',
-    pillRu: 'Бюджет · от 2 700 с./год',
-    pillTj: 'Буҷет · аз 2 700 с./сол',
+    featured: true,
+    target: 'pick',
+    nameRu: 'ТНУ',
+    nameTj: 'ДМТ',
+    locRu: 'Душанбе · Бюджет и договор',
+    locTj: 'Душанбе · Буҷет ва шартнома',
+    badgeRu: 'Бюджет',
+    badgeTj: 'Буҷет',
     monogram: 'ТНУ',
     domain: 'tnu.tj',
     photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tajik%20National%20University%20(Main%20Building).jpg?width=800',
+    altRu: 'Главный корпус Таджикского национального университета в Душанбе',
+    altTj: 'Бинои асосии Донишгоҳи миллии Тоҷикистон дар Душанбе',
     searchQuery: 'ТНУ',
-    cluster: null,
   },
-  {
-    id: 'tgmu',
-    nameRu: 'ТГМУ им. Абуали ибни Сино',
-    nameTj: 'ДДТТ ба номи Абӯалӣ ибни Сино',
-    locRu: 'Душанбе · Таджикистан',
-    locTj: 'Душанбе · Тоҷикистон',
-    pillRu: 'Бюджет · медицина и фармация',
-    pillTj: 'Буҷет · тиб ва дорусозӣ',
-    monogram: 'ТГМУ',
-    domain: 'tajmedun.tj',
-    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Medical%20university%20of%20a%20name%20of%20Avicenna%20in%20Dushanbe.JPG?width=800',
-    searchQuery: '',
-    cluster: 5,
-  },
-  {
-    id: 'ttu',
-    nameRu: 'ТТУ им. акад. М. С. Осими',
-    nameTj: 'ДТТ ба номи акад. М. С. Осимӣ',
-    locRu: 'Душанбе · Таджикистан',
-    locTj: 'Душанбе · Тоҷикистон',
-    pillRu: 'Бюджет · от 1 500 с./год',
-    pillTj: 'Буҷет · аз 1 500 с./сол',
-    monogram: 'ТТУ',
-    domain: '',
-    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tajik%20Technical%20University.jpg?width=800',
-    searchQuery: 'ТТУ',
-    cluster: 1,
-  },
-  {
-    id: 'rtsu',
-    nameRu: 'Российско-Таджикский (Славянский) университет',
-    nameTj: 'Донишгоҳи (славянии) Россия ва Тоҷикистон',
-    locRu: 'Душанбе · Таджикистан',
-    locTj: 'Душанбе · Тоҷикистон',
-    pillRu: 'Бюджет · от 6 600 с./год',
-    pillTj: 'Буҷет · аз 6 600 с./сол',
-    monogram: 'РТСУ',
-    domain: 'rtsu.tj',
-    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9D%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%BA%D0%BE%D1%80%D0%BF%D1%83%D1%81%20%D0%A0%D0%A2%D0%A1%D0%A3.jpg?width=800',
-    searchQuery: 'РТСУ',
-    cluster: null,
-  },
-  {
-    id: 'tgupbp',
-    nameRu: 'ТГУПБП (право, бизнес и политика)',
-    nameTj: 'ДДҲБСТ (ҳуқуқ, бизнес ва сиёсат)',
-    locRu: 'Худжанд · Таджикистан',
-    locTj: 'Хуҷанд · Тоҷикистон',
-    pillRu: 'Бюджет · от 4 050 с./год',
-    pillTj: 'Буҷет · аз 4 050 с./сол',
-    monogram: 'ТГУ',
-    domain: '',
-    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/%D0%94%D0%94%D0%A5%D0%91%D0%A1%D0%A2.jpg?width=800',
-    searchQuery: 'ТГУПБП',
-    cluster: null,
-  },
-  {
-    id: 'msu',
-    nameRu: 'Филиал МГУ им. М. В. Ломоносова в Душанбе',
-    nameTj: 'Филиали ДДМ ба номи М. В. Ломоносов дар Душанбе',
-    locRu: 'Душанбе · Таджикистан',
-    locTj: 'Душанбе · Тоҷикистон',
-    pillRu: 'Бюджет и договор · Душанбе',
-    pillTj: 'Буҷет ва шартнома · Душанбе',
-    monogram: 'МГУ',
-    domain: 'msu.tj',
-    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20State%20University%20crop.jpg?width=800',
-    searchQuery: '',
-    cityFilter: 'Душанбе',
-    cluster: 1,
-  },
-];
-
-const HOME_SHOWCASE_WORLD = [
   {
     id: 'mit',
-    nameRu: 'Massachusetts Institute of Technology (MIT)',
-    nameTj: 'Massachusetts Institute of Technology (MIT)',
+    featured: false,
+    target: 'abroad',
+    nameRu: 'MIT',
+    nameTj: 'MIT',
     locRu: 'США · Кембридж',
     locTj: 'ИМА · Кембриҷ',
-    pillRu: 'Грант до 100%',
-    pillTj: 'Грант то 100%',
+    badgeRu: 'Грант 100%',
+    badgeTj: 'Грант 100%',
     monogram: 'MIT',
     domain: 'web.mit.edu',
     logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/MIT%202023%20red%20logo.svg?width=160',
     photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/MIT%20Dome%20night1%20Edit.jpg?width=800',
+    altRu: 'Главный купол кампуса MIT в Кембридже',
+    altTj: 'Гунбази асосии кампуси MIT дар Кембриҷ',
     searchQuery: 'Massachusetts Institute of Technology',
   },
   {
     id: 'tsinghua',
-    nameRu: 'Tsinghua University',
-    nameTj: 'Tsinghua University',
+    featured: false,
+    target: 'abroad',
+    nameRu: 'Tsinghua',
+    nameTj: 'Tsinghua',
     locRu: 'Китай · Пекин',
     locTj: 'Чин · Пекин',
-    pillRu: 'Грант до 100%',
-    pillTj: 'Грант то 100%',
+    badgeRu: 'Грант',
+    badgeTj: 'Грант',
     monogram: 'TH',
     domain: 'tsinghua.edu.cn',
     logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tsinghua_University_Logo.svg?width=120',
     photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Thu%20gate.JPG?width=800',
+    altRu: 'Исторические ворота кампуса Tsinghua University в Пекине',
+    altTj: 'Дарвозаи таърихии кампуси Tsinghua University дар Пекин',
     searchQuery: 'Tsinghua University',
-  },
-  {
-    id: 'oxford',
-    nameRu: 'University of Oxford',
-    nameTj: 'University of Oxford',
-    locRu: 'Великобритания · Оксфорд',
-    locTj: 'Британияи Кабир · Оксфорд',
-    pillRu: 'Грант до 100%',
-    pillTj: 'Грант то 100%',
-    monogram: 'OX',
-    domain: 'ox.ac.uk',
-    logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/University%20of%20Oxford.svg?width=160',
-    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/1%20oxford%20aerial%20panorama%202016.jpg?width=800',
-    searchQuery: 'University of Oxford',
-  },
-  {
-    id: 'stanford',
-    nameRu: 'Stanford University',
-    nameTj: 'Stanford University',
-    locRu: 'США · Стэнфорд',
-    locTj: 'ИМА · Стэнфорд',
-    pillRu: 'Грант до 100%',
-    pillTj: 'Грант то 100%',
-    monogram: 'SU',
-    domain: 'stanford.edu',
-    logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Stanford%20wordmark%20%282012%29.svg?width=160',
-    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Stanford%20Oval%20May%202011%20panorama.jpg?width=800',
-    searchQuery: 'Stanford University',
-  },
-  {
-    id: 'metu',
-    nameRu: 'Middle East Technical University (METU)',
-    nameTj: 'Middle East Technical University (METU)',
-    locRu: 'Турция · Анкара',
-    locTj: 'Туркия · Анкара',
-    pillRu: 'Грант до 100%',
-    pillTj: 'Грант то 100%',
-    monogram: 'ODTÜ',
-    domain: 'metu.edu.tr',
-    logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Logo%20ODT%C3%9C.svg?width=160',
-    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/MiddleEastTechnicalUniversityCampus800x470.jpg?width=800',
-    searchQuery: 'Middle East Technical University',
-  },
-  {
-    id: 'kaist',
-    nameRu: 'KAIST',
-    nameTj: 'KAIST',
-    locRu: 'Южная Корея · Тэджон',
-    locTj: 'Кореяи Ҷанубӣ · Тэҷон',
-    pillRu: 'Грант до 100%',
-    pillTj: 'Грант то 100%',
-    monogram: 'KA',
-    domain: 'kaist.ac.kr',
-    logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/KAIST%20logo.svg?width=160',
-    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/KAIST%20fountains%20view.jpg?width=800',
-    searchQuery: 'Korea Advanced Institute of Science and Technology',
   },
 ];
 
@@ -2204,25 +2086,25 @@ async function ensureWorldMlDataLoaded() {
   return worldLoadPromise;
 }
 
-function buildHomeVisualCard(item, tab) {
+function buildHomeBentoCard(item) {
   const isTj = state.specLang === 'tj';
   const title = isTj ? item.nameTj : item.nameRu;
   const loc = isTj ? item.locTj : item.locRu;
-  const pillText = isTj ? item.pillTj : item.pillRu;
+  const badgeText = isTj ? item.badgeTj : item.badgeRu;
+  const altText = isTj ? item.altTj : item.altRu;
 
-  const li = el('li', { class: 'hv-card-li' });
+  const li = el('li', { class: 'hb-card-li' + (item.featured ? ' is-featured' : '') });
   const btn = el('button', {
     type: 'button',
-    class: 'hv-card',
-    'aria-label': `${title}, ${loc}, ${pillText}`,
+    class: 'hb-card' + (item.featured ? ' is-featured' : ''),
+    'aria-label': `${title}, ${loc}, ${badgeText}`,
   });
 
-  // Верх: большая обложка кампуса 180px + круглый герб 44x44 в левом нижнем углу фото
-  const media = el('div', { class: 'hv-media' });
+  const media = el('div', { class: 'hb-media' });
   const img = el('img', {
-    class: 'hv-photo',
+    class: 'hb-photo',
     src: item.photo,
-    alt: title,
+    alt: altText || title,
     loading: 'eager',
     decoding: 'async',
     referrerpolicy: 'no-referrer',
@@ -2233,8 +2115,8 @@ function buildHomeVisualCard(item, tab) {
   });
   media.append(img);
 
-  const crest = el('div', { class: 'hv-crest', 'aria-hidden': 'true' });
-  const mono = el('span', { class: 'hv-crest-mono' }, item.monogram || getUniInitials(title));
+  const crest = el('div', { class: 'hb-crest', 'aria-hidden': 'true' });
+  const mono = el('span', { class: 'hb-crest-mono' }, item.monogram || getUniInitials(title));
   crest.append(mono);
 
   const candidates = [
@@ -2245,7 +2127,7 @@ function buildHomeVisualCard(item, tab) {
   if (candidates.length) {
     let idx = 0;
     const logoImg = el('img', {
-      class: 'hv-crest-img is-loading',
+      class: 'hb-crest-img is-loading',
       src: candidates[0],
       alt: '',
       decoding: 'async',
@@ -2269,17 +2151,17 @@ function buildHomeVisualCard(item, tab) {
   }
   media.append(crest);
 
-  // Под фото строго 3 элемента: 1) Название (до 2 строк), 2) Город/Страна, 3) Одна контрастная плашка
-  const body = el('div', { class: 'hv-body' });
-  body.append(
-    el('h2', { class: 'hv-title' }, title),
-    el('p', { class: 'hv-loc' }, loc),
-    el('span', { class: 'hv-pill' + (tab === 'grants' ? ' is-grant' : '') }, pillText),
+  const body = el('div', { class: 'hb-body' });
+  const topRow = el('div', { class: 'hb-row' });
+  topRow.append(
+    el('h2', { class: 'hb-title' }, title),
+    el('span', { class: 'hb-badge' + (item.target === 'abroad' ? ' is-grant' : '') }, badgeText),
   );
+  body.append(topRow, el('p', { class: 'hb-loc' }, loc));
 
   btn.append(media, body);
   btn.addEventListener('click', () => {
-    if (tab === 'grants') {
+    if (item.target === 'abroad') {
       state.abroadView = 'all';
       state.abroadRegion = '';
       state.abroadLangFilter = '';
@@ -2292,16 +2174,12 @@ function buildHomeVisualCard(item, tab) {
       showScreen('abroad');
       fetchWorld(1);
     } else {
-      if (item.cluster) {
-        state.cluster = item.cluster;
-        updateClusterUI();
-      }
       const cityEl = $('#pick-city');
       if (cityEl) {
-        cityEl.value = item.cityFilter || '';
+        cityEl.value = '';
         const csel = $('#cselect-city');
         const valSpan = csel?.querySelector('.cselect-val');
-        if (valSpan) valSpan.textContent = item.cityFilter ? mmtCityLabel(item.cityFilter) : window.t('opt_all_cities');
+        if (valSpan) valSpan.textContent = window.t('opt_all_cities');
       }
       if (pickSearchInput) pickSearchInput.value = item.searchQuery || '';
       showScreen('pick');
@@ -2314,46 +2192,39 @@ function buildHomeVisualCard(item, tab) {
 }
 
 function renderHomeLivePreview() {
-  const list = $('#home-showcase-grid');
+  const list = $('#home-bento-grid');
   if (!list) return;
 
-  const tab = state.homeScenario === 'grants' ? 'grants' : 'tj';
-  for (const btn of document.querySelectorAll('#home-showcase-tabs [data-home-tab]')) {
-    const active = btn.dataset.homeTab === tab;
-    btn.classList.toggle('is-active', active);
-    btn.setAttribute('aria-selected', String(active));
-  }
-
-  const renderKey = `${tab}:${state.specLang}`;
-  if (list.dataset.renderedKey === renderKey && list.children.length) return;
+  const renderKey = `bento3:${state.specLang}`;
+  if (list.dataset.renderedKey === renderKey && list.children.length === 3) return;
   list.dataset.renderedKey = renderKey;
 
-  const items = tab === 'grants' ? HOME_SHOWCASE_WORLD : HOME_SHOWCASE_TJ;
   list.replaceChildren();
   const frag = document.createDocumentFragment();
-  for (const item of items) {
-    frag.append(buildHomeVisualCard(item, tab));
+  for (const item of HOME_BENTO_3) {
+    frag.append(buildHomeBentoCard(item));
   }
   list.append(frag);
 }
 
-for (const btn of document.querySelectorAll('#home-showcase-tabs [data-home-tab]')) {
-  btn.addEventListener('click', () => {
-    state.homeScenario = btn.dataset.homeTab === 'grants' ? 'grants' : 'tj';
-    renderHomeLivePreview();
-  });
-}
+$('#home-cta-tj')?.addEventListener('click', () => {
+  if (pickSearchInput) pickSearchInput.value = '';
+  showScreen('pick');
+  fetchPrograms();
+});
 
-$('#home-open-catalog-btn')?.addEventListener('click', () => {
-  if (state.homeScenario === 'grants') {
-    if (abSearchInput) abSearchInput.value = '';
-    showScreen('abroad');
-    fetchWorld(1);
-  } else {
-    if (pickSearchInput) pickSearchInput.value = '';
-    showScreen('pick');
-    fetchPrograms();
-  }
+$('#home-cta-grants')?.addEventListener('click', () => {
+  state.abroadView = 'all';
+  state.abroadRegion = '';
+  state.abroadLangFilter = '';
+  state.abroadMajor = '';
+  for (const p of document.querySelectorAll('#region-row [data-region]')) p.setAttribute('aria-checked', String(p.dataset.region === ''));
+  for (const p of document.querySelectorAll('#ab-lang-row [data-lang]')) p.setAttribute('aria-checked', String(p.dataset.lang === ''));
+  for (const p of document.querySelectorAll('#ab-major-row [data-major]')) p.setAttribute('aria-checked', String(p.dataset.major === ''));
+  if (abSearchInput) abSearchInput.value = '';
+  state.abroadLoaded = true;
+  showScreen('abroad');
+  fetchWorld(1);
 });
 
 $('#home-open-all-btn')?.addEventListener('click', () => {
