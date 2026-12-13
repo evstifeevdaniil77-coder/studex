@@ -2305,17 +2305,7 @@ function buildHomeBentoCard(item) {
   btn.append(media, body);
   btn.addEventListener('click', () => {
     if (item.target === 'abroad') {
-      state.abroadView = 'all';
-      state.abroadRegion = '';
-      state.abroadLangFilter = '';
-      state.abroadMajor = '';
-      for (const p of document.querySelectorAll('#region-row [data-region]')) p.setAttribute('aria-checked', String(p.dataset.region === ''));
-      for (const p of document.querySelectorAll('#ab-lang-row [data-lang]')) p.setAttribute('aria-checked', String(p.dataset.lang === ''));
-      for (const p of document.querySelectorAll('#ab-major-row [data-major]')) p.setAttribute('aria-checked', String(p.dataset.major === ''));
-      if (abSearchInput) abSearchInput.value = item.searchQuery || '';
-      state.abroadLoaded = true;
-      showScreen('abroad');
-      fetchWorld(1);
+      openWorldDetail(item.searchQuery || item.nameRu);
     } else {
       const cityEl = $('#pick-city');
       if (cityEl) {
@@ -3381,7 +3371,11 @@ function buildWorldMlCard(u, { eager = false } = {}) {
   const rankRaw = String(u.global_ranking || '').replace(/^#*/, '').trim();
 
   const li = el('li', { class: 'ed-card-li ab2-card-li' });
-  const art = el('article', { class: 'ab2-card' });
+  const art = el('article', { class: 'ab2-card is-clickable' });
+  art.addEventListener('click', (e) => {
+    if (e.target.closest('a, button')) return;
+    openWorldDetail(u);
+  });
 
   // 1) Верхняя обложка 152px (фото кампуса или чистый архитектурный градиент) с перетеканием в #FFFFFF + бейдж рейтинга
   const { crestBox, thumbWrap } = buildWorldVisualParts(u, links.homepageUrl, { eager });
@@ -3399,7 +3393,7 @@ function buildWorldMlCard(u, { eager = false } = {}) {
     class: 'ab2-title',
     'aria-label': `${u.name}, ${u.country || ''}. ${uiT('detail')}`,
   }, u.name);
-  titleBtn.addEventListener('click', () => openAbroadDetail(u));
+  titleBtn.addEventListener('click', () => openWorldDetail(u));
   const locStr = [u.country, u.city].filter(Boolean).join(' · ');
   const locLine = el('div', { class: 'ab2-loc' });
   locLine.append(createMetaIcon('city'), el('span', {}, locStr || 'World'));
@@ -4703,91 +4697,300 @@ function openMmtDetail(r) {
   uniDetailDialog.showModal();
 }
 
-function openAbroadDetail(u) {
-  sessionMetrics.cardsOpened += 1;
-  const aspects = getAbroadFiveAspects(u);
-  const links = getAbroadLinks(u);
+const WORLD_CHECKLIST_STORAGE_KEY = 'studex_world_docs_v1';
 
-  $('#ud-kicker').textContent = `${(u.institution_type || 'University').toUpperCase()} · ${(u.country || '').toUpperCase()}`;
-  $('#ud-title').textContent = u.name;
-  $('#ud-subtitle').textContent = [u.city, u.country].filter(Boolean).join(', ');
-
-  const body = $('#ud-body');
-  body.replaceChildren(
-    section(window.t('modal_ab_five_sec'),
-      row(window.t('ab_asp_cost'), aspects.costText),
-      ...(u.tuition_details ? [row(window.t('modal_ab_details'), u.tuition_details)] : []),
-      row(window.t('ab_asp_funding'), `${aspects.fundingBadge}: ${aspects.fundingDetail}`),
-      row(window.t('ab_asp_lang'), aspects.languageText),
-      row(window.t('ab_asp_gpa'), aspects.gpaText),
-      row(window.t('ab_asp_deadline'), aspects.deadlineText),
-    ),
-    section(window.t('modal_ab_sci_sec'),
-      ...(u.global_ranking ? [row(window.t('modal_ab_rank'), u.global_ranking)] : []),
-      row(window.t('modal_ab_tier'), tierHumanLabel(u.ml_tier)),
-      ...(Array.isArray(u.fields) && u.fields.length ? [row(window.t('modal_ab_fields'), u.fields.join(' · '))] : []),
-      ...(Array.isArray(u.top_topics) && u.top_topics.length ? [row(window.t('modal_ab_topics'), u.top_topics.join(', '))] : []),
-      row(window.t('modal_ab_works'), fmt.format(u.research_works_count || 0)),
-      row(window.t('modal_ab_cited'), fmt.format(u.cited_by_count || 0)),
-      row(window.t('modal_ab_cpw'), String(u.citations_per_work ?? 0).replace('.', ',')),
-    ),
-    section(window.t('modal_ab_gen_sec'),
-      row(window.t('modal_ab_country_city'), [u.country, u.city].filter(Boolean).join(', ') || window.t('tuition_tbd')),
-      row(window.t('modal_ab_inst_type'), u.institution_type || 'University'),
-    ),
-  );
-  const linksRow = el('div', { class: 'ud-links-row' });
-  if (links.homepageUrl) {
-    const homeBtn = linkBtn(window.t('official_site'), links.homepageUrl, true);
-    homeBtn.addEventListener('click', (e) => e.stopPropagation());
-    linksRow.append(homeBtn);
+function loadWorldChecklistMap() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(WORLD_CHECKLIST_STORAGE_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
   }
-  if (links.grantsUrl) {
-    const grantsBtn = linkBtn(window.t('ab_btn_grants'), links.grantsUrl);
-    grantsBtn.addEventListener('click', (e) => e.stopPropagation());
-    linksRow.append(grantsBtn);
-    if (u.grants_status === 'closed_for_season') {
-      linksRow.append(el('span', { class: 'ab-closed-badge' }, window.t('ab_grants_closed')));
+}
+
+function saveWorldChecklistMap(map) {
+  try {
+    localStorage.setItem(WORLD_CHECKLIST_STORAGE_KEY, JSON.stringify(map));
+  } catch { /* ignore */ }
+}
+
+const WORLD_TOP_DEADLINES = [
+  { match: 'university of oxford', ru: 'До 15 октября (через UCAS)', tj: 'То 15 октябр (тавассути UCAS)' },
+  { match: 'university of cambridge', ru: 'До 15 октября (через UCAS)', tj: 'То 15 октябр (тавассути UCAS)' },
+  { match: 'massachusetts institute of technology', ru: 'Early Action: 1 ноября · Regular: начало января', tj: 'Early Action: 1 ноябр · Regular: аввали январ' },
+  { match: 'harvard university', ru: 'Early: 1 ноября · Regular: 1 января', tj: 'Early: 1 ноябр · Regular: 1 январ' },
+  { match: 'stanford university', ru: 'Early: 1 ноября · Regular: 5 января', tj: 'Early: 1 ноябр · Regular: 5 январ' },
+  { match: 'imperial college london', ru: 'UCAS: 15 октября (медицина) · конец января (основной)', tj: 'UCAS: 15 октябр (тиб) · охири январ (асосӣ)' },
+  { match: 'eth zurich', ru: 'Декабрь – апрель (осенний семестр)', tj: 'Декабр – апрел (семестри тирамоҳӣ)' },
+  { match: 'technical university of munich', ru: '15 мая – 15 июля (осенний семестр)', tj: '15 май – 15 июл (семестри тирамоҳӣ)' },
+  { match: 'tsinghua university', ru: 'Октябрь – февраль (CSC грант до марта)', tj: 'Октябр – феврал (гранти CSC то март)' },
+  { match: 'peking university', ru: 'Октябрь – март (CSC грант до марта)', tj: 'Октябр – март (гранти CSC то март)' },
+  { match: 'kaist', ru: 'Осень: сентябрь–октябрь · Весна: март–май', tj: 'Тирамоҳ: сентябр–октябр · Баҳор: март–май' },
+  { match: 'seoul national university', ru: 'Март (осенний набор) · сентябрь (весенний)', tj: 'Март (қабули тирамоҳӣ) · сентябр (баҳорӣ)' },
+  { match: 'middle east technical university', ru: 'Май – июнь (осенний набор)', tj: 'Май – июн (қабули тирамоҳӣ)' },
+  { match: 'lomonosov moscow state', ru: 'Квота РФ: октябрь–январь · Основной: июнь–июль', tj: 'Квотаи ФР: октябр–январ · Асосӣ: июн–июл' },
+  { match: 'higher school of economics', ru: 'Квота РФ: осень–зима · Основной: до августа', tj: 'Квотаи ФР: тирамоҳ–зимистон · Асосӣ: то август' },
+];
+
+function getWorldDeadlineWindow(u) {
+  const isTj = state.specLang === 'tj';
+  const nameLow = String(u?.name || '').toLowerCase();
+  for (const item of WORLD_TOP_DEADLINES) {
+    if (nameLow.includes(item.match)) return isTj ? item.tj : item.ru;
+  }
+  const cc = String(u?.country_code || '').toUpperCase();
+  if (cc === 'GB') return isTj ? 'UCAS: то охири январ (тиб / Оксбриҷ то 15 октябр)' : 'UCAS: до конца января (медицина до 15 октября)';
+  if (cc === 'US' || cc === 'CA') return isTj ? 'Тирамоҳ: ноябр – январ · Баҳор: сентябр – октябр' : 'Осенний набор: ноябрь – январь · Весенний: сентябрь – октябрь';
+  if (cc === 'CN') return isTj ? 'Қабули асосӣ ва CSC: январ – апрел' : 'Основной набор и гранты CSC: январь – апрель';
+  if (cc === 'DE' || cc === 'AT' || cc === 'CH') return isTj ? 'Тирамоҳ: май – 15 июл · Баҳор: ноябр – 15 январ' : 'Осенний набор: май – 15 июля · Весенний: ноябрь – 15 января';
+  if (cc === 'KR' || cc === 'JP') return isTj ? 'Тирамоҳ: март – май · Баҳор: сентябр – ноябр' : 'Осенний набор: март – май · Весенний: сентябрь – ноябрь';
+  if (cc === 'TR') return isTj ? 'Қабули асосӣ: май – июл (Türkiye Bursları: январ – феврал)' : 'Основной набор: май – июль (Türkiye Bursları: январь – февраль)';
+  if (WORLD_REGION_CODES.cis.has(cc)) return isTj ? 'Квотаҳо: тирамоҳ – зимистон · Қабули асосӣ: июн – июл' : 'Квоты: осень – зима · Основной приём: июнь – июль';
+  if (WORLD_REGION_CODES.eu.has(cc)) return isTj ? 'Тирамоҳ: январ – май · Баҳор: сентябр – ноябр' : 'Осенний набор: январь – май · Весенний: сентябрь – ноябрь';
+  return isTj ? 'Қабули тирамоҳӣ: январ – май · Баҳорӣ: сентябр – ноябр' : 'Осенний набор: январь – май · Весенний: сентябрь – ноябрь';
+}
+
+function getWorldAcademicReqs(u) {
+  const isTj = state.specLang === 'tj';
+  const rankNum = parseInt(String(u?.global_ranking || '').replace('#', ''), 10) || 99999;
+  const cc = String(u?.country_code || '').toUpperCase();
+  let gpa = 'GPA 3.8–4.5 / 5.0';
+  let examsRu = 'Аттестат с высокими оценками по профильным предметам';
+  let examsTj = 'Аттестат бо баҳоҳои баланд аз фанҳои тахассусӣ';
+
+  if (rankNum <= 30 || u?.ml_tier === 'Tier 1') {
+    gpa = 'GPA 4.7–5.0 / 5.0';
+    if (cc === 'US') {
+      examsRu = 'SAT / ACT, эссе, рекомендации и интервью';
+      examsTj = 'SAT / ACT, эссе, тавсияномаҳо ва мусоҳиба';
+    } else if (cc === 'GB') {
+      examsRu = 'Профильные вступительные тесты (MAT/PAT/UCAT) и интервью';
+      examsTj = 'Санҷишҳои тахассусӣ ва мусоҳибаи академӣ';
+    } else if (cc === 'CN' || cc === 'KR' || cc === 'JP') {
+      examsRu = 'Аттестат, онлайн-интервью (для дизайна: портфолио)';
+      examsTj = 'Аттестат, мусоҳибаи онлайн (барои дизайн: портфолио)';
+    } else {
+      examsRu = 'Аттестат отличника, профильный экзамен или интервью';
+      examsTj = 'Аттестати аъло, имтиҳони тахассусӣ ё мусоҳиба';
+    }
+  } else if (rankNum <= 250 || u?.ml_tier === 'Tier 2') {
+    gpa = 'GPA 4.2–4.8 / 5.0';
+    examsRu = cc === 'US'
+      ? 'Аттестат, мотивационное письмо (SAT по желанию)'
+      : 'Аттестат, мотивационное письмо и профильные оценки';
+    examsTj = cc === 'US'
+      ? 'Аттестат, номаи ҳавасмандӣ (SAT ихтиёрӣ)'
+      : 'Аттестат, номаи ҳавасмандӣ ва баҳоҳои тахассусӣ';
+  }
+  return { gpa, exams: isTj ? examsTj : examsRu };
+}
+
+function mapCountryToAgencyRegion(u) {
+  const cc = String(u?.country_code || '').toUpperCase();
+  if (cc === 'GB') return 'Великобритания';
+  if (cc === 'US' || cc === 'CA') return 'США и Канада';
+  if (WORLD_REGION_CODES.cis.has(cc)) return 'Россия и страны СНГ';
+  if (cc === 'TR') return 'Турция';
+  if (['CN', 'KR', 'JP', 'HK', 'TW'].includes(cc)) return 'Китай, Корея, Япония';
+  if (['MY', 'SG', 'TH', 'ID', 'VN', 'PH', 'IN'].includes(cc)) return 'Малайзия и Юго-Восточная Азия';
+  if (['AE', 'SA', 'QA', 'KW', 'OM', 'BH', 'JO', 'EG', 'IL', 'IR'].includes(cc)) return 'ОАЭ и Ближний Восток';
+  if (WORLD_REGION_CODES.eu.has(cc)) return 'Европа';
+  return 'Пока не решили';
+}
+
+async function openWorldDetail(uniOrId) {
+  let u = (uniOrId && typeof uniOrId === 'object') ? uniOrId : null;
+  if (!u) {
+    try {
+      const all = await ensureWorldMlDataLoaded();
+      const needle = String(uniOrId || '').trim().toLowerCase();
+      u = all.find((x) => String(x.openalex_id || '').toLowerCase() === needle)
+        || all.find((x) => String(x.name || '').toLowerCase() === needle)
+        || all.find((x) => String(x.name || '').toLowerCase().includes(needle))
+        || null;
+    } catch {
+      u = null;
     }
   }
-  linksRow.append(linkBtn('Google Maps ↗', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${u.name} ${u.city || ''} ${u.country || ''}`)));
-  const loc = section(window.t('modal_ab_site_map'));
-  loc.append(linksRow);
-  body.append(loc);
+  if (!u) return;
+  openAbroadDetail(u);
+}
+window.openWorldDetail = openWorldDetail;
 
-  const tgCallout = el('div', { class: 'modal-tg-callout' });
-  tgCallout.append(
-    el('p', {}, window.t('modal_ab_tg')),
-    el('a', {
-      class: 'tg-header-btn',
-      href: botUrl('saved'),
-      target: '_blank',
-      rel: 'noopener noreferrer',
-    }, window.t('modal_tg_open')),
+function openAbroadDetail(u) {
+  sessionMetrics.cardsOpened += 1;
+  const links = getAbroadLinks(u);
+  const supportsNoIelts = matchesAbroadLangFilter(u, 'no_ielts');
+  const hasActiveGrant = Boolean(links.grantsUrl && u.grants_status !== 'closed_for_season');
+  const isTj = state.specLang === 'tj';
+  const rankTag = u.global_ranking ? `${u.global_ranking} · ` : '';
+
+  $('#ud-kicker').textContent = `${rankTag}${(u.country || 'WORLD').toUpperCase()}`;
+  $('#ud-title').textContent = u.name;
+  $('#ud-subtitle').textContent = [u.city, u.country].filter(Boolean).join(' · ');
+
+  const body = $('#ud-body');
+  body.replaceChildren();
+
+  // Блок 1: Ключевые требования (4 мини-карточки)
+  const reqSec = el('section', { class: 'ud-section wd-section' });
+  reqSec.append(el('h3', { class: 'ud-section-title' }, window.t('wd_req_heading')));
+
+  const reqGrid = el('div', { class: 'wd-req-grid' });
+
+  // 1) Язык
+  const langCard = el('div', { class: 'wd-req-card' + (supportsNoIelts ? ' is-ok' : '') });
+  langCard.append(el('span', { class: 'wd-req-label' }, window.t('wd_req_lang')));
+  if (supportsNoIelts) {
+    langCard.append(
+      el('strong', { class: 'wd-req-val is-ok-text' }, window.t('wd_no_ielts_status')),
+      el('span', { class: 'wd-req-note' }, u.instruction_language || 'Local / English'),
+    );
+  } else {
+    const scoreParts = [];
+    if (u.min_ielts) scoreParts.push(`IELTS ${u.min_ielts}+`);
+    if (u.min_toefl) scoreParts.push(`TOEFL ${u.min_toefl}+`);
+    langCard.append(
+      el('strong', { class: 'wd-req-val tabular-num' }, scoreParts.length ? scoreParts.join(' · ') : (u.instruction_language || 'English')),
+      el('span', { class: 'wd-req-note' }, u.instruction_language || 'English'),
+    );
+  }
+
+  // 2) Когда подаваться
+  const deadCard = el('div', { class: 'wd-req-card' });
+  deadCard.append(
+    el('span', { class: 'wd-req-label' }, window.t('wd_req_deadline')),
+    el('strong', { class: 'wd-req-val' }, getWorldDeadlineWindow(u)),
+    el('span', { class: 'wd-req-note' }, window.t('wd_deadline_note')),
   );
-  body.append(tgCallout);
 
+  // 3) Академические требования
+  const acad = getWorldAcademicReqs(u);
+  const acadCard = el('div', { class: 'wd-req-card' });
+  acadCard.append(
+    el('span', { class: 'wd-req-label' }, window.t('wd_req_acad')),
+    el('strong', { class: 'wd-req-val tabular-num' }, acad.gpa),
+    el('span', { class: 'wd-req-note' }, acad.exams),
+  );
+
+  // 4) Финансы и гранты
+  const finCard = el('div', { class: 'wd-req-card' });
+  const schTxt = worldScholarshipLabel(u.scholarships || '') || (hasActiveGrant ? (isTj ? 'Грантҳо то 100%' : 'Гранты до 100%') : (isTj ? 'Шартнома / стипендияи донишгоҳ' : 'Контракт / стипендии вуза'));
+  finCard.append(
+    el('span', { class: 'wd-req-label' }, window.t('wd_req_finance')),
+    el('strong', { class: 'wd-req-val tabular-num' }, formatWorldTuition(u)),
+    el('span', { class: 'wd-req-note is-grant-line' }, schTxt),
+    el('span', { class: 'wd-req-note' }, window.t('wd_grant_early_note')),
+  );
+
+  reqGrid.append(langCard, deadCard, acadCard, finCard);
+  reqSec.append(reqGrid);
+  body.append(reqSec);
+
+  // Блок 2: Интерактивный чек-лист документов для подачи
+  const checkSec = el('section', { class: 'ud-section wd-section' });
+  const docItems = [
+    { key: 'passport', label: window.t('wd_doc_passport'), optional: false },
+    { key: 'transcript', label: window.t('wd_doc_transcript'), optional: false },
+    { key: 'lang', label: window.t('wd_doc_lang'), optional: supportsNoIelts },
+    { key: 'motivation', label: window.t('wd_doc_motivation'), optional: false },
+    { key: 'recs', label: window.t('wd_doc_recs'), optional: false },
+    { key: 'cv', label: window.t('wd_doc_cv'), optional: false },
+  ];
+  const storeKey = String(u.openalex_id || u.name || 'uni');
+  const savedMap = loadWorldChecklistMap();
+  const checkedSet = new Set(Array.isArray(savedMap[storeKey]) ? savedMap[storeKey] : []);
+
+  const requiredDocs = docItems.filter((d) => !d.optional);
+  const progressBadge = el('span', { class: 'wd-check-progress tabular-num' });
+  const syncProgress = () => {
+    const done = requiredDocs.filter((d) => checkedSet.has(d.key)).length;
+    progressBadge.textContent = `${done}/${requiredDocs.length}`;
+  };
+  syncProgress();
+
+  const checkHead = el('div', { class: 'wd-check-head' });
+  checkHead.append(el('h3', { class: 'ud-section-title' }, window.t('wd_checklist_heading')), progressBadge);
+  checkSec.append(checkHead);
+
+  const checkList = el('ul', { class: 'wd-checklist' });
+  for (const doc of docItems) {
+    const li = el('li', { class: 'wd-check-li' + (doc.optional ? ' is-optional' : '') });
+    const lbl = el('label', { class: 'wd-check-label' });
+    const cb = el('input', { type: 'checkbox', class: 'wd-check-box' });
+    cb.checked = checkedSet.has(doc.key);
+    if (doc.optional) cb.disabled = false;
+    cb.addEventListener('change', () => {
+      if (cb.checked) checkedSet.add(doc.key);
+      else checkedSet.delete(doc.key);
+      const nextMap = loadWorldChecklistMap();
+      nextMap[storeKey] = Array.from(checkedSet);
+      saveWorldChecklistMap(nextMap);
+      li.classList.toggle('is-checked', cb.checked);
+      syncProgress();
+    });
+    li.classList.toggle('is-checked', cb.checked);
+    lbl.append(cb, el('span', { class: 'wd-check-text' }, doc.label));
+    if (doc.optional) {
+      lbl.append(el('span', { class: 'wd-opt-pill' }, window.t('wd_doc_lang_optional')));
+    }
+    li.append(lbl);
+    checkList.append(li);
+  }
+  checkSec.append(checkList);
+  body.append(checkSec);
+
+  // Блок 3: Полезные кнопки действий внизу модалки
   const foot = $('#ud-foot');
-  const saveBtn = el('button', { type: 'button', class: 'btn-primary' }, inAbroadSaved(u.openalex_id) ? uiT('removeSheet') : uiT('addSheet'));
+  foot.className = 'dialog-foot wd-dialog-foot';
+
+  const saveBtn = el('button', {
+    type: 'button',
+    class: 'btn-primary wd-foot-btn' + (inAbroadSaved(u.openalex_id) ? ' is-saved' : ''),
+  }, inAbroadSaved(u.openalex_id) ? window.t('drawer_in_world') : window.t('drawer_add_world'));
   saveBtn.addEventListener('click', () => {
     const nowIn = toggleAbroadSaved(u);
-    saveBtn.textContent = nowIn ? uiT('removeSheet') : uiT('addSheet');
-    if (state.abroadLoaded) fetchWorld(1);
+    saveBtn.classList.toggle('is-saved', nowIn);
+    saveBtn.textContent = nowIn ? window.t('drawer_in_world') : window.t('drawer_add_world');
+    if (state.abroadLoaded) fetchWorld(1, false, { animate: false });
   });
-  const leadBtn = el('button', { type: 'button', class: 'btn-solid' }, window.t('btn_find_grant'));
-  leadBtn.addEventListener('click', () => {
+
+  const admissionsHref = links.grantsUrl || links.homepageUrl;
+  const siteBtn = admissionsHref
+    ? el('a', {
+        class: 'btn-solid wd-foot-btn',
+        href: admissionsHref,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+      }, window.t('wd_btn_admissions_site'))
+    : null;
+
+  const agencyBtn = el('button', { type: 'button', class: 'btn-solid wd-foot-btn is-agency' }, window.t('wd_btn_agency_grant'));
+  agencyBtn.addEventListener('click', () => {
     uniDetailDialog.close();
-    openAgencyDialog(`${u.name} (${u.country})`);
+    openAgencyDialog(`${u.name} (${u.country})`, mapCountryToAgencyRegion(u));
   });
-  foot.replaceChildren(saveBtn, leadBtn);
+
+  foot.replaceChildren(...[saveBtn, siteBtn, agencyBtn].filter(Boolean));
   uniDetailDialog.showModal();
 }
 
 // ---------- Заявка агентству ----------
-function openAgencyDialog(label) {
+function openAgencyDialog(label, presetRegion = '') {
   $('#ag-target-uni').value = label;
   $('#agency-target').textContent = label;
   $('#agency-msg').hidden = true;
+  if (presetRegion) {
+    const regInput = $('#ag-region');
+    if (regInput) regInput.value = presetRegion;
+    const valSpan = $('#cselect-ag-region .cselect-val');
+    if (valSpan) valSpan.textContent = presetRegion;
+    for (const opt of document.querySelectorAll('#ag-region-menu .cselect-opt')) {
+      const hit = (opt.dataset.value || '') === presetRegion;
+      opt.classList.toggle('is-selected', hit);
+      opt.setAttribute('aria-selected', String(hit));
+    }
+  }
   for (const e of agencyDialog.querySelectorAll('.field-err')) { e.textContent = ''; e.hidden = true; }
   agencyDialog.showModal();
 }

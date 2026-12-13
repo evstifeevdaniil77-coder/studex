@@ -11129,3 +11129,182 @@ body,
     font-size: 14px;
   }
 }
+
+/* ==========================================================================
+   WORLD UNIVERSITY ADMISSIONS CARD MODAL (4 REQ CARDS + CHECKLIST + ACTIONS)
+   ========================================================================== */
+.ab2-card.is-clickable {
+  cursor: pointer;
+}
+
+.wd-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wd-req-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wd-req-card {
+  background: #F7F5F0;
+  border: 1px solid rgba(24, 23, 21, 0.1);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.wd-req-card.is-ok {
+  background: #EEF7F1;
+  border-color: rgba(22, 101, 52, 0.2);
+}
+
+.wd-req-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6E6B63;
+}
+
+.wd-req-val {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #181715;
+}
+
+.wd-req-val.is-ok-text {
+  color: #166534;
+}
+
+.wd-req-note {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #5A574F;
+}
+
+.wd-req-note.is-grant-line {
+  color: #166534;
+  font-weight: 600;
+}
+
+.wd-check-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wd-check-head .ud-section-title {
+  margin: 0;
+}
+
+.wd-check-progress {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #F5C518;
+  border: 1px solid #181715;
+  font-size: 12px;
+  font-weight: 700;
+  color: #181715;
+}
+
+.wd-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wd-check-li {
+  border-radius: 10px;
+  border: 1px solid rgba(24, 23, 21, 0.1);
+  background: #FFFFFF;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.wd-check-li.is-checked {
+  background: #F7F5F0;
+  border-color: rgba(24, 23, 21, 0.16);
+}
+
+.wd-check-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.wd-check-box {
+  width: 20px;
+  height: 20px;
+  accent-color: #181715;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.wd-check-text {
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: #181715;
+  flex: 1 1 auto;
+}
+
+.wd-check-li.is-checked .wd-check-text {
+  text-decoration: line-through;
+  color: #6E6B63;
+}
+
+.wd-opt-pill {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #EEF7F1;
+  color: #166534;
+  border: 1px solid rgba(22, 101, 52, 0.18);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.wd-dialog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wd-foot-btn {
+  min-height: 44px;
+  padding: 10px 14px;
+  flex: 1 1 auto;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+@media (max-width: 640px) {
+  .wd-req-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wd-dialog-foot {
+    flex-direction: column;
+  }
+
+  .wd-foot-btn {
+    width: 100%;
+  }
+}
