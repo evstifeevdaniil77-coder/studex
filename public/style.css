@@ -7940,6 +7940,26 @@ body {
 
 .mmt-mode-bar {
   margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.mmt-mode-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #5A574F;
+  background: #FAF8F2;
+  border: 1px solid rgba(24, 23, 21, 0.1);
+  border-radius: 8px;
+  padding: 8px 12px;
+  max-width: 640px;
+}
+
+.mmt-mode-hint[hidden] {
+  display: none !important;
 }
 
 .mmt-mode-switch {
@@ -8275,6 +8295,12 @@ body {
   background: #FDF6E7;
   color: #92400E;
   border: 1px solid rgba(146, 64, 14, 0.14);
+}
+
+.mmt-status-pill.is-risk {
+  background: #FDF2F2;
+  color: #991B1B;
+  border: 1px solid rgba(153, 27, 27, 0.16);
 }
 
 .mmt-card-foot,

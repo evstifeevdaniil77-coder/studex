@@ -160,25 +160,26 @@ const NARROW_SYNONYMS = {
 // Двуязычный / трёхъязычный словарь синонимов (RU ↔ TJ ↔ EN) для умного поиска
 const SYNONYMS_MAP = {
   finance: [
-    'финансы', 'финансовый', 'финанс', 'банк', 'банковское', 'экономика', 'экономический', 'экономик',
+    'финансы', 'финансист', 'финансовый', 'финанс', 'банк', 'банковское', 'экономика', 'экономист', 'экономический', 'экономик',
     'бухгалтерия', 'бухгалтер', 'учет', 'учёт', 'аудит', 'кредит', 'налог', 'бизнес', 'менеджмент', 'маркетинг',
-    'молия', 'молиявӣ', 'қарз', 'бонк', 'бонкӣ', 'иқтисод', 'иқтисодиёт', 'муҳосибот', 'баҳисобгирӣ', 'тиҷорат', 'менеҷмент',
+    'молия', 'молиявӣ', 'қарз', 'бонк', 'бонкӣ', 'иқтисод', 'иқтисодиёт', 'иқтисодчӣ', 'муҳосибот', 'баҳисобгирӣ', 'тиҷорат', 'менеҷмент',
     'finance', 'financial', 'economics', 'economic', 'econometrics', 'banking', 'accounting', 'business', 'management', 'commerce',
   ],
   it: [
     'программирование', 'программист', 'программ', 'айти', 'it', 'информатика', 'информационные',
-    'кибербезопасность', 'компьютер', 'компьютерные', 'сети', 'разработка', 'софт',
-    'барномасозӣ', 'барномасоз', 'барномавӣ', 'иттилоот', 'иттилоотӣ', 'компютер', 'компютерӣ', 'шабака', 'амнияти иттилоотӣ', 'рақамӣ',
+    'кибербезопасность', 'компьютер', 'компьютерные', 'сети', 'разработка', 'софт', 'веб', 'web', 'автоматизация', 'данных',
+    'барномасозӣ', 'барномасоз', 'барномавӣ', 'иттилоот', 'иттилоотӣ', 'компютер', 'компютерӣ', 'шабака', 'амнияти иттилоотӣ', 'рақамӣ', 'автоматикунонӣ',
     'computer', 'software', 'informatics', 'cybersecurity', 'information systems', 'artificial intelligence', 'data science',
   ],
   medicine: [
-    'медицина', 'медицинский', 'врач', 'лечебное', 'стоматология', 'стоматолог', 'фармация', 'фармацевт', 'педиатрия', 'клиническая', 'сестринское',
-    'тиб', 'тиббӣ', 'муолиҷавӣ', 'муолиҷа', 'дандонпизишкӣ', 'дандон', 'дорусозӣ', 'фарматсевт', 'педиатрия',
-    'medicine', 'medical', 'health', 'pharmacy', 'pharmacology', 'dental', 'dentistry', 'clinical', 'nursing', 'biomedical',
+    'медицина', 'медицинский', 'медицинская', 'медико-профилактическое', 'врач', 'лечебное', 'стоматология', 'стоматолог',
+    'фармация', 'фармацевт', 'педиатрия', 'клиническая', 'сестринское', 'биотехнология', 'биология', 'биоэкология', 'химия', 'ветеринарная медицина',
+    'тиб', 'тиббӣ', 'тибби байторӣ', 'тибби ветеринарӣ', 'муолиҷавӣ', 'муолиҷа', 'дандонпизишкӣ', 'дандон', 'дорусозӣ', 'фарматсевт', 'педиатрия', 'биология', 'химия', 'кимиё', 'зистшиносӣ',
+    'medicine', 'medical', 'health', 'pharmacy', 'pharmacology', 'dental', 'dentistry', 'clinical', 'nursing', 'biomedical', 'biology', 'chemistry',
   ],
   law: [
-    'право', 'правоведение', 'юрист', 'юриспруденция', 'юридический', 'международные', 'дипломатия', 'политология', 'политика', 'таможня',
-    'ҳуқуқ', 'ҳуқуқшиносӣ', 'муносибатҳои байналмилалӣ', 'байналмилалӣ', 'дипломатия', 'сиёсат', 'гумрук',
+    'право', 'правоведение', 'правовое', 'юрист', 'юриспруденция', 'юридический', 'юридическая', 'международные', 'дипломатия', 'политология', 'политика', 'таможня', 'государственное управление',
+    'ҳуқуқ', 'ҳуқуқӣ', 'ҳуқуқшиносӣ', 'муносибатҳои байналмилалӣ', 'байналмилалӣ', 'дипломатия', 'сиёсат', 'гумрук', 'идоракунии давлатӣ',
     'law', 'legal', 'jurisprudence', 'international relations', 'diplomacy', 'political science', 'public policy', 'governance',
   ],
   design: [
@@ -1447,18 +1448,39 @@ function getMmtMl(r) {
   return state.mmtMlMap.get(Number(r.combo_id)) || null;
 }
 
+function getMmtCompIndex(r) {
+  const ml = getMmtMl(r);
+  const raw = ml?.competition_index ?? r.competition_index ?? 0.45;
+  const base = Number.isFinite(Number(raw)) ? Number(raw) : 0.45;
+  if (state.mmtMode === 'second_chance') {
+    return clamp(base * 0.75, 0.08, 0.85);
+  }
+  return base;
+}
+
 function getMmtCutoff(r) {
   const ml = getMmtMl(r);
   const c = ml?.estimated_cutoff_score ?? r.estimated_cutoff_score;
-  if (c !== null && c !== undefined && Number.isFinite(Number(c))) return Math.round(Number(c));
-  const compIdx = ml?.competition_index ?? r.competition_index ?? 0.45;
-  return Math.round(150 + compIdx * 310);
+  let base;
+  if (c !== null && c !== undefined && Number.isFinite(Number(c))) {
+    base = Math.round(Number(c));
+  } else {
+    const compIdx = ml?.competition_index ?? r.competition_index ?? 0.45;
+    base = Math.round(150 + compIdx * 310);
+  }
+  if (state.mmtMode === 'second_chance') {
+    return Math.max(110, Math.round(base * 0.88));
+  }
+  return base;
+}
+
+function hasEnteredMmtScore() {
+  return state.score !== null && state.score !== undefined && state.score !== '' && Number(state.score) > 0;
 }
 
 function calcPersonalMmtChance(r) {
-  const ml = getMmtMl(r);
-  const compIdx = ml?.competition_index ?? r.competition_index ?? 0.45;
-  if (state.score === null || state.score === undefined || state.score === '') {
+  const compIdx = getMmtCompIndex(r);
+  if (!hasEnteredMmtScore()) {
     return Math.round(clamp((1 - compIdx) * 100, 5, 94));
   }
   const cutoff = getMmtCutoff(r);
@@ -1470,29 +1492,43 @@ function calcPersonalMmtChance(r) {
 }
 
 function mmtStatusBadge(pct, r = null) {
+  const isTj = state.specLang === 'tj';
+  const ptsUnit = isTj ? 'х.' : 'б.';
   const realPrev = r?.passing_score_2025;
-  if (realPrev !== null && realPrev !== undefined && Number.isFinite(Number(realPrev))) {
-    const prevScore = Math.round(Number(realPrev));
-    if (state.score !== null && state.score !== undefined && state.score !== '') {
-      const diff = Number(state.score) - prevScore;
-      const isTj = state.specLang === 'tj';
-      if (diff >= 0) {
-        return {
-          text: isTj ? `Захира +${diff} хол (балли гузариш: ${prevScore})` : `Запас +${diff} б. (проходной 2025: ${prevScore})`,
-          type: 'high_chance',
-        };
-      }
+  const hasRealPrev = realPrev !== null && realPrev !== undefined && Number.isFinite(Number(realPrev));
+  const cutoff = hasRealPrev
+    ? (state.mmtMode === 'second_chance' ? Math.max(110, Math.round(Number(realPrev) * 0.88)) : Math.round(Number(realPrev)))
+    : getMmtCutoff(r);
+  const scorePrefix = hasRealPrev ? '' : '~';
+
+  if (hasEnteredMmtScore()) {
+    const scorePct = Number.isFinite(Number(pct)) ? Number(pct) : calcPersonalMmtChance(r);
+    if (scorePct >= 68) {
       return {
-        text: isTj ? `Боз ${Math.abs(diff)} хол лозим (гузариш: ${prevScore})` : `Не хватает ${Math.abs(diff)} б. (проходной ${prevScore})`,
+        text: isTj ? `Имкони баланд · ${scorePrefix}${cutoff} ${ptsUnit}` : `Высокий шанс · ${scorePrefix}${cutoff} ${ptsUnit}`,
+        type: 'high_chance',
+      };
+    }
+    if (scorePct >= 40) {
+      return {
+        text: isTj ? `Имкони миёна · ${scorePrefix}${cutoff} ${ptsUnit}` : `Средний шанс · ${scorePrefix}${cutoff} ${ptsUnit}`,
         type: 'medium_comp',
       };
     }
     return {
-      text: state.specLang === 'tj' ? `Балли гузариши 2025: ${prevScore} хол` : `Проходной 2025: ${prevScore} б.`,
-      type: 'neutral',
+      text: isTj ? `Озмун баланд · ${scorePrefix}${cutoff} ${ptsUnit}` : `Конкурс высокий · ${scorePrefix}${cutoff} ${ptsUnit}`,
+      type: 'high_risk',
     };
   }
-  return { text: window.t('mmt_no_prev_score'), type: 'neutral' };
+
+  const compIdx = getMmtCompIndex(r);
+  const compWord = compIdx >= 0.62 ? window.t('comp_high') : compIdx >= 0.37 ? window.t('comp_mid') : window.t('comp_low');
+  return {
+    text: isTj
+      ? `Тахминан ${scorePrefix}${cutoff} ${ptsUnit} · ${compWord}`
+      : `Ориентир ${scorePrefix}${cutoff} ${ptsUnit} · ${compWord}`,
+    type: 'neutral',
+  };
 }
 
 async function ensureSecondChanceLoaded() {
@@ -1518,6 +1554,8 @@ for (const btn of document.querySelectorAll('#mmt-mode-switch [data-mmt-mode]'))
     for (const b of document.querySelectorAll('#mmt-mode-switch [data-mmt-mode]')) {
       b.setAttribute('aria-checked', String(b.dataset.mmtMode === mode));
     }
+    const modeHint = $('#mmt-mode-hint');
+    if (modeHint) modeHint.hidden = mode !== 'second_chance';
     if (mode === 'second_chance') {
       await ensureSecondChanceLoaded();
     }
@@ -1576,8 +1614,8 @@ function getMergedMmtRows({ ignoreCluster = false } = {}) {
 function filteredPick() {
   const qRaw = [pickSearchInput?.value.trim() || '', globalSearch?.value.trim() || ''].filter(Boolean).join(' ').trim();
   const q = qRaw.toLowerCase();
-  // При вводе поискового запроса ищем по всем 5 кластерам ММТ
-  const rows = getMergedMmtRows({ ignoreCluster: Boolean(q) });
+  // Поиск строго уважает активный кластер (не подмешиваем чужие кластеры)
+  const rows = getMergedMmtRows({ ignoreCluster: false });
 
   let candidates = rows;
   const relevanceMap = new Map();
@@ -1612,7 +1650,8 @@ function filteredPick() {
     const poolRows = rows.filter((r) => {
       if (wantsBudget && r.tuition_type !== 'budget') return false;
       if (targetCity && (r.city || '') !== targetCity) return false;
-      if (isHumanMed && VET_EXCLUDE_RX.test(`${r.specialty || ''} ${r.university || ''}`)) return false;
+      // В Кластере 05 не вырезаем ветеринарную медицину и фармацию, если пользователь ищет «медицина / тиб»
+      if (isHumanMed && Number(state.cluster) !== 5 && VET_EXCLUDE_RX.test(`${r.specialty || ''} ${r.university || ''}`)) return false;
       return true;
     });
 
@@ -1648,10 +1687,10 @@ function filteredPick() {
 
           // Если искали экономику без IT — не поднимаем IT-обработку данных выше чистой экономики
           if (wantsEcon && !wantsIt && /таъмини барномав/i.test(specLow)) rel -= 28;
-          // Если искали медицину — поднимаем лечебное дело/стоматологию выше медтехники
+          // Если искали медицину — поднимаем лечебное дело/фармацию/биотехнологию выше медтехники и ветеринарии
           if (isHumanMed && /техника ва таҷҳизот/i.test(specLow)) rel -= 22;
+          if (isHumanMed && /лечеб|стомат|педиатр|фармац|дорусоз|биотехнолог/i.test(specLow)) rel += 18;
           if (r.level === 'ВУЗ') rel += 5;
-          if (Number(r.cluster) === Number(state.cluster)) rel += 4;
 
           relevanceMap.set(Number(r.combo_id), rel);
           directMatches.push(r);
@@ -1661,7 +1700,7 @@ function filteredPick() {
       // Триграммный fallback включаем ТОЛЬКО если не найдено ни одного точного совпадения по словам
       if (directMatches.length === 0 && qClean.length >= 4) {
         for (const r of poolRows) {
-          const tri = trigramScore(qClean, `${r.specialty} ${r.university}`);
+          const tri = trigramScore(qClean, `${r.name_ru || ''} ${r.specialty} ${r.university}`);
           if (tri >= 0.36) {
             relevanceMap.set(Number(r.combo_id), Math.round(tri * 60));
             directMatches.push(r);
@@ -1670,7 +1709,7 @@ function filteredPick() {
       }
     }
 
-    // Расширяем выдачу ближайшими программами из ML-графа только если прямых совпадений совсем мало (< 5) и нет строгого фильтра по вузу/бюджету
+    // Расширяем выдачу ближайшими программами из ML-графа только внутри того же кластера
     if (directMatches.length > 0 && directMatches.length < 5 && !wantsBudget && !targetCity && !isHumanMed) {
       for (const m of directMatches.slice(0, 3)) {
         const ml = getMmtMl(m);
@@ -1709,10 +1748,15 @@ function filteredPick() {
     if (Math.abs(rb - ra) >= 12) return rb - ra;
     const pa = calcPersonalMmtChance(a);
     const pb = calcPersonalMmtChance(b);
+    if (state.mmtMode === 'second_chance') {
+      const sa = Number(mmtPlacesCount(a) || 0);
+      const sb = Number(mmtPlacesCount(b) || 0);
+      return (rb * 1.5 + pb + Math.min(35, sb * 0.4)) - (ra * 1.5 + pa + Math.min(35, sa * 0.4));
+    }
     return (rb * 1.5 + pb) - (ra * 1.5 + pa);
   });
 
-  return { items: finalRows, overBudgetCount, isCrossClusterSearch: Boolean(q) };
+  return { items: finalRows, overBudgetCount, isCrossClusterSearch: false, queryText: qRaw };
 }
 
 function mmtLangLabel(rawLang) {
@@ -1776,12 +1820,14 @@ function buildCard({ tag, uniShort, cityName, statusBadge, title, placesLine, cl
     metaRow.append(langItem);
   }
 
-  // Максимум 1 спокойный индикатор статуса (без выдуманных процентов и пестроты)
+  // Максимум 1 понятный цветной индикатор статуса (шанс по баллу или ориентир конкурса)
   const statusRow = el('div', { class: 'mmt-status-row' });
   if (statusBadge && statusBadge.text) {
     const tone = statusBadge.type === 'high_chance'
       ? 'is-ok'
-      : (statusBadge.type === 'medium_comp' ? 'is-warn' : 'is-neutral');
+      : (statusBadge.type === 'medium_comp'
+        ? 'is-warn'
+        : (statusBadge.type === 'high_risk' ? 'is-risk' : 'is-neutral'));
     statusRow.append(el('span', { class: `mmt-status-pill ${tone}` }, statusBadge.text));
   }
 
@@ -1875,7 +1921,7 @@ function mmtFacts(r) {
   const placesLine = nPlaces !== null
     ? `${fmt.format(nPlaces)} · ${formRu}`
     : `${window.t('hero_quota')} · ${formRu}`;
-  const compIdx = ml?.competition_index ?? r.competition_index ?? 0.45;
+  const compIdx = getMmtCompIndex(r);
   const compWord = compIdx >= 0.62 ? window.t('comp_high') : compIdx >= 0.37 ? window.t('comp_mid') : window.t('comp_low');
   const compFact = `${Math.round(compIdx * 100)}% (${compWord})`;
   const cityFact = mmtCityLabel(r.city) || r.inst_region || window.t('tj_country');
@@ -1903,18 +1949,28 @@ function renderPickList({ animate = true } = {}) {
   if (heroSlot) heroSlot.replaceChildren();
   if (!state.mmtAllRows.length && !state.pickData) return;
 
-  const { items, overBudgetCount, isCrossClusterSearch } = filteredPick();
+  const { items, overBudgetCount } = filteredPick();
+  const userScored = hasEnteredMmtScore();
+  const reachableCount = userScored ? items.filter((r) => calcPersonalMmtChance(r) >= 40).length : items.length;
+
   $('#pick-count').textContent = items.length
     ? formatSpecialtiesCount(items.length)
     : (state.specLang === 'tj' ? '0 ихтисос мувофиқ аст' : 'Подходит 0 специальностей');
 
   const mmtSummary = $('#mmt-profile-summary');
   if (mmtSummary) {
-    if (state.specLang === 'tj') {
-      mmtSummary.textContent = `Ба холҳои ту мувофиқ: ${fmt.format(items.length)} ихтисос`;
+    if (userScored) {
+      if (state.specLang === 'tj') {
+        mmtSummary.textContent = `Ба холҳои ту мувофиқ: ${fmt.format(reachableCount)} аз ${fmt.format(items.length)} ихтисос`;
+      } else {
+        const noun = pluralizeRu(items.length, 'программы', 'программ', 'программ');
+        mmtSummary.textContent = `Подходит под твои баллы: ${fmt.format(reachableCount)} из ${fmt.format(items.length)} ${noun}`;
+      }
+    } else if (state.specLang === 'tj') {
+      mmtSummary.textContent = `Дар кластер мавҷуд аст: ${fmt.format(items.length)} ихтисос`;
     } else {
       const noun = pluralizeRu(items.length, 'программа', 'программы', 'программ');
-      mmtSummary.textContent = `Подходит под твои баллы: ${fmt.format(items.length)} ${noun}`;
+      mmtSummary.textContent = `В кластере найдено: ${fmt.format(items.length)} ${noun}`;
     }
   }
   updateMobileSummaries();
@@ -1951,9 +2007,6 @@ function renderPickList({ animate = true } = {}) {
     const personalChance = calcPersonalMmtChance(r);
     const cutoff = getMmtCutoff(r);
     const facts = mmtFacts(r);
-    const clusterSuffix = isCrossClusterSearch && Number(r.cluster) !== Number(state.cluster)
-      ? ` · ${uiT('cluster')} ${r.cluster}`
-      : '';
     const isSpotlight = idx === 0;
     list.append(buildCard({
       tag: r.city ? `${short} · ${mmtCityLabel(r.city)}` : short,
@@ -4376,13 +4429,13 @@ function openMmtDetail(r) {
   const personalChance = calcPersonalMmtChance(r);
   const statusInfo = mmtStatusBadge(personalChance, r);
   const cutoff = getMmtCutoff(r);
-  const hasScore = state.score !== null && state.score !== undefined && state.score !== '';
+  const hasScore = hasEnteredMmtScore();
 
   $('#ud-kicker').textContent = `${mmtLevelLabel(r.level).toUpperCase()} · ${uiT('cluster').toUpperCase()} ${r.cluster} · КОД ${r.code}`;
   $('#ud-title').textContent = mmtSpecName(r);
   $('#ud-subtitle').textContent = r.university;
 
-  const currComp = ml?.competition_index ?? r.competition_index ?? 0.45;
+  const currComp = getMmtCompIndex(r);
   const nPlaces = mmtPlacesCount(r);
   const studyFormTxt = mmtStudyFormRu(r);
 
