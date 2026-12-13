@@ -274,8 +274,35 @@ const COUNTRY_GROUPS = [
   { en: 'hungary', aliases: ['венгр', 'маҷорист', 'hungary'] },
 ];
 
-// Кириллические алиасы мировых топ-вузов (RU/TJ → EN)
+// Латинские аббревиатуры и кириллические алиасы мировых топ-вузов → полное название в world_ml.json
 const WORLD_UNI_ALIASES = [
+  ['mit', 'massachusetts institute of technology'],
+  ['ucla', 'university of california, los angeles'],
+  ['ucb', 'university of california, berkeley'],
+  ['nyu', 'new york university'],
+  ['eth', 'eth zurich'],
+  ['epfl', 'ecole polytechnique federale de lausanne'],
+  ['tum', 'technical university of munich'],
+  ['lmu', 'ludwig-maximilians-universitat munchen'],
+  ['nus', 'national university of singapore'],
+  ['ntu', 'nanyang technological university'],
+  ['hku', 'university of hong kong'],
+  ['hkust', 'hong kong university of science and technology'],
+  ['ucl', 'university college london'],
+  ['lse', 'london school of economics'],
+  ['kcl', 'king\'s college london'],
+  ['cmu', 'carnegie mellon university'],
+  ['upenn', 'university of pennsylvania'],
+  ['caltech', 'california institute of technology'],
+  ['kaist', 'korea advanced institute of science and technology'],
+  ['snu', 'seoul national university'],
+  ['metu', 'middle east technical university'],
+  ['odtu', 'middle east technical university'],
+  ['msu', 'lomonosov moscow state university'],
+  ['hse', 'higher school of economics'],
+  ['spbu', 'st petersburg university'],
+  ['mipt', 'moscow institute of physics'],
+  ['auca', 'american university of central asia'],
   ['гарвард', 'harvard'], ['оксфорд', 'oxford'], ['кембридж', 'cambridge'],
   ['стэнфорд', 'stanford'], ['стенфорд', 'stanford'], ['мти', 'massachusetts institute of technology'],
   ['мит', 'massachusetts institute of technology'], ['калтех', 'california institute of technology'],
@@ -283,7 +310,7 @@ const WORLD_UNI_ALIASES = [
   ['беркли', 'berkeley'], ['чикагск', 'university of chicago'], ['корнелл', 'cornell'],
   ['пенсильван', 'university of pennsylvania'], ['мичиган', 'university of michigan'],
   ['торонто', 'university of toronto'], ['мгу', 'lomonosov moscow state'],
-  ['ломоносов', 'lomonosov moscow state'], ['спбгу', 'saint petersburg state'],
+  ['ломоносов', 'lomonosov moscow state'], ['спбгу', 'st petersburg university'],
   ['вшэ', 'higher school of economics'], ['мфти', 'moscow institute of physics'],
   ['бауман', 'bauman'], ['казну', 'al-farabi kazakh national'],
   ['назарбаев', 'nazarbayev university'], ['цюрих', 'eth zurich'], ['етх', 'eth zurich'],
@@ -371,9 +398,9 @@ function expandSearchQuery(rawQuery) {
       }
     }
 
-    // 2. Кириллические алиасы мировых топ-вузов
-    for (const [cyr, enUni] of WORLD_UNI_ALIASES) {
-      if (cyr.length <= 3 ? w === cyr : w.startsWith(cyr)) {
+    // 2. Латинские аббревиатуры и кириллические алиасы мировых топ-вузов
+    for (const [alias, enUni] of WORLD_UNI_ALIASES) {
+      if (alias.length <= 4 ? w === alias : w.startsWith(alias)) {
         alts.add(enUni);
         uniAliasMatch = enUni;
       }
@@ -2654,15 +2681,31 @@ function matchesAbroadLangFilter(u, filter) {
   if (!filter) return true;
   const cc = (u.country_code || '').toUpperCase();
   const langStr = (u.instruction_language || '').trim().toLowerCase();
+  const descAndReq = `${u.description || ''} ${u.scholarships || ''}`;
+  const minIelts = (u.min_ielts !== null && u.min_ielts !== undefined && Number.isFinite(Number(u.min_ielts)))
+    ? Number(u.min_ielts)
+    : 0;
+  const minToefl = (u.min_toefl_ibt !== null && u.min_toefl_ibt !== undefined && Number.isFinite(Number(u.min_toefl_ibt)))
+    ? Number(u.min_toefl_ibt)
+    : 0;
+  const requiresHighCert = minIelts >= 6.5
+    || minToefl >= 80
+    || /\b(ielts\s*(6\.[5-9]|[7-9])|toefl\s*(8\d|9\d|1\d\d))\b/i.test(descAndReq);
   const nonEngRx = /(turkish|chinese|german|japanese|korean|french|spanish|italian|dutch|polish|czech|russian|arabic|hebrew|portuguese|swedish|norwegian|finnish|danish|local)/i;
-  const hasNoIeltsTrack = !ENG_REQUIRED_COUNTRIES.has(cc) && (
-    WORLD_REGION_CODES.cis.has(cc)
-    || cc === 'TR'
-    || cc === 'CN'
-    || (langStr && !/^english$/i.test(langStr))
-  );
+
+  // Жёсткое правило «Без IELTS»: исключаем англоязычные страны и все вузы с требованием IELTS 6.5+/7+ или TOEFL 80+
+  const hasNoIeltsTrack = !ENG_REQUIRED_COUNTRIES.has(cc)
+    && !requiresHighCert
+    && !/^english$/i.test(langStr)
+    && (
+      WORLD_REGION_CODES.cis.has(cc)
+      || cc === 'TR'
+      || cc === 'CN'
+      || Boolean(langStr && nonEngRx.test(langStr))
+    );
+
   if (filter === 'no_ielts') return hasNoIeltsTrack;
-  if (filter === 'ielts') return ENG_REQUIRED_COUNTRIES.has(cc) || /english/i.test(langStr);
+  if (filter === 'ielts') return ENG_REQUIRED_COUNTRIES.has(cc) || requiresHighCert || /english/i.test(langStr);
   if (filter === 'other') return nonEngRx.test(langStr);
   return true;
 }
@@ -3115,9 +3158,14 @@ function buildWorldLivingBio(u, hasActiveGrant) {
   const key = String(u.name || '').trim().toLowerCase();
   const lang = state.specLang === 'tj' ? 'tj' : 'ru';
   const langTxt = (u.instruction_language || 'English').trim();
-  const ieltsPart = u.min_ielts ? `IELTS ${u.min_ielts}+` : '';
-  const langSentenceRu = ieltsPart ? `Язык обучения: ${langTxt} (${ieltsPart}).` : `Язык обучения: ${langTxt}.`;
-  const langSentenceTj = ieltsPart ? `Забони таҳсил: ${langTxt} (${ieltsPart}).` : `Забони таҳсил: ${langTxt}.`;
+  const supportsNoIelts = matchesAbroadLangFilter(u, 'no_ielts');
+  const ieltsPart = (!supportsNoIelts && u.min_ielts) ? `IELTS ${u.min_ielts}+` : '';
+  const langSentenceRu = supportsNoIelts
+    ? `Язык обучения: ${langTxt} (доступно поступление без IELTS).`
+    : (ieltsPart ? `Язык обучения: ${langTxt} (${ieltsPart}).` : `Язык обучения: ${langTxt}.`);
+  const langSentenceTj = supportsNoIelts
+    ? `Забони таҳсил: ${langTxt} (бе IELTS дохил шудан мумкин аст).`
+    : (ieltsPart ? `Забони таҳсил: ${langTxt} (${ieltsPart}).` : `Забони таҳсил: ${langTxt}.`);
 
   if (UNI_LIVING_BIOS[key]) {
     const base = UNI_LIVING_BIOS[key][lang];
@@ -3171,43 +3219,29 @@ function getWorldGrantPills(u, hasActiveGrant) {
 }
 
 function buildWorldVisualParts(u, homepageUrl, { eager = false } = {}) {
-  // 1) Круглый официальный герб 46x46: Wikidata P154 -> Clearbit -> Google Favicon 128px -> чёткая монограмма
+  // 1) Круглый официальный герб 46x46: только проверенный Wikimedia-герб (logo_url) -> чистая CSS-монограмма (0 запросов к clearbit / faviconV2)
   const crestBox = el('div', { class: 'ab2-crest' });
   const monogram = el('span', { class: 'ed-crest-mono' }, getUniInitials(u.name));
   crestBox.append(monogram);
 
   const logoSrc = getVerifiedLogoUrl(u);
-  const domain = getUniDomain(homepageUrl);
-  const clearbitSrc = domain ? `https://logo.clearbit.com/${encodeURIComponent(domain)}?size=128` : null;
-  const faviconSrc = domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128` : null;
-  const candidates = [logoSrc, clearbitSrc, faviconSrc].filter(Boolean);
-
-  if (candidates.length) {
-    let idx = 0;
+  if (logoSrc) {
     const icon = el('img', {
       class: 'ed-crest-img is-loading',
-      src: candidates[0],
+      src: logoSrc,
       alt: `${u.name || 'University'} logo`,
       decoding: 'async',
       referrerpolicy: 'no-referrer',
     });
-    const tryNext = () => {
-      idx++;
-      if (idx < candidates.length) {
-        icon.src = candidates[idx];
-      } else {
-        icon.remove();
-      }
-    };
     icon.addEventListener('load', () => {
       if (icon.naturalWidth >= 16) {
         monogram.hidden = true;
         icon.classList.remove('is-loading');
       } else {
-        tryNext();
+        icon.remove();
       }
     });
-    icon.addEventListener('error', tryNext);
+    icon.addEventListener('error', () => icon.remove());
     crestBox.append(icon);
   }
 
@@ -3562,8 +3596,11 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   if (myId !== state.worldFetchId) return;
 
   if (!append) {
-    const q = [abSearchInput ? abSearchInput.value.trim() : '', globalSearch ? globalSearch.value.trim() : '']
+    const qRaw = [abSearchInput ? abSearchInput.value.trim() : '', globalSearch ? globalSearch.value.trim() : '']
       .filter(Boolean).join(' ').trim().toLowerCase();
+    const WORLD_GRANT_INTENT_RX = /(?:^|\s)(grant\S*|грант\S*|стипенди\S*|scholarship\S*|бесплатн\S*|ройгон\S*|финансирован\S*)(?=$|\s)/gi;
+    const wantsGrant = WORLD_GRANT_INTENT_RX.test(qRaw);
+    const q = wantsGrant ? qRaw.replace(WORLD_GRANT_INTENT_RX, ' ').replace(/\s+/g, ' ').trim() : qRaw;
     const { tokenGroups, directBoostTerms, countryMatch, uniAliasMatch, isHumanMed } = expandSearchQuery(q);
     const regionSet = state.abroadRegion ? WORLD_REGION_CODES[state.abroadRegion] : null;
     const major = state.abroadMajor || '';
@@ -3576,6 +3613,11 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
       if (regionSet && !regionSet.has((u.country_code || '').toUpperCase())) continue;
       if (langFilter && !matchesAbroadLangFilter(u, langFilter)) continue;
       if (isHumanMed && VET_EXCLUDE_RX.test(u.name || '')) continue;
+      if (wantsGrant) {
+        const hasActivePortal = Boolean(getScholarshipUrl(u) && u.grants_status !== 'closed_for_season');
+        const fundingTier = classifyAbroadFunding(u);
+        if (!hasActivePortal && fundingTier === 'contract') continue;
+      }
 
       if (tokenGroups.length) {
         const fieldsTxt = Array.isArray(u.fields) ? u.fields.join(' ') : '';
@@ -3591,8 +3633,8 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
         let qBonus = 0;
         const primaryTarget = uniAliasMatch || q;
         if (primaryTarget && matchTermInText(nameLow, primaryTarget)) {
-          qBonus += 42;
-          if (nameLow.startsWith(primaryTarget)) qBonus += 14;
+          qBonus += uniAliasMatch ? 64 : 42;
+          if (nameLow === primaryTarget || nameLow.startsWith(primaryTarget)) qBonus += 16;
           if (/\b(division|branch|school of|faculty of|poliklinik)\b/i.test(nameLow)) qBonus -= 18;
         }
         if (countryMatch && countryLow === countryMatch) {
@@ -3603,7 +3645,13 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
           if (matchTermInText(nameLow, bt)) qBonus += 24;
           else if (matchTermInText(specHay, bt)) qBonus += 12;
         }
-        searchBonusMap.set(u.openalex_id, Math.min(70, qBonus));
+        if (wantsGrant && getScholarshipUrl(u) && u.grants_status !== 'closed_for_season') {
+          qBonus += 12;
+        }
+        searchBonusMap.set(u.openalex_id, Math.min(85, qBonus));
+      } else if (wantsGrant) {
+        const hasActivePortal = Boolean(getScholarshipUrl(u) && u.grants_status !== 'closed_for_season');
+        searchBonusMap.set(u.openalex_id, hasActivePortal ? 24 : 8);
       }
 
       const cls = classifyWorldMajor(u, major);
@@ -3630,7 +3678,7 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
         const gb = getScholarshipUrl(b) ? 1 : 0;
         if (gb !== ga) return gb - ga;
       }
-      if (!q && !major) {
+      if (!q && !major && !wantsGrant) {
         const ra = parseInt(String(a.global_ranking || '').replace('#', ''), 10) || 999999;
         const rb = parseInt(String(b.global_ranking || '').replace('#', ''), 10) || 999999;
         if (ra !== rb) return ra - rb;
