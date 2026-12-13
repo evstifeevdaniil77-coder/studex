@@ -25,9 +25,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=20261213_mob_ux1">
+  <link rel="stylesheet" href="/style.css?v=20261213_clarity1">
   <script src="/analytics-config.js" defer></script>
-  <script src="/analytics.js?v=20261213_mob_ux1" defer></script>
+  <script src="/analytics.js?v=20261213_clarity1" defer></script>
 </head>
 <body>
 <a href="#app-main" class="skip-link">Перейти к контенту</a>
@@ -66,6 +66,7 @@
           <svg class="nav-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           <span><span data-i18n="drawer_btn_label">Шпаргалка</span> (<span class="tabular-num" data-shpar-total-count>0</span>)</span>
         </button>
+        <p class="sidebar-shpar-hint" data-i18n="shpar_human_hint">Сюда сохраняются 12 выбранных специальностей для подачи документов в НТЦ.</p>
       </nav>
     </div>
 
@@ -114,14 +115,14 @@
     <div class="app-shell">
       <main class="app-main" id="app-main">
 
-        <!-- ===================== РАЗДЕЛ 0: ГЛАВНАЯ (2 КОЛОНКИ + BENTO 3 ФОТО) ===================== -->
+        <!-- ===================== РАЗДЕЛ 0: ГЛАВНАЯ (2 КОЛОНКИ + 3 ШАГА ЗА 1 МИНУТУ) ===================== -->
         <section class="screen screen-home" id="screen-home" aria-labelledby="home-hero-title">
           <div class="home-bento-hero">
             <div class="home-bento-copy">
               <h1 class="home-bento-title" id="home-hero-title" data-i18n="home_title">Найди свой вуз в Таджикистане или грант в мире</h1>
               <p class="home-bento-lead" data-i18n="home_lead_1">Реальные цены, бюджетные места и стипендии в одном месте.</p>
               <div class="home-bento-actions">
-                <button type="button" class="home-btn-primary" id="home-cta-tj" data-i18n="home_tab_tj">Вузы Таджикистана (НТЦ)</button>
+                <button type="button" class="home-btn-primary" id="home-cta-tj" data-i18n="home_cta_tj_path">Поступление в Таджикистане (НТЦ)</button>
                 <button type="button" class="home-btn-secondary" id="home-cta-grants" data-i18n="home_tab_grants">Гранты за рубежом</button>
               </div>
             </div>
@@ -130,6 +131,42 @@
               <ul class="home-bento-grid" id="home-bento-grid" aria-label="Примеры университетов"></ul>
             </div>
           </div>
+
+          <section class="home-steps-section" aria-labelledby="home-steps-heading">
+            <h2 class="home-steps-heading" id="home-steps-heading" data-i18n="home_steps_title">Как это работает за 1 минуту</h2>
+            <ol class="home-steps-grid">
+              <li class="home-step-card">
+                <div class="home-step-top">
+                  <span class="home-step-num tabular-num">01</span>
+                  <span class="home-step-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  </span>
+                </div>
+                <strong class="home-step-title" data-i18n="home_step_1_t">Введи свой балл НТЦ</strong>
+                <p class="home-step-desc" data-i18n="home_step_1_d">Или выбери страну для поступления по гранту за рубежом.</p>
+              </li>
+              <li class="home-step-card">
+                <div class="home-step-top">
+                  <span class="home-step-num tabular-num">02</span>
+                  <span class="home-step-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v17l-7-4-7 4V4z"/></svg>
+                  </span>
+                </div>
+                <strong class="home-step-title" data-i18n="home_step_2_t">Собери до 12 специальностей в «Шпаргалку»</strong>
+                <p class="home-step-desc" data-i18n="home_step_2_d">Расставь их по приоритету: от мечты до надёжного запаса.</p>
+              </li>
+              <li class="home-step-card">
+                <div class="home-step-top">
+                  <span class="home-step-num tabular-num">03</span>
+                  <span class="home-step-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                  </span>
+                </div>
+                <strong class="home-step-title" data-i18n="home_step_3_t">Отправь готовый список в Telegram</strong>
+                <p class="home-step-desc" data-i18n="home_step_3_d">Коды специальностей и телефоны приёмных комиссий будут под рукой.</p>
+              </li>
+            </ol>
+          </section>
         </section>
 
       <!-- ===================== ЭКРАН 1: ТАДЖИКИСТАН (НТЦ) ===================== -->
@@ -138,16 +175,9 @@
           <p class="screen-eyebrow screen-eyebrow-calm"><span data-i18n="pick_eyebrow_1">ТАДЖИКИСТАН · БАЗА НТЦ</span><span class="info-tip-wrap"><button type="button" class="info-tip-btn" aria-label="Что такое НТЦ?" aria-expanded="false">?</button><span class="info-tip-popover" role="tooltip" data-i18n="tip_mmt">НТЦ (Маркази миллии тестӣ): Национальный центр тестирования при Президенте РТ (вступительные экзамены в вузы Таджикистана).</span></span><span data-i18n="pick_eyebrow_2"> 2026 · 808 ПРОГРАММ</span></p>
           <h1 class="hero-display-title" id="pick-title" data-i18n="pick_title">Подбор специальностей под твой профиль</h1>
           <p class="hero-display-lead" data-i18n="pick_lead">Сравни свой балл со специальностями НТЦ и собери до 12 вариантов.</p>
-          <div class="mmt-mode-bar">
-            <div class="segmented-switch mmt-mode-switch" id="mmt-mode-switch" role="radiogroup" aria-label="Режим подбора НТЦ">
-              <button type="button" class="seg-opt" role="radio" aria-checked="true" data-mmt-mode="main" data-i18n="mmt_mode_main">Основной конкурс</button>
-              <button type="button" class="seg-opt" role="radio" aria-checked="false" data-mmt-mode="second_chance" data-i18n="mmt_mode_second">Второй шанс (Август)</button>
-            </div>
-            <p class="mmt-mode-hint" id="mmt-mode-hint" hidden data-i18n="mmt_second_chance_hint">Август (допнабор): ориентировочный порог ниже примерно на 12% из за снижения конкурса на оставшиеся места.</p>
-          </div>
         </div>
 
-        <!-- ПАНЕЛЬ ПРОФИЛЯ АБИТУРИЕНТА (НТЦ) -->
+        <!-- ПАНЕЛЬ ПРОФИЛЯ АБИТУРИЕНТА (НТЦ): 3 ПРОСТЫХ ПОЛЯ + СПОЙЛЕР «ДОПОЛНИТЕЛЬНЫЕ ФИЛЬТРЫ» -->
         <div class="mobile-profile-bar" id="mmt-mobile-bar">
           <div class="mobile-profile-info">
             <span class="mobile-profile-label" data-i18n="mobile_your_data">Твои данные</span>
@@ -160,7 +190,7 @@
           <div class="profile-panel-head">
             <div>
               <h2 class="profile-panel-title" id="mmt-profile-heading" data-i18n="pick_panel_title">Твои баллы и бюджет</h2>
-              <p class="profile-panel-sub" data-i18n="pick_panel_sub">Укажи балл НТЦ и бюджет, чтобы видеть подходящие бюджетные и договорные места.</p>
+              <p class="profile-panel-sub" data-i18n="pick_panel_sub">Укажи направление, балл НТЦ и бюджет, чтобы сразу увидеть свои шансы.</p>
             </div>
             <div class="profile-head-right">
               <span class="profile-live-summary" id="mmt-profile-summary"></span>
@@ -169,26 +199,26 @@
           </div>
 
           <div class="field-group">
-            <span class="field-label" id="cluster-label" data-i18n="label_cluster">Кластер НТЦ</span>
+            <span class="field-label" id="cluster-label" data-i18n="label_cluster_simple">1. Направление (Кластер НТЦ)</span>
             <div class="cluster-row" id="cluster-row" role="radiogroup" aria-labelledby="cluster-label">
               <button type="button" class="cluster-btn" role="radio" aria-checked="true" data-cluster="1">
-                <span class="tile-num">01</span>
+                <span class="cluster-ico-row"><svg class="cluster-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg><span class="tile-num">01</span></span>
                 <small data-i18n="cl_tile_1">IT, техника</small>
               </button>
               <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-cluster="2">
-                <span class="tile-num">02</span>
+                <span class="cluster-ico-row"><svg class="cluster-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg><span class="tile-num">02</span></span>
                 <small data-i18n="cl_tile_2">Экономика</small>
               </button>
               <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-cluster="3">
-                <span class="tile-num">03</span>
+                <span class="cluster-ico-row"><svg class="cluster-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg><span class="tile-num">03</span></span>
                 <small data-i18n="cl_tile_3">Языки, пед.</small>
               </button>
               <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-cluster="4">
-                <span class="tile-num">04</span>
+                <span class="cluster-ico-row"><svg class="cluster-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg><span class="tile-num">04</span></span>
                 <small data-i18n="cl_tile_4">Право</small>
               </button>
               <button type="button" class="cluster-btn" role="radio" aria-checked="false" data-cluster="5">
-                <span class="tile-num">05</span>
+                <span class="cluster-ico-row"><svg class="cluster-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span class="tile-num">05</span></span>
                 <small data-i18n="cl_tile_5">Медицина</small>
               </button>
             </div>
@@ -197,7 +227,7 @@
 
           <div class="profile-sliders-grid">
             <div class="score-block">
-              <label for="pick-score" class="field-label" data-i18n="label_mmt_score">Твой балл НТЦ (0–500)</label>
+              <label for="pick-score" class="field-label" data-i18n="label_mmt_score">2. Твой балл НТЦ (0–500)</label>
               <div class="stepper" id="stepper-mmt-score">
                 <button type="button" class="stepper-btn stepper-dec" aria-label="Уменьшить балл НТЦ">−</button>
                 <input type="text" id="pick-score" class="stepper-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="340" placeholder="Не указан" data-i18n-placeholder="ph_not_set" aria-label="Твой балл НТЦ от 0 до 500">
@@ -213,14 +243,14 @@
             </div>
 
             <div class="score-block">
-              <label for="pick-budget" class="field-label" data-i18n="label_mmt_budget">Твой бюджет (сомони/год)</label>
+              <label for="pick-budget" class="field-label" data-i18n="label_mmt_budget">3. Бюджет в год (сомони)</label>
               <div class="stepper" id="stepper-mmt-budget">
                 <button type="button" class="stepper-btn stepper-dec" aria-label="Уменьшить бюджет в сомони">−</button>
                 <input type="text" id="pick-budget" class="stepper-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="5000" aria-label="Годовой бюджет в сомони от 0 до 10000">
                 <button type="button" class="stepper-btn stepper-inc" aria-label="Увеличить бюджет в сомони">+</button>
               </div>
               <div class="preset-row" id="pick-budget-presets" role="group" aria-label="Быстрый выбор бюджета в сомони">
-                <button type="button" class="preset-chip" data-preset="0" aria-pressed="false" data-i18n="preset_budget_0">0 · Только бюджет</button>
+                <button type="button" class="preset-chip is-budget-toggle" data-preset="0" aria-pressed="false" data-i18n="preset_budget_free">Только бесплатно / Бюджет</button>
                 <button type="button" class="preset-chip" data-preset="3000" aria-pressed="false" data-i18n="preset_budget_3000">3 000 · Базовый</button>
                 <button type="button" class="preset-chip" data-preset="5000" aria-pressed="true" data-i18n="preset_budget_5000">5 000 · Средний</button>
                 <button type="button" class="preset-chip" data-preset="8000" aria-pressed="false" data-i18n="preset_budget_8000">8 000 · Свободный</button>
@@ -229,11 +259,20 @@
           </div>
 
           <button type="button" class="mmt-more-filters-btn" id="mmt-more-filters-btn" aria-expanded="false" aria-controls="mmt-extra-filters">
-            <span class="mmt-more-filters-label" data-i18n="mmt_more_filters">Ещё фильтры</span>
+            <span class="mmt-more-filters-label" data-i18n="mmt_more_filters">Дополнительные фильтры</span>
             <svg class="mmt-more-filters-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
 
           <div class="mmt-extra-filters" id="mmt-extra-filters">
+            <div class="mmt-mode-bar">
+              <span class="field-label" data-i18n="label_mmt_mode">Тур конкурса</span>
+              <div class="segmented-switch mmt-mode-switch" id="mmt-mode-switch" role="radiogroup" aria-label="Режим подбора НТЦ">
+                <button type="button" class="seg-opt" role="radio" aria-checked="true" data-mmt-mode="main" data-i18n="mmt_mode_main">Основной конкурс</button>
+                <button type="button" class="seg-opt" role="radio" aria-checked="false" data-mmt-mode="second_chance" data-i18n="mmt_mode_second">Второй шанс (Август)</button>
+              </div>
+              <p class="mmt-mode-hint" id="mmt-mode-hint" hidden data-i18n="mmt_second_chance_hint">Август (допнабор): ориентировочный порог ниже примерно на 12% из за снижения конкурса на оставшиеся места.</p>
+            </div>
+
           <div class="profile-filters-grid">
             <div class="field-group">
               <span class="field-label" id="city-label" data-i18n="label_city">Город</span>
@@ -576,6 +615,7 @@
     <div class="shpar-drawer-head-copy">
       <span class="shpar-drawer-kicker" data-i18n="cheat_kicker">ДЛЯ АНКЕТЫ НТЦ</span>
       <h2 class="shpar-drawer-title" id="shpar-drawer-title" data-i18n="drawer_btn_label">Шпаргалка</h2>
+      <p class="shpar-drawer-sub" data-i18n="shpar_human_hint">Сюда сохраняются 12 выбранных специальностей для подачи документов в НТЦ.</p>
     </div>
     <button type="button" class="shpar-drawer-close" id="shpar-drawer-close" aria-label="Закрыть шпаргалку">✕</button>
   </header>
@@ -601,13 +641,13 @@
 
 <button type="button" class="mob-floating-shpar" id="mob-floating-shpar" data-open-shpar-drawer aria-haspopup="dialog" aria-label="Открыть Шпаргалку" hidden>
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v17l-7-4-7 4V4z"/></svg>
-  <span data-i18n="drawer_btn_label">Шпаргалка</span>
-  <span class="mob-floating-shpar-badge tabular-num" data-shpar-total-count>0</span>
+  <span data-i18n="mob_float_open_shpar">Открыть шпаргалку</span>
+  <span class="mob-floating-shpar-badge tabular-num" id="mob-floating-shpar-count">0/12</span>
 </button>
 
 <div class="studex-toast" id="studex-toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/i18n.js?v=20261213_mob_ux1" defer></script>
-<script src="/app.js?v=20261213_mob_ux1" defer></script>
+<script src="/i18n.js?v=20261213_clarity1" defer></script>
+<script src="/app.js?v=20261213_clarity1" defer></script>
 </body>
 </html>

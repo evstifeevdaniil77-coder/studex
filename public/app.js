@@ -50,35 +50,40 @@ const STUDY_FORM_LABELS = {
 const LANG_LABELS = { 'тоҷикӣ': 'таджикский', 'русӣ': 'русский', 'англисӣ': 'английский', 'ӯзбекӣ': 'узбекский' };
 
 const TJ_UNI_SHORT_RULES = [
-  { match: 'Донишгоҳи миллии Тоҷикистон', short: 'ТНУ', aliases: 'дмт национальный' },
-  { match: 'Донишгоҳи техникии Тоҷикистон', short: 'ТТУ', aliases: 'дтт политех осими' },
-  { match: 'Донишгоҳи аграрии Тоҷикистон', short: 'ДАТ', aliases: 'тау аграрный' },
-  { match: 'Донишгоҳи давлатии тиббии Тоҷикистон', short: 'ТГМУ', aliases: 'мед медунивер сино' },
-  { match: 'Донишгоҳи давлатии тиббии Хатлон', short: 'ХГМУ', aliases: 'мед хатлон' },
-  { match: 'Донишгоҳи (славянии) Россия ва Тоҷикистон', short: 'РТСУ', aliases: 'славянский' },
-  { match: 'Донишгоҳи технологии Тоҷикистон', short: 'ТУТ', aliases: 'технологический' },
-  { match: 'Донишгоҳи давлатии омӯзгории Тоҷикистон', short: 'ТГПУ', aliases: 'пед педагогический айни' },
-  { match: 'Донишгоҳи давлатии молия ва иқтисоди Тоҷикистон', short: 'ТГФЭУ', aliases: 'финэк финансы' },
-  { match: 'Донишгоҳи давлатии тиҷорати Тоҷикистон', short: 'ТГУК', aliases: 'коммерции торговый' },
-  { match: 'Донишгоҳи байналмилалии сайёҳӣ ва соҳибкории Тоҷикистон', short: 'МУТПТ', aliases: 'туризм' },
-  { match: 'Донишгоҳи байналмилалии забонҳои хориҷии Тоҷикистон', short: 'ТГИЯ', aliases: 'инъяз языковой' },
-  { match: 'Академияи идоракунии давлатии', short: 'АГУ', aliases: 'госуправления' },
-  { match: 'Донишгоҳи Осиёи Марказӣ', short: 'УЦА', aliases: 'uca центральной азии' },
-  { match: 'Донишгоҳи давлатии Хуҷанд', short: 'ХГУ', aliases: 'худжандский гафуров' },
-  { match: 'Донишгоҳи давлатии ҳуқуқ, бизнес ва сиёсати Тоҷикистон', short: 'ТГУПБП', aliases: 'право бизнес' },
-  { match: 'Донишгоҳи давлатии Бохтар', short: 'БГУ', aliases: 'бохтарский' },
-  { match: 'Донишгоҳи давлатии Кӯлоб', short: 'КГУ', aliases: 'кулябский' },
-  { match: 'Донишгоҳи давлатии Данғара', short: 'ДГУ', aliases: 'дангаринский' },
-  { match: 'Донишгоҳи давлатии Хоруғ', short: 'ХорГУ', aliases: 'хорогский' },
-  { match: 'Донишгоҳи инноватсия ва технологияҳои рақамии Тоҷикистон', short: 'УИЦТ', aliases: 'цифровых технологий' },
-  { match: 'Донишкадаи политехникии Донишгоҳи техникии Тоҷикистон', short: 'ХПИ ТТУ', aliases: 'политех худжанд' },
-  { match: 'Донишкадаи кӯҳӣ-металлургии Тоҷикистон', short: 'ГМИТ', aliases: 'горно металлургический' },
-  { match: 'Донишкадаи энергетикии Тоҷикистон', short: 'ТЭИ', aliases: 'энергетический' },
-  { match: 'Донишкадаи давлатии фарҳанг ва санъати Тоҷикистон', short: 'ТГИКИ', aliases: 'культуры искусств' },
-  { match: 'Донишкадаи тарбияи ҷисмонии Тоҷикистон', short: 'ИФК', aliases: 'физкультуры спорт' },
-  { match: 'Ломоносов', short: 'МГУ (филиал)', aliases: 'мгу ломоносова' },
-  { match: 'МИСиС', short: 'МИСиС (филиал)', aliases: 'мисис' },
-  { match: 'энергетикии Москва', short: 'МЭИ (филиал)', aliases: 'мэи' },
+  { match: 'Донишгоҳи миллии Тоҷикистон', short: 'ТНУ', fullRu: 'Таджикский национальный университет', aliases: 'дмт национальный' },
+  { match: 'Донишгоҳи техникии Тоҷикистон', short: 'ТТУ', fullRu: 'Таджикский технический университет им. М. Осими', aliases: 'дтт политех осими' },
+  { match: 'Донишгоҳи аграрии Тоҷикистон', short: 'ДАТ', fullRu: 'Таджикский аграрный университет им. Ш. Шотемура', aliases: 'тау аграрный' },
+  { match: 'Донишгоҳи давлатии тиббии Тоҷикистон', short: 'ТГМУ', fullRu: 'Таджикский государственный медуниверситет', aliases: 'мед медунивер сино' },
+  { match: 'Донишгоҳи давлатии тиббии Хатлон', short: 'ХГМУ', fullRu: 'Хатлонский государственный медуниверситет', aliases: 'мед хатлон' },
+  { match: 'Донишгоҳи (славянии) Россия ва Тоҷикистон', short: 'РТСУ', fullRu: 'Российско-Таджикский (Славянский) университет', aliases: 'славянский' },
+  { match: 'Донишгоҳи технологии Тоҷикистон', short: 'ТУТ', fullRu: 'Технологический университет Таджикистана', aliases: 'технологический' },
+  { match: 'Донишгоҳи давлатии омӯзгории Тоҷикистон', short: 'ТГПУ', fullRu: 'Таджикский государственный педуниверситет', aliases: 'пед педагогический айни' },
+  { match: 'Донишгоҳи давлатии молия ва иқтисоди Тоҷикистон', short: 'ТГФЭУ', fullRu: 'Государственный финансово-экономический университет', aliases: 'финэк финансы' },
+  { match: 'Донишгоҳи давлатии тиҷорати Тоҷикистон', short: 'ТГУК', fullRu: 'Таджикский государственный университет коммерции', aliases: 'коммерции торговый' },
+  { match: 'Донишгоҳи байналмилалии сайёҳӣ ва соҳибкории Тоҷикистон', short: 'МУТПТ', fullRu: 'Международный университет туризма и предпринимательства', aliases: 'туризм' },
+  { match: 'Донишгоҳи байналмилалии забонҳои хориҷии Тоҷикистон', short: 'ТГИЯ', fullRu: 'Международный университет иностранных языков', aliases: 'инъяз языковой' },
+  { match: 'Академияи идоракунии давлатии', short: 'АГУ', fullRu: 'Академия государственного управления при Президенте РТ', aliases: 'госуправления' },
+  { match: 'Донишгоҳи Осиёи Марказӣ', short: 'УЦА', fullRu: 'Университет Центральной Азии', aliases: 'uca центральной азии' },
+  { match: 'Донишгоҳи давлатии Хуҷанд', short: 'ХГУ', fullRu: 'Худжандский государственный университет', aliases: 'худжандский гафуров' },
+  { match: 'Донишгоҳи давлатии ҳуқуқ, бизнес ва сиёсати Тоҷикистон', short: 'ТГУПБП', fullRu: 'Университет права, бизнеса и политики (Худжанд)', aliases: 'право бизнес' },
+  { match: 'Донишгоҳи давлатии Бохтар', short: 'БГУ', fullRu: 'Бохтарский государственный университет', aliases: 'бохтарский' },
+  { match: 'Донишгоҳи давлатии Кӯлоб', short: 'КГУ', fullRu: 'Кулябский государственный университет', aliases: 'кулябский' },
+  { match: 'Донишгоҳи давлатии Данғара', short: 'ДГУ', fullRu: 'Дангаринский государственный университет', aliases: 'дангаринский' },
+  { match: 'Донишгоҳи давлатии Хоруғ', short: 'ХорГУ', fullRu: 'Хорогский государственный университет', aliases: 'хорогский' },
+  { match: 'Донишгоҳи инноватсия ва технологияҳои рақамии Тоҷикистон', short: 'УИЦТ', fullRu: 'Университет инноваций и цифровых технологий', aliases: 'цифровых технологий' },
+  { match: 'Донишкадаи политехникии Донишгоҳи техникии Тоҷикистон', short: 'ХПИ ТТУ', fullRu: 'Политехнический институт ТТУ (Худжанд)', aliases: 'политех худжанд' },
+  { match: 'Донишкадаи кӯҳӣ-металлургии Тоҷикистон', short: 'ГМИТ', fullRu: 'Горно-металлургический институт Таджикистана', aliases: 'горно металлургический' },
+  { match: 'Донишкадаи энергетикии Тоҷикистон', short: 'ТЭИ', fullRu: 'Энергетический институт Таджикистана', aliases: 'энергетический' },
+  { match: 'Донишкадаи давлатии фарҳанг ва санъати Тоҷикистон', short: 'ТГИКИ', fullRu: 'Институт культуры и искусств Таджикистана', aliases: 'культуры искусств' },
+  { match: 'Донишкадаи тарбияи ҷисмонии Тоҷикистон', short: 'ИФК', fullRu: 'Институт физической культуры Таджикистана', aliases: 'физкультуры спорт' },
+  { match: 'Донишкадаи иқтисод ва савдои', short: 'ИЭТ ТГУК', fullRu: 'Институт экономики и торговли (Худжанд)', aliases: 'экономики торговли худжанд' },
+  { match: 'Донишкадаи давлатии санъати тасвирӣ ва дизайни', short: 'ГИИДТ', fullRu: 'Институт изобразительного искусства и дизайна', aliases: 'дизайн искусство' },
+  { match: 'Донишкадаи илмҳои дақиқ ва технологияи', short: 'ИТНТ', fullRu: 'Институт точных наук и технологий (Худжанд)', aliases: 'точных наук технологий' },
+  { match: 'Донишкадаи омӯзгории Тоҷикистон', short: 'ПИТ', fullRu: 'Педагогический институт Таджикистана', aliases: 'педагогический институт' },
+  { match: 'Донишкадаи саноат ва хизматрасонӣ', short: 'ИПС', fullRu: 'Институт промышленности и сервиса', aliases: 'промышленности сервиса' },
+  { match: 'Ломоносов', short: 'МГУ (филиал)', fullRu: 'Филиал МГУ им. М. В. Ломоносова в Душанбе', aliases: 'мгу ломоносова' },
+  { match: 'МИСиС', short: 'МИСиС (филиал)', fullRu: 'Филиал НИТУ МИСиС в Душанбе', aliases: 'мисис' },
+  { match: 'энергетикии Москва', short: 'МЭИ (филиал)', fullRu: 'Филиал НИУ МЭИ в Душанбе', aliases: 'мэи' },
 ];
 
 const ABROAD_SHORT_RULES = [
@@ -89,6 +94,28 @@ const ABROAD_SHORT_RULES = [
   ['Higher School of Economics', 'ВШЭ'], ['Nazarbayev University', 'Nazarbayev Univ.'],
   ['Technical University of Munich', 'TUM'], ['National University of Singapore', 'NUS'],
 ];
+
+function getReadableTjUni(uniName) {
+  const isTj = typeof state !== 'undefined' && state.specLang === 'tj';
+  const raw = String(uniName || '').trim();
+  if (!raw) return isTj ? 'Донишгоҳ' : 'Университет';
+  if (isTj) return raw;
+  const low = raw.toLowerCase();
+  for (const rule of TJ_UNI_SHORT_RULES) {
+    if (low.includes(rule.match.toLowerCase()) && rule.fullRu) return rule.fullRu;
+  }
+  if (low.startsWith('коллеҷи тибб')) return 'Медицинский колледж';
+  if (low.startsWith('коллеҷи омӯзгор')) return 'Педагогический колледж';
+  if (low.startsWith('коллеҷи техник')) return 'Технический колледж';
+  if (low.startsWith('коллеҷи политех')) return 'Политехнический колледж';
+  if (low.startsWith('коллеҷи информат')) return 'Колледж информатики и компьютерной техники';
+  if (low.startsWith('коллеҷи муҳандис')) return 'Инженерно-педагогический колледж';
+  if (low.startsWith('коллеҷи кишоварз') || low.startsWith('коллеҷи аграр')) return 'Аграрный колледж';
+  if (low.startsWith('коллеҷи санъат') || low.startsWith('коллеҷи фарҳанг')) return 'Колледж искусств и культуры';
+  if (low.startsWith('коллеҷи ')) return 'Профессиональный колледж';
+  if (low.startsWith('филиали коллеҷ')) return 'Филиал колледжа';
+  return raw;
+}
 
 function getShortTjUni(uniName) {
   const isTj = typeof state !== 'undefined' && state.specLang === 'tj';
@@ -734,8 +761,12 @@ function updateCounters() {
     mobHeaderBtn.classList.toggle('has-items', totalAll > 0);
   }
   const mobFloatBtn = $('#mob-floating-shpar');
+  const mobFloatCount = $('#mob-floating-shpar-count');
   if (mobFloatBtn) {
     mobFloatBtn.hidden = totalAll === 0;
+  }
+  if (mobFloatCount) {
+    mobFloatCount.textContent = mmtN > 0 ? `${mmtN}/${MAX_SLOTS}` : String(totalAll);
   }
   document.body.classList.toggle('has-floating-shpar', totalAll > 0);
   const tabNtcCount = $('#shpar-tab-ntc-count');
@@ -1350,9 +1381,9 @@ const UI_STRINGS = {
     addSheet: '+ В избранное',
     inSheet: 'В избранном',
     removeSheet: 'Убрать из избранного',
-    addMmt12: '+ В 12 комбинаций',
-    inMmt12: 'В 12 комбинациях',
-    removeMmt12: 'Убрать из 12 комбинаций',
+    addMmt12: '+ В шпаргалку',
+    inMmt12: 'В шпаргалке ✓',
+    removeMmt12: 'Убрать из шпаргалки',
     highChance: 'Высокий шанс',
     midChance: 'Средний шанс',
     highComp: 'Высокий конкурс',
@@ -1392,9 +1423,9 @@ const UI_STRINGS = {
     addSheet: '+ Ба интихобшуда',
     inSheet: 'Дар интихобшуда',
     removeSheet: 'Аз интихобшуда гирифтан',
-    addMmt12: '+ Ба 12 ихтисос',
-    inMmt12: 'Дар 12 ихтисос',
-    removeMmt12: 'Аз 12 ихтисос гирифтан',
+    addMmt12: '+ Ба ёддошт',
+    inMmt12: 'Дар ёддошт ✓',
+    removeMmt12: 'Аз ёддошт гирифтан',
     highChance: 'Имкони баланд',
     midChance: 'Имкони миёна',
     highComp: 'Озмуни баланд',
@@ -1826,11 +1857,12 @@ function mmtClusterSubjectsShort(cluster) {
   return window.t(k) || '';
 }
 
-// Карточка ММТ (чистый 3-уровневый дизайн, 8pt сетка, 16px SVG-иконки, максимум 1 спокойный статус)
-function buildCard({ tag, uniShort, cityName, statusBadge, title, placesLine, cluster, price, priceFree, mmtReq, added, onOpen, onToggle, ariaTitle, showCutoff = false, cutoffBadgeText = '' }) {
+// Карточка НТЦ: 1) Название + полный вуз и город, 2) Акцентный 2-колоночный блок (Твой шанс | Стоимость и места), 3) Мини-теги и 2 кнопки
+function buildCard({ tag, uniReadable, cityName, statusBadge, title, placesLine, price, priceFree, mmtReq, added, onOpen, onToggle, ariaTitle }) {
   const li = el('li', { class: 'ed-card-li' });
   const art = el('article', { class: 'ed-card ed-card-mmt mmt-clean-card' });
 
+  // 1. Верх карточки: крупное название специальности + читаемое название вуза и город
   const head = el('div', { class: 'mmt-card-head' });
   const titleWrap = el('div', { class: 'mmt-card-title-wrap' });
   const titleBtn = el('button', {
@@ -1839,61 +1871,57 @@ function buildCard({ tag, uniShort, cityName, statusBadge, title, placesLine, cl
     'aria-label': ariaTitle || title,
   }, title);
   titleBtn.addEventListener('click', onOpen);
-  titleWrap.append(titleBtn, el('div', { class: 'mmt-card-uni' }, uniShort || tag));
+  const uniLineText = [uniReadable || tag, cityName].filter(Boolean).join(' · ');
+  titleWrap.append(titleBtn, el('div', { class: 'mmt-card-uni' }, uniLineText));
+  head.append(titleWrap);
 
-  const cutoffRaw = String(mmtReq?.cutoff || '').replace(/[^\d~]/g, '');
-  if (cutoffBadgeText) {
-    head.append(titleWrap, el('span', { class: 'mmt-cutoff-tag tabular-num' }, cutoffBadgeText));
-  } else if (showCutoff && cutoffRaw) {
-    const scorePill = el('span', { class: 'mmt-cutoff-tag tabular-num' }, `${cutoffRaw} ${uiT('pts')}`);
-    head.append(titleWrap, scorePill);
-  } else {
-    head.append(titleWrap);
-  }
+  // 2. Центральный акцентный блок: слева «Твой шанс», справа «Стоимость / Места»
+  const highlight = el('div', { class: 'mmt-card-highlight' });
 
-  // Компактные раздельные мини-плашки: цена, места, форма обучения, город, язык
-  const metaRow = el('div', { class: 'mmt-meta-row' });
-
-  const priceItem = el('span', { class: 'mmt-meta-item is-price tabular-num' + (priceFree ? ' is-budget' : '') });
-  priceItem.append(createMetaIcon('price'), el('span', {}, priceFree ? uiT('budget') : price));
-  metaRow.append(priceItem);
-
-  const seatsOnly = String(placesLine || '').split('·')[0].trim();
-  const seatsLabel = seatsOnly && /^\d/.test(seatsOnly)
-    ? `${seatsOnly} ${state.specLang === 'tj' ? 'ҷой' : 'мест'}`
-    : (seatsOnly || window.t('hero_quota'));
-  const seatsItem = el('span', { class: 'mmt-meta-item is-seats tabular-num' });
-  seatsItem.append(createMetaIcon('seats'), el('span', {}, seatsLabel));
-  metaRow.append(seatsItem);
-
-  if (mmtReq?.form) {
-    const formItem = el('span', { class: 'mmt-meta-item is-form' });
-    formItem.append(el('span', {}, mmtReq.form));
-    metaRow.append(formItem);
-  }
-
-  const cityItem = el('span', { class: 'mmt-meta-item is-city' });
-  cityItem.append(createMetaIcon('city'), el('span', {}, cityName || window.t('tj_country')));
-  metaRow.append(cityItem);
-
-  if (mmtReq?.lang) {
-    const langItem = el('span', { class: 'mmt-meta-item is-lang' });
-    langItem.append(createMetaIcon('lang'), el('span', {}, mmtReq.lang));
-    metaRow.append(langItem);
-  }
-
-  // Максимум 1 понятный цветной индикатор статуса (шанс по баллу или ориентир конкурса)
-  const statusRow = el('div', { class: 'mmt-status-row' });
+  const chanceCol = el('div', { class: 'mmt-hl-col' });
+  chanceCol.append(el('span', { class: 'mmt-hl-label' }, window.t('card_lbl_chance')));
   if (statusBadge && statusBadge.text) {
     const tone = statusBadge.type === 'high_chance'
       ? 'is-ok'
       : (statusBadge.type === 'medium_comp'
         ? 'is-warn'
         : (statusBadge.type === 'high_risk' ? 'is-risk' : 'is-neutral'));
-    statusRow.append(el('span', { class: `mmt-status-pill ${tone}` }, statusBadge.text));
+    chanceCol.append(el('span', { class: `mmt-status-pill ${tone}` }, statusBadge.text));
   }
 
-  // Низ карточки: Подробнее и + В 12 комбинаций
+  const priceCol = el('div', { class: 'mmt-hl-col is-price-col' });
+  priceCol.append(el('span', { class: 'mmt-hl-label' }, window.t('card_lbl_price')));
+  const seatsOnly = String(placesLine || '').split('·')[0].trim();
+  const hasSeatsNum = Boolean(seatsOnly && /^\d/.test(seatsOnly));
+  const seatsWord = state.specLang === 'tj' ? 'ҷой' : 'мест';
+  if (priceFree) {
+    const budgetMain = hasSeatsNum ? `${uiT('budget')}: ${seatsOnly} ${seatsWord}` : uiT('budget');
+    priceCol.append(
+      el('strong', { class: 'mmt-hl-val is-budget tabular-num' }, budgetMain),
+      el('span', { class: 'mmt-hl-sub' }, state.specLang === 'tj' ? '0 сомонӣ/сол' : '0 сомони/год'),
+    );
+  } else {
+    priceCol.append(
+      el('strong', { class: 'mmt-hl-val tabular-num' }, price),
+      el('span', { class: 'mmt-hl-sub tabular-num' }, hasSeatsNum ? `${seatsOnly} ${seatsWord}` : window.t('hero_quota')),
+    );
+  }
+
+  highlight.append(chanceCol, priceCol);
+
+  // 3. Низ карточки: 2-3 спокойных мини-тега (форма обучения, язык) и 2 кнопки в ряд
+  const metaRow = el('div', { class: 'mmt-meta-row' });
+  if (mmtReq?.form) {
+    const formItem = el('span', { class: 'mmt-meta-item is-form' });
+    formItem.append(el('span', {}, mmtReq.form));
+    metaRow.append(formItem);
+  }
+  if (mmtReq?.lang) {
+    const langItem = el('span', { class: 'mmt-meta-item is-lang' });
+    langItem.append(createMetaIcon('lang'), el('span', {}, mmtReq.lang));
+    metaRow.append(langItem);
+  }
+
   const foot = el('footer', { class: 'ed-card-foot mmt-card-foot' });
   const detBtn = el('button', { type: 'button', class: 'ed-link-btn' }, uiT('detail'));
   detBtn.addEventListener('click', onOpen);
@@ -1912,8 +1940,8 @@ function buildCard({ tag, uniShort, cityName, statusBadge, title, placesLine, cl
   });
 
   foot.append(detBtn, btn);
-  art.append(head, metaRow);
-  if (statusRow.childNodes.length) art.append(statusRow);
+  art.append(head, highlight);
+  if (metaRow.childNodes.length) art.append(metaRow);
   art.append(foot);
   li.append(art);
   return li;
@@ -2072,11 +2100,11 @@ function renderPickList({ animate = true } = {}) {
     const isSpotlight = idx === 0;
     list.append(buildCard({
       tag: r.city ? `${short} · ${mmtCityLabel(r.city)}` : short,
-      uniShort: short,
+      uniReadable: getReadableTjUni(r.university),
       cityName: facts.cityFact,
       statusBadge: mmtStatusBadge(personalChance, r),
       title: mmtSpecName(r),
-      ariaTitle: `${mmtSpecName(r)}, ${short}. ${uiT('detail')}`,
+      ariaTitle: `${mmtSpecName(r)}, ${getReadableTjUni(r.university)}. ${uiT('detail')}`,
       placesLine: facts.placesLine,
       cluster: r.cluster,
       price: mmtPrice(r),
