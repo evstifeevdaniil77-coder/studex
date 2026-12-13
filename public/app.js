@@ -1431,6 +1431,7 @@ function setSpecLang(lang) {
   updateGrantsVerifiedLine();
   updateCounters();
   renderPickList({ animate: false });
+  renderHomeLivePreview();
   if (state.mmtBuilder12) renderMmt12Builder();
   renderGrants5Grid();
   if (state.abroadLoaded) fetchWorld(1, false, { animate: false });
@@ -1984,7 +1985,6 @@ function renderPickList({ animate = true } = {}) {
   more.hidden = rest <= 0;
   if (rest > 0) more.textContent = `${window.t('btn_show_more')} (${rest})`;
   if (animate) staggerReveal(list.children, 16);
-  renderHomeLivePreview();
 }
 
 // ---------- Живой калькулятор ММТ на Главной ----------
@@ -2001,105 +2001,180 @@ function syncHomeToolUI() {
   }
 }
 
-function pickHomeTjScenarioRows(pool) {
-  const preferredUnis = ['ТНУ', 'ТГМУ', 'ТТУ', 'РТСУ', 'ТГФЭУ', 'ТГУК', 'ДАТ', 'ХГУ'];
-  const vuzPool = pool.filter((r) => r.level === 'ВУЗ');
-  const source = vuzPool.length >= 4 ? vuzPool : pool;
-  const picked = [];
-  const usedUnis = new Set();
+const HOME_SHOWCASE_TJ = [
+  {
+    id: 'tnu',
+    nameRu: 'Таджикский национальный университет (ТНУ)',
+    nameTj: 'Донишгоҳи миллии Тоҷикистон (ДМТ)',
+    locRu: 'Душанбе · Таджикистан',
+    locTj: 'Душанбе · Тоҷикистон',
+    pillRu: 'Бюджет · от 2 700 с./год',
+    pillTj: 'Буҷет · аз 2 700 с./сол',
+    monogram: 'ТНУ',
+    domain: 'tnu.tj',
+    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tajik%20National%20University%20(Main%20Building).jpg?width=800',
+    searchQuery: 'ТНУ',
+    cluster: null,
+  },
+  {
+    id: 'tgmu',
+    nameRu: 'ТГМУ им. Абуали ибни Сино',
+    nameTj: 'ДДТТ ба номи Абӯалӣ ибни Сино',
+    locRu: 'Душанбе · Таджикистан',
+    locTj: 'Душанбе · Тоҷикистон',
+    pillRu: 'Бюджет · медицина и фармация',
+    pillTj: 'Буҷет · тиб ва дорусозӣ',
+    monogram: 'ТГМУ',
+    domain: 'tajmedun.tj',
+    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Medical%20university%20of%20a%20name%20of%20Avicenna%20in%20Dushanbe.JPG?width=800',
+    searchQuery: '',
+    cluster: 5,
+  },
+  {
+    id: 'ttu',
+    nameRu: 'ТТУ им. акад. М. С. Осими',
+    nameTj: 'ДТТ ба номи акад. М. С. Осимӣ',
+    locRu: 'Душанбе · Таджикистан',
+    locTj: 'Душанбе · Тоҷикистон',
+    pillRu: 'Бюджет · от 1 500 с./год',
+    pillTj: 'Буҷет · аз 1 500 с./сол',
+    monogram: 'ТТУ',
+    domain: '',
+    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tajik%20Technical%20University.jpg?width=800',
+    searchQuery: 'ТТУ',
+    cluster: 1,
+  },
+  {
+    id: 'rtsu',
+    nameRu: 'Российско-Таджикский (Славянский) университет',
+    nameTj: 'Донишгоҳи (славянии) Россия ва Тоҷикистон',
+    locRu: 'Душанбе · Таджикистан',
+    locTj: 'Душанбе · Тоҷикистон',
+    pillRu: 'Бюджет · от 6 600 с./год',
+    pillTj: 'Буҷет · аз 6 600 с./сол',
+    monogram: 'РТСУ',
+    domain: 'rtsu.tj',
+    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9D%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%BA%D0%BE%D1%80%D0%BF%D1%83%D1%81%20%D0%A0%D0%A2%D0%A1%D0%A3.jpg?width=800',
+    searchQuery: 'РТСУ',
+    cluster: null,
+  },
+  {
+    id: 'tgupbp',
+    nameRu: 'ТГУПБП (право, бизнес и политика)',
+    nameTj: 'ДДҲБСТ (ҳуқуқ, бизнес ва сиёсат)',
+    locRu: 'Худжанд · Таджикистан',
+    locTj: 'Хуҷанд · Тоҷикистон',
+    pillRu: 'Бюджет · от 4 050 с./год',
+    pillTj: 'Буҷет · аз 4 050 с./сол',
+    monogram: 'ТГУ',
+    domain: '',
+    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/%D0%94%D0%94%D0%A5%D0%91%D0%A1%D0%A2.jpg?width=800',
+    searchQuery: 'ТГУПБП',
+    cluster: null,
+  },
+  {
+    id: 'msu',
+    nameRu: 'Филиал МГУ им. М. В. Ломоносова в Душанбе',
+    nameTj: 'Филиали ДДМ ба номи М. В. Ломоносов дар Душанбе',
+    locRu: 'Душанбе · Таджикистан',
+    locTj: 'Душанбе · Тоҷикистон',
+    pillRu: 'Бюджет и договор · Душанбе',
+    pillTj: 'Буҷет ва шартнома · Душанбе',
+    monogram: 'МГУ',
+    domain: 'msu.tj',
+    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20State%20University%20crop.jpg?width=800',
+    searchQuery: '',
+    cityFilter: 'Душанбе',
+    cluster: 1,
+  },
+];
 
-  for (const target of preferredUnis) {
-    const matches = source
-      .filter((r) => getShortTjUni(r.university).short === target)
-      .sort((a, b) => (b.tuition_type === 'budget' ? 1 : 0) - (a.tuition_type === 'budget' ? 1 : 0) || (b.total_places || 0) - (a.total_places || 0));
-    if (matches.length && !usedUnis.has(target)) {
-      picked.push(matches[0]);
-      usedUnis.add(target);
-      if (picked.length === 4) break;
-    }
-  }
-  if (picked.length < 4) {
-    const rest = source.filter((r) => !picked.includes(r) && ['Душанбе', 'Хуҷанд'].includes(r.city))
-      .sort((a, b) => (b.total_places || 0) - (a.total_places || 0));
-    for (const r of rest) {
-      const s = getShortTjUni(r.university).short;
-      if (usedUnis.has(s)) continue;
-      picked.push(r);
-      usedUnis.add(s);
-      if (picked.length === 4) break;
-    }
-  }
-  return picked.slice(0, 4);
-}
-
-function pickHomeProfScenarioRows(pool) {
-  const vuzPool = pool.filter((r) => r.level === 'ВУЗ');
-  const source = vuzPool.length >= 4 ? vuzPool : pool;
-  const isTj = state.specLang === 'tj';
-  const tracks = [
-    {
-      cluster: 1,
-      rx: /(программ|информат|web|кибер|компьют|автомат|связ)/i,
-      label: isTj ? 'IT ва технология' : 'IT и технологии',
-    },
-    {
-      cluster: 5,
-      rx: /(медиц|лечеб|фармац|биолог|хим|агро)/i,
-      label: isTj ? 'Тиб ва биология' : 'Медицина и биология',
-    },
-    {
-      cluster: 2,
-      rx: /(финанс|экономик|налог|аудит|банк|менеджмент|бизнес)/i,
-      label: isTj ? 'Иқтисод ва молия' : 'Экономика и финансы',
-    },
-    {
-      cluster: 4,
-      rx: /(прав|юрис|международн|государств|дипломат)/i,
-      label: isTj ? 'Ҳуқуқ ва идоракунӣ' : 'Право и управление',
-    },
-  ];
-
-  const picked = [];
-  const usedIds = new Set();
-  for (const tr of tracks) {
-    const cands = source.filter((r) => Number(r.cluster) === tr.cluster && !usedIds.has(r.combo_id));
-    const best = cands.find((r) => tr.rx.test(`${r.name_ru || ''} ${r.specialty || ''}`) && ['Душанбе', 'Хуҷанд'].includes(r.city))
-      || cands.find((r) => tr.rx.test(`${r.name_ru || ''} ${r.specialty || ''}`))
-      || cands.find((r) => ['Душанбе', 'Хуҷанд'].includes(r.city))
-      || cands[0];
-    if (best) {
-      picked.push({ row: best, badge: tr.label });
-      usedIds.add(best.combo_id);
-    }
-  }
-  return picked;
-}
-
-function pickHomeGrantUnis(worldData) {
-  const targets = [
-    /^Massachusetts Institute of Technology$/i,
-    /^Tsinghua University$/i,
-    /^University of Oxford$/i,
-    /^(Middle East Technical University|Stanford University)$/i,
-  ];
-  const picked = [];
-  const used = new Set();
-  for (const rx of targets) {
-    const hit = worldData.find((u) => rx.test(String(u.name || '').trim()) && !used.has(u.openalex_id));
-    if (hit) {
-      picked.push(hit);
-      used.add(hit.openalex_id);
-    }
-  }
-  for (const u of worldData) {
-    if (picked.length >= 4) break;
-    if (!used.has(u.openalex_id) && getScholarshipUrl(u)) {
-      picked.push(u);
-      used.add(u.openalex_id);
-    }
-  }
-  return picked.slice(0, 4);
-}
+const HOME_SHOWCASE_WORLD = [
+  {
+    id: 'mit',
+    nameRu: 'Massachusetts Institute of Technology (MIT)',
+    nameTj: 'Massachusetts Institute of Technology (MIT)',
+    locRu: 'США · Кембридж',
+    locTj: 'ИМА · Кембриҷ',
+    pillRu: 'Грант до 100%',
+    pillTj: 'Грант то 100%',
+    monogram: 'MIT',
+    domain: 'web.mit.edu',
+    logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/MIT%202023%20red%20logo.svg?width=160',
+    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/MIT%20Dome%20night1%20Edit.jpg?width=800',
+    searchQuery: 'Massachusetts Institute of Technology',
+  },
+  {
+    id: 'tsinghua',
+    nameRu: 'Tsinghua University',
+    nameTj: 'Tsinghua University',
+    locRu: 'Китай · Пекин',
+    locTj: 'Чин · Пекин',
+    pillRu: 'Грант до 100%',
+    pillTj: 'Грант то 100%',
+    monogram: 'TH',
+    domain: 'tsinghua.edu.cn',
+    logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tsinghua_University_Logo.svg?width=120',
+    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Thu%20gate.JPG?width=800',
+    searchQuery: 'Tsinghua University',
+  },
+  {
+    id: 'oxford',
+    nameRu: 'University of Oxford',
+    nameTj: 'University of Oxford',
+    locRu: 'Великобритания · Оксфорд',
+    locTj: 'Британияи Кабир · Оксфорд',
+    pillRu: 'Грант до 100%',
+    pillTj: 'Грант то 100%',
+    monogram: 'OX',
+    domain: 'ox.ac.uk',
+    logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/University%20of%20Oxford.svg?width=160',
+    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/1%20oxford%20aerial%20panorama%202016.jpg?width=800',
+    searchQuery: 'University of Oxford',
+  },
+  {
+    id: 'stanford',
+    nameRu: 'Stanford University',
+    nameTj: 'Stanford University',
+    locRu: 'США · Стэнфорд',
+    locTj: 'ИМА · Стэнфорд',
+    pillRu: 'Грант до 100%',
+    pillTj: 'Грант то 100%',
+    monogram: 'SU',
+    domain: 'stanford.edu',
+    logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Stanford%20wordmark%20%282012%29.svg?width=160',
+    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Stanford%20Oval%20May%202011%20panorama.jpg?width=800',
+    searchQuery: 'Stanford University',
+  },
+  {
+    id: 'metu',
+    nameRu: 'Middle East Technical University (METU)',
+    nameTj: 'Middle East Technical University (METU)',
+    locRu: 'Турция · Анкара',
+    locTj: 'Туркия · Анкара',
+    pillRu: 'Грант до 100%',
+    pillTj: 'Грант то 100%',
+    monogram: 'ODTÜ',
+    domain: 'metu.edu.tr',
+    logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Logo%20ODT%C3%9C.svg?width=160',
+    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/MiddleEastTechnicalUniversityCampus800x470.jpg?width=800',
+    searchQuery: 'Middle East Technical University',
+  },
+  {
+    id: 'kaist',
+    nameRu: 'KAIST',
+    nameTj: 'KAIST',
+    locRu: 'Южная Корея · Тэджон',
+    locTj: 'Кореяи Ҷанубӣ · Тэҷон',
+    pillRu: 'Грант до 100%',
+    pillTj: 'Грант то 100%',
+    monogram: 'KA',
+    domain: 'kaist.ac.kr',
+    logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/KAIST%20logo.svg?width=160',
+    photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/KAIST%20fountains%20view.jpg?width=800',
+    searchQuery: 'Korea Advanced Institute of Science and Technology',
+  },
+];
 
 let worldLoadPromise = null;
 async function ensureWorldMlDataLoaded() {
@@ -2107,7 +2182,7 @@ async function ensureWorldMlDataLoaded() {
   if (!worldLoadPromise) {
     worldLoadPromise = (async () => {
       const [r, metaResp] = await Promise.all([
-        fetch('/data/world_ml.json?v=20261212_media1'),
+        fetch('/data/world_ml.json?v=20261213_visual6'),
         fetch('/data/grants_meta.json?v=20261209_monitor').catch(() => null),
       ]);
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -2129,135 +2204,153 @@ async function ensureWorldMlDataLoaded() {
   return worldLoadPromise;
 }
 
-async function renderHomeLivePreview() {
-  const list = $('#home-scenario-grid');
+function buildHomeVisualCard(item, tab) {
+  const isTj = state.specLang === 'tj';
+  const title = isTj ? item.nameTj : item.nameRu;
+  const loc = isTj ? item.locTj : item.locRu;
+  const pillText = isTj ? item.pillTj : item.pillRu;
+
+  const li = el('li', { class: 'hv-card-li' });
+  const btn = el('button', {
+    type: 'button',
+    class: 'hv-card',
+    'aria-label': `${title}, ${loc}, ${pillText}`,
+  });
+
+  // Верх: большая обложка кампуса 180px + круглый герб 44x44 в левом нижнем углу фото
+  const media = el('div', { class: 'hv-media' });
+  const img = el('img', {
+    class: 'hv-photo',
+    src: item.photo,
+    alt: title,
+    loading: 'eager',
+    decoding: 'async',
+    referrerpolicy: 'no-referrer',
+  });
+  img.addEventListener('error', () => {
+    img.remove();
+    media.classList.add('is-fallback');
+  });
+  media.append(img);
+
+  const crest = el('div', { class: 'hv-crest', 'aria-hidden': 'true' });
+  const mono = el('span', { class: 'hv-crest-mono' }, item.monogram || getUniInitials(title));
+  crest.append(mono);
+
+  const candidates = [
+    item.logo || null,
+    item.domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(item.domain)}&sz=128` : null,
+  ].filter(Boolean);
+
+  if (candidates.length) {
+    let idx = 0;
+    const logoImg = el('img', {
+      class: 'hv-crest-img is-loading',
+      src: candidates[0],
+      alt: '',
+      decoding: 'async',
+      referrerpolicy: 'no-referrer',
+    });
+    const tryNext = () => {
+      idx++;
+      if (idx < candidates.length) logoImg.src = candidates[idx];
+      else logoImg.remove();
+    };
+    logoImg.addEventListener('load', () => {
+      if (logoImg.naturalWidth >= 16) {
+        mono.hidden = true;
+        logoImg.classList.remove('is-loading');
+      } else {
+        tryNext();
+      }
+    });
+    logoImg.addEventListener('error', tryNext);
+    crest.append(logoImg);
+  }
+  media.append(crest);
+
+  // Под фото строго 3 элемента: 1) Название (до 2 строк), 2) Город/Страна, 3) Одна контрастная плашка
+  const body = el('div', { class: 'hv-body' });
+  body.append(
+    el('h2', { class: 'hv-title' }, title),
+    el('p', { class: 'hv-loc' }, loc),
+    el('span', { class: 'hv-pill' + (tab === 'grants' ? ' is-grant' : '') }, pillText),
+  );
+
+  btn.append(media, body);
+  btn.addEventListener('click', () => {
+    if (tab === 'grants') {
+      state.abroadView = 'all';
+      state.abroadRegion = '';
+      state.abroadLangFilter = '';
+      state.abroadMajor = '';
+      for (const p of document.querySelectorAll('#region-row [data-region]')) p.setAttribute('aria-checked', String(p.dataset.region === ''));
+      for (const p of document.querySelectorAll('#ab-lang-row [data-lang]')) p.setAttribute('aria-checked', String(p.dataset.lang === ''));
+      for (const p of document.querySelectorAll('#ab-major-row [data-major]')) p.setAttribute('aria-checked', String(p.dataset.major === ''));
+      if (abSearchInput) abSearchInput.value = item.searchQuery || '';
+      state.abroadLoaded = true;
+      showScreen('abroad');
+      fetchWorld(1);
+    } else {
+      if (item.cluster) {
+        state.cluster = item.cluster;
+        updateClusterUI();
+      }
+      const cityEl = $('#pick-city');
+      if (cityEl) {
+        cityEl.value = item.cityFilter || '';
+        const csel = $('#cselect-city');
+        const valSpan = csel?.querySelector('.cselect-val');
+        if (valSpan) valSpan.textContent = item.cityFilter ? mmtCityLabel(item.cityFilter) : window.t('opt_all_cities');
+      }
+      if (pickSearchInput) pickSearchInput.value = item.searchQuery || '';
+      showScreen('pick');
+      fetchPrograms();
+    }
+  });
+
+  li.append(btn);
+  return li;
+}
+
+function renderHomeLivePreview() {
+  const list = $('#home-showcase-grid');
   if (!list) return;
 
-  const scen = state.homeScenario || 'tj';
-  for (const btn of document.querySelectorAll('#home-scenario-bar [data-home-scenario]')) {
-    const active = btn.dataset.homeScenario === scen;
+  const tab = state.homeScenario === 'grants' ? 'grants' : 'tj';
+  for (const btn of document.querySelectorAll('#home-showcase-tabs [data-home-tab]')) {
+    const active = btn.dataset.homeTab === tab;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-selected', String(active));
   }
 
-  const isTj = state.specLang === 'tj';
+  const renderKey = `${tab}:${state.specLang}`;
+  if (list.dataset.renderedKey === renderKey && list.children.length) return;
+  list.dataset.renderedKey = renderKey;
 
-  if (scen === 'grants') {
-    if (!state.worldMlData) {
-      list.replaceChildren(el('li', { class: 'ed-card-li' }, el('div', { class: 'mmt-clean-card' }, window.t('loading'))));
-      try {
-        await ensureWorldMlDataLoaded();
-      } catch {
-        list.replaceChildren();
-        return;
-      }
-    }
-    if (state.homeScenario !== 'grants') return;
-    const topGrants = pickHomeGrantUnis(state.worldMlData || []);
-    list.replaceChildren();
-    const frag = document.createDocumentFragment();
-    topGrants.forEach((u, idx) => frag.append(buildWorldMlCard(u, { eager: idx < 4 })));
-    list.append(frag);
-    return;
-  }
-
-  const pool = state.mmtMlMap?.size ? Array.from(state.mmtMlMap.values()) : (state.pickData?.results || []);
-  if (!pool.length) return;
-
+  const items = tab === 'grants' ? HOME_SHOWCASE_WORLD : HOME_SHOWCASE_TJ;
   list.replaceChildren();
   const frag = document.createDocumentFragment();
-
-  if (scen === 'prof') {
-    const items = pickHomeProfScenarioRows(pool);
-    for (const { row: r, badge } of items) {
-      const short = getShortTjUni(r.university).short;
-      const isBudget = r.tuition_type === 'budget';
-      const facts = mmtFacts(r);
-      frag.append(buildCard({
-        tag: r.city ? `${short} · ${mmtCityLabel(r.city)}` : short,
-        uniShort: short,
-        cityName: facts.cityFact,
-        statusBadge: { text: badge, type: 'neutral' },
-        title: mmtSpecName(r),
-        ariaTitle: `${mmtSpecName(r)}, ${short}. ${uiT('detail')}`,
-        placesLine: facts.placesLine,
-        cluster: r.cluster,
-        price: mmtPrice(r),
-        priceFree: isBudget,
-        mmtReq: {
-          subjects: mmtClusterSubjectsShort(r.cluster),
-          form: mmtStudyFormRu(r),
-          lang: mmtLangLabel(r.language),
-          cutoff: '',
-          price: isBudget ? window.t('mmt_req_budget_zero') : mmtPrice(r),
-          isBudget,
-        },
-        showCutoff: false,
-        added: inSheet(r.combo_id),
-        onOpen: () => openMmtDetail(r),
-        onToggle: () => {
-          const res = toggleSlot(r);
-          renderHomeLivePreview();
-          return res;
-        },
-      }));
-    }
-    list.append(frag);
-    return;
-  }
-
-  // Default scenario: 'tj' (ведущие вузы Таджикистана: ТНУ, ТГМУ, ТТУ, РТСУ)
-  const topTj = pickHomeTjScenarioRows(pool);
-  for (const r of topTj) {
-    const short = getShortTjUni(r.university).short;
-    const isBudget = r.tuition_type === 'budget';
-    const facts = mmtFacts(r);
-    const calmBadge = isBudget
-      ? { text: isTj ? 'Ҷойи буҷетӣ дастрас аст' : 'Доступно бюджетное место', type: 'high_chance' }
-      : { text: isTj ? `Шартнома · ${mmtStudyFormRu(r)}` : `Договор · ${mmtStudyFormRu(r)}`, type: 'neutral' };
-    frag.append(buildCard({
-      tag: r.city ? `${short} · ${mmtCityLabel(r.city)}` : short,
-      uniShort: short,
-      cityName: facts.cityFact,
-      statusBadge: calmBadge,
-      title: mmtSpecName(r),
-      ariaTitle: `${mmtSpecName(r)}, ${short}. ${uiT('detail')}`,
-      placesLine: facts.placesLine,
-      cluster: r.cluster,
-      price: mmtPrice(r),
-      priceFree: isBudget,
-      mmtReq: {
-        subjects: mmtClusterSubjectsShort(r.cluster),
-        form: mmtStudyFormRu(r),
-        lang: mmtLangLabel(r.language),
-        cutoff: '',
-        price: isBudget ? window.t('mmt_req_budget_zero') : mmtPrice(r),
-        isBudget,
-      },
-      showCutoff: false,
-      added: inSheet(r.combo_id),
-      onOpen: () => openMmtDetail(r),
-      onToggle: () => {
-        const res = toggleSlot(r);
-        renderHomeLivePreview();
-        return res;
-      },
-    }));
+  for (const item of items) {
+    frag.append(buildHomeVisualCard(item, tab));
   }
   list.append(frag);
 }
 
-for (const btn of document.querySelectorAll('#home-scenario-bar [data-home-scenario]')) {
+for (const btn of document.querySelectorAll('#home-showcase-tabs [data-home-tab]')) {
   btn.addEventListener('click', () => {
-    state.homeScenario = btn.dataset.homeScenario || 'tj';
+    state.homeScenario = btn.dataset.homeTab === 'grants' ? 'grants' : 'tj';
     renderHomeLivePreview();
   });
 }
 
 $('#home-open-catalog-btn')?.addEventListener('click', () => {
   if (state.homeScenario === 'grants') {
+    if (abSearchInput) abSearchInput.value = '';
     showScreen('abroad');
+    fetchWorld(1);
   } else {
+    if (pickSearchInput) pickSearchInput.value = '';
     showScreen('pick');
     fetchPrograms();
   }
@@ -4989,6 +5082,7 @@ async function init() {
   updateAbroadProfileUI();
   updateGrantsVerifiedLine();
   updateCounters();
+  renderHomeLivePreview();
 
   try {
     const r = await fetch(state.tgUser?.id ? `/api/stats?telegram_id=${state.tgUser.id}` : '/api/stats');
