@@ -14,15 +14,20 @@
   <meta property="og:description" content="MyStudex (Studex): бесплатный навигатор абитуриента Таджикистана 2026. Подбор специальностей по баллам НТЦ, стоимость обучения и зарубежные гранты.">
   <link rel="canonical" href="https://mystudex.top/">
   <meta property="og:url" content="https://mystudex.top/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://mystudex.top/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyStudex: Навигатор поступления НТЦ и гранты мира 2026">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mystudex.top/og-cover.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=20261213_world_fix1">
+  <link rel="stylesheet" href="/style.css?v=20261213_ux_polish1">
   <script src="/analytics-config.js" defer></script>
-  <script src="/analytics.js?v=20261213_world_fix1" defer></script>
+  <script src="/analytics.js?v=20261213_ux_polish1" defer></script>
 </head>
 <body>
 <a href="#app-main" class="skip-link">Перейти к контенту</a>
@@ -195,7 +200,7 @@
               <label for="pick-score" class="field-label" data-i18n="label_mmt_score">Твой балл НТЦ (0–500)</label>
               <div class="stepper" id="stepper-mmt-score">
                 <button type="button" class="stepper-btn stepper-dec" aria-label="Уменьшить балл НТЦ">−</button>
-                <input type="text" id="pick-score" class="stepper-input" inputmode="numeric" autocomplete="off" value="340" placeholder="Не указан" data-i18n-placeholder="ph_not_set" aria-label="Твой балл НТЦ от 0 до 500">
+                <input type="text" id="pick-score" class="stepper-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="340" placeholder="Не указан" data-i18n-placeholder="ph_not_set" aria-label="Твой балл НТЦ от 0 до 500">
                 <button type="button" class="stepper-btn stepper-inc" aria-label="Увеличить балл НТЦ">+</button>
               </div>
               <div class="preset-row" id="pick-score-presets" role="group" aria-label="Быстрый выбор балла НТЦ">
@@ -211,7 +216,7 @@
               <label for="pick-budget" class="field-label" data-i18n="label_mmt_budget">Твой бюджет (сомони/год)</label>
               <div class="stepper" id="stepper-mmt-budget">
                 <button type="button" class="stepper-btn stepper-dec" aria-label="Уменьшить бюджет в сомони">−</button>
-                <input type="text" id="pick-budget" class="stepper-input" inputmode="numeric" autocomplete="off" value="5000" aria-label="Годовой бюджет в сомони от 0 до 10000">
+                <input type="text" id="pick-budget" class="stepper-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="5000" aria-label="Годовой бюджет в сомони от 0 до 10000">
                 <button type="button" class="stepper-btn stepper-inc" aria-label="Увеличить бюджет в сомони">+</button>
               </div>
               <div class="preset-row" id="pick-budget-presets" role="group" aria-label="Быстрый выбор бюджета в сомони">
@@ -589,7 +594,7 @@
 
 <div class="studex-toast" id="studex-toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/i18n.js?v=20261213_world_fix1" defer></script>
-<script src="/app.js?v=20261213_world_fix1" defer></script>
+<script src="/i18n.js?v=20261213_ux_polish1" defer></script>
+<script src="/app.js?v=20261213_ux_polish1" defer></script>
 </body>
 </html>

@@ -91,14 +91,15 @@ const ABROAD_SHORT_RULES = [
 ];
 
 function getShortTjUni(uniName) {
-  if (!uniName) return { short: 'ВУЗ', aliases: '' };
+  const isTj = typeof state !== 'undefined' && state.specLang === 'tj';
+  if (!uniName) return { short: isTj ? 'Донишгоҳ' : 'ВУЗ', aliases: '' };
   const low = uniName.toLowerCase();
   for (const rule of TJ_UNI_SHORT_RULES) {
     if (low.includes(rule.match.toLowerCase())) return rule;
   }
-  if (low.startsWith('коллеҷи тибб')) return { short: 'Медколледж', aliases: 'медицинский колледж' };
-  if (low.startsWith('коллеҷи омӯзгор')) return { short: 'Педколледж', aliases: 'педагогический колледж' };
-  if (low.startsWith('коллеҷи ')) return { short: 'Колледж', aliases: 'колледж' };
+  if (low.startsWith('коллеҷи тибб')) return { short: isTj ? 'Коллеҷи тиббӣ' : 'Медколледж', aliases: 'медицинский колледж коллеҷи тиббӣ' };
+  if (low.startsWith('коллеҷи омӯзгор')) return { short: isTj ? 'Коллеҷи омӯзгорӣ' : 'Педколледж', aliases: 'педагогический колледж коллеҷи омӯзгорӣ' };
+  if (low.startsWith('коллеҷи ')) return { short: isTj ? 'Коллеҷ' : 'Колледж', aliases: 'колледж коллеҷ' };
   return { short: uniName.split(/\s+/).slice(0, 2).join(' '), aliases: '' };
 }
 
@@ -1464,6 +1465,7 @@ function setSpecLang(lang) {
   renderGrants5Grid();
   if (state.abroadLoaded) fetchWorld(1, false, { animate: false });
   if (state.screen === 'sheet') renderSheet();
+  if (typeof renderShparDrawer === 'function') renderShparDrawer();
 }
 
 for (const btn of document.querySelectorAll('[data-spec-lang]')) {
@@ -3154,6 +3156,48 @@ function getUniInitials(name) {
   return String(name || 'U').trim().slice(0, 2).toUpperCase();
 }
 
+const WORLD_FIELDS_TJ = {
+  'IT и инженерия': 'IT ва муҳандисӣ',
+  'Гуманитарные и дизайн': 'Гуманитарӣ ва дизайн',
+  'Бизнес и финансы': 'Тиҷорат ва молия',
+  'Бизнес, финансы и экономика': 'Тиҷорат, молия ва иқтисод',
+  'Медицина': 'Тиб',
+  'Право и политика': 'Ҳуқуқ ва сиёсат',
+};
+
+function worldFieldLabel(f) {
+  const s = String(f || '').trim();
+  if (state.specLang !== 'tj') return s;
+  return WORLD_FIELDS_TJ[s] || s;
+}
+
+function worldScholarshipLabel(raw) {
+  const s = String(raw || '').trim();
+  if (!s || state.specLang !== 'tj') return s;
+  return s
+    .replace(/Стипендии для иностранных студентов ограничены/gi, 'Стипендияҳо барои хориҷиён маҳдуданд')
+    .replace(/Квота Правительства РФ/gi, 'Квотаи Ҳукумати ФР')
+    .replace(/100% бюджет для РТ/gi, '100% буҷет барои ҶТ')
+    .replace(/На чешском языке/gi, 'Бо забони чехӣ')
+    .replace(/гос\.\s*бюджет/gi, 'буҷети давлатӣ')
+    .replace(/Гос\.\s*субсидия Швейцарии/gi, 'Субсидияи давлатии Швейтсария')
+    .replace(/Международные merit-стипендии/gi, 'Стипендияҳои байналмилалии merit')
+    .replace(/Международный контракт/gi, 'Шартномаи байналмилалӣ')
+    .replace(/освобождение от сбора по стипендии/gi, 'озодшавӣ аз пардохт бо стипендия')
+    .replace(/по доходу семьи/gi, 'аз рӯйи даромади оила')
+    .replace(/финансовая помощь/gi, 'кӯмаки молиявӣ')
+    .replace(/полный грант/gi, 'гранти пурра')
+    .replace(/Гранты до/g, 'Грантҳо то')
+    .replace(/гранты/g, 'грантҳо')
+    .replace(/Гранты/g, 'Грантҳо')
+    .replace(/Стипендии/g, 'Стипендияҳо')
+    .replace(/стипендия/g, 'стипендия')
+    .replace(/по CSS Profile/gi, 'бо CSS Profile')
+    .replace(/(^|[^a-zа-яёҷқғӯҳӣ])до (\d)/gi, '$1то $2')
+    .replace(/\/год(?=$|[^a-zа-яёҷқғӯҳӣ])/gi, '/сол')
+    .replace(/\s+—\s+/g, ': ');
+}
+
 function buildWorldLivingBio(u, hasActiveGrant) {
   const key = String(u.name || '').trim().toLowerCase();
   const lang = state.specLang === 'tj' ? 'tj' : 'ru';
@@ -3175,8 +3219,10 @@ function buildWorldLivingBio(u, hasActiveGrant) {
     return `${String(u.description).trim()} ${lang === 'tj' ? langSentenceTj : langSentenceRu}`;
   }
   const place = [u.city, u.country].filter(Boolean).join(', ');
-  const fieldsList = Array.isArray(u.fields) && u.fields.length ? u.fields.slice(0, 3).join(', ') : '';
-  const schRaw = String(u.scholarships || '').trim();
+  const fieldsList = Array.isArray(u.fields) && u.fields.length
+    ? u.fields.slice(0, 3).map(worldFieldLabel).join(', ')
+    : '';
+  const schRaw = worldScholarshipLabel(u.scholarships || '');
   if (lang === 'tj') {
     const fPart = fieldsList ? `Факултетҳои қавӣ: ${fieldsList}.` : '';
     const gPart = schRaw
@@ -3194,7 +3240,7 @@ function buildWorldLivingBio(u, hasActiveGrant) {
 function getWorldGrantPills(u, hasActiveGrant) {
   const pills = [];
   const tier = classifyAbroadFunding(u);
-  const rawSch = String(u.scholarships || '').trim();
+  const rawSch = worldScholarshipLabel(u.scholarships || '');
   if (u.grants_status === 'closed_for_season') {
     pills.push({ text: window.t('ab_grants_closed'), tone: 'is-amber' });
     return pills;
@@ -3780,7 +3826,7 @@ function toggleSlot(row) {
     syncRemoveSaved('mmt', String(row.combo_id));
   } else {
     if (state.sheet.length >= MAX_SLOTS) {
-      alert(window.t('mmt_limit_12'));
+      showToast(window.t('mmt_limit_12'), true);
       return false;
     }
     state.sheet.push({
@@ -4125,10 +4171,12 @@ function renderShparDrawer() {
       const info = el('div', { class: 'cheat-slot-info' });
       const specTitle = mmtSpecName(item);
       const uniShort = getShortTjUni(item.university).short;
+      const cityStr = mmtCityLabel(item.city) || item.inst_region || '';
       const priceStr = formatCheatSlotPrice(item);
+      const metaText = [uniShort, cityStr, priceStr].filter(Boolean).join(' · ');
       info.append(
         el('span', { class: 'cheat-slot-name', title: specTitle }, specTitle),
-        el('span', { class: 'cheat-slot-meta' }, `${uniShort} · ${priceStr}`),
+        el('span', { class: 'cheat-slot-meta', title: metaText }, metaText),
       );
 
       const controls = el('div', { class: 'cheat-slot-controls' });

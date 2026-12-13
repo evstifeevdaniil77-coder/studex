@@ -10093,10 +10093,94 @@ p,
     margin-right: 16px;
   }
 
-  .cheat-ctrl-btn {
-    width: 34px;
-    height: 34px;
+  .shpar-drawer-close {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
+
+  /* Шпаргалка на 375px: полная ширина под название/город и удобные кнопки 44x44 с зазором 8px */
+  .cheat-slot {
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 8px;
+    padding: 12px;
+  }
+
+  .cheat-slot-info {
+    flex: 1 1 calc(100% - 70px);
+    min-width: 0;
+  }
+
+  .cheat-slot-controls {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(24, 23, 21, 0.06);
+  }
+
+  .cheat-ctrl-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+
+  /* Карточка НТЦ на 375px: кнопки в ровный ряд 1fr 1fr на всю ширину и высотой 44px */
+  .mmt-card-foot {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .mmt-card-foot .ed-link-btn,
+  .mmt-card-foot .mmt-add-btn {
+    width: 100% !important;
+    min-height: 44px;
+    padding: 8px 10px;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* Шапка, навигация и фильтры на мобилке: комфортные тап-зоны >= 42px без горизонтального скролла */
+  .mobile-header-list-btn {
+    min-height: 42px;
+    padding: 6px 10px;
+  }
+
+  .mobile-top-header .lang-opt {
+    min-height: 42px;
+    min-width: 36px;
+  }
+
+  .mobile-nav-strip .mobile-nav-pill {
+    min-height: 42px;
+    padding: 6px 10px;
+  }
+
+  .region-pill,
+  .major-pill,
+  .ab-lang-pill,
+  .ab2-foot .ed-link-btn,
+  .btn-world-shpar {
+    min-height: 42px;
+  }
+}
+
+.studex-toast {
+  z-index: 9999;
+}
+
+.studex-toast.is-err {
+  background: #991B1B;
+  color: #FFFFFF;
+  border-color: #7F1D1D;
 }
 
 /* ==========================================================================
