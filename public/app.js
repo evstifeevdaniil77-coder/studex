@@ -3244,6 +3244,10 @@ function worldScholarshipLabel(raw) {
     .replace(/Стипендии/g, 'Стипендияҳо')
     .replace(/стипендия/g, 'стипендия')
     .replace(/по CSS Profile/gi, 'бо CSS Profile')
+    .replace(/Диапазон/g, 'Ҳудуд')
+    .replace(/Проживание/g, 'Зист')
+    .replace(/Общежитие/g, 'Хобгоҳ')
+    .replace(/Бесплатно/gi, 'Ройгон')
     .replace(/(^|[^a-zа-яёҷқғӯҳӣ])до (\d)/gi, '$1то $2')
     .replace(/\/год(?=$|[^a-zа-яёҷқғӯҳӣ])/gi, '/сол')
     .replace(/\s+—\s+/g, ': ');
@@ -4687,6 +4691,7 @@ function openMmtDetail(r) {
   body.append(loc);
 
   const foot = $('#ud-foot');
+  foot.className = 'dialog-foot';
   const btn = el('button', { type: 'button', class: 'btn-primary' }, inSheet(r.combo_id) ? uiT('removeMmt12') : uiT('addMmt12'));
   btn.addEventListener('click', () => {
     const nowIn = toggleSlot(r);
@@ -4940,7 +4945,82 @@ function openAbroadDetail(u) {
   checkSec.append(checkList);
   body.append(checkSec);
 
-  // Блок 3: Полезные кнопки действий внизу модалки
+  // Блок 3: Раскрывающийся аккордеон «Узнать больше информации»
+  const moreWrap = el('section', { class: 'ud-section wd-more-wrap' });
+  const moreBtn = el('button', {
+    type: 'button',
+    class: 'wd-more-btn',
+    id: 'wd-more-btn',
+    'aria-expanded': 'false',
+    'aria-controls': 'wd-more-panel',
+  });
+  const moreBtnLabel = el('span', {}, window.t('wd_more_open'));
+  const moreArrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  moreArrow.setAttribute('class', 'wd-more-ico');
+  moreArrow.setAttribute('width', '16');
+  moreArrow.setAttribute('height', '16');
+  moreArrow.setAttribute('viewBox', '0 0 24 24');
+  moreArrow.setAttribute('fill', 'none');
+  moreArrow.setAttribute('stroke', 'currentColor');
+  moreArrow.setAttribute('stroke-width', '2');
+  moreArrow.setAttribute('stroke-linecap', 'round');
+  moreArrow.setAttribute('stroke-linejoin', 'round');
+  moreArrow.setAttribute('aria-hidden', 'true');
+  const morePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  morePath.setAttribute('d', 'm6 9 6 6 6-6');
+  moreArrow.append(morePath);
+  moreBtn.append(moreBtnLabel, moreArrow);
+
+  const morePanel = el('div', { class: 'wd-more-panel', id: 'wd-more-panel', hidden: true });
+  morePanel.append(el('h4', { class: 'wd-more-subhead' }, window.t('wd_steps_heading')));
+
+  const stepsOl = el('ol', { class: 'wd-steps-list' });
+  const stepPairs = [
+    [window.t('wd_step_1_t'), window.t('wd_step_1_d')],
+    [window.t('wd_step_2_t'), supportsNoIelts ? window.t('wd_step_2_no_ielts') : window.t('wd_step_2_d')],
+    [window.t('wd_step_3_t'), window.t('wd_step_3_d')],
+    [window.t('wd_step_4_t'), window.t('wd_step_4_d')],
+  ];
+  for (const [stTitle, stDesc] of stepPairs) {
+    const sLi = el('li', { class: 'wd-step-item' });
+    sLi.append(el('strong', { class: 'wd-step-t' }, stTitle), el('span', { class: 'wd-step-d' }, stDesc));
+    stepsOl.append(sLi);
+  }
+  morePanel.append(stepsOl);
+
+  // Особенности грантового отбора + прямая ссылка на раздел грантов/приёмной комиссии
+  const grantBox = el('div', { class: 'wd-grant-box' });
+  grantBox.append(el('h4', { class: 'wd-more-subhead' }, window.t('wd_grant_details_h')));
+  const grantDetailParts = [
+    schTxt,
+    u.tuition_details ? worldScholarshipLabel(u.tuition_details) : '',
+    window.t('wd_grant_early_note'),
+  ].filter(Boolean);
+  grantBox.append(el('p', { class: 'wd-grant-p' }, grantDetailParts.join('. ')));
+
+  const grantDirectUrl = links.grantsUrl || links.homepageUrl;
+  if (grantDirectUrl) {
+    grantBox.append(el('a', {
+      class: 'wd-grant-direct-link',
+      href: grantDirectUrl,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    }, window.t('wd_grant_link_btn')));
+  }
+  morePanel.append(grantBox);
+
+  moreBtn.addEventListener('click', () => {
+    const nextOpen = morePanel.hidden;
+    morePanel.hidden = !nextOpen;
+    moreWrap.classList.toggle('is-open', nextOpen);
+    moreBtn.setAttribute('aria-expanded', String(nextOpen));
+    moreBtnLabel.textContent = window.t(nextOpen ? 'wd_more_close' : 'wd_more_open');
+  });
+
+  moreWrap.append(moreBtn, morePanel);
+  body.append(moreWrap);
+
+  // Блок 4: Нижние кнопки действий (ТОЛЬКО «+ В шпаргалку» и «Официальный сайт вуза ↗», без агентств)
   const foot = $('#ud-foot');
   foot.className = 'dialog-foot wd-dialog-foot';
 
@@ -4955,23 +5035,16 @@ function openAbroadDetail(u) {
     if (state.abroadLoaded) fetchWorld(1, false, { animate: false });
   });
 
-  const admissionsHref = links.grantsUrl || links.homepageUrl;
-  const siteBtn = admissionsHref
+  const siteBtn = links.homepageUrl
     ? el('a', {
         class: 'btn-solid wd-foot-btn',
-        href: admissionsHref,
+        href: links.homepageUrl,
         target: '_blank',
         rel: 'noopener noreferrer',
-      }, window.t('wd_btn_admissions_site'))
+      }, window.t('wd_btn_official_uni'))
     : null;
 
-  const agencyBtn = el('button', { type: 'button', class: 'btn-solid wd-foot-btn is-agency' }, window.t('wd_btn_agency_grant'));
-  agencyBtn.addEventListener('click', () => {
-    uniDetailDialog.close();
-    openAgencyDialog(`${u.name} (${u.country})`, mapCountryToAgencyRegion(u));
-  });
-
-  foot.replaceChildren(...[saveBtn, siteBtn, agencyBtn].filter(Boolean));
+  foot.replaceChildren(...[saveBtn, siteBtn].filter(Boolean));
   uniDetailDialog.showModal();
 }
 

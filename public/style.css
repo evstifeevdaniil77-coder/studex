@@ -11280,19 +11280,141 @@ body,
 }
 
 .wd-dialog-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
 .wd-foot-btn {
   min-height: 44px;
   padding: 10px 14px;
-  flex: 1 1 auto;
+  width: 100%;
   justify-content: center;
   text-align: center;
   white-space: normal;
   line-height: 1.25;
+}
+
+/* Аккордеон «Узнать больше информации» внутри модалки мирового вуза */
+.wd-more-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wd-more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #181715;
+  background: #F7F5F0;
+  color: #181715;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wd-more-btn:hover {
+  background: #EFECE3;
+}
+
+.wd-more-ico {
+  flex-shrink: 0;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wd-more-wrap.is-open .wd-more-ico {
+  transform: rotate(180deg);
+}
+
+.wd-more-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #FAF8F2;
+  border: 1px solid rgba(24, 23, 21, 0.12);
+}
+
+.wd-more-panel[hidden] {
+  display: none !important;
+}
+
+.wd-more-subhead {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #181715;
+  letter-spacing: -0.01em;
+}
+
+.wd-steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wd-step-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 23, 21, 0.08);
+}
+
+.wd-step-t {
+  font-size: 13px;
+  font-weight: 700;
+  color: #181715;
+}
+
+.wd-step-d {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #5A574F;
+}
+
+.wd-grant-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(24, 23, 21, 0.08);
+}
+
+.wd-grant-p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #5A574F;
+}
+
+.wd-grant-direct-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #181715;
+  background: #F5C518;
+  color: #181715;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 2px 0 #181715;
 }
 
 @media (max-width: 640px) {
@@ -11301,10 +11423,12 @@ body,
   }
 
   .wd-dialog-foot {
-    flex-direction: column;
+    grid-template-columns: 1fr;
   }
 
-  .wd-foot-btn {
+  .wd-foot-btn,
+  .wd-grant-direct-link {
     width: 100%;
+    justify-content: center;
   }
 }
