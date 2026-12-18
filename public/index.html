@@ -29,9 +29,9 @@
     .tabular-num { font-variant-numeric: tabular-nums; }
   </style>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=202701_yellow_restore">
+  <link rel="stylesheet" href="/style.css?v=202701_world_compact">
   <script src="/analytics-config.js" defer></script>
-  <script src="/analytics.js?v=202701_yellow_restore" defer></script>
+  <script src="/analytics.js?v=202701_world_compact" defer></script>
 </head>
 <body>
 <a href="#app-main" class="skip-link">Перейти к контенту</a>
@@ -384,11 +384,11 @@
           <p class="ab-verified-trust" id="ab-verified-line" hidden></p>
         </div>
 
-        <!-- КОМПАКТНАЯ ПАНЕЛЬ ФИЛЬТРОВ (ТОЛЬКО 4 ЭЛЕМЕНТА: РЕГИОН, ЯЗЫК, НАПРАВЛЕНИЕ, ПОИСК + ИЗБРАННЫЕ) -->
-        <section class="ab-filter-box" id="abroad-profile-panel" aria-label="Фильтры мировых вузов">
+        <!-- КОМПАКТНАЯ 2-СТРОЧНАЯ ПАНЕЛЬ ФИЛЬТРОВ (РЕГИОН + ЯЗЫК / ПОИСК + МЕТА) -->
+        <section class="ab-filter-box ab-compact-bar" id="abroad-profile-panel" aria-label="Фильтры мировых вузов">
           <div class="ab-f4-row-top">
             <div class="ab-f4-group ab-f4-region">
-              <span class="ab-f4-label" id="region-label" data-i18n="label_region">Страна / регион</span>
+              <span class="ab-f4-label sr-only" id="region-label" data-i18n="label_region">Страна / регион</span>
               <div class="ab-f4-pills" id="region-row" role="radiogroup" aria-labelledby="region-label">
                 <button type="button" class="pill" role="radio" aria-checked="true" data-region="" data-i18n="reg_all">Все страны</button>
                 <button type="button" class="pill" role="radio" aria-checked="false" data-region="us_ca" data-i18n="reg_us_ca">США и Канада</button>
@@ -400,7 +400,7 @@
             </div>
 
             <div class="ab-f4-group ab-f4-lang">
-              <span class="ab-f4-label" id="ab-lang-label" data-i18n="label_ab_lang">Языковые требования</span>
+              <span class="ab-f4-label sr-only" id="ab-lang-label" data-i18n="label_ab_lang">Языковые требования</span>
               <div class="ab-f4-pills ab-ielts-pills" id="ab-lang-row" role="radiogroup" aria-labelledby="ab-lang-label">
                 <button type="button" class="pill" role="radio" aria-checked="true" data-lang="" data-i18n="ab_lang_all">Все</button>
                 <button type="button" class="pill" role="radio" aria-checked="false" data-lang="no_ielts" data-i18n="qg_ielts_no">Без IELTS</button>
@@ -409,47 +409,28 @@
             </div>
           </div>
 
-          <button type="button" class="ab-mobile-more-btn" id="ab-more-filters-toggle" aria-expanded="false" aria-controls="ab-extra-filters-wrap">
-            <span id="ab-more-filters-label" data-i18n="ab_more_filters_btn">Направление (факультет)</span>
-            <svg class="ab-more-filters-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-
-          <div class="ab-extra-filters" id="ab-extra-filters-wrap">
-            <div class="ab-f4-group ab-f4-major">
-              <span class="ab-f4-label" id="ab-major-label" data-i18n="label_major">Направление / кластер</span>
-              <div class="ab-f4-pills" id="ab-major-row" role="radiogroup" aria-labelledby="ab-major-label">
-                <button type="button" class="pill" role="radio" aria-checked="true" data-major="" data-i18n="major_all">Все направления</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-major="it" data-i18n="major_it">IT и инженерия</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-major="business" data-i18n="major_business">Бизнес, финансы и экономика</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-major="medicine" data-i18n="major_medicine">Медицина</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-major="law" data-i18n="major_law">Право и политика</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-major="humanities" data-i18n="major_humanities">Гуманитарные и дизайн</button>
-              </div>
-            </div>
-          </div>
-
           <div class="ab-f4-search-row">
-            <div class="search-field-group ab-f4-search">
-              <label for="ab-search" class="ab-f4-label" data-i18n="label_ab_search">Поиск по университету, стране или городу</label>
-              <div class="inline-search-bar">
-                <svg class="inline-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7"/>
-                  <path d="m20 20-3.5-3.5"/>
-                </svg>
-                <input type="search" id="ab-search" class="field field-with-icon" autocomplete="off"
-                       aria-label="Поиск по названию университета, стране или городу">
-              </div>
+            <div class="inline-search-bar ab-f4-search">
+              <label for="ab-search" class="sr-only" data-i18n="label_ab_search">Поиск по университету, стране или городу</label>
+              <svg class="inline-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="m20 20-3.5-3.5"/>
+              </svg>
+              <input type="search" id="ab-search" class="field field-with-icon" autocomplete="off"
+                     aria-label="Поиск по университету, стране или городу"
+                     data-i18n-placeholder="ab_search_f4_ph"
+                     placeholder="Поиск по вузу, стране или городу…">
             </div>
 
             <div class="ab-f4-meta-controls">
-              <span class="results-count ab-f4-count" id="ab-count" role="status" data-i18n="loading">Загрузка…</span>
+              <span class="results-count ab-f4-count tabular-num" id="ab-count" role="status" data-i18n="loading">Загрузка…</span>
               <div class="segmented-switch ab-view-switch" id="ab-view-switch" role="tablist" aria-label="Показать все вузы или избранные">
                 <button type="button" role="tab" class="seg-opt" data-ab-view="all" aria-selected="true" data-i18n="ab_tab_all">Все вузы</button>
                 <button type="button" role="tab" class="seg-opt" data-ab-view="saved" aria-selected="false">
                   <span data-i18n="ab_tab_saved">Избранные</span> (<span id="ab-saved-tab-count" class="tabular-num">0</span>)
                 </button>
               </div>
-              <button type="button" class="btn-reset-profile ab-f4-reset" id="abroad-reset-profile" data-i18n="btn_reset">Сбросить</button>
+              <button type="button" class="ab-f4-reset-link" id="abroad-reset-profile" data-i18n="btn_reset">Сбросить</button>
             </div>
           </div>
         </section>
@@ -600,7 +581,7 @@
 
 <div class="studex-toast" id="studex-toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/i18n.js?v=202701_yellow_restore" defer></script>
-<script src="/app.js?v=202701_yellow_restore" defer></script>
+<script src="/i18n.js?v=202701_world_compact" defer></script>
+<script src="/app.js?v=202701_world_compact" defer></script>
 </body>
 </html>

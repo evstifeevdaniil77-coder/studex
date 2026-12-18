@@ -3965,9 +3965,7 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
         searchBonusMap.set(u.openalex_id, hasActivePortal ? 24 : 8);
       }
 
-      const cls = classifyWorldMajor(u, major);
-      if (!cls.keep) continue;
-      u._isProfileMatch = cls.isProfile;
+      u._isProfileMatch = false;
       filtered.push(u);
     }
 
@@ -4013,9 +4011,7 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   const total = state.worldMlFiltered.length;
   state.worldTotalPages = Math.max(1, Math.ceil(total / WORLD_PAGE_SIZE));
 
-  $('#ab-count').textContent = total
-    ? `${formatUnisCount(total)} ${state.specLang === 'tj' ? 'аз' : 'из'} ${fmt.format(state.worldMlData.length)}`
-    : (state.specLang === 'tj' ? '0 донишгоҳ мувофиқ аст' : 'Подходит 0 вузов');
+  $('#ab-count').textContent = `${fmt.format(total)} / ${fmt.format(state.worldMlData.length)}`;
 
   const abSummary = $('#abroad-profile-summary');
   if (abSummary) {

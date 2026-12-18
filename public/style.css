@@ -11986,3 +11986,202 @@ body,
     font-size: 72px;
   }
 }
+
+/* ==========================================================================
+   COMPACT 2-ROW WORLD UNIVERSITIES FILTER PANEL (<= 135px ON 1440px DESKTOP)
+   ========================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (min-width: 769px) {
+  .app-workspace {
+    padding: 16px 24px 48px;
+  }
+}
+
+#abroad-profile-panel.ab-compact-bar {
+  padding: 14px 18px !important;
+  gap: 10px !important;
+  overflow: hidden;
+}
+
+#abroad-profile-panel.ab-compact-bar .ab-f4-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+#abroad-profile-panel.ab-compact-bar .ab-f4-group {
+  gap: 0;
+}
+
+#abroad-profile-panel.ab-compact-bar .ab-f4-region {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+#abroad-profile-panel.ab-compact-bar .ab-f4-region .ab-f4-pills {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 6px;
+}
+
+#abroad-profile-panel.ab-compact-bar .ab-f4-region .ab-f4-pills::-webkit-scrollbar {
+  display: none;
+}
+
+#abroad-profile-panel.ab-compact-bar .ab-f4-lang {
+  flex: 0 0 auto;
+  padding-left: 10px;
+  border-left: 1px solid rgba(24, 23, 21, 0.10);
+}
+
+#abroad-profile-panel.ab-compact-bar .ab-f4-lang .ab-f4-pills {
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+
+#abroad-profile-panel.ab-compact-bar .pill {
+  min-height: 31px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+#abroad-profile-panel.ab-compact-bar .ab-f4-search-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(24, 23, 21, 0.08);
+}
+
+#abroad-profile-panel.ab-compact-bar .ab-f4-search {
+  flex: 1 1 150px;
+  min-width: 120px;
+}
+
+#abroad-profile-panel.ab-compact-bar .ab-f4-search .field-with-icon {
+  height: 36px;
+  font-size: 13px;
+}
+
+#abroad-profile-panel.ab-compact-bar .ab-f4-meta-controls {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+#abroad-profile-panel.ab-compact-bar .ab-f4-count {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #5A574F;
+  white-space: nowrap;
+}
+
+#abroad-profile-panel.ab-compact-bar .ab-view-switch {
+  padding: 2px;
+  border-radius: 9px;
+}
+
+#abroad-profile-panel.ab-compact-bar .ab-view-switch .seg-opt {
+  min-height: 30px;
+  padding: 4px 9px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ab-f4-reset-link {
+  border: 0;
+  background: transparent;
+  padding: 6px 2px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #5A574F;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ab-f4-reset-link:hover {
+  color: #181715;
+}
+
+@media (max-width: 768px) {
+  #abroad-profile-panel.ab-compact-bar {
+    padding: 12px 14px !important;
+    gap: 10px !important;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-row-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-lang {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-search-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-meta-controls {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-region .pill {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-lang .ab-f4-pills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-lang .pill {
+    min-height: 44px;
+    padding: 8px 6px;
+    justify-content: center;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-search .field-with-icon {
+    height: 44px;
+    font-size: 14px;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-reset-link {
+    min-height: 40px;
+    padding: 8px 6px;
+  }
+}
