@@ -507,8 +507,9 @@ const state = {
   mmtMlMap: new Map(),
   mmtBuilder12: null,
   abroadBudget: 60000,
+  abroadBudgetFilter: '', // '' | 'grant_free' | '5000' | '15000' | '35000'
   abroadFunding: '', // '' | 'gov' | 'uni' | 'contract'
-  abroadLangFilter: '', // '' | 'no_ielts' | 'ielts' | 'other'
+  abroadLangFilter: '', // '' | 'no_ielts' | 'le_55' | 'le_60' | 'le_65' | 'ge_70' | 'ielts'
   abroadRegion: '',
   abroadMajor: '', // '' | 'it' | 'business' | 'medicine' | 'law' | 'humanities' | '__custom__'
   abroadCustomMajor: '',
@@ -1300,7 +1301,7 @@ $('#pick-over-budget-btn')?.addEventListener('click', () => {
   renderPickList();
 });
 
-$('#mmt-reset-profile')?.addEventListener('click', () => {
+function resetMmtFilters() {
   state.score = 185;
   state.mmtBudget = 5000;
   state.mmtShowOverBudget = false;
@@ -1328,7 +1329,9 @@ $('#mmt-reset-profile')?.addEventListener('click', () => {
   state.pickShown = PAGE_SIZE;
   updateClusterUI();
   renderPickList();
-});
+}
+
+$('#mmt-reset-profile')?.addEventListener('click', resetMmtFilters);
 
 initCustomSelect($('#cselect-city'), () => {
   state.pickShown = PAGE_SIZE;
@@ -1557,7 +1560,7 @@ function getMmtCutoff(r) {
 }
 
 function hasEnteredMmtScore() {
-  return state.score !== null && state.score !== undefined && state.score !== '' && Number(state.score) > 0;
+  return state.score !== null && state.score !== undefined && state.score !== '' && Number.isFinite(Number(state.score)) && Number(state.score) >= 0;
 }
 
 function calcPersonalMmtChance(r) {
@@ -2084,8 +2087,13 @@ function renderPickList({ animate = true } = {}) {
   }
 
   if (!items.length) {
-    const li = el('li');
-    li.append(el('p', { class: 'uni-card empty-card' }, window.t('empty_pick')));
+    const li = el('li', { class: 'empty-card-li' });
+    const box = el('div', { class: 'uni-card empty-card' });
+    box.append(el('p', { class: 'empty-card-text' }, window.t('empty_pick')));
+    const resetBtn = el('button', { type: 'button', class: 'btn-solid empty-reset-btn' }, window.t('btn_reset_filters'));
+    resetBtn.addEventListener('click', resetMmtFilters);
+    box.append(resetBtn);
+    li.append(box);
     list.append(li);
     more.hidden = true;
     return;
@@ -2730,6 +2738,25 @@ function classifyAbroadFunding(u) {
 
 const ENG_REQUIRED_COUNTRIES = new Set(['US', 'GB', 'CA', 'AU', 'NZ', 'IE', 'SG', 'HK']);
 
+const FULL_GRANT_RX = /(100%|полный грант|бесплатн|гос\.?\s*бюджет|квота|mext|csc|daad|chevening|fulbright|reach oxford|clarendon|stipendium|türkiye burslar|turkiye burslar|gks|kgsp|global korea|bolashak|болашак|eiffel|need-blind)/i;
+
+function matchesAbroadBudgetFilter(u, filter) {
+  if (!filter) return true;
+  const rawPrice = u?.tuition_usd;
+  const hasPrice = rawPrice !== null && rawPrice !== undefined && rawPrice !== '' && Number.isFinite(Number(rawPrice));
+  const price = hasPrice ? Number(rawPrice) : null;
+  if (filter === 'grant_free') {
+    const hasActivePortal = Boolean(getScholarshipUrl(u) && u.grants_status !== 'closed_for_season');
+    const sch = String(u?.scholarships || '');
+    return (hasPrice && price === 0) || hasActivePortal || FULL_GRANT_RX.test(sch);
+  }
+  const cap = Number(filter);
+  if (Number.isFinite(cap) && cap > 0) {
+    return hasPrice && price <= cap;
+  }
+  return true;
+}
+
 function matchesAbroadLangFilter(u, filter) {
   if (!filter) return true;
   const cc = (u.country_code || '').toUpperCase();
@@ -2738,8 +2765,9 @@ function matchesAbroadLangFilter(u, filter) {
   const minIelts = (u.min_ielts !== null && u.min_ielts !== undefined && Number.isFinite(Number(u.min_ielts)))
     ? Number(u.min_ielts)
     : 0;
-  const minToefl = (u.min_toefl_ibt !== null && u.min_toefl_ibt !== undefined && Number.isFinite(Number(u.min_toefl_ibt)))
-    ? Number(u.min_toefl_ibt)
+  const rawToefl = u.min_toefl ?? u.min_toefl_ibt;
+  const minToefl = (rawToefl !== null && rawToefl !== undefined && Number.isFinite(Number(rawToefl)))
+    ? Number(rawToefl)
     : 0;
   const requiresHighCert = minIelts >= 6.5
     || minToefl >= 80
@@ -2758,6 +2786,10 @@ function matchesAbroadLangFilter(u, filter) {
     );
 
   if (filter === 'no_ielts') return hasNoIeltsTrack;
+  if (filter === 'le_55') return minIelts > 0 && minIelts <= 5.5 && !/\bielts\s*(6\.[0-9]|[7-9])\b/i.test(descAndReq);
+  if (filter === 'le_60') return minIelts > 0 && minIelts <= 6.0 && !/\bielts\s*(6\.[5-9]|[7-9])\b/i.test(descAndReq);
+  if (filter === 'le_65') return minIelts > 0 && minIelts <= 6.5 && !/\bielts\s*[7-9](\.\d)?\b/i.test(descAndReq);
+  if (filter === 'ge_70') return minIelts >= 7.0;
   if (filter === 'ielts') return ENG_REQUIRED_COUNTRIES.has(cc) || requiresHighCert || /english/i.test(langStr);
   if (filter === 'other') return nonEngRx.test(langStr);
   return true;
@@ -2882,13 +2914,33 @@ function updateAbroadProfileUI() {
   for (const b of document.querySelectorAll('#ab-lang-row [data-lang]')) {
     b.setAttribute('aria-checked', String((b.dataset.lang || '') === state.abroadLangFilter));
   }
+  for (const b of document.querySelectorAll('#ab-budget-row [data-budget]')) {
+    b.setAttribute('aria-checked', String((b.dataset.budget || '') === state.abroadBudgetFilter));
+  }
   for (const b of document.querySelectorAll('#ab-major-row .pill')) {
     b.setAttribute('aria-checked', String((b.dataset.major || '') === state.abroadMajor));
   }
   for (const b of document.querySelectorAll('#region-row .pill')) {
     b.setAttribute('aria-checked', String((b.dataset.region || '') === state.abroadRegion));
   }
+  const extraCount = (state.abroadBudgetFilter ? 1 : 0) + (state.abroadMajor ? 1 : 0);
+  const moreLbl = $('#ab-more-filters-label');
+  if (moreLbl) {
+    const base = window.t('ab_more_filters_btn');
+    moreLbl.textContent = extraCount > 0 ? `${base} (${extraCount})` : base;
+  }
   updateMobileSummaries();
+}
+
+function resetAbroadFilters() {
+  state.abroadLangFilter = '';
+  state.abroadBudgetFilter = '';
+  state.abroadMajor = '';
+  state.abroadRegion = '';
+  if (abSearchInput) abSearchInput.value = '';
+  if (globalSearch) globalSearch.value = '';
+  updateAbroadProfileUI();
+  fetchWorld(1);
 }
 
 for (const b of document.querySelectorAll('#ab-lang-row [data-lang]')) {
@@ -2898,6 +2950,22 @@ for (const b of document.querySelectorAll('#ab-lang-row [data-lang]')) {
     fetchWorld(1);
   });
 }
+
+for (const b of document.querySelectorAll('#ab-budget-row [data-budget]')) {
+  b.addEventListener('click', () => {
+    state.abroadBudgetFilter = b.dataset.budget || '';
+    updateAbroadProfileUI();
+    fetchWorld(1);
+  });
+}
+
+$('#ab-more-filters-toggle')?.addEventListener('click', () => {
+  const panel = $('#abroad-profile-panel');
+  const btn = $('#ab-more-filters-toggle');
+  if (!panel || !btn) return;
+  const open = panel.classList.toggle('is-extra-open');
+  btn.setAttribute('aria-expanded', String(open));
+});
 
 for (const b of document.querySelectorAll('#ab-major-row .pill')) {
   b.addEventListener('click', () => {
@@ -2915,15 +2983,7 @@ for (const b of document.querySelectorAll('#region-row .pill')) {
   });
 }
 
-$('#abroad-reset-profile')?.addEventListener('click', () => {
-  state.abroadLangFilter = '';
-  state.abroadMajor = '';
-  state.abroadRegion = '';
-  if (abSearchInput) abSearchInput.value = '';
-  if (globalSearch) globalSearch.value = '';
-  updateAbroadProfileUI();
-  fetchWorld(1);
-});
+$('#abroad-reset-profile')?.addEventListener('click', resetAbroadFilters);
 
 if (abSearchInput) {
   abSearchInput.addEventListener('input', () => {
@@ -3710,6 +3770,7 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
     const regionSet = state.abroadRegion ? WORLD_REGION_CODES[state.abroadRegion] : null;
     const major = state.abroadMajor || '';
     const langFilter = state.abroadLangFilter;
+    const budgetFilter = state.abroadBudgetFilter;
 
     const filtered = [];
     const searchBonusMap = new Map();
@@ -3717,6 +3778,7 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
     for (const u of state.worldMlData) {
       if (regionSet && !regionSet.has((u.country_code || '').toUpperCase())) continue;
       if (langFilter && !matchesAbroadLangFilter(u, langFilter)) continue;
+      if (budgetFilter && !matchesAbroadBudgetFilter(u, budgetFilter)) continue;
       if (isHumanMed && VET_EXCLUDE_RX.test(u.name || '')) continue;
       if (wantsGrant) {
         const hasActivePortal = Boolean(getScholarshipUrl(u) && u.grants_status !== 'closed_for_season');
@@ -3836,8 +3898,13 @@ async function fetchWorld(page, append = false, { animate = true } = {}) {
   updateMobileSummaries();
 
   if (!total) {
-    const li = el('li');
-    li.append(el('p', { class: 'uni-card empty-card' }, window.t('empty_abroad')));
+    const li = el('li', { class: 'empty-card-li' });
+    const box = el('div', { class: 'uni-card empty-card' });
+    box.append(el('p', { class: 'empty-card-text' }, window.t('empty_abroad')));
+    const resetBtn = el('button', { type: 'button', class: 'btn-solid empty-reset-btn' }, window.t('btn_reset_filters'));
+    resetBtn.addEventListener('click', resetAbroadFilters);
+    box.append(resetBtn);
+    li.append(box);
     list.append(li);
     more.hidden = true;
     return;
