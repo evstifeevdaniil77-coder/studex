@@ -29,9 +29,9 @@
     .tabular-num { font-variant-numeric: tabular-nums; }
   </style>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=202701_world_modal_hero">
+  <link rel="stylesheet" href="/style.css?v=202701_world_clean">
   <script src="/analytics-config.js" defer></script>
-  <script src="/analytics.js?v=202701_world_modal_hero" defer></script>
+  <script src="/analytics.js?v=202701_world_clean" defer></script>
 </head>
 <body>
 <a href="#app-main" class="skip-link">Перейти к контенту</a>
@@ -400,35 +400,21 @@
             </div>
 
             <div class="ab-f4-group ab-f4-lang">
-              <span class="ab-f4-label" id="ab-lang-label" data-i18n="label_ab_lang">Уровень IELTS</span>
+              <span class="ab-f4-label" id="ab-lang-label" data-i18n="label_ab_lang">Языковые требования</span>
               <div class="ab-f4-pills ab-ielts-pills" id="ab-lang-row" role="radiogroup" aria-labelledby="ab-lang-label">
                 <button type="button" class="pill" role="radio" aria-checked="true" data-lang="" data-i18n="ab_lang_all">Все</button>
                 <button type="button" class="pill" role="radio" aria-checked="false" data-lang="no_ielts" data-i18n="qg_ielts_no">Без IELTS</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-lang="le_55" data-i18n="ab_ielts_55">До 5.5</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-lang="le_60" data-i18n="ab_ielts_60">До 6.0</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-lang="le_65" data-i18n="ab_ielts_65">До 6.5</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-lang="ge_70" data-i18n="ab_ielts_70">7.0+</button>
+                <button type="button" class="pill" role="radio" aria-checked="false" data-lang="ielts" data-i18n="ab_lang_with_ielts">С IELTS</button>
               </div>
             </div>
           </div>
 
           <button type="button" class="ab-mobile-more-btn" id="ab-more-filters-toggle" aria-expanded="false" aria-controls="ab-extra-filters-wrap">
-            <span id="ab-more-filters-label" data-i18n="ab_more_filters_btn">Бюджет и направление</span>
+            <span id="ab-more-filters-label" data-i18n="ab_more_filters_btn">Направление (факультет)</span>
             <svg class="ab-more-filters-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
 
           <div class="ab-extra-filters" id="ab-extra-filters-wrap">
-            <div class="ab-f4-group ab-f4-budget">
-              <span class="ab-f4-label" id="ab-budget-label" data-i18n="label_ab_budget">Бюджет в год ($)</span>
-              <div class="ab-f4-pills" id="ab-budget-row" role="radiogroup" aria-labelledby="ab-budget-label">
-                <button type="button" class="pill" role="radio" aria-checked="true" data-budget="" data-i18n="ab_budget_any">Любой</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-budget="grant_free" data-i18n="ab_budget_grant">Только грант / $0</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-budget="5000" data-i18n="ab_budget_5k">До $5 000</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-budget="15000" data-i18n="ab_budget_15k">До $15 000</button>
-                <button type="button" class="pill" role="radio" aria-checked="false" data-budget="35000" data-i18n="ab_budget_35k">До $35 000</button>
-              </div>
-            </div>
-
             <div class="ab-f4-group ab-f4-major">
               <span class="ab-f4-label" id="ab-major-label" data-i18n="label_major">Направление / кластер</span>
               <div class="ab-f4-pills" id="ab-major-row" role="radiogroup" aria-labelledby="ab-major-label">
@@ -614,7 +600,7 @@
 
 <div class="studex-toast" id="studex-toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/i18n.js?v=202701_world_modal_hero" defer></script>
-<script src="/app.js?v=202701_world_modal_hero" defer></script>
+<script src="/i18n.js?v=202701_world_clean" defer></script>
+<script src="/app.js?v=202701_world_clean" defer></script>
 </body>
 </html>
