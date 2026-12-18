@@ -29,9 +29,9 @@
     .tabular-num { font-variant-numeric: tabular-nums; }
   </style>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=202701_hc_swiss">
+  <link rel="stylesheet" href="/style.css?v=202701_world_modal_hero">
   <script src="/analytics-config.js" defer></script>
-  <script src="/analytics.js?v=202701_hc_swiss" defer></script>
+  <script src="/analytics.js?v=202701_world_modal_hero" defer></script>
 </head>
 <body>
 <a href="#app-main" class="skip-link">Перейти к контенту</a>
@@ -530,20 +530,23 @@
 
 <!-- ===================== МОДАЛЬНОЕ ОКНО: ДЕТАЛИ ВУЗА ===================== -->
 <dialog id="uni-detail-dialog" class="modal-dialog" closedby="any" aria-labelledby="ud-title">
-  <div class="dialog-head">
-    <span class="ud-kicker" id="ud-kicker">ВУЗ · ПРОГРАММА</span>
-    <form method="dialog">
-      <button type="submit" class="icon-btn" aria-label="Закрыть">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
-          <path d="M18 6 6 18M6 6l12 12"/>
-        </svg>
-      </button>
-    </form>
+  <div id="ud-hero" class="ud-hero" hidden></div>
+  <div class="ud-content-wrap">
+    <div class="dialog-head">
+      <span class="ud-kicker" id="ud-kicker">ВУЗ · ПРОГРАММА</span>
+      <form method="dialog" class="ud-close-form">
+        <button type="submit" class="icon-btn ud-close-btn" aria-label="Закрыть">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+    <h2 id="ud-title" class="ud-title"></h2>
+    <p id="ud-subtitle" class="ud-subtitle"></p>
+    <div id="ud-body" class="ud-body"></div>
+    <div id="ud-foot" class="ud-foot"></div>
   </div>
-  <h2 id="ud-title" class="ud-title"></h2>
-  <p id="ud-subtitle" class="ud-subtitle"></p>
-  <div id="ud-body" class="ud-body"></div>
-  <div id="ud-foot" class="ud-foot"></div>
 </dialog>
 
 <!-- Модальное окно / Bottom Sheet: Конструктор 12 комбинаций НТЦ -->
@@ -611,7 +614,7 @@
 
 <div class="studex-toast" id="studex-toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/i18n.js?v=202701_hc_swiss" defer></script>
-<script src="/app.js?v=202701_hc_swiss" defer></script>
+<script src="/i18n.js?v=202701_world_modal_hero" defer></script>
+<script src="/app.js?v=202701_world_modal_hero" defer></script>
 </body>
 </html>

@@ -4836,6 +4836,13 @@ function openMmtDetail(r) {
   const cutoff = getMmtCutoff(r);
   const hasScore = hasEnteredMmtScore();
 
+  const udHero = $('#ud-hero');
+  if (udHero) {
+    udHero.hidden = true;
+    udHero.replaceChildren();
+  }
+  uniDetailDialog.classList.remove('is-world-modal');
+
   $('#ud-kicker').textContent = `${mmtLevelLabel(r.level).toUpperCase()} · ${uiT('cluster').toUpperCase()} ${r.cluster} · КОД ${r.code}`;
   $('#ud-title').textContent = mmtSpecName(r);
   $('#ud-subtitle').textContent = r.university;
@@ -4952,12 +4959,97 @@ function openMmtDetail(r) {
   uniDetailDialog.showModal();
 }
 
-const WORLD_CHECKLIST_STORAGE_KEY = 'studex_world_docs_v1';
+const WORLD_CHECKLIST_STORAGE_KEY = 'studex_doc_checklist_v1';
+const WORLD_CHECKLIST_LEGACY_KEY = 'studex_world_docs_v1';
+
+const WORLD_CAMPUS_PHOTOS = {
+  'massachusetts institute of technology': {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/MIT%20Dome%20night1%20Edit.jpg?width=960',
+    credit: 'Wikimedia Commons · CC BY-SA 3.0',
+  },
+  'university of oxford': {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/1%20oxford%20aerial%20panorama%202016.jpg?width=960',
+    credit: 'Wikimedia Commons · CC BY-SA 4.0',
+  },
+  'university of cambridge': {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/St%20John%27s%20College%20Second%20Court%2C%20Cambridge%2C%20UK%20-%20Diliff.jpg?width=960',
+    credit: 'Diliff / Wikimedia Commons · CC BY-SA 3.0',
+  },
+  'harvard university': {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sanders%20theater%202009y.JPG?width=960',
+    credit: 'Wikimedia Commons · CC BY-SA 3.0',
+  },
+  'stanford university': {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Stanford%20Oval%20May%202011%20panorama.jpg?width=960',
+    credit: 'Wikimedia Commons · CC BY-SA 3.0',
+  },
+  'tsinghua university': {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Thu%20gate.JPG?width=960',
+    credit: 'Wikimedia Commons · CC BY-SA 3.0',
+  },
+  'peking university': {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/PekingUniversityPic6.jpg?width=960',
+    credit: 'Wikimedia Commons · CC BY-SA 3.0',
+  },
+  'eth zurich': {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/ETH%20Zurich%20from%20Polyterrace.jpg?width=960',
+    credit: 'Wikimedia Commons · CC BY-SA 4.0',
+  },
+  'technical university of munich': {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Technische%20Universitaet%20Muenchen-1.jpg?width=960',
+    credit: 'Wikimedia Commons · CC BY-SA 3.0',
+  },
+  'national university of singapore': {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/NUS%2C%20University%20Cultural%20Centre%203%2C%20Nov%2006.JPG?width=960',
+    credit: 'Wikimedia Commons · CC BY-SA 3.0',
+  },
+};
+
+function resolveWorldHeroPhoto(u) {
+  const key = String(u?.name || '').trim().toLowerCase();
+  if (WORLD_CAMPUS_PHOTOS[key]) return WORLD_CAMPUS_PHOTOS[key];
+  const raw = String(u?.image_url || '').trim();
+  if (raw && /^https?:\/\//i.test(raw) && !/unsplash\.com|pexels\.com|pixabay\.com/i.test(raw)) {
+    const credit = /wikimedia\.org/i.test(raw) ? 'Wikimedia Commons' : '';
+    return { url: raw, credit };
+  }
+  return null;
+}
+
+function buildWorldHeroFallback(u, locTxt) {
+  const wrap = el('div', { class: 'ud-hero-fallback' });
+  const topMeta = el('div', { class: 'ud-hero-fb-meta' });
+  if (u.global_ranking) {
+    topMeta.append(el('span', { class: 'ud-hero-fb-rank tabular-num' }, u.global_ranking));
+  }
+  const cTxt = formatUniCountry(u, state.specLang);
+  if (cTxt) topMeta.append(el('span', { class: 'ud-hero-fb-country' }, cTxt.toUpperCase()));
+  const mono = el('span', { class: 'ud-hero-fb-mono', 'aria-hidden': 'true' }, getUniInitials(u.name || 'U'));
+  const caption = el('div', { class: 'ud-hero-fb-copy' });
+  caption.append(
+    el('span', { class: 'ud-hero-fb-name' }, u.name),
+    el('span', { class: 'ud-hero-fb-loc' }, locTxt || cTxt || ''),
+  );
+  wrap.append(topMeta, mono, caption);
+  return wrap;
+}
 
 function loadWorldChecklistMap() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(WORLD_CHECKLIST_STORAGE_KEY) || '{}');
-    return parsed && typeof parsed === 'object' ? parsed : {};
+    const cur = localStorage.getItem(WORLD_CHECKLIST_STORAGE_KEY);
+    if (cur) {
+      const parsed = JSON.parse(cur);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    }
+    const legacy = localStorage.getItem(WORLD_CHECKLIST_LEGACY_KEY);
+    if (legacy) {
+      const parsed = JSON.parse(legacy);
+      if (parsed && typeof parsed === 'object') {
+        localStorage.setItem(WORLD_CHECKLIST_STORAGE_KEY, JSON.stringify(parsed));
+        return parsed;
+      }
+    }
+    return {};
   } catch {
     return {};
   }
@@ -5081,9 +5173,38 @@ function openAbroadDetail(u) {
   const rankTag = u.global_ranking ? `${u.global_ranking} · ` : '';
 
   const modalCountry = (formatUniCountry(u, state.specLang) || 'WORLD').toUpperCase();
+  const modalLoc = formatUniLocation(u, state.specLang);
   $('#ud-kicker').textContent = `${rankTag}${modalCountry}`;
   $('#ud-title').textContent = u.name;
-  $('#ud-subtitle').textContent = formatUniLocation(u, state.specLang);
+  $('#ud-subtitle').textContent = modalLoc;
+
+  // Верхний визуальный блок (фото кампуса сверху или аккуратная графическая заглушка)
+  uniDetailDialog.classList.add('is-world-modal');
+  const udHero = $('#ud-hero');
+  if (udHero) {
+    udHero.hidden = false;
+    udHero.replaceChildren();
+    const photoInfo = resolveWorldHeroPhoto(u);
+    if (photoInfo && photoInfo.url) {
+      const img = el('img', {
+        class: 'ud-hero-img',
+        src: photoInfo.url,
+        alt: `${u.name}, ${modalLoc}`,
+        loading: 'eager',
+        decoding: 'async',
+        referrerpolicy: 'no-referrer',
+      });
+      img.addEventListener('error', () => {
+        udHero.replaceChildren(buildWorldHeroFallback(u, modalLoc));
+      });
+      udHero.append(img);
+      if (photoInfo.credit) {
+        udHero.append(el('span', { class: 'ud-hero-credit' }, photoInfo.credit));
+      }
+    } else {
+      udHero.append(buildWorldHeroFallback(u, modalLoc));
+    }
+  }
 
   const body = $('#ud-body');
   body.replaceChildren();
@@ -5143,39 +5264,87 @@ function openAbroadDetail(u) {
   reqSec.append(reqGrid);
   body.append(reqSec);
 
-  // Блок 2: Интерактивный чек-лист документов для подачи
-  const checkSec = el('section', { class: 'ud-section wd-section' });
+  // Блок 2: Переработанный интерактивный чек-лист документов с прогресс-баром и подсказками
+  const checkSec = el('section', { class: 'ud-section wd-section wd-check-section' });
   const docItems = [
-    { key: 'passport', label: window.t('wd_doc_passport'), optional: false },
-    { key: 'transcript', label: window.t('wd_doc_transcript'), optional: false },
-    { key: 'lang', label: window.t('wd_doc_lang'), optional: supportsNoIelts },
-    { key: 'motivation', label: window.t('wd_doc_motivation'), optional: false },
-    { key: 'recs', label: window.t('wd_doc_recs'), optional: false },
-    { key: 'cv', label: window.t('wd_doc_cv'), optional: false },
+    { key: 'passport', label: window.t('wd_doc_passport'), hint: window.t('wd_doc_passport_hint'), optional: false },
+    { key: 'transcript', label: window.t('wd_doc_transcript'), hint: window.t('wd_doc_transcript_hint'), optional: false },
+    { key: 'lang', label: window.t('wd_doc_lang'), hint: supportsNoIelts ? window.t('wd_doc_lang_hint_opt') : window.t('wd_doc_lang_hint'), optional: supportsNoIelts },
+    { key: 'motivation', label: window.t('wd_doc_motivation'), hint: window.t('wd_doc_motivation_hint'), optional: false },
+    { key: 'recs', label: window.t('wd_doc_recs'), hint: window.t('wd_doc_recs_hint'), optional: false },
+    { key: 'cv', label: window.t('wd_doc_cv'), hint: window.t('wd_doc_cv_hint'), optional: false },
   ];
   const storeKey = String(u.openalex_id || u.name || 'uni');
   const savedMap = loadWorldChecklistMap();
   const checkedSet = new Set(Array.isArray(savedMap[storeKey]) ? savedMap[storeKey] : []);
 
   const requiredDocs = docItems.filter((d) => !d.optional);
-  const progressBadge = el('span', { class: 'wd-check-progress tabular-num' });
+  const progressCounter = el('span', { class: 'wd-check-counter tabular-num' });
+  const resetChecksBtn = el('button', { type: 'button', class: 'wd-check-reset', hidden: true }, window.t('wd_check_reset'));
+  const progressTrack = el('div', { class: 'wd-progress-track', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(requiredDocs.length), 'aria-valuenow': '0' });
+  const progressFill = el('div', { class: 'wd-progress-fill' });
+  progressTrack.append(progressFill);
+
+  const rowRefs = [];
   const syncProgress = () => {
     const done = requiredDocs.filter((d) => checkedSet.has(d.key)).length;
-    progressBadge.textContent = `${done}/${requiredDocs.length}`;
+    const totalReq = requiredDocs.length || 1;
+    const pct = Math.min(100, Math.round((done / totalReq) * 100));
+    progressCounter.textContent = `${window.t('wd_check_collected')}: ${done} ${window.t('wd_check_of')} ${requiredDocs.length}`;
+    progressTrack.setAttribute('aria-valuenow', String(done));
+    progressFill.style.width = `${pct}%`;
+    progressFill.classList.toggle('is-complete', done >= requiredDocs.length);
+    resetChecksBtn.hidden = checkedSet.size === 0;
   };
-  syncProgress();
+
+  resetChecksBtn.addEventListener('click', () => {
+    checkedSet.clear();
+    const nextMap = loadWorldChecklistMap();
+    delete nextMap[storeKey];
+    saveWorldChecklistMap(nextMap);
+    for (const { cb, li } of rowRefs) {
+      cb.checked = false;
+      li.classList.remove('is-checked');
+    }
+    syncProgress();
+  });
 
   const checkHead = el('div', { class: 'wd-check-head' });
-  checkHead.append(el('h3', { class: 'ud-section-title' }, window.t('wd_checklist_heading')), progressBadge);
-  checkSec.append(checkHead);
+  const checkHeadMeta = el('div', { class: 'wd-check-head-meta' });
+  checkHeadMeta.append(progressCounter, resetChecksBtn);
+  checkHead.append(el('h3', { class: 'ud-section-title' }, window.t('wd_checklist_heading')), checkHeadMeta);
+  checkSec.append(checkHead, progressTrack);
 
-  const checkList = el('ul', { class: 'wd-checklist' });
+  const checkList = el('ul', { class: 'wd-checklist wd-checklist-clean' });
   for (const doc of docItems) {
-    const li = el('li', { class: 'wd-check-li' + (doc.optional ? ' is-optional' : '') });
-    const lbl = el('label', { class: 'wd-check-label' });
-    const cb = el('input', { type: 'checkbox', class: 'wd-check-box' });
+    const li = el('li', { class: 'wd-check-row' + (doc.optional ? ' is-optional' : '') });
+    const lbl = el('label', { class: 'wd-check-row-label' });
+    const cb = el('input', { type: 'checkbox', class: 'wd-check-input' });
     cb.checked = checkedSet.has(doc.key);
-    if (doc.optional) cb.disabled = false;
+
+    const box = el('span', { class: 'wd-check-custom', 'aria-hidden': 'true' });
+    const tickSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    tickSvg.setAttribute('width', '13');
+    tickSvg.setAttribute('height', '13');
+    tickSvg.setAttribute('viewBox', '0 0 24 24');
+    tickSvg.setAttribute('fill', 'none');
+    tickSvg.setAttribute('stroke', 'currentColor');
+    tickSvg.setAttribute('stroke-width', '2.5');
+    tickSvg.setAttribute('stroke-linecap', 'round');
+    tickSvg.setAttribute('stroke-linejoin', 'round');
+    const tickPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    tickPath.setAttribute('d', 'M5 13l4 4L19 7');
+    tickSvg.append(tickPath);
+    box.append(tickSvg);
+
+    const copyCol = el('span', { class: 'wd-check-copy' });
+    const titleRow = el('span', { class: 'wd-check-title-row' });
+    titleRow.append(el('span', { class: 'wd-check-title' }, doc.label));
+    if (doc.optional) {
+      titleRow.append(el('span', { class: 'wd-opt-pill' }, window.t('wd_doc_lang_optional')));
+    }
+    copyCol.append(titleRow, el('span', { class: 'wd-check-hint' }, doc.hint));
+
     cb.addEventListener('change', () => {
       if (cb.checked) checkedSet.add(doc.key);
       else checkedSet.delete(doc.key);
@@ -5185,14 +5354,14 @@ function openAbroadDetail(u) {
       li.classList.toggle('is-checked', cb.checked);
       syncProgress();
     });
+
     li.classList.toggle('is-checked', cb.checked);
-    lbl.append(cb, el('span', { class: 'wd-check-text' }, doc.label));
-    if (doc.optional) {
-      lbl.append(el('span', { class: 'wd-opt-pill' }, window.t('wd_doc_lang_optional')));
-    }
+    lbl.append(cb, box, copyCol);
     li.append(lbl);
     checkList.append(li);
+    rowRefs.push({ cb, li });
   }
+  syncProgress();
   checkSec.append(checkList);
   body.append(checkSec);
 
