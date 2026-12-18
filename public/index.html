@@ -4,30 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#F6F5F0">
-  <title>MyStudex: Навигатор поступления и расчёт шансов НТЦ 2026 в Таджикистане</title>
-  <meta name="description" content="MyStudex (Studex): бесплатный навигатор абитуриента Таджикистана 2026. Подбор специальностей по баллам НТЦ, стоимость обучения и зарубежные гранты.">
-  <meta name="keywords" content="MyStudex, Studex, НТЦ 2026, НТЦ Таджикистан, поступление в вузы Таджикистана, проходные баллы НТЦ, кластеры НТЦ">
+  <meta name="theme-color" content="#F1F3F5">
+  <title>MyStudex: Навигатор поступления и расчёт шансов НТЦ 2027 в Таджикистане</title>
+  <meta name="description" content="MyStudex (Studex): бесплатный навигатор абитуриента Таджикистана 2027. Подбор специальностей по баллам НТЦ, стоимость обучения и зарубежные гранты.">
+  <meta name="keywords" content="MyStudex, Studex, НТЦ 2027, НТЦ Таджикистан, поступление в вузы Таджикистана, проходные баллы НТЦ, кластеры НТЦ">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MyStudex">
-  <meta property="og:title" content="MyStudex: Навигатор поступления и расчёт шансов НТЦ 2026 в Таджикистане">
-  <meta property="og:description" content="MyStudex (Studex): бесплатный навигатор абитуриента Таджикистана 2026. Подбор специальностей по баллам НТЦ, стоимость обучения и зарубежные гранты.">
+  <meta property="og:title" content="MyStudex: Навигатор поступления и расчёт шансов НТЦ 2027 в Таджикистане">
+  <meta property="og:description" content="MyStudex (Studex): бесплатный навигатор абитуриента Таджикистана 2027. Подбор специальностей по баллам НТЦ, стоимость обучения и зарубежные гранты.">
   <link rel="canonical" href="https://mystudex.top/">
   <meta property="og:url" content="https://mystudex.top/">
   <meta property="og:image" content="https://mystudex.top/og-cover.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyStudex: Навигатор поступления НТЦ и гранты мира 2026">
+  <meta property="og:image:alt" content="MyStudex: Навигатор поступления НТЦ и гранты мира 2027">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://mystudex.top/og-cover.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :focus-visible { outline: 2px solid #0B57D0; outline-offset: 2px; }
+    .tabular-num { font-variant-numeric: tabular-nums; }
+  </style>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/style.css?v=20261218_uni_loc">
+  <link rel="stylesheet" href="/style.css?v=202701_hc_swiss">
   <script src="/analytics-config.js" defer></script>
-  <script src="/analytics.js?v=20261218_uni_loc" defer></script>
+  <script src="/analytics.js?v=202701_hc_swiss" defer></script>
 </head>
 <body>
 <a href="#app-main" class="skip-link">Перейти к контенту</a>
@@ -46,7 +50,7 @@
             <button type="button" class="lang-opt" role="radio" aria-checked="false" data-spec-lang="tj">TJ</button>
           </div>
         </div>
-        <p class="sidebar-brand-sub" data-i18n="brand_sub">Навигатор абитуриента · 2026</p>
+        <p class="sidebar-brand-sub" data-i18n="brand_sub">Навигатор абитуриента · 2027</p>
       </div>
 
       <nav class="sidebar-nav" aria-label="Основные разделы">
@@ -73,7 +77,8 @@
     <div class="sidebar-bottom">
       <p class="sidebar-tg-caption" data-i18n="sidebar_tg_caption">Телефоны приёмных комиссий и шпаргалка в кармане</p>
       <a href="https://t.me/Stud3x_bot" target="_blank" rel="noopener noreferrer" class="sidebar-tg-btn" data-tg-bot-link>
-        <span data-i18n="tg_bot_btn">Telegram-бот ↗</span>
+        <span data-i18n="tg_bot_btn">Telegram-бот</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
       </a>
     </div>
   </aside>
@@ -172,9 +177,10 @@
       <!-- ===================== ЭКРАН 1: ТАДЖИКИСТАН (НТЦ) ===================== -->
       <section class="screen" id="screen-pick" aria-labelledby="pick-title" hidden>
         <div class="first-screen-intro">
-          <p class="screen-eyebrow screen-eyebrow-calm"><span data-i18n="pick_eyebrow_1">ТАДЖИКИСТАН · БАЗА НТЦ</span><span class="info-tip-wrap"><button type="button" class="info-tip-btn" aria-label="Что такое НТЦ?" aria-expanded="false">?</button><span class="info-tip-popover" role="tooltip" data-i18n="tip_mmt">НТЦ (Маркази миллии тестӣ): Национальный центр тестирования при Президенте РТ (вступительные экзамены в вузы Таджикистана).</span></span><span data-i18n="pick_eyebrow_2"> 2026 · 808 ПРОГРАММ</span></p>
+          <p class="screen-eyebrow screen-eyebrow-calm"><span data-i18n="pick_eyebrow_1">ТАДЖИКИСТАН · БАЗА НТЦ</span><span class="info-tip-wrap"><button type="button" class="info-tip-btn" aria-label="Что такое НТЦ?" aria-expanded="false">?</button><span class="info-tip-popover" role="tooltip" data-i18n="tip_mmt">НТЦ (Маркази миллии тестӣ): Национальный центр тестирования при Президенте РТ (вступительные экзамены в вузы Таджикистана).</span></span><span data-i18n="pick_eyebrow_2"> 2027 · 808 ПРОГРАММ</span></p>
           <h1 class="hero-display-title" id="pick-title" data-i18n="pick_title">Подбор специальностей под твой профиль</h1>
           <p class="hero-display-lead" data-i18n="pick_lead">Сравни свой балл со специальностями НТЦ и собери до 12 вариантов.</p>
+          <p class="pick-data-note" data-i18n="pick_data_note">Планы приёма и пороги: по данным НТЦ 2026 до публикации планов 2027.</p>
         </div>
 
         <!-- ПАНЕЛЬ ПРОФИЛЯ АБИТУРИЕНТА (НТЦ): 3 ПРОСТЫХ ПОЛЯ + СПОЙЛЕР «ДОПОЛНИТЕЛЬНЫЕ ФИЛЬТРЫ» -->
@@ -230,7 +236,7 @@
               <label for="pick-score" class="field-label" data-i18n="label_mmt_score">2. Твой балл НТЦ (0–500)</label>
               <div class="stepper" id="stepper-mmt-score">
                 <button type="button" class="stepper-btn stepper-dec" aria-label="Уменьшить балл НТЦ">−</button>
-                <input type="text" id="pick-score" class="stepper-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="340" placeholder="Не указан" data-i18n-placeholder="ph_not_set" aria-label="Твой балл НТЦ от 0 до 500">
+                <input type="text" id="pick-score" class="stepper-input tabular-num" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="340" aria-label="Твой балл НТЦ от 0 до 500">
                 <button type="button" class="stepper-btn stepper-inc" aria-label="Увеличить балл НТЦ">+</button>
               </div>
               <div class="preset-row" id="pick-score-presets" role="group" aria-label="Быстрый выбор балла НТЦ">
@@ -328,15 +334,16 @@
         </section>
 
         <!-- ЕДИНАЯ СТРОКА ПОИСКА ПО СПЕЦИАЛЬНОСТЯМ -->
-        <div class="inline-search-bar">
-          <svg class="inline-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7"/>
-            <path d="m20 20-3.5-3.5"/>
-          </svg>
-          <input type="search" id="pick-search" class="field field-with-icon" autocomplete="off"
-                 aria-label="Поиск по специальностям и вузам Таджикистана"
-                 data-i18n-placeholder="ph_pick_search"
-                 placeholder="Поиск: финансы, программирование, дизайн, медицина, право, ТНУ…">
+        <div class="search-field-group">
+          <label for="pick-search" class="field-label search-field-label" data-i18n="label_pick_search">Поиск по специальностям, вузам и городам (например: медицина, финансы, ТНУ)</label>
+          <div class="inline-search-bar">
+            <svg class="inline-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m20 20-3.5-3.5"/>
+            </svg>
+            <input type="search" id="pick-search" class="field field-with-icon" autocomplete="off"
+                   aria-label="Поиск по специальностям и вузам Таджикистана">
+          </div>
         </div>
 
         <!-- МОБИЛЬНАЯ ГОРИЗОНТАЛЬНАЯ СВАЙП-ЛЕНТА КЛАСТЕРОВ НТЦ -->
@@ -371,7 +378,7 @@
       <section class="screen" id="screen-abroad" aria-labelledby="abroad-title" hidden>
         <div class="ab-compact-header">
           <div class="ab-compact-head-copy">
-            <h1 class="hero-display-title ab-compact-h1" id="abroad-title" data-i18n="abroad_title">Мировые вузы и гранты 2026</h1>
+            <h1 class="hero-display-title ab-compact-h1" id="abroad-title" data-i18n="abroad_title">Мировые вузы и гранты 2027</h1>
             <p class="hero-display-lead ab-compact-lead" data-i18n="abroad_lead">Подбор зарубежных университетов с грантами и фильтрацией по IELTS.</p>
           </div>
           <p class="ab-verified-trust" id="ab-verified-line" hidden></p>
@@ -436,15 +443,16 @@
           </div>
 
           <div class="ab-f4-search-row">
-            <div class="inline-search-bar ab-f4-search">
-              <svg class="inline-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7"/>
-                <path d="m20 20-3.5-3.5"/>
-              </svg>
-              <input type="search" id="ab-search" class="field field-with-icon" autocomplete="off"
-                     aria-label="Поиск по названию университета, стране или городу"
-                     data-i18n-placeholder="ab_search_f4_ph"
-                     placeholder="Поиск по названию университета, стране или городу…">
+            <div class="search-field-group ab-f4-search">
+              <label for="ab-search" class="ab-f4-label" data-i18n="label_ab_search">Поиск по университету, стране или городу</label>
+              <div class="inline-search-bar">
+                <svg class="inline-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="m20 20-3.5-3.5"/>
+                </svg>
+                <input type="search" id="ab-search" class="field field-with-icon" autocomplete="off"
+                       aria-label="Поиск по названию университета, стране или городу">
+              </div>
             </div>
 
             <div class="ab-f4-meta-controls">
@@ -489,7 +497,6 @@
           <button type="button" class="btn-primary" id="copy-world-saved-btn" data-i18n="btn_copy_world_parents">Скопировать список для родителей</button>
           <div class="sheet-secondary-row">
             <button type="button" class="btn-solid" id="sync-tg-btn" data-i18n="btn_sync_tg">Отправить список в Telegram-бот</button>
-            <button type="button" class="btn-solid" id="sheet-agency-btn" data-i18n="btn_find_grant">Подобрать грант</button>
           </div>
           <div class="status-msg" id="sheet-status" role="status" aria-live="polite" hidden></div>
         </div>
@@ -503,12 +510,18 @@
 
       <footer class="site-footer" aria-label="Правовая информация и полезные ссылки">
         <div class="site-footer-links">
-          <a href="https://t.me/Stud3x_bot" target="_blank" rel="noopener noreferrer" class="site-footer-link" data-tg-bot-link data-i18n="footer_link_tg">Telegram-бот и телефоны комиссий ↗</a>
-          <a href="https://ntc.tj" target="_blank" rel="noopener noreferrer" class="site-footer-link" data-i18n="footer_link_ntc">Официальный портал НТЦ (ntc.tj) ↗</a>
+          <a href="https://t.me/Stud3x_bot" target="_blank" rel="noopener noreferrer" class="site-footer-link" data-tg-bot-link>
+            <span data-i18n="footer_link_tg">Telegram-бот и телефоны комиссий (@Stud3x_bot)</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+          </a>
+          <a href="https://ntc.tj" target="_blank" rel="noopener noreferrer" class="site-footer-link">
+            <span data-i18n="footer_link_ntc">Официальный портал НТЦ (ntc.tj)</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+          </a>
         </div>
-        <p class="site-footer-copy" data-i18n="footer_copy">© 2026 Dostick 2. Все права защищены.</p>
+        <p class="site-footer-copy" data-i18n="footer_copy">© 2027 MyStudex. Все права защищены.</p>
         <p class="site-footer-disclaimer" data-i18n="footer_disclaimer">
-          Отказ от ответственности: Studex является информационным навигатором для абитуриентов. Данные о проходных баллах носят справочный характер и не гарантируют зачисление в выбранное учебное заведение. Точные правила приёма, число мест и стоимость обучения уточняйте напрямую в НТЦ и приёмных комиссиях вузов.
+          Отказ от ответственности: MyStudex является информационным навигатором для абитуриентов. Данные о проходных баллах носят справочный характер и не гарантируют зачисление в выбранное учебное заведение. Точные правила приёма, число мест и стоимость обучения уточняйте напрямую в НТЦ (ntc.tj) и приёмных комиссиях вузов.
         </p>
       </footer>
     </div>
@@ -531,76 +544,6 @@
   <p id="ud-subtitle" class="ud-subtitle"></p>
   <div id="ud-body" class="ud-body"></div>
   <div id="ud-foot" class="ud-foot"></div>
-</dialog>
-
-<!-- ===================== МОДАЛЬНОЕ ОКНО: ЗАЯВКА АГЕНТСТВУ ===================== -->
-<dialog id="agency-dialog" class="modal-dialog" closedby="any" aria-labelledby="agency-title">
-  <div class="dialog-head">
-    <div>
-      <span class="partner-label-tag" data-i18n="partner_badge">Партнёрский раздел</span>
-      <h2 id="agency-title" class="dialog-title" data-i18n="agency_title">Подобрать грант с агентством</h2>
-    </div>
-    <form method="dialog">
-      <button type="submit" class="icon-btn" aria-label="Закрыть">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
-          <path d="M18 6 6 18M6 6l12 12"/>
-        </svg>
-      </button>
-    </form>
-  </div>
-  <p class="partner-benefit-note" data-i18n="partner_benefit">Помощь с оформлением документов и проверкой сроков подачи на гранты.</p>
-  <p class="dialog-target" id="agency-target"></p>
-
-  <form id="agency-form" novalidate>
-    <input type="hidden" id="ag-target-uni" name="target_university" value="">
-    <div class="dialog-fields">
-      <div class="field-group">
-        <span class="field-label" id="ag-region-label" data-i18n="agency_region">Регион поступления</span>
-        <div class="cselect" id="cselect-ag-region" data-target="ag-region">
-          <input type="hidden" id="ag-region" name="region" value="">
-          <button type="button" class="cselect-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ag-region-label">
-            <span class="cselect-val" data-i18n="agency_region_opt">Выбери регион</span>
-            <svg class="cselect-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <ul class="cselect-menu" id="ag-region-menu" role="listbox" aria-labelledby="ag-region-label" hidden>
-            <li class="cselect-opt is-selected" role="option" aria-selected="true" data-value="" data-i18n="agency_region_opt">Выбери регион</li>
-          </ul>
-        </div>
-        <p class="field-err" id="err-region" hidden></p>
-      </div>
-      <div class="field-group">
-        <label for="ag-name" class="field-label" data-i18n="agency_name">Твоё имя</label>
-        <input type="text" id="ag-name" name="name" class="field" autocomplete="name" maxlength="100" placeholder="Имя" data-i18n-placeholder="ph_agency_name">
-        <p class="field-err" id="err-name" hidden></p>
-      </div>
-      <div class="field-group">
-        <label for="ag-phone" class="field-label" data-i18n="agency_phone">Телефон</label>
-        <input type="tel" id="ag-phone" name="phone" class="field" autocomplete="tel" placeholder="+992 900 00 00 00">
-        <p class="field-err" id="err-phone" hidden></p>
-      </div>
-      <div class="field-group">
-        <span class="field-label" id="messenger-label" data-i18n="agency_where">Куда написать</span>
-        <div class="segmented-switch" role="radiogroup" aria-labelledby="messenger-label">
-          <button type="button" class="seg-opt" role="radio" aria-checked="true" data-messenger="Telegram">Telegram</button>
-          <button type="button" class="seg-opt" role="radio" aria-checked="false" data-messenger="WhatsApp">WhatsApp</button>
-        </div>
-      </div>
-    </div>
-
-    <p class="field-err" id="err-messenger" hidden></p>
-    <p class="field-err" id="err-certificate" hidden></p>
-    <p class="field-err" id="err-certificate_score" hidden></p>
-    <p class="field-err" id="err-gpa" hidden></p>
-    <p class="field-err" id="err-budget_usd" hidden></p>
-
-    <div class="hp" aria-hidden="true">
-      <label for="ag-website">Не заполняйте</label>
-      <input type="text" id="ag-website" name="website" tabindex="-1" autocomplete="off">
-    </div>
-
-    <button type="submit" class="btn-primary dialog-submit" data-i18n="agency_submit">Отправить заявку</button>
-    <p class="status-msg" id="agency-msg" role="status" hidden></p>
-  </form>
 </dialog>
 
 <!-- Модальное окно / Bottom Sheet: Конструктор 12 комбинаций НТЦ -->
@@ -668,7 +611,7 @@
 
 <div class="studex-toast" id="studex-toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/i18n.js?v=20261218_uni_loc" defer></script>
-<script src="/app.js?v=20261218_uni_loc" defer></script>
+<script src="/i18n.js?v=202701_hc_swiss" defer></script>
+<script src="/app.js?v=202701_hc_swiss" defer></script>
 </body>
 </html>

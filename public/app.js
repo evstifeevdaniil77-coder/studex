@@ -817,6 +817,7 @@ async function closeTopLayer(dialog) {
   dialog.close();
 }
 function setupDialog(dialog) {
+  if (!dialog) return;
   dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeTopLayer(dialog); });
   if (!('closedBy' in HTMLDialogElement.prototype)) {
     dialog.addEventListener('click', (e) => {
@@ -4750,7 +4751,7 @@ $('#copy-sheet-btn')?.addEventListener('click', async () => {
   }
 });
 
-$('#sheet-agency-btn').addEventListener('click', () => {
+$('#sheet-agency-btn')?.addEventListener('click', () => {
   if (!state.abroadSaved.length) return showSheetMsg(window.t('ab_empty_req'), true);
   openAgencyDialog(state.abroadSaved.map((u) => `${u.name} (${u.country})`).join('; ').slice(0, 200));
 });
@@ -5325,7 +5326,7 @@ for (const btn of document.querySelectorAll('#agency-form [data-messenger]')) {
   });
 }
 
-$('#agency-form').addEventListener('submit', async (e) => {
+$('#agency-form')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const msg = $('#agency-msg');
   msg.hidden = true;
