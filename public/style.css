@@ -12127,61 +12127,230 @@ body,
 }
 
 @media (max-width: 768px) {
+  #screen-abroad {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
   #abroad-profile-panel.ab-compact-bar {
-    padding: 12px 14px !important;
-    gap: 10px !important;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 14px !important;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px !important;
+    overflow: hidden;
   }
 
   #abroad-profile-panel.ab-compact-bar .ab-f4-row-top {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-group {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 0;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-label {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 0;
+    margin: 0 0 6px 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #6B665E;
+    line-height: 1.25;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-region {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-region #region-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0 0 2px 0;
+    margin: 0;
+    box-sizing: border-box;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-region #region-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-region .pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 13px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
   }
 
   #abroad-profile-panel.ab-compact-bar .ab-f4-lang {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     padding-left: 0;
     border-left: 0;
   }
 
-  #abroad-profile-panel.ab-compact-bar .ab-f4-search-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-
-  #abroad-profile-panel.ab-compact-bar .ab-f4-meta-controls {
-    justify-content: space-between;
-    width: 100%;
-  }
-
-  #abroad-profile-panel.ab-compact-bar .ab-f4-region .pill {
-    min-height: 40px;
-    padding: 8px 12px;
-    font-size: 13px;
-  }
-
-  #abroad-profile-panel.ab-compact-bar .ab-f4-lang .ab-f4-pills {
+  #abroad-profile-panel.ab-compact-bar .ab-f4-lang #ab-lang-row {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: visible;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
   }
 
   #abroad-profile-panel.ab-compact-bar .ab-f4-lang .pill {
-    min-height: 44px;
-    padding: 8px 6px;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0 6px;
+    font-size: 13px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
     text-align: center;
-    font-size: 13px;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-search-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    width: 100%;
+    min-width: 0;
+    padding-top: 12px;
+    border-top: 1px solid rgba(24, 23, 21, 0.08);
+    box-sizing: border-box;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-search {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-search .inline-search-icon {
+    left: 13px;
   }
 
   #abroad-profile-panel.ab-compact-bar .ab-f4-search .field-with-icon {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     height: 44px;
-    font-size: 14px;
+    min-height: 44px;
+    padding: 0 12px 0 40px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-meta-controls {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-f4-count {
+    order: 1;
+    font-size: 13px;
+    font-weight: 700;
+    color: #5A574F;
+    white-space: nowrap;
   }
 
   #abroad-profile-panel.ab-compact-bar .ab-f4-reset-link {
+    order: 2;
+    margin-left: auto;
+    min-height: 36px;
+    padding: 6px 2px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-view-switch {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 3px;
+    border-radius: 10px;
+    box-sizing: border-box;
+  }
+
+  #abroad-profile-panel.ab-compact-bar .ab-view-switch .seg-opt {
+    width: 100%;
+    min-width: 0;
     min-height: 40px;
-    padding: 8px 6px;
+    padding: 6px 8px;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-sizing: border-box;
   }
 }
