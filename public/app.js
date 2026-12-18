@@ -6,6 +6,178 @@ const STORAGE_KEY = 'mmt_12mest_sheet_v1';
 const ABROAD_STORAGE_KEY = 'mmt_12mest_abroad_v1';
 const SPEC_LANG_KEY = 'studex_spec_lang_v1';
 
+const WORLD_COUNTRY_NAMES = {
+  US: { ru: 'США', tj: 'ИМА' },
+  GB: { ru: 'Великобритания', tj: 'Британияи Кабир' },
+  CA: { ru: 'Канада', tj: 'Канада' },
+  CN: { ru: 'Китай', tj: 'Чин' },
+  RU: { ru: 'Россия', tj: 'Россия' },
+  DE: { ru: 'Германия', tj: 'Олмон' },
+  FR: { ru: 'Франция', tj: 'Фаронса' },
+  CH: { ru: 'Швейцария', tj: 'Швейтсария' },
+  JP: { ru: 'Япония', tj: 'Ҷопон' },
+  KR: { ru: 'Южная Корея', tj: 'Кореяи Ҷанубӣ' },
+  TR: { ru: 'Турция', tj: 'Туркия' },
+  SG: { ru: 'Сингапур', tj: 'Сингапур' },
+  HK: { ru: 'Гонконг', tj: 'Ҳонгконг' },
+  AU: { ru: 'Австралия', tj: 'Австралия' },
+  NL: { ru: 'Нидерланды', tj: 'Нидерландия' },
+  IT: { ru: 'Италия', tj: 'Италия' },
+  ES: { ru: 'Испания', tj: 'Испания' },
+  PL: { ru: 'Польша', tj: 'Полша' },
+  CZ: { ru: 'Чехия', tj: 'Чехия' },
+  AT: { ru: 'Австрия', tj: 'Австрия' },
+  SE: { ru: 'Швеция', tj: 'Шветсия' },
+  NO: { ru: 'Норвегия', tj: 'Норвегия' },
+  FI: { ru: 'Финляндия', tj: 'Финляндия' },
+  DK: { ru: 'Дания', tj: 'Дания' },
+  BE: { ru: 'Бельгия', tj: 'Белгия' },
+  IE: { ru: 'Ирландия', tj: 'Ирландия' },
+  PT: { ru: 'Португалия', tj: 'Португалия' },
+  HU: { ru: 'Венгрия', tj: 'Маҷористон' },
+  GR: { ru: 'Греция', tj: 'Юнон' },
+  RO: { ru: 'Румыния', tj: 'Руминия' },
+  UA: { ru: 'Украина', tj: 'Украина' },
+  BY: { ru: 'Беларусь', tj: 'Беларус' },
+  KZ: { ru: 'Казахстан', tj: 'Қазоқистон' },
+  UZ: { ru: 'Узбекистан', tj: 'Ӯзбекистон' },
+  KG: { ru: 'Кыргызстан', tj: 'Қирғизистон' },
+  TJ: { ru: 'Таджикистан', tj: 'Тоҷикистон' },
+  AZ: { ru: 'Азербайджан', tj: 'Озарбойҷон' },
+  AM: { ru: 'Армения', tj: 'Арманистон' },
+  GE: { ru: 'Грузия', tj: 'Гурҷистон' },
+  IN: { ru: 'Индия', tj: 'Ҳиндустон' },
+  ID: { ru: 'Индонезия', tj: 'Индонезия' },
+  MY: { ru: 'Малайзия', tj: 'Малайзия' },
+  TH: { ru: 'Таиланд', tj: 'Таиланд' },
+  VN: { ru: 'Вьетнам', tj: 'Ветнам' },
+  TW: { ru: 'Тайвань', tj: 'Тайван' },
+  PH: { ru: 'Филиппины', tj: 'Филиппин' },
+  PK: { ru: 'Пакистан', tj: 'Покистон' },
+  IR: { ru: 'Иран', tj: 'Эрон' },
+  SA: { ru: 'Саудовская Аравия', tj: 'Арабистони Саудӣ' },
+  AE: { ru: 'ОАЭ', tj: 'АМА' },
+  QA: { ru: 'Катар', tj: 'Қатар' },
+  EG: { ru: 'Египет', tj: 'Миср' },
+  IL: { ru: 'Израиль', tj: 'Исроил' },
+  BR: { ru: 'Бразилия', tj: 'Бразилия' },
+  MX: { ru: 'Мексика', tj: 'Мексика' },
+  AR: { ru: 'Аргентина', tj: 'Аргентина' },
+  CL: { ru: 'Чили', tj: 'Чили' },
+  CO: { ru: 'Колумбия', tj: 'Колумбия' },
+  NZ: { ru: 'Новая Зеландия', tj: 'Зеландияи Нав' },
+  ZA: { ru: 'ЮАР', tj: 'Африқои Ҷанубӣ' },
+  LU: { ru: 'Люксембург', tj: 'Люксембург' },
+  MO: { ru: 'Макао', tj: 'Макао' },
+};
+
+const WORLD_CITY_NAMES = {
+  cambridge: { ru: 'Кембридж', tj: 'Кембриҷ' },
+  oxford: { ru: 'Оксфорд', tj: 'Оксфорд' },
+  london: { ru: 'Лондон', tj: 'Лондон' },
+  beijing: { ru: 'Пекин', tj: 'Пекин' },
+  shanghai: { ru: 'Шанхай', tj: 'Шанхай' },
+  shenzhen: { ru: 'Шэньчжэнь', tj: 'Шэнҷэн' },
+  tokyo: { ru: 'Токио', tj: 'Токио' },
+  kyoto: { ru: 'Киото', tj: 'Киото' },
+  seoul: { ru: 'Сеул', tj: 'Сеул' },
+  daejeon: { ru: 'Тэджон', tj: 'Тэҷон' },
+  munich: { ru: 'Мюнхен', tj: 'Мюнхен' },
+  berlin: { ru: 'Берлин', tj: 'Берлин' },
+  zurich: { ru: 'Цюрих', tj: 'Сюрих' },
+  'zürich': { ru: 'Цюрих', tj: 'Сюрих' },
+  lausanne: { ru: 'Лозанна', tj: 'Лозанна' },
+  paris: { ru: 'Париж', tj: 'Порис' },
+  'new york': { ru: 'Нью-Йорк', tj: 'Ню-Йорк' },
+  'new york city': { ru: 'Нью-Йорк', tj: 'Ню-Йорк' },
+  boston: { ru: 'Бостон', tj: 'Бостон' },
+  stanford: { ru: 'Стэнфорд', tj: 'Стэнфорд' },
+  berkeley: { ru: 'Беркли', tj: 'Беркли' },
+  chicago: { ru: 'Чикаго', tj: 'Чикаго' },
+  pasadena: { ru: 'Пасадина', tj: 'Пасадина' },
+  princeton: { ru: 'Принстон', tj: 'Принстон' },
+  'new haven': { ru: 'Нью-Хейвен', tj: 'Ню-Ҳейвен' },
+  philadelphia: { ru: 'Филадельфия', tj: 'Филаделфия' },
+  'los angeles': { ru: 'Лос-Анджелес', tj: 'Лос-Анҷелес' },
+  seattle: { ru: 'Сиэтл', tj: 'Сиэтл' },
+  moscow: { ru: 'Москва', tj: 'Москва' },
+  'saint petersburg': { ru: 'Санкт-Петербург', tj: 'Санкт-Петербург' },
+  'st. petersburg': { ru: 'Санкт-Петербург', tj: 'Санкт-Петербург' },
+  istanbul: { ru: 'Стамбул', tj: 'Истанбул' },
+  ankara: { ru: 'Анкара', tj: 'Анқара' },
+  singapore: { ru: 'Сингапур', tj: 'Сингапур' },
+  'hong kong': { ru: 'Гонконг', tj: 'Ҳонгконг' },
+  macao: { ru: 'Макао', tj: 'Макао' },
+  luxembourg: { ru: 'Люксембург', tj: 'Люксембург' },
+  toronto: { ru: 'Торонто', tj: 'Торонто' },
+  vancouver: { ru: 'Ванкувер', tj: 'Ванкувер' },
+  montreal: { ru: 'Монреаль', tj: 'Монреал' },
+  melbourne: { ru: 'Мельбурн', tj: 'Мелбурн' },
+  sydney: { ru: 'Сидней', tj: 'Сидней' },
+  amsterdam: { ru: 'Амстердам', tj: 'Амстердам' },
+  vienna: { ru: 'Вена', tj: 'Вена' },
+  prague: { ru: 'Прага', tj: 'Прага' },
+  warsaw: { ru: 'Варшава', tj: 'Варшава' },
+  budapest: { ru: 'Будапешт', tj: 'Будапешт' },
+  dushanbe: { ru: 'Душанбе', tj: 'Душанбе' },
+  tashkent: { ru: 'Ташкент', tj: 'Тошканд' },
+  almaty: { ru: 'Алматы', tj: 'Алмаато' },
+  astana: { ru: 'Астана', tj: 'Остона' },
+  edinburgh: { ru: 'Эдинбург', tj: 'Эдинбург' },
+  manchester: { ru: 'Манчестер', tj: 'Манчестер' },
+};
+
+function formatUniCountry(uni, lang = (typeof state !== 'undefined' ? state.specLang : 'ru')) {
+  const isTj = lang === 'tj';
+  const cc = String(uni?.country_code || '').trim().toUpperCase();
+  const rawCountry = String(uni?.country || '').trim();
+  if (cc && WORLD_COUNTRY_NAMES[cc]) {
+    return isTj ? WORLD_COUNTRY_NAMES[cc].tj : WORLD_COUNTRY_NAMES[cc].ru;
+  }
+  return rawCountry;
+}
+
+function formatUniLocation(uni, lang = (typeof state !== 'undefined' ? state.specLang : 'ru')) {
+  const isTj = lang === 'tj';
+  const cc = String(uni?.country_code || '').trim().toUpperCase();
+  const rawCity = String(uni?.city || '').trim();
+  const rawCountry = String(uni?.country || '').trim();
+  const cityKey = rawCity.toLowerCase();
+  const countryTxt = formatUniCountry(uni, lang);
+  let cityTxt = rawCity;
+  if (cityKey && WORLD_CITY_NAMES[cityKey]) {
+    cityTxt = isTj ? WORLD_CITY_NAMES[cityKey].tj : WORLD_CITY_NAMES[cityKey].ru;
+  }
+
+  // Явное уточнение штата/провинции для подтверждённых городов-двойников (без выдуманных штатов)
+  if (cityKey === 'cambridge' && cc === 'US') {
+    cityTxt = isTj ? 'Кембриҷ (Массачусетс)' : 'Кембридж (Массачусетс)';
+  } else if (cityKey === 'oxford' && cc === 'US') {
+    const nameAndUrl = `${uni?.name || ''} ${uni?.official_url || ''}`.toLowerCase();
+    if (/mississippi|olemiss/.test(nameAndUrl)) {
+      cityTxt = isTj ? 'Оксфорд (Миссисипи)' : 'Оксфорд (Миссисипи)';
+    } else if (/miami university|miamioh/.test(nameAndUrl)) {
+      cityTxt = isTj ? 'Оксфорд (Огайо)' : 'Оксфорд (Огайо)';
+    }
+  } else if (cityKey === 'london' && cc === 'CA') {
+    cityTxt = isTj ? 'Лондон (Онтарио)' : 'Лондон (Онтарио)';
+  }
+
+  // Не дублируем «Сингапур, Сингапур», «Гонконг, Гонконг», «Люксембург, Люксембург» и т.п.
+  if (cityTxt && countryTxt) {
+    if (
+      (rawCity && rawCountry && rawCity.toLowerCase() === rawCountry.toLowerCase())
+      || cityTxt.toLowerCase() === countryTxt.toLowerCase()
+    ) {
+      return countryTxt;
+    }
+    return `${cityTxt}, ${countryTxt}`;
+  }
+  return cityTxt || countryTxt || '';
+}
+
+window.formatUniLocation = formatUniLocation;
+
 // Официальные 5 кластеров ММТ НТЦ
 const CLUSTERS = {
   1: { name: 'Естественный и технический',
@@ -2028,7 +2200,7 @@ function abroadFacts(u) {
     ? `IELTS ${u.min_ielts}+`
     : (u.min_toefl_ibt ? `TOEFL ${u.min_toefl_ibt}+` : window.t('ab_tbd'));
   const seatsFact = hasGrant(u) ? window.t('ab_seats_grant') : window.t('ab_seats_comp');
-  const cityFact = [u.city, u.country].filter(Boolean).join(', ') || window.t('ab_tbd');
+  const cityFact = formatUniLocation(u, state.specLang) || window.t('ab_tbd');
   const siteUrl = u.official_url || null;
   return { scoreFact, seatsFact, cityFact, siteUrl };
 }
@@ -2160,8 +2332,11 @@ const HOME_BENTO_3 = [
     target: 'pick',
     nameRu: 'ТНУ',
     nameTj: 'ДМТ',
-    locRu: 'Душанбе · Бюджет и договор',
-    locTj: 'Душанбе · Буҷет ва шартнома',
+    city: 'Dushanbe',
+    country: 'Tajikistan',
+    country_code: 'TJ',
+    locSuffixRu: 'Бюджет и договор',
+    locSuffixTj: 'Буҷет ва шартнома',
     badgeRu: 'Бюджет',
     badgeTj: 'Буҷет',
     monogram: 'ТНУ',
@@ -2175,36 +2350,40 @@ const HOME_BENTO_3 = [
     id: 'mit',
     featured: false,
     target: 'abroad',
+    name: 'Massachusetts Institute of Technology',
     nameRu: 'MIT',
     nameTj: 'MIT',
-    locRu: 'США · Кембридж',
-    locTj: 'ИМА · Кембриҷ',
+    city: 'Cambridge',
+    country: 'United States',
+    country_code: 'US',
     badgeRu: 'Грант 100%',
     badgeTj: 'Грант 100%',
     monogram: 'MIT',
     domain: 'web.mit.edu',
     logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/MIT%202023%20red%20logo.svg?width=160',
     photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/MIT%20Dome%20night1%20Edit.jpg?width=800',
-    altRu: 'Главный купол кампуса MIT в Кембридже',
-    altTj: 'Гунбази асосии кампуси MIT дар Кембриҷ',
+    altRu: 'Главный купол кампуса MIT в Кембридже (Массачусетс), США',
+    altTj: 'Гунбази асосии кампуси MIT дар Кембриҷ (Массачусетс), ИМА',
     searchQuery: 'Massachusetts Institute of Technology',
   },
   {
     id: 'tsinghua',
     featured: false,
     target: 'abroad',
+    name: 'Tsinghua University',
     nameRu: 'Tsinghua',
     nameTj: 'Tsinghua',
-    locRu: 'Китай · Пекин',
-    locTj: 'Чин · Пекин',
+    city: 'Beijing',
+    country: 'China',
+    country_code: 'CN',
     badgeRu: 'Грант',
     badgeTj: 'Грант',
     monogram: 'TH',
     domain: 'tsinghua.edu.cn',
     logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tsinghua_University_Logo.svg?width=120',
     photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Thu%20gate.JPG?width=800',
-    altRu: 'Исторические ворота кампуса Tsinghua University в Пекине',
-    altTj: 'Дарвозаи таърихии кампуси Tsinghua University дар Пекин',
+    altRu: 'Исторические ворота кампуса Tsinghua University в Пекине, Китай',
+    altTj: 'Дарвозаи таърихии кампуси Tsinghua University дар Пекин, Чин',
     searchQuery: 'Tsinghua University',
   },
 ];
@@ -2240,7 +2419,9 @@ async function ensureWorldMlDataLoaded() {
 function buildHomeBentoCard(item) {
   const isTj = state.specLang === 'tj';
   const title = isTj ? item.nameTj : item.nameRu;
-  const loc = isTj ? item.locTj : item.locRu;
+  const baseLoc = formatUniLocation(item, state.specLang);
+  const suffix = isTj ? item.locSuffixTj : item.locSuffixRu;
+  const loc = suffix ? `${baseLoc} · ${suffix}` : baseLoc;
   const badgeText = isTj ? item.badgeTj : item.badgeRu;
   const altText = isTj ? item.altTj : item.altRu;
 
@@ -3333,7 +3514,7 @@ function buildWorldLivingBio(u, hasActiveGrant) {
   if (u.description && String(u.description).trim()) {
     return `${String(u.description).trim()} ${lang === 'tj' ? langSentenceTj : langSentenceRu}`;
   }
-  const place = [u.city, u.country].filter(Boolean).join(', ');
+  const place = formatUniLocation(u, state.specLang);
   const fieldsList = Array.isArray(u.fields) && u.fields.length
     ? u.fields.slice(0, 3).map(worldFieldLabel).join(', ')
     : '';
@@ -3452,13 +3633,13 @@ function buildWorldMlCard(u, { eager = false } = {}) {
 
   const headRow = el('div', { class: 'ab2-head-row' });
   const titleCol = el('div', { class: 'ab2-title-col' });
+  const locStr = formatUniLocation(u, state.specLang);
   const titleBtn = el('button', {
     type: 'button',
     class: 'ab2-title',
-    'aria-label': `${u.name}, ${u.country || ''}. ${uiT('detail')}`,
+    'aria-label': `${u.name}, ${locStr || formatUniCountry(u, state.specLang)}. ${uiT('detail')}`,
   }, u.name);
   titleBtn.addEventListener('click', () => openWorldDetail(u));
-  const locStr = [u.country, u.city].filter(Boolean).join(' · ');
   const locLine = el('div', { class: 'ab2-loc' });
   locLine.append(createMetaIcon('city'), el('span', {}, locStr || 'World'));
   titleCol.append(titleBtn, locLine);
@@ -4014,7 +4195,7 @@ function removeWorldSavedSlot(openalexId) {
   syncRemoveSaved('abroad', openalexId);
   saveAbroadSaved();
   updateCounters();
-  if (state.screen === 'abroad') renderAbroadList();
+  if (state.screen === 'abroad' && state.abroadLoaded) fetchWorld(1, false, { animate: false });
   if (state.screen === 'home' && state.homeScenario === 'grants') renderHomeLivePreview();
 }
 
@@ -4046,7 +4227,7 @@ function buildShparCombinedCopyText() {
   if (state.abroadSaved.length) {
     lines.push(isTj ? `Донишгоҳҳои ҷаҳон (${state.abroadSaved.length}):` : `Мировые вузы (${state.abroadSaved.length}):`);
     state.abroadSaved.forEach((u, idx) => {
-      const place = [u.country, u.city].filter(Boolean).join(', ');
+      const place = formatUniLocation(u, state.specLang);
       const price = u.tuition_info || formatWorldTuition(u);
       const grant = u.scholarships || u.scholarships_grants || '';
       lines.push(`${idx + 1}. ${u.name}${place ? ` (${place})` : ''} · ${price}${grant ? ` · ${grant}` : ''}`);
@@ -4092,7 +4273,7 @@ function collectShparPayload() {
     item_type: 'abroad',
     item_id: String(u.openalex_id || u.name),
     title: u.name,
-    institution: [u.country, u.city].filter(Boolean).join(', ') || 'World',
+    institution: formatUniLocation(u, state.specLang) || 'World',
     price_info: [u.tuition_info || formatWorldTuition(u), u.scholarships || u.scholarships_grants || ''].filter(Boolean).join(' · ').slice(0, 120),
   }));
   return { ntc_items, world_items, items: [...ntc_items, ...world_items] };
@@ -4237,7 +4418,7 @@ function renderShparDrawer() {
       for (const u of worldItems) {
         const li = el('li', { class: 'shpar-world-card' });
         const info = el('div', { class: 'shpar-world-info' });
-        const place = [u.country, u.city].filter(Boolean).join(' · ');
+        const place = formatUniLocation(u, state.specLang);
         const price = u.tuition_info || formatWorldTuition(u);
         const grant = u.scholarships || u.scholarships_grants || '';
         info.append(
@@ -4394,7 +4575,7 @@ function toggleAbroadSaved(u) {
       research_works_count: u.research_works_count ?? null, cited_by_count: u.cited_by_count ?? null,
       citations_per_work: u.citations_per_work ?? null,
     });
-    syncAddSaved({ item_type: 'abroad', item_id: u.openalex_id, title: u.name, institution: [u.country, u.city].filter(Boolean).join(', '), price_info: priceInfo });
+    syncAddSaved({ item_type: 'abroad', item_id: u.openalex_id, title: u.name, institution: formatUniLocation(u, state.specLang), price_info: priceInfo });
     sessionMetrics.shortlistAdded += 1;
     trackEvent({ type: 'action', kind: 'shortlist', title: `${u.name} (${u.country || 'Мир'})` });
   }
@@ -4445,11 +4626,12 @@ function renderSheet() {
   items.forEach((u, idx) => {
     const num = String(idx + 1).padStart(2, '0');
     const aspects = getAbroadFiveAspects(u);
-    const badgeTxt = u.country ? `${aspects.fundingBadge} · ${u.country}` : aspects.fundingBadge;
+    const cLabel = formatUniCountry(u, state.specLang);
+    const badgeTxt = cLabel ? `${aspects.fundingBadge} · ${cLabel}` : aspects.fundingBadge;
     ol.append(sheetRow(
       num,
       u.name,
-      `${[u.country, u.city].filter(Boolean).join(', ')} · ${aspects.costText}`,
+      `${formatUniLocation(u, state.specLang)} · ${aspects.costText}`,
       badgeTxt,
       'abroad',
       () => openAbroadDetail(u),
@@ -4482,7 +4664,7 @@ function collectAllSavedItems() {
     item_type: 'abroad',
     item_id: u.openalex_id,
     title: u.name,
-    institution: [u.country, u.city].filter(Boolean).join(', '),
+    institution: formatUniLocation(u, state.specLang),
     price_info: getAbroadFiveAspects(u).costText,
   }));
 }
@@ -4498,7 +4680,7 @@ function formatWorldSavedParentText() {
     const links = getAbroadLinks(u);
     const sitePart = links.homepageUrl ? `\n    ${window.t('official_site')}: ${links.homepageUrl}` : '';
     const grantsPart = links.grantsUrl ? `\n    ${window.t('ab_btn_grants')}: ${links.grantsUrl}` : '';
-    return `${num}. ${u.name} (${[u.country, u.city].filter(Boolean).join(', ')})\n    ${aspects.costText} · ${aspects.fundingBadge}\n    ${aspects.languageText} · ${aspects.deadlineText}${sitePart}${grantsPart}`;
+    return `${num}. ${u.name} (${formatUniLocation(u, state.specLang)})\n    ${aspects.costText} · ${aspects.fundingBadge}\n    ${aspects.languageText} · ${aspects.deadlineText}${sitePart}${grantsPart}`;
   });
   return `${header}\n\n${lines.join('\n\n')}\n\nhttps://mystudex.top`;
 }
@@ -4897,9 +5079,10 @@ function openAbroadDetail(u) {
   const isTj = state.specLang === 'tj';
   const rankTag = u.global_ranking ? `${u.global_ranking} · ` : '';
 
-  $('#ud-kicker').textContent = `${rankTag}${(u.country || 'WORLD').toUpperCase()}`;
+  const modalCountry = (formatUniCountry(u, state.specLang) || 'WORLD').toUpperCase();
+  $('#ud-kicker').textContent = `${rankTag}${modalCountry}`;
   $('#ud-title').textContent = u.name;
-  $('#ud-subtitle').textContent = [u.city, u.country].filter(Boolean).join(' · ');
+  $('#ud-subtitle').textContent = formatUniLocation(u, state.specLang);
 
   const body = $('#ud-body');
   body.replaceChildren();
