@@ -26,6 +26,7 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const WEBAPP_URL = (process.env.WEBAPP_URL || 'https://mystudex.top').trim();
 const YANDEX_METRIKA_ID = String(process.env.YANDEX_METRIKA_ID || '').replace(/\D+/g, '').trim();
 const GA4_MEASUREMENT_ID = String(process.env.GA4_MEASUREMENT_ID || '').trim();
+const META_PIXEL_ID = String(process.env.META_PIXEL_ID || '').replace(/\D+/g, '').trim();
 let BOT_USERNAME = (process.env.BOT_USERNAME || 'Stud3x_bot').replace(/^@/, '').trim();
 
 const STATIC_ALLOWED_ORIGINS = new Set([
@@ -294,11 +295,11 @@ async function apiTrack(req, res) {
 
 const CSP_HEADER = [
   "default-src 'self'",
-  "script-src 'self' https://telegram.org https://mc.yandex.ru https://www.googletagmanager.com",
+  "script-src 'self' https://telegram.org https://mc.yandex.ru https://www.googletagmanager.com https://connect.facebook.net",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: https:",
-  "connect-src 'self' https://mystudex.top https://www.mystudex.top https://mc.yandex.ru https://www.google-analytics.com https://region1.google-analytics.com",
+  "connect-src 'self' https://mystudex.top https://www.mystudex.top https://mc.yandex.ru https://www.google-analytics.com https://region1.google-analytics.com https://www.facebook.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -2235,11 +2236,12 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/analytics-config.js') {
       const ymSafe = /^\d+$/.test(YANDEX_METRIKA_ID) ? Number(YANDEX_METRIKA_ID) : null;
       const gaSafe = /^G-[A-Z0-9]{6,}$/i.test(GA4_MEASUREMENT_ID) ? GA4_MEASUREMENT_ID : '';
+      const metaSafe = /^\d{8,20}$/.test(META_PIXEL_ID) ? META_PIXEL_ID : '';
       res.writeHead(200, {
         'Content-Type': 'application/javascript; charset=utf-8',
         'Cache-Control': 'no-cache, no-store, must-revalidate',
       });
-      return res.end(`window.STUDEX_ANALYTICS=${JSON.stringify({ ymId: ymSafe, ga4Id: gaSafe })};\n`);
+      return res.end(`window.STUDEX_ANALYTICS=${JSON.stringify({ ymId: ymSafe, ga4Id: gaSafe, metaPixelId: metaSafe })};\n`);
     }
     if (req.method === 'GET' && url.pathname === '/api/stats') return apiStats(res, url.searchParams);
     if (req.method === 'GET' && url.pathname === '/api/specialties') return apiSearch(res, url.searchParams);

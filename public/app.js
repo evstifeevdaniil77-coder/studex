@@ -2837,6 +2837,7 @@ $('#b12-save-all-btn')?.addEventListener('click', async () => {
   openShparDrawer('ntc');
   showToast(window.t('mmt_b12_saved_ok'));
   trackEvent({ type: 'action', kind: 'shortlist', title: `12 комбинаций НТЦ (Кластер ${plan.cluster})` });
+  trackEvent('shpar_item_added', { scope: 'ntc_12_plan', cluster: Number(plan.cluster) || 0, count: plan.items.length });
   await syncOrOpenTelegramShpar();
 });
 
@@ -3099,7 +3100,11 @@ function resetAbroadFilters() {
 
 for (const b of document.querySelectorAll('#ab-lang-row [data-lang]')) {
   b.addEventListener('click', () => {
-    state.abroadLangFilter = b.dataset.lang || '';
+    const nextLang = b.dataset.lang || '';
+    state.abroadLangFilter = nextLang;
+    if (nextLang === 'no_ielts') {
+      trackEvent('world_no_ielts_filter', { region: state.abroadRegion || 'all' });
+    }
     updateAbroadProfileUI();
     fetchWorld(1);
   });
@@ -4108,6 +4113,7 @@ function toggleSlot(row) {
     syncAddSaved({ item_type: 'mmt', item_id: String(row.combo_id), title: row.specialty, institution: row.university, price_info: priceText });
     sessionMetrics.shortlistAdded += 1;
     trackEvent({ type: 'action', kind: 'shortlist', title: `${row.specialty} (${getShortTjUni(row.university).short})` });
+    trackEvent('shpar_item_added', { scope: 'ntc', cluster: Number(row.cluster) || 0, code: String(row.code || '') });
   }
   saveSheet();
   updateCounters();
@@ -4309,6 +4315,7 @@ async function syncOrOpenTelegramShpar() {
       }, window.t('drawer_tg_open_bot')),
     );
     setShparDrawerStatus(frag, false);
+    trackEvent('telegram_bot_click', { source: 'shpar_drawer_btn' });
     window.open(linkUrl, '_blank', 'noopener,noreferrer');
     return data;
   } catch (err) {
@@ -4537,6 +4544,7 @@ function toggleAbroadSaved(u) {
     syncAddSaved({ item_type: 'abroad', item_id: u.openalex_id, title: u.name, institution: formatUniLocation(u, state.specLang), price_info: priceInfo });
     sessionMetrics.shortlistAdded += 1;
     trackEvent({ type: 'action', kind: 'shortlist', title: `${u.name} (${u.country || 'Мир'})` });
+    trackEvent('shpar_item_added', { scope: 'world', country: String(u.country || '') });
   }
   saveAbroadSaved();
   updateCounters();
@@ -5639,17 +5647,56 @@ function isAnalyticsIgnored() {
   }
 }
 
-function trackEvent(payload) {
+function trackEvent(nameOrPayload, params) {
   if (isAnalyticsIgnored()) return;
+
+  // Внешние счётчики аналитики: trackEvent(name, params)
+  if (typeof nameOrPayload === 'string') {
+    const eventName = nameOrPayload.trim();
+    if (!eventName) return;
+    const safeParams = (params && typeof params === 'object') ? params : {};
+    try {
+      const ymId = Number(window.STUDEX_ANALYTICS && window.STUDEX_ANALYTICS.ymId);
+      if (typeof window.ym === 'function' && Number.isInteger(ymId) && ymId > 0) {
+        window.ym(ymId, 'reachGoal', eventName, safeParams);
+      }
+    } catch { /* ignore */ }
+    try {
+      if (typeof window.fbq === 'function') {
+        window.fbq('trackCustom', eventName, safeParams);
+      }
+    } catch { /* ignore */ }
+    try {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', eventName, safeParams);
+      }
+    } catch { /* ignore */ }
+    return;
+  }
+
+  // Внутренняя телеметрия (/api/track)
+  if (!nameOrPayload || typeof nameOrPayload !== 'object') return;
   try {
     fetch('/api/track', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(nameOrPayload),
       keepalive: true,
     }).catch(() => {});
   } catch { /* ignore */ }
 }
+
+window.trackEvent = trackEvent;
+
+document.addEventListener('click', (e) => {
+  const link = e.target && typeof e.target.closest === 'function' ? e.target.closest('a[href]') : null;
+  if (!link) return;
+  const href = String(link.getAttribute('href') || '');
+  const botName = (state.botUsername || 'Stud3x_bot').toLowerCase();
+  if (/^https?:\/\/t\.me\//i.test(href) && (href.toLowerCase().includes('t.me/stud3x_bot') || href.toLowerCase().includes(`t.me/${botName}`))) {
+    trackEvent('telegram_bot_click', { source: link.id || link.getAttribute('data-tg-bot-link') || 'link' });
+  }
+});
 
 function scheduleSearchTrack(scope, rawQuery) {
   clearTimeout(searchTrackTimer);
@@ -5685,7 +5732,11 @@ function scheduleScoreTrack(val) {
       score: val,
       budget: `${state.mmtBudget} TJS`,
     });
-  }, 2500);
+    trackEvent('ntc_score_entered', {
+      score: Number(val),
+      cluster: Number(state.cluster) || 0,
+    });
+  }, 1500);
 }
 
 function sendSessionEnd() {
