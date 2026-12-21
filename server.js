@@ -295,11 +295,13 @@ async function apiTrack(req, res) {
 
 const CSP_HEADER = [
   "default-src 'self'",
-  "script-src 'self' https://telegram.org https://mc.yandex.ru https://mc.yandex.com https://www.googletagmanager.com https://connect.facebook.net",
+  "script-src 'self' https://telegram.org https://mc.yandex.ru https://mc.yandex.com https://yastatic.net https://www.googletagmanager.com https://connect.facebook.net",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
-  "img-src 'self' data: https:",
-  "connect-src 'self' https://mystudex.top https://www.mystudex.top https://mc.yandex.ru https://mc.yandex.com wss://mc.yandex.ru wss://mc.yandex.com https://www.google-analytics.com https://region1.google-analytics.com https://www.facebook.com",
+  "img-src 'self' data: https: https://mc.yandex.ru https://mc.yandex.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://*.analytics.google.com",
+  "connect-src 'self' https://mystudex.top https://www.mystudex.top https://mc.yandex.ru https://mc.yandex.com wss://mc.yandex.ru wss://mc.yandex.com https://mc.webvisor.com https://mc.webvisor.org wss://mc.webvisor.org https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.facebook.com",
+  "child-src 'self' blob: https://mc.yandex.ru",
+  "frame-src 'self' blob: https://mc.yandex.ru https://www.googletagmanager.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -518,24 +520,39 @@ const q = {
   countAnalyticsVisits: null,
 };
 
-// Гарантируем актуальную схему таблиц shpar_drafts (ntc_items_json + world_items_json) и user_saved_programs
+// Гарантируем актуальную схему таблиц shpar_drafts (ntc_items_json + world_items_json + utm_json), bot_start_attributions и user_saved_programs
 try {
   db.exec(`CREATE TABLE IF NOT EXISTS shpar_drafts (
     token TEXT PRIMARY KEY,
     items_json TEXT NOT NULL DEFAULT '[]',
     ntc_items_json TEXT NOT NULL DEFAULT '[]',
     world_items_json TEXT NOT NULL DEFAULT '[]',
+    utm_json TEXT NOT NULL DEFAULT '{}',
     claimed_by_telegram_id INTEGER,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`);
   for (const colSql of [
     "ALTER TABLE shpar_drafts ADD COLUMN ntc_items_json TEXT NOT NULL DEFAULT '[]'",
     "ALTER TABLE shpar_drafts ADD COLUMN world_items_json TEXT NOT NULL DEFAULT '[]'",
+    "ALTER TABLE shpar_drafts ADD COLUMN utm_json TEXT NOT NULL DEFAULT '{}'",
   ]) {
     try { db.exec(colSql); } catch { /* колонка уже существует */ }
   }
+  db.exec(`CREATE TABLE IF NOT EXISTS bot_start_attributions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    dedup_key TEXT NOT NULL UNIQUE,
+    telegram_id INTEGER,
+    payload_type TEXT NOT NULL,
+    token TEXT NOT NULL DEFAULT '',
+    utm_source TEXT NOT NULL DEFAULT '',
+    utm_medium TEXT NOT NULL DEFAULT '',
+    utm_campaign TEXT NOT NULL DEFAULT '',
+    utm_content TEXT NOT NULL DEFAULT '',
+    ts INTEGER NOT NULL
+  )`);
+  db.exec('CREATE INDEX IF NOT EXISTS idx_bot_start_attributions_ts ON bot_start_attributions(ts)');
   q.insertDraft = db.prepare(
-    'INSERT INTO shpar_drafts (token, items_json, ntc_items_json, world_items_json) VALUES (?, ?, ?, ?)',
+    'INSERT INTO shpar_drafts (token, items_json, ntc_items_json, world_items_json, utm_json) VALUES (?, ?, ?, ?, ?)',
   );
 } catch (err) {
   console.error('[DB] Не удалось инициализировать shpar_drafts:', err?.message || err);
@@ -2039,11 +2056,24 @@ async function apiCreateShparLink(req, res) {
   }
   const activeBotUsername = BOT_USERNAME || 'Stud3x_bot';
 
+  const rawUtm = (d.utm && typeof d.utm === 'object') ? d.utm : {};
+  const cleanUtm = {};
+  for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
+    const v = String(rawUtm[k] || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 80);
+    if (v) cleanUtm[k] = v;
+  }
+
   let token = '';
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const candidate = generateDraftToken();
     try {
-      q.insertDraft.run(candidate, JSON.stringify(clean), JSON.stringify(cleanNtc), JSON.stringify(cleanWorld));
+      q.insertDraft.run(
+        candidate,
+        JSON.stringify(clean),
+        JSON.stringify(cleanNtc),
+        JSON.stringify(cleanWorld),
+        JSON.stringify(cleanUtm),
+      );
       token = candidate;
       break;
     } catch { /* коллизия — пробуем другой токен */ }

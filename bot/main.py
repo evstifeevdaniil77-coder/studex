@@ -15,6 +15,7 @@ import os
 import re
 import sqlite3
 import sys
+import time
 from pathlib import Path
 
 from aiogram import Bot, Dispatcher, F
@@ -284,6 +285,7 @@ def ensure_bot_tables() -> None:
                 items_json TEXT NOT NULL DEFAULT '[]',
                 ntc_items_json TEXT NOT NULL DEFAULT '[]',
                 world_items_json TEXT NOT NULL DEFAULT '[]',
+                utm_json TEXT NOT NULL DEFAULT '{}',
                 claimed_by_telegram_id INTEGER,
                 created_at TEXT NOT NULL DEFAULT (datetime('now'))
             )
@@ -292,11 +294,136 @@ def ensure_bot_tables() -> None:
         for col_sql in (
             "ALTER TABLE shpar_drafts ADD COLUMN ntc_items_json TEXT NOT NULL DEFAULT '[]'",
             "ALTER TABLE shpar_drafts ADD COLUMN world_items_json TEXT NOT NULL DEFAULT '[]'",
+            "ALTER TABLE shpar_drafts ADD COLUMN utm_json TEXT NOT NULL DEFAULT '{}'",
         ):
             try:
                 con.execute(col_sql)
             except sqlite3.OperationalError:
                 pass
+        con.execute(
+            """
+            CREATE TABLE IF NOT EXISTS bot_start_attributions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                dedup_key TEXT NOT NULL UNIQUE,
+                telegram_id INTEGER,
+                payload_type TEXT NOT NULL,
+                token TEXT NOT NULL DEFAULT '',
+                utm_source TEXT NOT NULL DEFAULT '',
+                utm_medium TEXT NOT NULL DEFAULT '',
+                utm_campaign TEXT NOT NULL DEFAULT '',
+                utm_content TEXT NOT NULL DEFAULT '',
+                ts INTEGER NOT NULL
+            )
+            """
+        )
+        con.execute(
+            "CREATE INDEX IF NOT EXISTS idx_bot_start_attributions_ts ON bot_start_attributions(ts)"
+        )
+        con.execute(
+            """
+            CREATE TABLE IF NOT EXISTS analytics_actions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                kind TEXT NOT NULL DEFAULT '',
+                ts INTEGER NOT NULL
+            )
+            """
+        )
+
+
+def parse_utm_start_payload(arg: str) -> dict[str, str]:
+    raw = str(arg or "").strip()
+    if not raw.startswith("u_"):
+        return {}
+    body = re.sub(r"[^A-Za-z0-9_-]", "", raw[2:])[:62]
+    if not body:
+        return {}
+    parts = body.split("_", 1)
+    source = parts[0][:40]
+    content = parts[1][:48] if len(parts) > 1 else ""
+    out: dict[str, str] = {}
+    if source:
+        out["utm_source"] = source
+    if content:
+        out["utm_content"] = content
+    return out
+
+
+def record_bot_start_attribution(
+    telegram_id: int | None,
+    arg: str,
+    draft_utm: dict | None = None,
+    con: sqlite3.Connection | None = None,
+) -> bool:
+    raw = str(arg or "").strip()[:64]
+    if not raw:
+        return False
+
+    payload_type = ""
+    dedup_key = ""
+    utm: dict[str, str] = {}
+
+    if raw.startswith("s_"):
+        payload_type = "draft"
+        dedup_key = f"draft:{raw}"
+        if isinstance(draft_utm, dict):
+            for k in ("utm_source", "utm_medium", "utm_campaign", "utm_content"):
+                v = str(draft_utm.get(k) or "").strip()[:80]
+                if v:
+                    utm[k] = v
+    elif raw.startswith("u_"):
+        payload_type = "utm"
+        dedup_key = f"utm:{telegram_id or 0}:{raw}"
+        utm = parse_utm_start_payload(raw)
+        if not utm.get("utm_source"):
+            return False
+    else:
+        return False
+
+    ts_ms = int(time.time() * 1000)
+    action_kind = f"bot_start:{utm.get('utm_source') or 'direct'}"[:32]
+
+    def _write(conn: sqlite3.Connection) -> bool:
+        cur = conn.execute(
+            """
+            INSERT OR IGNORE INTO bot_start_attributions
+                (dedup_key, telegram_id, payload_type, token, utm_source, utm_medium, utm_campaign, utm_content, ts)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                dedup_key,
+                telegram_id,
+                payload_type,
+                raw,
+                utm.get("utm_source", ""),
+                utm.get("utm_medium", ""),
+                utm.get("utm_campaign", ""),
+                utm.get("utm_content", ""),
+                ts_ms,
+            ),
+        )
+        if cur.rowcount and cur.rowcount > 0:
+            conn.execute(
+                "INSERT INTO analytics_actions (kind, ts) VALUES (?, ?)",
+                (action_kind, ts_ms),
+            )
+            logging.info(
+                "[BotStartAttr] type=%s token=%s source=%s content=%s tg_id=%s",
+                payload_type,
+                raw,
+                utm.get("utm_source", ""),
+                utm.get("utm_content", ""),
+                telegram_id,
+            )
+            return True
+        return False
+
+    if con is not None:
+        return _write(con)
+    if not DB_PATH.exists():
+        return False
+    ensure_bot_tables()
+    with db_connect() as conn:
+        return _write(conn)
 
 
 def fetch_saved(telegram_id: int) -> list[dict]:
@@ -389,7 +516,7 @@ def claim_draft(token: str, telegram_id: int, username: str) -> tuple[str, list[
     ensure_bot_tables()
     with db_connect() as con:
         draft = con.execute(
-            "SELECT token, items_json, ntc_items_json, world_items_json, claimed_by_telegram_id FROM shpar_drafts WHERE token = ?",
+            "SELECT token, items_json, ntc_items_json, world_items_json, utm_json, claimed_by_telegram_id FROM shpar_drafts WHERE token = ?",
             (token,),
         ).fetchone()
         if not draft:
@@ -438,6 +565,15 @@ def claim_draft(token: str, telegram_id: int, username: str) -> tuple[str, list[
                 "UPDATE shpar_drafts SET claimed_by_telegram_id = ? WHERE token = ?",
                 (telegram_id, token),
             )
+            draft_utm: dict = {}
+            try:
+                draft_utm = json.loads(draft["utm_json"] or "{}")
+            except (json.JSONDecodeError, KeyError, TypeError):
+                draft_utm = {}
+            try:
+                record_bot_start_attribution(telegram_id, token, draft_utm, con=con)
+            except Exception:
+                pass
             return "ok", items
         return "already_mine", items
 
@@ -980,6 +1116,12 @@ async def on_start(message: Message, command: CommandObject) -> None:
             rm = saved_kb if idx == len(chunks) - 1 else None
             await message.answer(chunk, reply_markup=rm, disable_web_page_preview=True)
         return
+
+    if arg.startswith("u_"):
+        try:
+            record_bot_start_attribution(user.id if user else None, arg)
+        except Exception:
+            pass
 
     if arg.lower() == "saved" and user:
         text, kb = build_saved_slider_view(user.id, 0)

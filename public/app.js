@@ -703,9 +703,94 @@ const state = {
   botUsername: 'Stud3x_bot',
 };
 
+const STUDEX_UTM_KEY = 'studex_utm_v2';
+const STUDEX_UTM_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const STUDEX_UTM_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+
+function readUtmStorageRaw() {
+  try {
+    const v = localStorage.getItem(STUDEX_UTM_KEY);
+    if (v) return v;
+  } catch { /* ignore */ }
+  try {
+    return sessionStorage.getItem(STUDEX_UTM_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeUtmStorageRaw(raw) {
+  try { localStorage.setItem(STUDEX_UTM_KEY, raw); } catch { /* ignore */ }
+  try { sessionStorage.setItem(STUDEX_UTM_KEY, raw); } catch { /* ignore */ }
+}
+
+function clearUtmStorage() {
+  try { localStorage.removeItem(STUDEX_UTM_KEY); } catch { /* ignore */ }
+  try { sessionStorage.removeItem(STUDEX_UTM_KEY); } catch { /* ignore */ }
+}
+
+function captureUtmParams() {
+  try {
+    const sp = new URLSearchParams(window.location.search || '');
+    const found = {};
+    let hasAny = false;
+    for (const k of STUDEX_UTM_PARAMS) {
+      const v = (sp.get(k) || '').trim();
+      if (v) {
+        found[k] = v.slice(0, 120);
+        hasAny = true;
+      }
+    }
+    if (hasAny) {
+      found.ts = Date.now();
+      writeUtmStorageRaw(JSON.stringify(found));
+    }
+  } catch { /* ignore */ }
+}
+
+function getStoredUtmParams() {
+  try {
+    const raw = readUtmStorageRaw();
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return {};
+    const ts = Number(parsed.ts || 0);
+    if (ts > 0 && (Date.now() - ts) > STUDEX_UTM_TTL_MS) {
+      clearUtmStorage();
+      return {};
+    }
+    const out = {};
+    for (const k of STUDEX_UTM_PARAMS) {
+      const v = String(parsed[k] || '').trim();
+      if (v) out[k] = v;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+captureUtmParams();
+
+function buildBotUtmStartParam() {
+  const utm = getStoredUtmParams();
+  const cleanSeg = (v, maxLen) => String(v || '')
+    .trim()
+    .replace(/_+/g, '-')
+    .replace(/[^A-Za-z0-9-]+/g, '')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, maxLen);
+  const src = cleanSeg(utm.utm_source, 24);
+  if (!src) return '';
+  const cnt = cleanSeg(utm.utm_content || utm.utm_campaign, 36);
+  const raw = cnt ? `u_${src}_${cnt}` : `u_${src}`;
+  return raw.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+}
+
 function botUrl(startParam = '') {
   const base = `https://t.me/${state.botUsername || 'Stud3x_bot'}`;
-  const safeStart = String(startParam || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  const effectiveStart = startParam || buildBotUtmStartParam();
+  const safeStart = String(effectiveStart || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
   return safeStart ? `${base}?start=${safeStart}` : base;
 }
 
@@ -4293,12 +4378,18 @@ async function syncOrOpenTelegramShpar() {
       return data;
     }
 
+    const storedUtm = getStoredUtmParams();
+    const draftUtm = {};
+    for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
+      if (storedUtm[k]) draftUtm[k] = storedUtm[k];
+    }
     const r = await fetch('/api/shpar/create-link', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         ntc_items: payload.ntc_items,
         world_items: payload.world_items,
+        utm: draftUtm,
       }),
     });
     const data = await r.json();
@@ -5671,46 +5762,6 @@ function isAnalyticsIgnored() {
   }
 }
 
-const STUDEX_UTM_KEY = 'studex_utm_v1';
-const STUDEX_UTM_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
-
-function captureUtmParams() {
-  try {
-    const sp = new URLSearchParams(window.location.search || '');
-    const found = {};
-    let hasAny = false;
-    for (const k of STUDEX_UTM_PARAMS) {
-      const v = (sp.get(k) || '').trim();
-      if (v) {
-        found[k] = v.slice(0, 120);
-        hasAny = true;
-      }
-    }
-    if (hasAny) {
-      sessionStorage.setItem(STUDEX_UTM_KEY, JSON.stringify(found));
-    }
-  } catch { /* ignore */ }
-}
-
-function getStoredUtmParams() {
-  try {
-    const raw = sessionStorage.getItem(STUDEX_UTM_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return {};
-    const out = {};
-    for (const k of STUDEX_UTM_PARAMS) {
-      const v = String(parsed[k] || '').trim();
-      if (v) out[k] = v;
-    }
-    return out;
-  } catch {
-    return {};
-  }
-}
-
-captureUtmParams();
-
 function trackEvent(nameOrPayload, params) {
   // Внешние счётчики аналитики: trackEvent(name, params)
   if (typeof nameOrPayload === 'string') {
@@ -5739,14 +5790,15 @@ function trackEvent(nameOrPayload, params) {
     return;
   }
 
-  // Внутренняя телеметрия (/api/track)
+  // Внутренняя телеметрия (/api/track) с подмешиванием UTM (без перезаписи явных ключей)
   if (isAnalyticsIgnored()) return;
   if (!nameOrPayload || typeof nameOrPayload !== 'object') return;
   try {
+    const mergedPayload = { ...getStoredUtmParams(), ...nameOrPayload };
     fetch('/api/track', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(nameOrPayload),
+      body: JSON.stringify(mergedPayload),
       keepalive: true,
     }).catch(() => {});
   } catch { /* ignore */ }
