@@ -705,7 +705,8 @@ const state = {
 
 function botUrl(startParam = '') {
   const base = `https://t.me/${state.botUsername || 'Stud3x_bot'}`;
-  return startParam ? `${base}?start=${encodeURIComponent(startParam)}` : base;
+  const safeStart = String(startParam || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  return safeStart ? `${base}?start=${safeStart}` : base;
 }
 
 function syncBotLinks() {
@@ -5230,6 +5231,31 @@ function openAbroadDetail(u) {
   reqSec.append(reqGrid);
   body.append(reqSec);
 
+  // Прямая кнопка «Гранты и приёмная комиссия ↗» на первом экране карточки (под 4 плашками, до чек-листа)
+  const grantDirectUrl = links.grantsUrl || links.homepageUrl;
+  const normUrlCmp = (raw) => String(raw || '').trim().replace(/\/+$/, '').toLowerCase();
+  const isSeparateGrantsUrl = Boolean(
+    links.grantsUrl && (!links.homepageUrl || normUrlCmp(links.grantsUrl) !== normUrlCmp(links.homepageUrl)),
+  );
+  if (grantDirectUrl) {
+    const grantCtaWrap = el('div', { class: 'wd-grant-cta-wrap' });
+    const grantCtaLink = el('a', {
+      class: 'wd-grant-direct-link wd-grant-cta-top',
+      id: 'wd-grant-cta-top',
+      href: grantDirectUrl,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    }, window.t(isSeparateGrantsUrl ? 'wd_grant_link_btn' : 'wd_grant_link_site_btn'));
+    grantCtaLink.addEventListener('click', () => {
+      window.trackEvent?.('world_grants_click', {
+        uni_id: u.openalex_id || u.id || u.name,
+        country: u.country || '',
+      });
+    });
+    grantCtaWrap.append(grantCtaLink);
+    body.append(grantCtaWrap);
+  }
+
   // Блок 2: Переработанный интерактивный чек-лист документов с прогресс-баром и подсказками
   const checkSec = el('section', { class: 'ud-section wd-section wd-check-section' });
   const docItems = [
@@ -5374,7 +5400,7 @@ function openAbroadDetail(u) {
   }
   morePanel.append(stepsOl);
 
-  // Особенности грантового отбора + прямая ссылка на раздел грантов/приёмной комиссии
+  // Особенности грантового отбора (текстовые детали без дубля ссылки)
   const grantBox = el('div', { class: 'wd-grant-box' });
   grantBox.append(el('h4', { class: 'wd-more-subhead' }, window.t('wd_grant_details_h')));
   const grantDetailParts = [
@@ -5383,16 +5409,6 @@ function openAbroadDetail(u) {
     window.t('wd_grant_early_note'),
   ].filter(Boolean);
   grantBox.append(el('p', { class: 'wd-grant-p' }, grantDetailParts.join('. ')));
-
-  const grantDirectUrl = links.grantsUrl || links.homepageUrl;
-  if (grantDirectUrl) {
-    grantBox.append(el('a', {
-      class: 'wd-grant-direct-link',
-      href: grantDirectUrl,
-      target: '_blank',
-      rel: 'noopener noreferrer',
-    }, window.t('wd_grant_link_btn')));
-  }
   morePanel.append(grantBox);
 
   moreBtn.addEventListener('click', () => {
@@ -5628,11 +5644,8 @@ function getActiveDurationSec() {
   return Math.round(total / 1000);
 }
 
-function isAnalyticsIgnored() {
+function isAdminAnalyticsOptOut() {
   try {
-    const h = (window.location.hostname || '').toLowerCase();
-    if (h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]') return true;
-    if (navigator.webdriver) return true;
     const params = new URLSearchParams(window.location.search);
     if (params.get('admin') === '1') {
       localStorage.setItem(ANALYTICS_IGNORE_KEY, '1');
@@ -5647,16 +5660,68 @@ function isAnalyticsIgnored() {
   }
 }
 
-function trackEvent(nameOrPayload, params) {
-  if (isAnalyticsIgnored()) return;
+function isAnalyticsIgnored() {
+  try {
+    const h = (window.location.hostname || '').toLowerCase();
+    if (h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]') return true;
+    if (navigator.webdriver) return true;
+    return isAdminAnalyticsOptOut();
+  } catch {
+    return false;
+  }
+}
 
+const STUDEX_UTM_KEY = 'studex_utm_v1';
+const STUDEX_UTM_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+
+function captureUtmParams() {
+  try {
+    const sp = new URLSearchParams(window.location.search || '');
+    const found = {};
+    let hasAny = false;
+    for (const k of STUDEX_UTM_PARAMS) {
+      const v = (sp.get(k) || '').trim();
+      if (v) {
+        found[k] = v.slice(0, 120);
+        hasAny = true;
+      }
+    }
+    if (hasAny) {
+      sessionStorage.setItem(STUDEX_UTM_KEY, JSON.stringify(found));
+    }
+  } catch { /* ignore */ }
+}
+
+function getStoredUtmParams() {
+  try {
+    const raw = sessionStorage.getItem(STUDEX_UTM_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return {};
+    const out = {};
+    for (const k of STUDEX_UTM_PARAMS) {
+      const v = String(parsed[k] || '').trim();
+      if (v) out[k] = v;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+captureUtmParams();
+
+function trackEvent(nameOrPayload, params) {
   // Внешние счётчики аналитики: trackEvent(name, params)
   if (typeof nameOrPayload === 'string') {
+    if (isAdminAnalyticsOptOut()) return;
     const eventName = nameOrPayload.trim();
     if (!eventName) return;
-    const safeParams = (params && typeof params === 'object') ? params : {};
+    const explicitParams = (params && typeof params === 'object') ? params : {};
+    const safeParams = { ...getStoredUtmParams(), ...explicitParams };
     try {
-      const ymId = Number(window.STUDEX_ANALYTICS && window.STUDEX_ANALYTICS.ymId);
+      const ymRaw = String(window.STUDEX_ANALYTICS && window.STUDEX_ANALYTICS.ymId != null ? window.STUDEX_ANALYTICS.ymId : '').trim();
+      const ymId = /^\d+$/.test(ymRaw) ? Number(ymRaw) : null;
       if (typeof window.ym === 'function' && Number.isInteger(ymId) && ymId > 0) {
         window.ym(ymId, 'reachGoal', eventName, safeParams);
       }
@@ -5675,6 +5740,7 @@ function trackEvent(nameOrPayload, params) {
   }
 
   // Внутренняя телеметрия (/api/track)
+  if (isAnalyticsIgnored()) return;
   if (!nameOrPayload || typeof nameOrPayload !== 'object') return;
   try {
     fetch('/api/track', {
