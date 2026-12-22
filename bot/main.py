@@ -28,7 +28,6 @@ from aiogram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     Message,
-    WebAppInfo,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -54,7 +53,12 @@ BOT_TOKEN = (
     or ""
 ).strip()
 BOT_USERNAME = (os.getenv("BOT_USERNAME") or "Stud3x_bot").lstrip("@").strip()
-WEBAPP_URL = (os.getenv("WEBAPP_URL") or "https://mystudex.top").strip()
+_RAW_WEBAPP_URL = (os.getenv("WEBAPP_URL") or "https://mystudex.top").strip()
+WEBAPP_URL = (
+    _RAW_WEBAPP_URL
+    if _RAW_WEBAPP_URL.startswith(("https://", "http://")) and not any(ch.isspace() for ch in _RAW_WEBAPP_URL)
+    else "https://mystudex.top"
+)
 ADMIN_CHAT_ID = (os.getenv("ADMIN_CHAT_ID") or "").strip()
 PARTNER_CHANNEL_ID = (os.getenv("PARTNER_CHANNEL_ID") or "").strip()
 DB_PATH = (ROOT / (os.getenv("DB_PATH") or "data/navigator.db")).resolve()
@@ -633,9 +637,7 @@ def build_start_view(telegram_id: int | None) -> tuple[str, InlineKeyboardMarkup
             InlineKeyboardButton(text="Зарубежные вузы (10k)", callback_data="world_top:0"),
         ],
     ]
-    if WEBAPP_URL.startswith("https://"):
-        rows.append([InlineKeyboardButton(text="Открыть веб-версию Studex ↗", web_app=WebAppInfo(url=WEBAPP_URL))])
-    else:
+    if WEBAPP_URL.startswith(("https://", "http://")):
         rows.append([InlineKeyboardButton(text="Открыть веб-версию Studex ↗", url=WEBAPP_URL)])
     return text, InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -1106,12 +1108,12 @@ async def on_start(message: Message, command: CommandObject) -> None:
             await message.answer("Эта ссылка уже использована другим аккаунтом.\n\n" + text, reply_markup=kb)
             return
         chunks = format_claimed_draft_chunks(claimed_items)
-        saved_kb = InlineKeyboardMarkup(
-            inline_keyboard=[
-                [InlineKeyboardButton(text="Моя шпаргалка", callback_data="shpar:0")],
-                [InlineKeyboardButton(text="Открыть сайт MyStudex", web_app=WebAppInfo(url=WEBAPP_URL))],
-            ]
-        )
+        saved_rows = [
+            [InlineKeyboardButton(text="Моя шпаргалка", callback_data="shpar:0")],
+        ]
+        if WEBAPP_URL.startswith(("https://", "http://")):
+            saved_rows.append([InlineKeyboardButton(text="Открыть сайт MyStudex", url=WEBAPP_URL)])
+        saved_kb = InlineKeyboardMarkup(inline_keyboard=saved_rows)
         for idx, chunk in enumerate(chunks):
             rm = saved_kb if idx == len(chunks) - 1 else None
             await message.answer(chunk, reply_markup=rm, disable_web_page_preview=True)
